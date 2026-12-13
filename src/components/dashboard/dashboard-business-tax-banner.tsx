@@ -19,7 +19,7 @@ export function DashboardBusinessTaxBanner({ alert }: Props) {
       action={
         <Link
           href="/business"
-          className="text-xs font-medium text-primary hover:underline shrink-0 inline-flex items-center gap-0.5"
+          className="text-xs font-medium text-primary hover:underline shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 px-2 -my-2"
         >
           Vállalkozás <ChevronRight size={11} />
         </Link>

@@ -13,7 +13,7 @@ interface EmptyStateProps {
 export function EmptyState({ icon: Icon, title, description, action, className, variant = 'default' }: EmptyStateProps) {
   if (variant === 'compact') {
     return (
-      <p className={classNames('text-xs text-muted-foreground text-center py-4', className)}>
+      <p className={classNames('py-6 text-center text-sm text-foreground/70', className)}>
         {title}
       </p>
     );
@@ -23,18 +23,18 @@ export function EmptyState({ icon: Icon, title, description, action, className, 
     <div
       className={classNames(
         'flex flex-col items-center justify-center rounded-lg border border-dashed border-border',
-        'bg-muted/30 py-10 px-6 text-center',
+        'bg-muted/30 px-5 py-8 text-center sm:px-6 sm:py-10',
         className,
       )}
     >
       {Icon ? (
-        <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-lg bg-card border border-border text-muted-foreground">
+        <div aria-hidden className="mb-3 flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-card text-foreground/70">
           <Icon size={20} strokeWidth={1.8} />
         </div>
       ) : null}
       <p className="text-sm font-medium text-foreground">{title}</p>
-      {description && <p className="mt-1 max-w-xs text-xs text-muted-foreground">{description}</p>}
-      {action && <div className="mt-4">{action}</div>}
+      {description && <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-foreground/70">{description}</p>}
+      {action && <div className="mt-4 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_button]:min-h-11">{action}</div>}
     </div>
   );
 }

@@ -27,7 +27,7 @@ function DonutCenterLabel({ viewBox, total }: Pick<LabelProps, 'viewBox'> & { to
 
   return (
     <text x={cx} y={cy} textAnchor="middle" dominantBaseline="middle">
-      <tspan x={cx} dy="-0.6em" fill="var(--muted-foreground)" fontSize={10} fontWeight={500}>
+      <tspan x={cx} dy="-0.6em" fill="var(--foreground)" fillOpacity={0.72} fontSize={11} fontWeight={600}>
         Összesen
       </tspan>
       <tspan x={cx} dy="1.35em" fill="var(--foreground)" fontSize={fontSize} fontWeight={600}>
@@ -47,7 +47,11 @@ export function TravelCostChart({ breakdown, total }: TravelCostChartProps) {
   const chartTotal = data.reduce((sum, row) => sum + row.amount, 0) || total;
 
   return (
-    <div className="flex flex-col items-stretch gap-5">
+    <div
+      className="flex flex-col items-stretch gap-4 sm:gap-5"
+      role="img"
+      aria-label={`Költségmegoszlás: ${data.map((row) => `${row.label} ${chartTotal > 0 ? Math.round((row.amount / chartTotal) * 100) : 0}%`).join(', ')}`}
+    >
       <div className="mx-auto aspect-square w-full max-w-[13.5rem]">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
@@ -93,14 +97,14 @@ export function TravelCostChart({ breakdown, total }: TravelCostChartProps) {
 
           return (
             <div key={row.key} className="flex min-w-0 flex-col gap-1.5">
-              <div className="flex items-start justify-between gap-2 text-xs">
+              <div className="flex items-start justify-between gap-2 text-[0.8125rem]">
                 <span className="inline-flex min-w-0 flex-1 items-center gap-1.5 font-medium text-foreground">
                   <span className="mt-0.5 h-2 w-2 shrink-0 rounded-sm" style={{ backgroundColor: color }} />
                   <span className="leading-snug">{row.label}</span>
                 </span>
                 <span className="shrink-0 text-right font-semibold tabular-nums leading-snug text-foreground">
-                  <span className="block">{percentage}%</span>
-                  <span className="block text-[11px] font-medium text-muted-foreground">{formatHUF(row.amount)}</span>
+                  <span className="block">{percentage.toLocaleString('hu-HU')}%</span>
+                  <span className="block text-xs font-medium text-muted-foreground">{formatHUF(row.amount)}</span>
                 </span>
               </div>
               <ProgressBar value={row.amount} max={chartTotal} size="md" barStyle={{ backgroundColor: color }} />

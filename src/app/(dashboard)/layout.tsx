@@ -7,13 +7,12 @@ import { Header } from '@/components/layout/Header';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { usePeriodStore } from '@/stores/usePeriodStore';
 import { isStoreLoading } from '@/utils/loadable-status';
-import { getCurrentMonth, getCurrentYear } from '@/utils';
 import { Lock } from 'lucide-react';
 import Link from 'next/link';
 import { ChangePasswordModal } from '@/components/auth/ChangePasswordModal';
 import { UpgradeModal } from '@/components/subscription/UpgradeModal';
 import { HouseholdOnboardingWizard } from '@/components/onboarding/HouseholdOnboardingWizard';
-import { canAccessModule, canUseModuleWithTier, type ModuleId } from '@/helpers/module-access';
+import { canAccessModule, type ModuleId } from '@/helpers/module-access';
 import { shouldUseMaintenanceOnlySession } from '@/config/platform-feature-flags';
 import { resolveRouteTierUpgradeRequirement } from '@/helpers/route-tier-guard';
 import { openUpgradeModal } from '@/stores/useUpgradeModalStore';
@@ -25,6 +24,7 @@ import { IMPERSONATION_SESSION_CHANGED } from '@/helpers/impersonation-session';
 import { SystemAnnouncementBanner } from '@/components/layout/SystemAnnouncementBanner';
 import { ProductUpdateModal } from '@/components/layout/ProductUpdateModal';
 import { HelpAssistantWidget } from '@/components/help/help-assistant-widget';
+import { MobileBottomNav } from '@/components/layout/mobile-bottom-nav';
 import classNames from 'classnames';
 
 function SkeletonCard({ className }: { className?: string }) {
@@ -44,8 +44,18 @@ function SkeletonCard({ className }: { className?: string }) {
 
 function DashboardSkeleton() {
   return (
-    <div className="flex flex-col gap-5 w-full">
-      <div className="rounded-lg bg-card border border-border shadow-sm animate-pulse p-6">
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="Betöltés"
+      className="flex min-h-dvh w-full flex-col gap-5 bg-background p-4 md:p-8"
+    >
+      <span className="sr-only">Betöltés…</span>
+      <div aria-hidden className="flex h-14 items-center justify-between border-b border-border">
+        <div className="h-4 w-32 animate-pulse rounded bg-muted" />
+        <div className="h-8 w-36 animate-pulse rounded-md bg-muted" />
+      </div>
+      <div aria-hidden className="rounded-lg bg-card border border-border shadow-sm animate-pulse p-4 sm:p-6">
         <div className="flex items-center gap-4">
           <div className="h-10 w-10 rounded-lg bg-muted" />
           <div className="flex flex-col gap-2">
@@ -54,13 +64,13 @@ function DashboardSkeleton() {
           </div>
         </div>
       </div>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div aria-hidden className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[...Array(4)].map((_, i) => <SkeletonCard key={i} />)}
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div aria-hidden className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[...Array(4)].map((_, i) => <SkeletonCard key={i} />)}
       </div>
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
+      <div aria-hidden className="grid grid-cols-1 lg:grid-cols-5 gap-4">
         <div className="lg:col-span-3 rounded-lg bg-card border border-border shadow-sm animate-pulse h-72" />
         <div className="lg:col-span-2 rounded-lg bg-card border border-border shadow-sm animate-pulse h-72" />
       </div>
@@ -128,6 +138,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }, []);
 
   useEffect(() => { setMobileOpen(false); }, [pathname]);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+  }, [pathname]);
 
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? 'hidden' : 'unset';
@@ -240,7 +254,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           user={currentUser}
           onMobileMenuToggle={() => setMobileOpen((p) => !p)}
         />
-        <main key={impersonationEpoch} className="flex-1 p-4 md:p-8 w-full overflow-x-hidden">
+        <main key={impersonationEpoch} className="w-full flex-1 overflow-x-hidden px-4 pt-4 pb-[calc(5.75rem+env(safe-area-inset-bottom))] md:px-8 md:pt-8 landscape:lg:pb-8">
           {!isAllowed ? (
             <div className="flex flex-col items-center justify-center min-h-[50vh] text-center p-8 max-w-sm mx-auto mt-12">
               <div className="h-11 w-11 rounded-md bg-destructive/10 border border-destructive/20 flex items-center justify-center text-destructive mb-5">
@@ -257,9 +271,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               </p>
               <Link
                 href="/"
-                className="px-4 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:bg-primary/90 transition-colors"
+                className="inline-flex min-h-11 items-center px-4 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:bg-primary/90 transition-colors"
               >
-                Vissza a Vezérlőpultra
+                Vissza az Irányítópultra
               </Link>
             </div>
           ) : (
@@ -268,6 +282,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </main>
       </div>
       </div>
+      {!showOnboarding && (
+        <MobileBottomNav drawerOpen={mobileOpen} onMoreClick={() => setMobileOpen((p) => !p)} />
+      )}
       {showOnboarding && <HouseholdOnboardingWizard />}
       {!showOnboarding && <HelpAssistantWidget />}
     </div>

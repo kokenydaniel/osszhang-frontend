@@ -79,7 +79,14 @@ export function UtilitiesSettlementPanel({
           description={monthSettlement.summary}
           action={
             isAdmin ? (
-              <Button variant="ghost" size="xs" loading={unsettling} onClick={handleUnsettle}>
+              <Button
+                variant="ghost"
+                size="xs"
+                loading={unsettling}
+                onClick={handleUnsettle}
+                className="max-md:min-h-11 max-md:px-3 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                aria-label="A havi rezsi elszámolás visszavonása"
+              >
                 Visszavonás
               </Button>
             ) : undefined

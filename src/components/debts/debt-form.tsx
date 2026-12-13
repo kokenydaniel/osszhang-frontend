@@ -53,6 +53,8 @@ export function DebtForm({
         <FieldLabel info={HELP.debts.name}>Megnevezés</FieldLabel>
         <Input
           placeholder="pl. Lakáshitel, Autóhitel, Hitelkártya"
+          aria-label="Megnevezés"
+          className="max-md:h-11"
           {...register('name', { required: 'Kötelező mező' })}
         />
         {errors.name ? <p className="text-xs text-destructive">{errors.name.message}</p> : null}
@@ -62,7 +64,8 @@ export function DebtForm({
               <button
                 key={tpl.label}
                 type="button"
-                className="rounded-md border border-border bg-muted/30 px-2 py-1 text-xs font-medium hover:border-primary/40"
+                aria-label={`Sablon használata: ${tpl.label}`}
+                className="inline-flex min-h-11 items-center rounded-md border border-border bg-muted/30 px-3 py-1 text-xs font-medium hover:border-primary/40 sm:min-h-0 sm:px-2"
                 onClick={() => {
                   setValue('name', tpl.label);
                   if (tpl.default_interest_rate_annual > 0) {
@@ -76,18 +79,28 @@ export function DebtForm({
           </div>
         ) : null}
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
         <div className="space-y-1.5">
           <FieldLabel info={HELP.debts.targetAmount}>Eredeti összeg (Ft)</FieldLabel>
           <Input
             type="number"
+            inputMode="decimal"
             placeholder="0"
+            aria-label="Eredeti összeg forintban"
+            className="max-md:h-11"
             {...register('targetAmount', { required: 'Kötelező mező' })}
           />
         </div>
         <div className="space-y-1.5">
           <FieldLabel info={HELP.debts.paidAmount}>Eddig törlesztve (Ft)</FieldLabel>
-          <Input type="number" placeholder="0" {...register('paidAmount')} />
+          <Input
+            type="number"
+            inputMode="decimal"
+            placeholder="0"
+            aria-label="Eddig törlesztve forintban"
+            className="max-md:h-11"
+            {...register('paidAmount')}
+          />
         </div>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-start">
@@ -96,17 +109,17 @@ export function DebtForm({
           info={HELP.debts.interestRate}
           hint="A lejárat számításához kell — THM-hez közeli érték."
         >
-          <Input type="number" step="0.01" placeholder="pl. 7.5" {...register('annualInterestRate')} />
+          <Input type="number" inputMode="decimal" step="0.01" placeholder="pl. 7,5" aria-label="Éves kamat százalékban" className="max-md:h-11" {...register('annualInterestRate')} />
         </FormField>
         <FormField
           label="Havi részlet (Ft)"
           info={HELP.debts.minimumPayment}
           hint="A bank által előírt havi törlesztő — ha kisebb a kamatnál, a tartozás nem csökken."
         >
-          <Input type="number" placeholder="0" {...register('minimumPayment')} />
+          <Input type="number" inputMode="decimal" placeholder="0" aria-label="Havi részlet forintban" className="max-md:h-11" {...register('minimumPayment')} />
         </FormField>
         <FormField label="Esedékesség napja" info={HELP.debts.dueDay}>
-          <Input type="number" min={1} max={31} placeholder="1-31" {...register('dueDay')} />
+          <Input type="number" inputMode="numeric" min={1} max={31} placeholder="1-31" aria-label="Esedékesség napja" className="max-md:h-11" {...register('dueDay')} />
         </FormField>
       </div>
 
@@ -120,7 +133,7 @@ export function DebtForm({
         />
         {budgetSyncEnabled && minimumPayment ? (
           <FormField label="Szinkron indulása (hónap)" hint="Ettől a hónaptól jelenik meg a költségvetésben.">
-            <Input type="month" {...register('budgetStartMonth', { required: 'Kötelező ha szinkron be van kapcsolva' })} />
+            <Input type="month" aria-label="Szinkron indulásának hónapja" className="max-md:h-11" {...register('budgetStartMonth', { required: 'Kötelező ha szinkron be van kapcsolva' })} />
           </FormField>
         ) : null}
       </div>

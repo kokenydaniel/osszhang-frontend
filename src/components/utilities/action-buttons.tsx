@@ -49,8 +49,8 @@ export function UtilitiesActionButtons({
 
 function NewBillButton({ onOpenNewBill }: { onOpenNewBill: () => void }) {
   return (
-    <Button size="sm" onClick={onOpenNewBill}>
-      <Plus size={13} /> Új rögzítés
+    <Button size="sm" onClick={onOpenNewBill} className="max-md:min-h-11" aria-label="Új rezsi tétel rögzítése">
+      <Plus size={13} aria-hidden /> Új rögzítés
     </Button>
   );
 }
@@ -82,8 +82,15 @@ function ClonePreviousMonthButton({
   };
 
   return (
-    <Button variant="outline" size="sm" loading={cloning} onClick={() => void handleClone()}>
-      {!cloning && <Copy size={13} />} {cloning ? 'Másolás…' : 'Múlt havi'}
+    <Button
+      variant="outline"
+      size="sm"
+      loading={cloning}
+      onClick={() => void handleClone()}
+      className="max-md:min-h-11"
+      aria-label="Előző hónap rezsi tételeinek másolása erre a hónapra"
+    >
+      {!cloning && <Copy size={13} aria-hidden />} {cloning ? 'Másolás…' : 'Múlt havi'}
     </Button>
   );
 }
@@ -114,7 +121,7 @@ function GenerateFromTemplatesButton({
       if (utilitiesCalculations.templateExistsForMonth(bills, template.type, targetYearMonth)) continue;
       try {
         const payload = utilitiesCalculations.buildTemplateBillPayload(template, selectedYear, selectedMonth);
-        const res = await utilitiesClient.create(payload as any);
+        const res = await utilitiesClient.create(payload as Parameters<typeof utilitiesClient.create>[0]);
         if (!res || (res[0] !== StatusCodes.Http200 && res[0] !== StatusCodes.Http201)) throw new Error('API Error');
         created += 1;
       } catch (error) {
@@ -131,8 +138,15 @@ function GenerateFromTemplatesButton({
   };
 
   return (
-    <Button variant="outline" size="sm" loading={generating} onClick={() => void handleGenerate()}>
-      {!generating && <LayoutTemplate size={13} />} {generating ? 'Generálás…' : 'Sablonból'}
+    <Button
+      variant="outline"
+      size="sm"
+      loading={generating}
+      onClick={() => void handleGenerate()}
+      className="max-md:min-h-11"
+      aria-label="Hiányzó rezsi tételek létrehozása sablonból"
+    >
+      {!generating && <LayoutTemplate size={13} aria-hidden />} {generating ? 'Generálás…' : 'Sablonból'}
     </Button>
   );
 }

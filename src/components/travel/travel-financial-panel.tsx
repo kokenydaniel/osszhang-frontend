@@ -27,7 +27,7 @@ type FinancialFitCardProps = {
 function FinancialFitCard({ label, info, value, valueClassName, children }: FinancialFitCardProps) {
   return (
     <div className="rounded-lg border border-border bg-card/60 p-3">
-      <div className="flex items-center gap-1 text-xs text-muted-foreground">
+      <div className="flex items-center gap-1 text-xs font-medium text-foreground/75">
         <span>{label}</span>
         <InfoTooltip content={info} label={`${label} – további információ`} />
       </div>
@@ -104,7 +104,7 @@ export function TravelFinancialPanel({ financialFit }: TravelFinancialPanelProps
       badge={financialFit.fits_current_budget ? 'Belefér' : 'Nem fér bele'}
       description={compactFinancialSummary(financialFit)}
       defaultOpen={false}
-      className={financialFit.fits_current_budget ? 'border-emerald-500/25' : 'border-amber-500/25'}
+      className={financialFit.fits_current_budget ? 'border-emerald-500/40' : 'border-amber-500/50'}
     >
       <div className="flex items-center gap-1 text-xs text-muted-foreground -mt-1 mb-2">
         <span>Részletes kimutatás</span>
@@ -113,12 +113,12 @@ export function TravelFinancialPanel({ financialFit }: TravelFinancialPanelProps
 
       <p className="text-sm text-muted-foreground leading-relaxed">{financialFit.summary}</p>
 
-      <div className="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-4 grid grid-cols-1 gap-2.5 sm:gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
         <FinancialFitCard
           label="Marad"
           info={HELP.travel.financialFitDisposable}
           value={formatHUF(financialFit.disposable_remaining_huf ?? 0)}
-          valueClassName={(financialFit.disposable_remaining_huf ?? 0) < 0 ? 'text-red-700' : undefined}
+          valueClassName={(financialFit.disposable_remaining_huf ?? 0) < 0 ? 'text-red-700 dark:text-red-400' : undefined}
         />
         <FinancialFitCard
           label="Utazásra számítható megtakarítás"
@@ -126,18 +126,18 @@ export function TravelFinancialPanel({ financialFit }: TravelFinancialPanelProps
           value={formatHUF(travelSavings)}
         >
           {countInSavingsTotal > 0 ? (
-            <p className="mt-1 text-[11px] tabular-nums text-muted-foreground">
+            <p className="mt-1 text-xs tabular-nums text-muted-foreground">
               Bekapcsolva: {formatHUF(countInSavingsTotal)}
               {excludedTotal > 0 ? ` · kimarad: ${formatHUF(excludedTotal)}` : ''}
             </p>
           ) : null}
           {savingsItems.length > 0 ? (
-            <ul className="mt-2 space-y-1 border-t border-border/60 pt-2 text-[11px]">
+            <ul className="mt-2 space-y-1.5 border-t border-border/60 pt-2 text-xs">
               {savingsItems.map((item, index) => (
                 <li key={savingsItemKey(item, index)} className="flex justify-between gap-2">
                   <span className="min-w-0 truncate text-muted-foreground">
                     {item.label}
-                    <span className="ml-1 text-[10px]">({savingsKindLabel(item.kind)})</span>
+                    <span className="ml-1">({savingsKindLabel(item.kind)})</span>
                   </span>
                   <span className="shrink-0 tabular-nums font-medium text-foreground">
                     {formatSavingsItemAmount(item)}
@@ -147,15 +147,15 @@ export function TravelFinancialPanel({ financialFit }: TravelFinancialPanelProps
             </ul>
           ) : null}
           {excludedItems.length > 0 ? (
-            <ul className="mt-2 space-y-1 border-t border-dashed border-border/60 pt-2 text-[11px]">
-              <li className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+            <ul className="mt-2 space-y-1.5 border-t border-dashed border-border/60 pt-2 text-xs">
+              <li className="text-xs font-semibold uppercase tracking-wide text-foreground/70">
                 Kimarad
               </li>
               {excludedItems.map((item, index) => (
                 <li key={`ex-${savingsItemKey(item, index)}`} className="flex justify-between gap-2">
                   <span className="min-w-0 truncate text-muted-foreground">
                     {item.label}
-                    <span className="ml-1 text-[10px]">({exclusionReasonLabel(item.reason)})</span>
+                    <span className="ml-1">({exclusionReasonLabel(item.reason)})</span>
                   </span>
                   <span className="shrink-0 tabular-nums text-muted-foreground">
                     {formatSavingsItemAmount(item)}
@@ -176,7 +176,7 @@ export function TravelFinancialPanel({ financialFit }: TravelFinancialPanelProps
           value={formatHUF(financialFit.trip_cost_huf ?? 0)}
         >
           {showMonthlySavings ? (
-            <p className="mt-1 flex items-center gap-1 text-[11px] text-amber-700">
+            <p className="mt-1 flex items-center gap-1 text-xs font-medium text-amber-800 dark:text-amber-300">
               <span>
                 Havi félretétel ({financialFit.months} hó):{' '}
                 {formatHUF(financialFit.required_monthly_savings_huf ?? 0)}
@@ -201,7 +201,7 @@ export function TravelFinancialPanel({ financialFit }: TravelFinancialPanelProps
           </div>
           <p className="mt-1 font-semibold tabular-nums">{formatHUF(monthlyCapacity)}</p>
           {monthlyBreakdown.length > 0 ? (
-            <ul className="mt-2 space-y-1 border-t border-border/60 pt-2 text-[11px]">
+            <ul className="mt-2 space-y-1.5 border-t border-border/60 pt-2 text-xs">
               {monthlyBreakdown.map((month) => (
                 <li key={month.label} className="flex justify-between gap-2">
                   <span className="text-muted-foreground">{month.label}</span>
@@ -210,7 +210,7 @@ export function TravelFinancialPanel({ financialFit }: TravelFinancialPanelProps
                     <span
                       className={classNames(
                         'font-medium',
-                        month.surplus_huf < 0 ? 'text-red-700' : 'text-foreground',
+                        month.surplus_huf < 0 ? 'text-red-700 dark:text-red-400' : 'text-foreground',
                       )}
                     >
                       {formatHUF(month.surplus_huf)}

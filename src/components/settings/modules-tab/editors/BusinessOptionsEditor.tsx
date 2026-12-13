@@ -87,14 +87,14 @@ export function BusinessOptionsEditor({
             {value[group.key].map((item) => (
               <span
                 key={item}
-                className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-xs font-medium"
+                className="inline-flex min-h-11 items-center gap-1 rounded-md border border-border bg-card pl-2.5 pr-0.5 py-0.5 text-xs font-medium sm:min-h-0 sm:py-1"
               >
                 {item}
                 {value[group.key].length > 1 && (
                   <button
                     type="button"
                     onClick={() => removeItem(group.key, item)}
-                    className="rounded p-0.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                    className="flex min-h-11 min-w-11 items-center justify-center rounded text-muted-foreground hover:bg-destructive/10 hover:text-destructive sm:min-h-6 sm:min-w-6"
                     aria-label={`${item} törlése`}
                   >
                     <X size={12} />
@@ -151,7 +151,7 @@ export function BusinessOptionsEditor({
                 <button
                   type="button"
                   onClick={() => updateStatuses(value.order_statuses.filter((s) => s !== status))}
-                  className="rounded p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                  className="flex min-h-11 min-w-11 items-center justify-center rounded text-muted-foreground hover:bg-destructive/10 hover:text-destructive sm:min-h-7 sm:min-w-7"
                   aria-label={`${status} törlése`}
                 >
                   <X size={14} />

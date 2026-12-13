@@ -628,7 +628,7 @@ export function SettingsModulesTab() {
                 </>
               )}
             </p>
-            <label className="inline-flex shrink-0 items-center gap-2.5 rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium cursor-pointer">
+            <label className="inline-flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium cursor-pointer">
               <Switch
                 checked={previewAsRegularUser}
                 onCheckedChange={setPreviewAsRegularUser}
@@ -657,7 +657,7 @@ export function SettingsModulesTab() {
       )}
 
       {isAdmin && (
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 items-start">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 sm:gap-5 items-start">
           <ModuleFeatureCard
             title="Költségvetés"
             description="Havi bevételek, kiadások és kategóriák — a pénzügyi alapmodul."
@@ -876,7 +876,7 @@ export function SettingsModulesTab() {
             platformPreview={metersProps.platformPreview}
             onToggle={metersProps.onToggle}
             icon={<Gauge size={22} strokeWidth={2} />}
-            iconClassName="bg-amber-500/12 text-amber-600 border border-amber-500/20"
+            iconClassName="bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30"
             footer={
               <Button type="button" onClick={() => void handleMetersSave()} loading={isMetersSaving} disabled={isMetersSaving}>
                 <Save size={13} />
@@ -1180,7 +1180,7 @@ export function SettingsModulesTab() {
             platformPreview={pocketMoneyProps.platformPreview}
             onToggle={pocketMoneyProps.onToggle}
             icon={<Coins size={22} strokeWidth={2} />}
-            iconClassName="bg-amber-500/12 text-amber-600 border border-amber-500/20"
+            iconClassName="bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30"
             footer={
               <Button
                 type="button"

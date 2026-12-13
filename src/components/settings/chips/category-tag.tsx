@@ -27,7 +27,7 @@ export function CategoryTag({
       <button
         type="button"
         onClick={onDelete}
-        className="shrink-0 rounded-md p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+        className="-mr-1.5 flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive opacity-100 sm:min-h-7 sm:min-w-7 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
         aria-label={`${name} törlése`}
       >
         <Trash2 size={14} />

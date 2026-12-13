@@ -102,13 +102,21 @@ export function UtilitiesBillModal({ open, editingBill, onClose, onSaved }: Util
     >
       <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
         <FormField label="Típus">
-          <Input placeholder="Pl. Villany, Gáz, Víz" {...form.register('type', { required: true })} />
+          <Input
+            placeholder="Pl. Villany, Gáz, Víz"
+            aria-label="Típus"
+            className="max-md:h-11"
+            {...form.register('type', { required: true })}
+          />
         </FormField>
 
         <FormField label="Összeg (Ft)">
           <Input
             type="number"
+            inputMode="decimal"
             placeholder="0"
+            aria-label="Összeg forintban"
+            className="max-md:h-11"
             {...form.register('total', { required: true, valueAsNumber: true })}
           />
         </FormField>
@@ -127,7 +135,8 @@ export function UtilitiesBillModal({ open, editingBill, onClose, onSaved }: Util
         {utilitySplitEnabled ? (
           <FormField label="Megosztás módja">
             <select
-              className="h-9 w-full rounded-md border border-border bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
+              aria-label="Megosztás módja"
+              className="h-11 sm:h-9 w-full rounded-md border border-border bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
               {...form.register('splitRule')}
             >
               {settlementOptions.map((opt) => (
@@ -140,10 +149,10 @@ export function UtilitiesBillModal({ open, editingBill, onClose, onSaved }: Util
         ) : null}
 
         <div className="flex justify-end gap-2 pt-2">
-          <Button type="button" variant="outline" onClick={onClose}>
+          <Button type="button" variant="outline" onClick={onClose} className="max-md:min-h-11 max-md:flex-1">
             Mégse
           </Button>
-          <Button type="submit" loading={saving}>
+          <Button type="submit" loading={saving} className="max-md:min-h-11 max-md:flex-1">
             {editingBill ? 'Mentés' : 'Rögzítés'}
           </Button>
         </div>

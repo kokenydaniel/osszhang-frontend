@@ -20,7 +20,7 @@ export function PageHero({ eyebrow, title, subtitle, icon: Icon, action, meta, c
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-      className={classNames('flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between pb-2', className)}
+      className={classNames('flex scroll-mt-20 flex-col gap-3 pb-2 sm:gap-4 lg:flex-row lg:items-end lg:justify-between', className)}
     >
       <div className="flex items-start gap-3 min-w-0">
         {Icon && (
@@ -30,18 +30,18 @@ export function PageHero({ eyebrow, title, subtitle, icon: Icon, action, meta, c
         )}
         <div className="min-w-0">
           {eyebrow && (
-            <p className="text-xs font-medium text-muted-foreground mb-1">{eyebrow}</p>
+            <p className="mb-1 text-xs font-medium text-foreground/70">{eyebrow}</p>
           )}
-          <h1 className="text-2xl md:text-[28px] font-semibold tracking-tight text-foreground leading-tight">
+          <h1 className="text-[1.375rem] font-semibold leading-tight tracking-tight text-foreground sm:text-2xl md:text-[28px]">
             {title}
           </h1>
           {subtitle && (
-            <div className="mt-1.5 text-sm text-muted-foreground">{subtitle}</div>
+            <div className="mt-1.5 text-sm leading-relaxed text-foreground/70">{subtitle}</div>
           )}
         </div>
       </div>
       {(action || meta) && (
-        <div className="flex flex-col items-start gap-2 lg:items-end shrink-0">
+        <div className="flex shrink-0 flex-col items-start gap-2 lg:items-end [&_a]:min-h-11 [&_button]:min-h-11">
           {meta}
           {action}
         </div>

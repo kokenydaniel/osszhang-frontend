@@ -2,7 +2,8 @@
 
 import { formatHUF } from '@/utils';
 import { Section, EmptyState } from '@/components/design';
-import { Target } from 'lucide-react';
+import { Plus, Target } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import type { SavingsAccount } from '@/types';
 import { SavingsGoalCard } from './savings-goal-card';
 
@@ -16,9 +17,10 @@ type SavingsGoalsSectionProps = {
   isReader: boolean;
   selectedMonth: number;
   selectedYear: number;
+  onAddGoal?: () => void;
 };
 
-export function SavingsGoalsSection({ goals, sumDisplayGoals, ...cardProps }: SavingsGoalsSectionProps) {
+export function SavingsGoalsSection({ goals, sumDisplayGoals, onAddGoal, ...cardProps }: SavingsGoalsSectionProps) {
   return (
     <Section
       title="Megtakarítási célok"
@@ -28,10 +30,17 @@ export function SavingsGoalsSection({ goals, sumDisplayGoals, ...cardProps }: Sa
         <EmptyState
           icon={Target}
           title="Még nincs megtakarítási cél"
-          description="Adj hozzá egy új célt a jobb felső sarokban lévő „Új” gombbal."
+          description="Tűzz ki egy célt — például utazásra vagy vésztartalékra — és kövesd a haladást."
+          action={
+            onAddGoal ? (
+              <Button type="button" className="min-h-11 px-4" onClick={onAddGoal}>
+                <Plus size={14} /> Cél hozzáadása
+              </Button>
+            ) : undefined
+          }
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
           {goals.map((goal) => (
             <SavingsGoalCard key={goal.id} goal={goal} {...cardProps} />
           ))}

@@ -21,6 +21,7 @@ import { UtilitiesBillsTable } from './bills-table/bills-table';
 import { UtilitiesSettlementPanel } from './settlement/settlement-panel';
 import { UtilitiesAiPanel } from './ai-panel/ai-panel';
 import { UtilitiesActionButtons } from './action-buttons';
+import { Coins } from 'lucide-react';
 
 interface UtilitiesPageContentProps {
   data: UtilitiesIndex;
@@ -117,16 +118,38 @@ export function UtilitiesPageContent({
       totalCount: filteredBills.length,
     });
 
+    // Csak megjelenítés: forintos tételeknél érme ikon, a Készültségnél
+    // egyértelmű, hogy darabszám-arányról van szó (nem összegarányról).
+    const decorated = items.map((item) => {
+      if (item.label === 'Készültség') {
+        return {
+          ...item,
+          info: 'A hónap rezsitételei közül hány darab van már kifizetve (pl. 3/5 = 60%). Nem az összegek aránya: egy kis összegű tétel ugyanannyit számít, mint egy nagy.',
+          hint: `${filteredBills.filter((b) => !!b.paidDate).length}/${filteredBills.length} tétel kifizetve · darabszám alapján`,
+        };
+      }
+      if (item.value !== 'Rendezve' && item.value !== 'Kvitt' && !String(item.value).endsWith('%')) {
+        return { ...item, icon: Coins };
+      }
+      return item;
+    });
+
     if (!utilitySplitEnabled || monthSettlement || !isAdmin || balance.netBalance === 0) {
-      return items;
+      return decorated;
     }
 
-    return items.map((item, index) =>
+    return decorated.map((item, index) =>
       index === 0
         ? {
             ...item,
             action: (
-              <Button size="sm" loading={settling} onClick={() => void handleSettle()} className="shrink-0">
+              <Button
+                size="sm"
+                loading={settling}
+                onClick={() => void handleSettle()}
+                className="shrink-0 max-lg:min-h-11 max-lg:w-full"
+                aria-label="A havi rezsi tartozás elszámolásának rögzítése"
+              >
                 Elszámolás
               </Button>
             ),
@@ -149,7 +172,7 @@ export function UtilitiesPageContent({
   ]);
 
   return (
-    <div className="flex flex-col gap-7 max-w-[1500px] mx-auto w-full">
+    <div className="flex flex-col gap-5 sm:gap-7 max-w-[1500px] mx-auto w-full">
       <PageHeader
         breadcrumbs={[{ label: 'Közüzem' }, { label: 'Rezsi' }]}
         title="Rezsi menedzsment"
@@ -176,7 +199,31 @@ export function UtilitiesPageContent({
         selectedYear={selectedYear}
       />
 
-      <MetricStrip items={metrics} columns={4} variant="separated" />
+      <div className="flex flex-col gap-2">
+        {/* Mobilon 2 oszlopos, sűrűbb KPI-kártyák; lg-től a megszokott 4 oszlop. */}
+        <MetricStrip
+          items={metrics}
+          columns={4}
+          variant="separated"
+          className="!grid-cols-2 gap-2 sm:gap-3 lg:!grid-cols-4 [&>*]:!p-3 sm:[&>*]:!p-4"
+        />
+        <p className="px-1 text-xs leading-relaxed text-muted-foreground">
+          {utilitySplitEnabled ? (
+            <>
+              Miért térnek el az összegek? A „Te fizettél” és a „{utilityLabels.counterpartyLabel}{' '}
+              fizetett” a ténylegesen kifizetett teljes összegeket mutatja. A tartozás viszont csak a
+              megosztás szerinti rész: közös költségnél a számla fele, magánköltségnél a teljes összeg
+              (ha a másik fizette ki). A legelső összeg a két irány nettója, ezért kisebb lehet a
+              részösszegeknél. A Készültség darabszám alapján számol, nem összegarányban.
+            </>
+          ) : (
+            <>
+              A Készültség darabszám alapján számol (hány tétel van kifizetve az összesből), nem
+              összegarányban — ezért térhet el a „Kifizetve” összeg arányától.
+            </>
+          )}
+        </p>
+      </div>
 
       <UtilitiesAiPanel selectedMonth={selectedMonth} selectedYear={selectedYear} />
 

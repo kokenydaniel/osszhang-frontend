@@ -21,8 +21,8 @@ interface StatCardProps {
 
 const variantValueClass: Record<NonNullable<StatCardProps['variant']>, string> = {
   default: 'text-foreground',
-  danger: 'text-rose-600',
-  success: 'text-emerald-600',
+  danger: 'text-rose-700',
+  success: 'text-emerald-700',
 };
 
 export function StatCard({
@@ -43,22 +43,22 @@ export function StatCard({
       transition={{ duration: 0.3, delay: delay / 1000, ease: [0.22, 1, 0.36, 1] }}
       whileHover={{ y: -2 }}
       className={classNames(
-        'relative rounded-lg border border-border bg-card p-5 shadow-sm transition-colors',
+        'relative rounded-lg border border-border bg-card p-4 shadow-sm transition-colors sm:p-5',
         'hover:border-foreground/15',
         className,
       )}
     >
       <div className="flex items-start justify-between gap-3">
         <IconPod icon={icon} tone={tone} size="sm" />
-        <span className={metricLabelClassName('inline-flex', 'items-center', 'gap-1')}>
-          {label}
-          {info && <InfoTooltip content={info} />}
+        <span className={metricLabelClassName('inline-flex', 'min-w-0', 'items-center', 'gap-1', 'text-right')}>
+          <span className="min-w-0">{label}</span>
+          {info && <InfoTooltip content={info} label={`${label} – további információ`} />}
         </span>
       </div>
-      <p className={classNames('mt-3 text-2xl font-semibold tabular-nums tracking-tight leading-none', variantValueClass[variant])}>
+      <p className={classNames('mt-2.5 text-xl font-semibold tabular-nums tracking-tight leading-none sm:mt-3 sm:text-2xl', variantValueClass[variant])}>
         {value}
       </p>
-      {hint && <p className="mt-2 text-xs text-muted-foreground">{hint}</p>}
+      {hint && <p className="mt-2 text-xs leading-snug text-foreground/70">{hint}</p>}
     </motion.article>
   );
 }

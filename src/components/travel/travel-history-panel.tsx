@@ -30,25 +30,25 @@ export function TravelHistoryPanel({ plans, loading, onLoad, onDelete }: TravelH
         {plans.map((plan) => (
           <div key={plan.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
             <div className="min-w-0">
-              <p className="font-medium truncate">{plan.destination}</p>
+              <p className="font-medium break-words">{plan.destination}</p>
               <p className="text-xs text-muted-foreground mt-0.5">
                 {plan.duration_days} nap · {plan.travelers_count} fő · {transportModeLabel(plan.transport_mode)} ·{' '}
                 {formatHUF(plan.total_estimated_cost)}
               </p>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <Button type="button" size="sm" variant="outline" onClick={() => onLoad(plan)}>
+            <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+              <Button type="button" size="sm" variant="outline" className="min-h-11 flex-1 px-4 sm:min-h-8 sm:flex-none" onClick={() => onLoad(plan)} aria-label={`${plan.destination} terv megnyitása`}>
                 Megnyitás
               </Button>
               <Button
                 type="button"
                 size="sm"
                 variant="ghost"
-                className="text-destructive"
+                className="min-h-11 px-3 text-destructive sm:min-h-8"
                 onClick={() => onDelete(plan)}
                 aria-label={`${plan.destination} terv törlése`}
               >
-                <Trash2 size={14} />
+                <Trash2 size={14} /> Törlés
               </Button>
             </div>
           </div>

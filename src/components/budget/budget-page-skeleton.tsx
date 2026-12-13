@@ -4,7 +4,7 @@ import { SkeletonBlock, SkeletonCard, SkeletonMetricStrip, SkeletonTableSection 
 
 export function BudgetPageGridSkeleton() {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6 animate-in fade-in duration-200">
+    <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-5 sm:gap-6 animate-in fade-in duration-200" role="status" aria-busy="true" aria-label="Betöltés">
       <SkeletonCard className="!rounded-2xl h-[280px]">
         <div className="p-5 flex flex-col gap-3 h-full">
           <SkeletonBlock className="h-4 w-28" />
@@ -17,7 +17,7 @@ export function BudgetPageGridSkeleton() {
         </div>
       </SkeletonCard>
 
-      <div className="flex flex-col gap-7">
+      <div className="flex flex-col gap-5 sm:gap-7">
         <SkeletonTableSection rows={3} />
         <SkeletonTableSection rows={5} />
       </div>
@@ -27,7 +27,7 @@ export function BudgetPageGridSkeleton() {
 
 export function BudgetPageSkeleton() {
   return (
-    <div className="flex flex-col gap-7 w-full animate-in fade-in duration-200">
+    <div className="flex flex-col gap-5 sm:gap-7 w-full animate-in fade-in duration-200" role="status" aria-busy="true" aria-label="Betöltés">
       <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-4">
         <SkeletonCard className="!rounded-2xl">
           <div className="p-5 flex flex-col gap-4">
@@ -40,7 +40,7 @@ export function BudgetPageSkeleton() {
         <SkeletonMetricStrip count={3} />
       </div>
 
-      <SkeletonMetricStrip count={4} />
+      <SkeletonMetricStrip count={5} />
 
       <BudgetPageGridSkeleton />
     </div>

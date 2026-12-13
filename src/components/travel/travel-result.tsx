@@ -51,18 +51,18 @@ function TravelResultSection({
 }) {
   return (
     <section className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
-      <div className="px-4 py-3">
+      <div className="px-3.5 py-3 sm:px-4">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="text-sm font-semibold text-foreground">{title}</h3>
           {badge ? (
-            <span className="text-[0.65rem] font-medium uppercase tracking-wide text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
+            <span className="text-xs font-semibold uppercase tracking-wide text-foreground/75 bg-muted px-2 py-0.5 rounded-full tabular-nums">
               {badge}
             </span>
           ) : null}
         </div>
         {description ? <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{description}</p> : null}
       </div>
-      <div className="border-t border-border px-4 py-3 space-y-3">{children}</div>
+      <div className="border-t border-border px-3.5 py-3 sm:px-4 space-y-3">{children}</div>
     </section>
   );
 }
@@ -122,17 +122,17 @@ export function TravelResult({
 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-foreground">{adjustedPlan.destination}</h2>
+          <h2 className="text-lg font-semibold text-foreground break-words">{adjustedPlan.destination}</h2>
           {adjustedPlan.summary ? (
             <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{adjustedPlan.summary}</p>
           ) : null}
         </div>
-        <div className="flex flex-wrap gap-2 shrink-0">
+        <div className="flex flex-wrap gap-2 shrink-0 w-full sm:w-auto">
           <Button
             type="button"
             variant="outline"
             size="sm"
-            className="gap-2"
+            className="min-h-11 flex-1 gap-2 px-4 sm:min-h-8 sm:flex-none"
             onClick={() => void handlePdfDownload()}
             disabled={isDownloadingPdf}
           >
@@ -140,7 +140,7 @@ export function TravelResult({
             PDF letöltés
           </Button>
           {canSaveGoal ? (
-            <Button type="button" variant="outline" onClick={onSaveAsGoal} disabled={isSavingGoal} className="gap-2">
+            <Button type="button" variant="outline" onClick={onSaveAsGoal} disabled={isSavingGoal} className="min-h-11 flex-1 gap-2 px-4 sm:flex-none">
               {isSavingGoal ? <Loader2 size={16} className="animate-spin" /> : <PiggyBank size={16} />}
               Megtakarítási cél
             </Button>
@@ -148,7 +148,7 @@ export function TravelResult({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
         <StatCard
           label="A mi költségünk"
           value={formatHUF(adjustedPlan.total_estimated_cost)}
@@ -200,9 +200,9 @@ export function TravelResult({
       ) : null}
 
       <TravelResultSection title="Költségbontás és megoszlás" badge={formatHUF(adjustedPlan.total_estimated_cost)}>
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-2">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm tabular-nums">
               <thead>
                 <tr className="border-b border-border text-left text-muted-foreground">
                   <th className="py-2 pr-4 font-medium">Kategória</th>
@@ -221,7 +221,7 @@ export function TravelResult({
                     <tr key={key} className="border-b border-border/60 last:border-0">
                       <td className="py-2.5 pr-4">{COST_LABELS[key] ?? key}</td>
                       <td className="py-2.5 text-right font-medium">{formatHUF(amount)}</td>
-                      <td className="py-2.5 pl-4 text-right text-muted-foreground">{share.toFixed(0)}%</td>
+                      <td className="py-2.5 pl-4 text-right text-muted-foreground">{share.toLocaleString('hu-HU', { maximumFractionDigits: 1 })}%</td>
                     </tr>
                   );
                 })}

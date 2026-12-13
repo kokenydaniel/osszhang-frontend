@@ -116,9 +116,9 @@ export function DashboardAlertBanners({
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3 sm:gap-4">
       {showFinancialRow ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-3">
           {expectedInflows && expectedInflows.lines.length >= 2 ? (
             <DashboardExpectedInflowsSummary summary={expectedInflows} />
           ) : null}
@@ -139,7 +139,7 @@ export function DashboardAlertBanners({
       ) : null}
 
       {hasSecondary ? (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-2">
           {showMissingMeters && (
             <AccentPanel
               tone="danger"
@@ -149,7 +149,7 @@ export function DashboardAlertBanners({
               action={
                 <Link
                   href="/meters"
-                  className="text-xs font-medium text-primary hover:underline shrink-0 inline-flex items-center gap-0.5"
+                  className="text-xs font-medium text-primary hover:underline shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 px-2 -my-2"
                 >
                   Mérőórák <ChevronRight size={11} />
                 </Link>
@@ -174,7 +174,7 @@ export function DashboardAlertBanners({
               action={
                 <Link
                   href="/utilities"
-                  className="text-xs font-medium text-primary hover:underline shrink-0 inline-flex items-center gap-0.5"
+                  className="text-xs font-medium text-primary hover:underline shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 px-2 -my-2"
                 >
                   Rezsi <ChevronRight size={11} />
                 </Link>

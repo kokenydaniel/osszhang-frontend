@@ -63,14 +63,17 @@ export function SavingsGoalCard({
   const walletName = goal.wallet?.name ?? 'Kassza';
 
   return (
-    <article className="rounded-lg border border-border bg-card p-5 flex flex-col gap-4 shadow-soft">
+    <article className="rounded-lg border border-border bg-card p-4 sm:p-5 flex flex-col gap-3 sm:gap-4 shadow-soft">
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-2 min-w-0">
-          <h3 className="text-base font-semibold text-foreground tracking-tight truncate">{goal.institution}</h3>
+          <h3 className="text-base font-semibold text-foreground tracking-tight break-words">{goal.institution}</h3>
+          <p className="text-xs text-muted-foreground break-words">
+            {goal.owner} · {goal.currency}
+          </p>
           {(goal.travelPlanId ?? goal.travel_plan_id) ? (
             <Link
               href="/tools/travel"
-              className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+              className="inline-flex min-h-11 items-center gap-1 text-xs font-medium text-primary hover:underline sm:min-h-0"
             >
               <MapPinned size={12} /> Utazási terv
             </Link>
@@ -82,7 +85,8 @@ export function SavingsGoalCard({
             type="button"
             variant="ghost"
             size="xs"
-            className="text-muted-foreground hover:text-destructive shrink-0"
+            className="min-h-11 px-3 text-xs text-muted-foreground hover:text-destructive shrink-0 sm:min-h-7"
+            aria-label={`${goal.institution} cél törlése`}
             onClick={() =>
               requestDelete({
                 title: 'Cél törlése',
@@ -101,14 +105,21 @@ export function SavingsGoalCard({
           Aktuális összeg
         </span>
         <div className="flex items-end justify-between gap-3 mt-1">
-          <p className="text-2xl font-semibold text-primary tabular-nums tracking-tight leading-none">
+          <p className="text-xl sm:text-2xl font-semibold text-primary tabular-nums tracking-tight leading-none break-words">
             {formatHUF(saved)}
           </p>
           <p className="text-xs text-muted-foreground tabular-nums pb-0.5">
             / {formatHUF(goal.goalAmount)} · {Math.round(progress)}%
           </p>
         </div>
-        <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted mt-3">
+        <div
+          className="h-2.5 w-full overflow-hidden rounded-full bg-muted mt-3"
+          role="progressbar"
+          aria-label={`${goal.institution} haladása`}
+          aria-valuenow={Math.round(progress)}
+          aria-valuemin={0}
+          aria-valuemax={100}
+        >
           <div
             className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-primary transition-all duration-500"
             style={{ width: `${progress}%` }}
@@ -126,7 +137,7 @@ export function SavingsGoalCard({
         )}
       </div>
 
-      <div className="flex items-center justify-between gap-2 pt-1 border-t border-border/60">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-1 border-t border-border/60">
         <MiniSwitch
           checked={goal.count_in_savings !== false}
           onChange={(checked) => void updateSavingsAccount(goal.id, { count_in_savings: checked })}
@@ -134,7 +145,7 @@ export function SavingsGoalCard({
           title={SAVINGS_INCLUDE_IN_SUMMARY_SWITCH.title}
           disabled={isReader}
         />
-        <Button type="button" variant="ghost" size="xs" onClick={() => onOpenLedger(goal.id)}>
+        <Button type="button" variant="ghost" size="xs" className="min-h-11 px-3 text-xs sm:min-h-7" onClick={() => onOpenLedger(goal.id)} aria-label={`${goal.institution} mozgásai`}>
           <History size={12} /> Mozgások
         </Button>
       </div>

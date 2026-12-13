@@ -8,7 +8,6 @@ import { utilitiesCalculations } from '@/calculations/utilities';
 import { utilitiesClient } from '@/lib/api-client';
 import { useUtilitiesStore } from '@/stores/utilitiesStore';
 import { StatusCodes } from '@/types/api';
-import { Button } from '@/components/ui/button';
 import { ClickableSelect } from '@/components/ui/clickable-select';
 import { InfoTooltip } from '@/components/ui/InfoTooltip';
 import { useConfirmDelete } from '@/hooks/useConfirmDelete';
@@ -61,6 +60,18 @@ function getRuleBadge(rule: UtilitySplitRule, utilityLabels: UtilitySplitLabels)
   );
 }
 
+function billTone(
+  bill: UtilityBill,
+  utilitySplitEnabled: boolean,
+  isOverdue: boolean,
+): 'success' | 'danger' | 'warning' {
+  return hasSettlementDate(bill.paidDate) || (utilitySplitEnabled && bill.paidBy)
+    ? 'success'
+    : isOverdue
+      ? 'danger'
+      : 'warning';
+}
+
 export function UtilitiesBillsTable({
   sortedBills,
   filteredBills,
@@ -85,17 +96,10 @@ export function UtilitiesBillsTable({
       header: 'Tétel',
       width: '40%',
       cell: (row) => {
-        const isOverdue = billOverdue(row);
-        const tone =
-          hasSettlementDate(row.paidDate) || (utilitySplitEnabled && row.paidBy)
-            ? 'success'
-            : isOverdue
-              ? 'danger'
-              : 'warning';
         return (
           <EntityCell
             icon={Receipt}
-            tone={tone}
+            tone={billTone(row, utilitySplitEnabled, billOverdue(row))}
             title={row.type}
             subtitle={utilitySplitEnabled ? getRuleBadge(row.splitRule, utilityLabels) : undefined}
           />
@@ -172,7 +176,68 @@ export function UtilitiesBillsTable({
           description="Másold az előző hónapot, töltsd ki sablonból, vagy rögzíts kézzel."
         />
       ) : (
-        <DataTable columns={columns} data={sortedBills} rowKey={(row) => row.id} />
+        <>
+          {/* Mobil: egymás alá rendezett kártyák, vízszintes görgetés nélkül.
+              A rejtett változat display:none, így nem fókuszálható és nem
+              érhető el képernyőolvasóval sem; duplikált id nincs bennük. */}
+          <ul className="flex flex-col gap-3 lg:hidden">
+            {sortedBills.map((bill) => (
+              <li
+                key={bill.id}
+                className="rounded-lg border border-border bg-card p-4 shadow-soft"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <EntityCell
+                    icon={Receipt}
+                    tone={billTone(bill, utilitySplitEnabled, billOverdue(bill))}
+                    title={bill.type}
+                    wrap
+                    className="min-w-0 flex-1"
+                  />
+                  <span className="shrink-0 text-base font-semibold tabular-nums text-foreground">
+                    {formatHUF(bill.total)}
+                  </span>
+                </div>
+                <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                  <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                    Határidő:
+                    <DueDateCell date={bill.dueDate} today={todayStr} overdue={billOverdue(bill)} />
+                  </span>
+                  {utilitySplitEnabled ? getRuleBadge(bill.splitRule, utilityLabels) : null}
+                </div>
+                <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border/70 pt-3">
+                  <span className="text-xs font-medium text-muted-foreground">
+                    {utilitySplitEnabled ? 'Fizette:' : 'Státusz:'}
+                  </span>
+                  <BillStatusCell
+                    bill={bill}
+                    utilitySplitEnabled={utilitySplitEnabled}
+                    isReader={isReader}
+                    todayStr={todayStr}
+                    householdPayerLabel={householdPayerLabel}
+                    partnerPayerLabel={partnerPayerLabel}
+                    utilityLabels={utilityLabels}
+                    touchTarget
+                  />
+                  {!isReader ? (
+                    <div className="ml-auto">
+                      <BillRowActions
+                        bill={bill}
+                        onEdit={onEditBill}
+                        onDeleted={onRefresh}
+                        requestDelete={requestDelete}
+                        variant="labelled"
+                      />
+                    </div>
+                  ) : null}
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden lg:block">
+            <DataTable columns={columns} data={sortedBills} rowKey={(row) => row.id} />
+          </div>
+        </>
       )}
       <ConfirmDeleteModal />
     </Section>
@@ -187,6 +252,8 @@ interface BillStatusCellProps {
   householdPayerLabel: string;
   partnerPayerLabel: string;
   utilityLabels: UtilitySplitLabels;
+  /** Mobil kártyán legalább 44px magas érintőfelület. */
+  touchTarget?: boolean;
 }
 
 function BillStatusCell({
@@ -197,6 +264,7 @@ function BillStatusCell({
   householdPayerLabel,
   partnerPayerLabel,
   utilityLabels,
+  touchTarget = false,
 }: BillStatusCellProps) {
   const patchBill = useUtilitiesStore((s) => s.patchBill);
   const [pending, setPending] = React.useState(false);
@@ -225,10 +293,11 @@ function BillStatusCell({
       <ClickableSelect
         value={bill.paidBy || 'Fizetendő'}
         tone={bill.paidBy ? 'success' : 'warning'}
+        className={touchTarget ? 'min-h-11 px-3 [&>select]:min-h-11 [&>select]:text-sm' : undefined}
         title={
           bill.paidBy
-            ? `${utilitiesCalculations.payerSideLabel(bill.paidBy, utilityLabels)} fizette`
-            : 'Ki fizette? Válassz a legördülőből'
+            ? `${bill.type}: ${utilitiesCalculations.payerSideLabel(bill.paidBy, utilityLabels)} fizette – koppints a módosításhoz`
+            : `${bill.type}: ki fizette? Válassz a legördülőből`
         }
         disabled={isReader || pending}
         onChange={(val) => {
@@ -244,10 +313,16 @@ function BillStatusCell({
     );
   }
 
-  return (
+  const toggle = (
     <StatusToggleButton
       status={hasSettlementDate(bill.paidDate) ? 'success' : isOverdue ? 'danger' : 'warning'}
-      title={hasSettlementDate(bill.paidDate) ? 'Kifizetve' : isOverdue ? 'Lejárt' : 'Várakozik'}
+      title={
+        hasSettlementDate(bill.paidDate)
+          ? `${bill.type}: kifizetve – koppints a visszaállításhoz`
+          : isOverdue
+            ? `${bill.type}: lejárt – koppints, ha kifizetted`
+            : `${bill.type}: várakozik – koppints, ha kifizetted`
+      }
       pending={pending}
       onClick={() =>
         void handleUpdate({
@@ -269,5 +344,11 @@ function BillStatusCell({
         </>
       )}
     </StatusToggleButton>
+  );
+
+  return touchTarget ? (
+    <span className="inline-flex [&>button]:min-h-11 [&>button]:px-2.5">{toggle}</span>
+  ) : (
+    toggle
   );
 }

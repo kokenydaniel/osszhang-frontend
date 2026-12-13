@@ -85,7 +85,7 @@ export function SavingsPage() {
   };
 
   return (
-    <div className="flex flex-col gap-7 w-full max-w-[1500px] mx-auto">
+    <div className="flex flex-col gap-5 sm:gap-7 w-full max-w-[1500px] mx-auto pb-24 lg:pb-0">
       <PageHeader
         breadcrumbs={[{ label: 'Megtakarítások' }, { label: 'Széf' }]}
         title="Megtakarítások · Széf"
@@ -93,7 +93,7 @@ export function SavingsPage() {
         meta={<WalletSwitcher />}
         actions={
           !data.isReader ? (
-            <Button size="sm" onClick={() => openNewAsset()}>
+            <Button size="sm" className="min-h-11 px-4 sm:min-h-8" onClick={() => openNewAsset()}>
               <Plus size={13} /> Új
             </Button>
           ) : undefined
@@ -104,19 +104,37 @@ export function SavingsPage() {
         <SavingsPageSkeleton />
       ) : (
         <>
-          <MetricStrip items={data.savingsMetrics} columns={4} variant="separated" />
+          {/* Mobile: 2-column denser KPI grid (shared MetricStrip defaults to 1 column). */}
+          <div className="[&>*]:grid-cols-2 [&>*]:gap-2.5 sm:[&>*]:gap-3 lg:[&>*]:grid-cols-4 [&>*>*]:p-3 sm:[&>*>*]:p-4">
+            <MetricStrip items={data.savingsMetrics} columns={4} variant="separated" />
+            {data.investments.length > 0 &&
+            data.savingsMetrics.some((m) => m.label === 'Befektetési arány' && m.value === '0%') ? (
+              <p className="mt-2.5 rounded-lg border border-border bg-muted/30 px-3 py-2.5 text-xs leading-relaxed text-foreground/80">
+                A befektetési arány azért 0%, mert csak az összesítőbe számító befektetések
+                számítanak bele. A kártyákon kikapcsolt („nem számít az összesítőbe”) tételek
+                kimaradnak az arányból is — az egyenlegük a kártyán ettől még látható.
+              </p>
+            ) : null}
+          </div>
           <SavingsAccountsSection
             personalAccounts={data.personalAccounts}
             wifeAccounts={data.wifeAccounts}
             separateOwner={data.separateOwner}
             sumDisplayPersonalAccounts={data.sumDisplayPersonalAccounts}
             sumDisplayWifeAccounts={data.sumDisplayWifeAccounts}
+            onAddAccount={data.isReader ? undefined : () => openNewAsset('account')}
             {...accountCardProps}
           />
-          <SavingsGoalsSection goals={data.goals} sumDisplayGoals={data.sumDisplayGoals} {...goalCardProps} />
+          <SavingsGoalsSection
+            goals={data.goals}
+            sumDisplayGoals={data.sumDisplayGoals}
+            onAddGoal={data.isReader ? undefined : () => openNewAsset('goal')}
+            {...goalCardProps}
+          />
           <SavingsInvestmentsSection
             investments={data.investments}
             sumDisplayAllInvestments={data.sumDisplayAllInvestments}
+            onAddInvestment={data.isReader ? undefined : () => openNewAsset('investment')}
             {...investmentCardProps}
           />
         </>

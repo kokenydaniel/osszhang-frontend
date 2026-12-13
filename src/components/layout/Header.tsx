@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { Settings, LogOut, ChevronDown, Menu, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Settings, LogOut, ChevronDown, Menu, ChevronLeft, ChevronRight, MessageCircleQuestion } from 'lucide-react';
 import { formatMonthYear } from '@/utils';
 import config from '@/config/config';
 import { useLogout } from '@/hooks/useLogout';
@@ -25,13 +25,24 @@ interface HeaderProps {
   onMobileMenuToggle?: () => void;
 }
 
+// Same module names as the Sidebar / bottom navigation.
 const pageTitles: Record<string, string> = {
   '/': 'Irányítópult',
   '/budget': 'Költségvetés',
+  '/savings': 'Megtakarítások',
+  '/debts': 'Tartozások',
+  '/receivables': 'Kintlévőség',
+  '/pocket-money': 'Zsebpénz',
+  '/insurance': 'Biztosítások',
+  '/rental': 'Bérbeadás',
   '/business': 'Vállalkozás',
   '/utilities': 'Rezsi',
   '/meters': 'Közműórák',
+  '/tools/travel': 'Utazástervező',
+  '/help': 'Súgó',
+  '/feedback': 'Visszajelzés',
   '/settings': 'Beállítások',
+  '/admin': 'Platform admin',
 };
 
 function getPageTitle(pathname: string) {
@@ -53,58 +64,77 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
     else onMonthChange(month + 1);
   };
 
+  const showMonthPicker = !pathname.startsWith('/settings') && !pathname.startsWith('/help');
   const initials = user?.name
     ? user.name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()
     : 'ÖS';
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-background/85 px-4 backdrop-blur md:px-6">
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-1.5 border-b border-border bg-background px-2 shadow-[0_1px_0_oklch(0.20_0.02_265/0.02)] sm:gap-3 sm:px-4 md:px-6">
       <Button
         variant="ghost"
         size="icon"
-        className="text-muted-foreground landscape:lg:hidden"
+        className="hidden h-11 w-11 shrink-0 text-foreground/75 sm:flex landscape:lg:hidden"
         onClick={onMobileMenuToggle}
         id="mobile-menu-btn"
+        aria-label="Menü megnyitása"
       >
-        <Menu size={18} />
+        <Menu size={20} />
       </Button>
 
-      <h1 className="hidden text-sm font-semibold tracking-tight text-foreground lg:block">
+      <p className="hidden min-w-0 flex-1 truncate text-sm font-semibold tracking-tight text-foreground sm:block landscape:lg:flex-none">
         {getPageTitle(pathname)}
-      </h1>
+      </p>
 
-      <div className="flex-1" />
+      <div className="hidden flex-1 landscape:lg:block" />
 
+      {/* Help lives in the header on mobile instead of a floating button
+          covering content/controls; the widget listens for this event. */}
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-11 w-11 shrink-0 text-foreground/75 landscape:lg:hidden"
+        onClick={() => window.dispatchEvent(new Event('osszhang:open-help'))}
+        aria-label="Súgó asszisztens megnyitása"
+      >
+        <MessageCircleQuestion size={20} />
+      </Button>
+
+      {showMonthPicker && (
       <div className="flex items-center rounded-md border border-border bg-card">
         <Button
           variant="ghost"
           size="icon-sm"
           onClick={prevMonth}
-          className="text-muted-foreground"
+          className="h-11 w-11 text-foreground/75"
           id="prev-month-btn"
+          aria-label="Előző hónap"
         >
-          <ChevronLeft size={14} strokeWidth={2.5} />
+          <ChevronLeft size={16} strokeWidth={2.5} />
         </Button>
-        <span className="min-w-[92px] text-center text-xs font-medium tabular-nums text-foreground">
+        <span className="min-w-[74px] text-center text-xs font-medium tabular-nums text-foreground sm:min-w-[92px]">
           {formatMonthYear(month, year)}
         </span>
         <Button
           variant="ghost"
           size="icon-sm"
           onClick={nextMonth}
-          className="text-muted-foreground"
+          className="h-11 w-11 text-foreground/75"
           id="next-month-btn"
+          aria-label="Következő hónap"
         >
-          <ChevronRight size={14} strokeWidth={2.5} />
+          <ChevronRight size={16} strokeWidth={2.5} />
         </Button>
       </div>
+      )}
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
             variant="ghost"
             id="user-menu-btn"
-            className="flex h-8 max-w-none items-center gap-2 pl-1 pr-2.5 text-sm"
+            className="flex h-11 max-w-none items-center gap-2 pl-1.5 pr-2 text-sm sm:pr-2.5"
+            aria-label="Felhasználói menü"
           >
             <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-[0.6rem] font-semibold text-primary-foreground">
               {initials}

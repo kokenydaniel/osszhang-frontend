@@ -23,7 +23,7 @@ export function SettingsCollapsibleSection({
     <section className={classNames('rounded-xl border border-border bg-card/60 overflow-hidden', className)}>
       <button
         type="button"
-        className="flex w-full items-start justify-between gap-3 px-4 py-3 text-left hover:bg-muted/30 transition-colors"
+        className="flex min-h-11 w-full items-start justify-between gap-3 px-4 py-3.5 text-left hover:bg-muted/30 transition-colors"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
       >
@@ -39,7 +39,7 @@ export function SettingsCollapsibleSection({
           <ChevronDown size={16} className="shrink-0 text-muted-foreground mt-0.5" />
         )}
       </button>
-      {open ? <div className="border-t border-border px-4 py-4 space-y-4">{children}</div> : null}
+      {open ? <div className="border-t border-border px-3.5 py-4 sm:px-4 space-y-4">{children}</div> : null}
     </section>
   );
 }

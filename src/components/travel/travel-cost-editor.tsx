@@ -69,6 +69,7 @@ export function TravelCostEditor({
 
       <p className="text-xs text-muted-foreground">{HELP.travel.costSplit}</p>
 
+      <p className="text-xs text-muted-foreground sm:hidden">A táblázat oldalra görgethető.</p>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[760px] text-sm">
           <thead>
@@ -101,7 +102,7 @@ export function TravelCostEditor({
                       <Input
                         value={item.label}
                         onChange={(e) => onLabelChange(item.id, e.target.value)}
-                        className="h-8 text-sm"
+                        className="h-11 text-sm sm:h-8"
                       />
                     ) : (
                       <span className="font-medium text-foreground">{item.label}</span>
@@ -112,15 +113,15 @@ export function TravelCostEditor({
                       inputMode="decimal"
                       value={String(Math.round(item.amount_huf))}
                       onChange={(e) => onAmountChange(item.id, parseAmountInput(e.target.value))}
-                      className="ml-auto h-8 w-28 text-right text-sm tabular-nums"
+                      className="ml-auto h-11 w-28 text-right text-sm tabular-nums sm:h-8"
                       disabled={isExcluded}
                     />
                   </td>
                   <td className="py-2.5 pr-3">
-                    <label className="flex items-center gap-2 text-xs">
+                    <label className="flex min-h-11 cursor-pointer items-center gap-2 text-xs sm:min-h-0">
                       <input
                         type="checkbox"
-                        className="h-4 w-4 rounded border-border"
+                        className="h-5 w-5 shrink-0 rounded border-border"
                         checked={Boolean(item.split_enabled)}
                         disabled={isExcluded}
                         onChange={(e) => onSplitChange(item.id, e.target.checked)}
@@ -134,7 +135,7 @@ export function TravelCostEditor({
                           inputMode="numeric"
                           value={String(item.split_between ?? 2)}
                           onChange={(e) => onSplitChange(item.id, true, parseSplitBetween(e.target.value))}
-                          className="h-7 w-14 text-center text-xs tabular-nums"
+                          className="h-11 w-16 text-center text-sm tabular-nums sm:h-7 sm:w-14 sm:text-xs"
                           disabled={isExcluded}
                           aria-label="Hány fél között oszlik"
                         />
@@ -150,10 +151,10 @@ export function TravelCostEditor({
                       type="button"
                       size="icon"
                       variant={isPaid ? 'default' : 'outline'}
-                      className="h-8 w-8"
+                      className="min-h-11 min-w-11 sm:min-h-8 sm:min-w-8"
                       disabled={isExcluded}
                       onClick={() => onStatusChange(item.id, isPaid ? 'planned' : 'paid')}
-                      aria-label={isPaid ? 'Kifizetve visszavonása' : 'Kifizetve jelölés'}
+                      aria-label={isPaid ? `${item.label}: kifizetve visszavonása` : `${item.label}: kifizetve jelölés`}
                     >
                       <Check size={14} />
                     </Button>
@@ -163,9 +164,9 @@ export function TravelCostEditor({
                       type="button"
                       size="icon"
                       variant={isExcluded ? 'destructive' : 'outline'}
-                      className="h-8 w-8"
+                      className="min-h-11 min-w-11 sm:min-h-8 sm:min-w-8"
                       onClick={() => onStatusChange(item.id, isExcluded ? 'planned' : 'excluded')}
-                      aria-label={isExcluded ? 'Kizárás visszavonása' : 'Nem kell — kizárás'}
+                      aria-label={isExcluded ? `${item.label}: kizárás visszavonása` : `${item.label}: nem kell — kizárás`}
                     >
                       <X size={14} />
                     </Button>
@@ -176,9 +177,9 @@ export function TravelCostEditor({
                         type="button"
                         size="icon"
                         variant="ghost"
-                        className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                        className="min-h-11 min-w-11 text-muted-foreground hover:text-destructive sm:min-h-8 sm:min-w-8"
                         onClick={() => onRemove(item.id)}
-                        aria-label="Tétel törlése"
+                        aria-label={`${item.label} tétel törlése`}
                       >
                         <Trash2 size={14} />
                       </Button>
@@ -193,7 +194,7 @@ export function TravelCostEditor({
         </table>
       </div>
 
-      <Button type="button" variant="outline" size="sm" className="gap-2" onClick={onAdd}>
+      <Button type="button" variant="outline" size="sm" className="min-h-11 w-full gap-2 px-4 sm:min-h-8 sm:w-auto" onClick={onAdd}>
         <Plus size={14} />
         Új tétel
       </Button>

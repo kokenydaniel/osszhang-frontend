@@ -128,7 +128,60 @@ export function DebtPaymentHistoryModal({
             description="A költségvetésben kifizetett havi részletek és a Tartozások „Befizetés” gombja itt jelenik meg."
           />
         ) : (
-          <div className="overflow-x-auto -mx-1">
+          <>
+          {/* Mobil: kártyák vízszintes görgetés nélkül; a táblázat md-től látszik.
+              A rejtett változat display:none, így nem fókuszálható. */}
+          <ul className="flex flex-col gap-3 md:hidden">
+            {payments.map((row, index) => {
+              const key = paymentKey(row, index);
+              return (
+                <li key={key} className="rounded-lg border border-border bg-card p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="font-medium text-foreground">
+                      {formatShortPeriodLabel(row.period)}
+                    </span>
+                    <span className="shrink-0 font-semibold tabular-nums text-foreground">
+                      {formatHUF(row.amount)}
+                    </span>
+                  </div>
+                  <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
+                    <div>
+                      <dt className="text-muted-foreground">Dátum</dt>
+                      <dd className="tabular-nums text-foreground/85">
+                        {row.paidAt ? formatDate(row.paidAt) : '—'}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-muted-foreground">Forrás</dt>
+                      <dd className="text-foreground/85">{installmentPaymentSourceLabel(row.source)}</dd>
+                    </div>
+                    {row.note ? (
+                      <div className="col-span-2">
+                        <dt className="text-muted-foreground">Megjegyzés</dt>
+                        <dd className="break-words text-foreground/85">{row.note}</dd>
+                      </div>
+                    ) : null}
+                  </dl>
+                  {canEdit ? (
+                    <div className="mt-3 flex justify-end border-t border-border/70 pt-3">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="min-h-11 px-3 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                        disabled={deletingKey === key}
+                        onClick={() => handleDelete(row, index)}
+                        aria-label={`${formatShortPeriodLabel(row.period)} befizetés törlése (${formatHUF(row.amount)})`}
+                      >
+                        <Trash2 size={14} aria-hidden /> Törlés
+                      </Button>
+                    </div>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+          <div className="hidden overflow-x-auto -mx-1 md:block">
             <table className="w-full text-sm border-collapse min-w-[580px]">
               <thead>
                 <tr className="text-left text-[0.65rem] uppercase tracking-wide text-muted-foreground border-b border-border">
@@ -166,12 +219,13 @@ export function DebtPaymentHistoryModal({
                             type="button"
                             variant="ghost"
                             size="icon-sm"
-                            className="text-muted-foreground hover:text-destructive"
                             disabled={deletingKey === key}
                             onClick={() => handleDelete(row, index)}
                             title="Befizetés törlése"
+                            aria-label={`${formatShortPeriodLabel(row.period)} befizetés törlése (${formatHUF(row.amount)})`}
+                            className="ml-2 text-muted-foreground hover:text-destructive"
                           >
-                            <Trash2 size={14} />
+                            <Trash2 size={14} aria-hidden />
                           </Button>
                         </td>
                       ) : null}
@@ -181,6 +235,7 @@ export function DebtPaymentHistoryModal({
               </tbody>
             </table>
           </div>
+          </>
         )}
       </Modal>
       <ConfirmDeleteModal />

@@ -16,9 +16,9 @@ import classNames from 'classnames';
 import {
   LayoutDashboard, Wallet, Home, Settings,
   TrendingUp, Gauge,   PanelLeftClose, PanelLeftOpen, X, Command,
-  PiggyBank, TrendingDown, Users, Wrench, Megaphone, MapPinned,
+  PiggyBank, TrendingDown, Wrench, Megaphone, MapPinned,
   Coins, Shield, Building2, HandCoins, Plug, Bot, ScrollText, Webhook, MessageSquareWarning, Sparkles, Layers, Package,
-  CircleHelp,
+  CircleHelp, MessageCircleQuestion,
 } from 'lucide-react';
 import { TierBadge } from '@/components/subscription/TierBadge';
 import { useAdminFeedbackAttentionCount } from '@/hooks/useAdminFeedbackAttentionCount';
@@ -203,18 +203,19 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
     <>
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-foreground/20 landscape:lg:hidden animate-in fade-in duration-150"
+          aria-hidden
+          className="fixed inset-0 z-40 bg-foreground/35 landscape:lg:hidden animate-in fade-in duration-150"
           onClick={onMobileClose}
         />
       )}
 
       <aside
         className={classNames(
-          'fixed landscape:lg:sticky top-0 left-0 z-50 flex h-screen flex-col',
+          'fixed landscape:lg:sticky top-0 left-0 z-50 flex h-dvh flex-col pb-[env(safe-area-inset-bottom)] landscape:lg:pb-0',
           'border-r border-border bg-sidebar transition-[width,transform] duration-200 ease-out',
           collapsed ? 'landscape:lg:w-[68px]' : 'w-[220px]',
           mobileOpen
-            ? 'w-[220px] translate-x-0'
+            ? 'w-[min(280px,85vw)] translate-x-0 shadow-xl landscape:lg:w-[220px] landscape:lg:shadow-none'
             : 'w-[220px] -translate-x-full landscape:lg:translate-x-0 portrait:max-xl:-translate-x-full',
         )}
       >
@@ -234,22 +235,24 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
           )}
           {mobileOpen && (
             <button
+              type="button"
               onClick={onMobileClose}
-              className="ml-auto rounded-md p-1.5 text-muted-foreground hover:bg-sidebar-accent hover:text-foreground landscape:lg:hidden"
+              aria-label="Menü bezárása"
+              className="ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-foreground/75 hover:bg-sidebar-accent hover:text-foreground landscape:lg:hidden"
             >
-              <X size={16} />
+              <X size={18} />
             </button>
           )}
         </div>
 
-        <nav className="flex flex-1 flex-col gap-5 overflow-y-auto px-3 py-4 min-h-0">
+        <nav aria-label="Fő navigáció" className="flex min-h-0 flex-1 flex-col gap-5 overflow-x-hidden overflow-y-auto px-3 py-4">
           {navGroups.map((group, gi) => {
             const items = group.items.filter((i) => isNavVisible(i.id));
             if (!items.length) return null;
             return (
               <div key={gi} className="flex flex-col gap-0.5">
                 {group.section && showLabels && (
-                  <p className="px-2 pb-1.5 text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground/70">
+                  <p className="px-2 pb-1.5 text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
                     {group.section}
                   </p>
                 )}
@@ -274,6 +277,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
                       key={item.href}
                       href={item.href}
                       onClick={(e) => handleNavClick(e, item.href, item.id, item.label)}
+                      aria-current={active ? 'page' : undefined}
                       title={!showLabels ? item.label : undefined}
                       className={classNames(
                         'nav-item',
@@ -287,7 +291,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
                         <span className="truncate flex-1">{item.label}</span>
                       )}
                       {showLabels && item.id === 'admin-feedback-reports' && feedbackAttentionCount > 0 ? (
-                        <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-500 px-1.5 text-[0.65rem] font-semibold text-white">
+                        <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-700 px-1.5 text-[0.65rem] font-semibold text-white">
                           {feedbackAttentionCount > 99 ? '99+' : feedbackAttentionCount}
                         </span>
                       ) : null}
@@ -302,10 +306,26 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
           })}
         </nav>
 
+        <div className="mt-auto shrink-0 border-t border-border/80 px-3 pb-0.5 pt-3">
+          <button
+            type="button"
+            onClick={() => {
+              onMobileClose?.();
+              window.dispatchEvent(new Event('osszhang:open-help'));
+            }}
+            title={!showLabels ? 'Súgó asszisztens' : undefined}
+            className={classNames('nav-item w-full text-left', !showLabels && 'justify-center px-2')}
+          >
+            <MessageCircleQuestion size={16} strokeWidth={2} className="nav-icon shrink-0" />
+            {showLabels && <span className="truncate flex-1">Súgó asszisztens</span>}
+          </button>
+        </div>
+
         {!platformAdmin ? (
-          <div className="shrink-0 border-t border-border/80 px-3 py-3 mt-auto">
+          <div className="shrink-0 px-3 pb-3 pt-0.5">
             <Link
               href="/feedback"
+              aria-current={isActive('/feedback') ? 'page' : undefined}
               onClick={() => onMobileClose?.()}
               title={!showLabels ? 'Visszajelzés' : undefined}
               className={classNames(

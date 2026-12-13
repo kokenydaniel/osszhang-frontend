@@ -98,7 +98,7 @@ type StatusBanner = {
 
 const BANNER_TONES: Record<StatusBanner['tone'], string> = {
   success: 'border-emerald-500/30 bg-emerald-500/[0.07] text-emerald-700 dark:text-emerald-400',
-  warning: 'border-amber-500/30 bg-amber-500/[0.07] text-amber-700 dark:text-amber-400',
+  warning: 'border-amber-500/50 bg-amber-500/[0.08] text-amber-900 dark:text-amber-200',
   error: 'border-destructive/30 bg-destructive/[0.06] text-destructive',
   info: 'border-primary/20 bg-primary/5 text-primary',
 };

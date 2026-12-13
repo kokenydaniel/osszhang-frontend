@@ -27,6 +27,8 @@ interface DataTableProps<T> {
   minWidth?: string;
   rowClassName?: (row: T, index: number) => string;
   dense?: boolean;
+  /** Accessible name for the table. */
+  ariaLabel?: string;
 }
 
 export function DataTable<T>({
@@ -41,6 +43,7 @@ export function DataTable<T>({
   minWidth = '700px',
   rowClassName,
   dense,
+  ariaLabel,
 }: DataTableProps<T>) {
   const alignClass = (a?: 'left' | 'right' | 'center') =>
     a === 'right' ? 'text-right' : a === 'center' ? 'text-center' : 'text-left';
@@ -74,13 +77,17 @@ export function DataTable<T>({
         className,
       )}
     >
-      <div className="overflow-x-auto custom-scrollbar">
-        <table className="data-table" style={{ minWidth }}>
+      <div className="custom-scrollbar overflow-x-auto max-md:overflow-x-visible">
+        {/* On phones the table restacks into per-row cards (see globals.css
+            .data-table--responsive) instead of scrolling sideways; the same
+            DOM is reused, so interactive cells/ids are never duplicated. */}
+        <table className="data-table data-table--responsive" style={{ minWidth }} aria-label={ariaLabel}>
           <thead>
             <tr>
               {columns.map((c) => (
                 <th
                   key={c.key}
+                  scope="col"
                   className={classNames(alignClass(c.align), stickyClass(c.sticky), c.headerClassName)}
                   style={{ width: c.width }}
                 >
@@ -120,6 +127,9 @@ export function DataTable<T>({
                     {columns.map((c) => (
                       <td
                         key={c.key}
+                        data-label={
+                          typeof c.header === 'string' && c.header.trim() ? c.header : undefined
+                        }
                         className={classNames(alignClass(c.align), stickyClass(c.sticky), c.className)}
                         style={{ width: c.width }}
                       >

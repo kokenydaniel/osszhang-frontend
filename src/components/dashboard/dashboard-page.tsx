@@ -81,7 +81,7 @@ export function DashboardPage() {
         <div
           key="main_grid"
           className={classNames(
-            'grid grid-cols-1 gap-6',
+            'grid grid-cols-1 gap-4 sm:gap-6',
             state.canUse('budget') ? 'lg:grid-cols-5' : 'lg:grid-cols-2',
           )}
         >
@@ -143,7 +143,7 @@ export function DashboardPage() {
   });
 
   return (
-    <div className="flex flex-col gap-7 w-full max-w-[1500px] mx-auto">
+    <div className="flex flex-col gap-5 sm:gap-7 w-full max-w-[1500px] mx-auto">
       <PageHeader
         breadcrumbs={[{ label: 'Háztartás' }, { label: state.householdName }]}
         title={`${state.greeting}, ${formatGivenName(state.user?.first_name) || 'Gazda'}`}
@@ -184,7 +184,9 @@ export function DashboardPage() {
       {contentReady ? (
         orderedWidgets
       ) : (
-        <ModulePageSkeleton metrics={4} tableRows={6} />
+        <div role="status" aria-busy="true" aria-label="Betöltés">
+          <ModulePageSkeleton metrics={4} tableRows={6} />
+        </div>
       )}
     </div>
   );
