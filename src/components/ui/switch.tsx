@@ -9,9 +9,17 @@ export interface SwitchProps {
   disabled?: boolean;
   id?: string;
   className?: string;
+  'aria-label'?: string;
 }
 
-export function Switch({ checked, onCheckedChange, disabled, id, className }: SwitchProps) {
+export function Switch({
+  checked,
+  onCheckedChange,
+  disabled,
+  id,
+  className,
+  'aria-label': ariaLabel,
+}: SwitchProps) {
   return (
     <label
       htmlFor={id}
@@ -26,6 +34,7 @@ export function Switch({ checked, onCheckedChange, disabled, id, className }: Sw
         id={id}
         type="checkbox"
         role="switch"
+        aria-label={ariaLabel}
         checked={checked}
         disabled={disabled}
         onChange={(e) => onCheckedChange(e.target.checked)}

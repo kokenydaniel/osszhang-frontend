@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/ui/FormField';
 import { HELP } from '@/config/help';
 import { DangerZonePanel } from '@/components/settings/blocks/danger-zone-panel';
+import { PushNotificationsBlock } from '@/components/settings/profile/push-notifications-block';
 import { SettingsBlock } from '@/components/settings/blocks/settings-block';
 import { SettingsSectionHeading } from '@/components/settings/blocks/settings-section-heading';
 import { authClient } from '@/lib/api-client';
@@ -154,6 +155,8 @@ export function SettingsProfileTab({ openDeleteModal }: SettingsProfileTabProps)
           </div>
         </form>
       </SettingsBlock>
+
+      <PushNotificationsBlock />
 
       {isAdmin && (
         <DangerZonePanel
