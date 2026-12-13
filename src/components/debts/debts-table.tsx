@@ -128,7 +128,7 @@ export function DebtsTable({
               {paidOffAt ? (
                 <>
                   Kifizetve: {formatDate(paidOffAt)}
-                  {d.dueDay ? ' · ' : ''}
+                  {' · '}
                 </>
               ) : null}
               {d.dueDay ? `Minden hó ${d.dueDay}. · ` : ''}
@@ -331,7 +331,7 @@ export function DebtsTable({
                       className="min-w-0 flex-1"
                       subtitle={
                         <>
-                          {paidOffAt ? <>Kifizetve: {formatDate(paidOffAt)}{d.dueDay ? ' · ' : ''}</> : null}
+                          {paidOffAt ? <>Kifizetve: {formatDate(paidOffAt)}{' · '}</> : null}
                           {d.dueDay ? `Minden hó ${d.dueDay}. · ` : ''}
                           Eredeti: {formatHUF(d.targetAmount)}
                         </>

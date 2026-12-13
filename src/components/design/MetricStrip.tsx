@@ -88,7 +88,7 @@ const columnGridClass: Record<number, string> = {
 };
 
 const separatedCardClass =
-  'group relative isolate overflow-hidden rounded-lg border border-border bg-card p-3.5 shadow-soft sm:p-4 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-lift transition-shadow';
+  'group relative isolate min-w-0 overflow-hidden rounded-lg border border-border bg-card p-3.5 shadow-soft sm:p-4 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-lift transition-shadow';
 
 const unifiedCellClass =
   'relative flex min-w-0 flex-col gap-1.5 bg-card px-3 py-3 group sm:gap-2 sm:px-4 sm:py-4 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted/30 transition-colors';
@@ -105,13 +105,13 @@ function MetricLabelRow({
   info?: React.ReactNode;
 }) {
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-1.5">
+    <div className="flex min-w-[7rem] flex-1 items-center gap-1.5">
       {Icon && (
         <div className={classNames('flex h-7 w-7 shrink-0 items-center justify-center rounded-md', iconClass)}>
           <Icon size={13} strokeWidth={2.2} />
         </div>
       )}
-      <span className={metricLabelClassName('min-w-0', 'flex-1', 'break-words')}>
+      <span className={metricLabelClassName('min-w-0', 'flex-1', 'break-normal hyphens-auto')}>
         {label}
       </span>
       {info ? (
@@ -133,13 +133,13 @@ function MetricLabelRowCompact({
   info?: React.ReactNode;
 }) {
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-1.5">
+    <div className="flex min-w-[6.5rem] flex-1 items-center gap-1.5">
       {Icon && (
         <div className={classNames('flex h-6 w-6 shrink-0 items-center justify-center rounded-md', iconClass)}>
           <Icon size={11} strokeWidth={2.2} />
         </div>
       )}
-      <span className={metricLabelClassName('min-w-0', 'flex-1', 'break-words')}>
+      <span className={metricLabelClassName('min-w-0', 'flex-1', 'break-normal hyphens-auto')}>
         {label}
       </span>
       {info ? (
@@ -196,14 +196,14 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
               <span className={classNames('absolute inset-x-0 top-0 z-[1] h-[2px]', t.bar)} />
               <div className="relative z-[1] mb-2.5 flex min-w-0 flex-wrap items-start justify-between gap-2 sm:mb-3 sm:gap-3">
                 <MetricLabelRow icon={Icon} iconClass={t.icon} label={m.label} info={m.info} />
-                {m.action ? <div className="shrink-0">{m.action}</div> : null}
+                {m.action ? <div className="shrink-0 max-sm:w-full">{m.action}</div> : null}
               </div>
               <div className="relative z-[1] flex items-end justify-between gap-2 min-w-0">
                 <div className={classNames('min-w-0 text-lg min-[400px]:text-xl sm:text-[1.5rem] font-semibold tabular-nums tracking-tight leading-none', t.value)}>
                   {m.value}
                 </div>
                 {m.sparkline && m.sparkline.length > 1 && (
-                  <Sparkline values={m.sparkline} stroke={t.sparkStroke} fill={t.sparkFill} height={28} width={70} />
+                  <span className="hidden shrink-0 min-[480px]:block" aria-hidden><Sparkline values={m.sparkline} stroke={t.sparkStroke} fill={t.sparkFill} height={28} width={70} /></span>
                 )}
               </div>
               {(m.hint || m.trend) && (
@@ -246,14 +246,14 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
             <span className={classNames('absolute inset-y-0 left-0 z-[1] w-[2px] opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 transition-opacity', t.bar)} />
             <div className="relative z-[1] flex min-w-0 flex-wrap items-start justify-between gap-2">
               <MetricLabelRowCompact icon={Icon} iconClass={t.icon} label={m.label} info={m.info} />
-              {m.action ? <div className="shrink-0">{m.action}</div> : null}
+              {m.action ? <div className="shrink-0 max-sm:w-full">{m.action}</div> : null}
             </div>
             <div className="relative z-[1] flex items-end justify-between gap-2 min-w-0">
               <div className={classNames('min-w-0 text-base min-[400px]:text-lg sm:text-xl md:text-[1.4rem] font-semibold tabular-nums tracking-tight leading-none', t.value)}>
                 {m.value}
               </div>
               {m.sparkline && m.sparkline.length > 1 && (
-                <Sparkline values={m.sparkline} stroke={t.sparkStroke} fill={t.sparkFill} height={22} width={56} />
+                <span className="hidden shrink-0 min-[480px]:block" aria-hidden><Sparkline values={m.sparkline} stroke={t.sparkStroke} fill={t.sparkFill} height={22} width={56} /></span>
               )}
             </div>
             {(m.hint || m.trend) && (

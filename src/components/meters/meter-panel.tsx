@@ -184,7 +184,7 @@ export function MeterPanel({
           +{formatNumber(interval.consumption)}
           <span className="text-[0.65rem] font-normal text-muted-foreground ml-1">{unit}</span>
         </span>
-        <span className="block text-[0.65rem] text-muted-foreground tabular-nums">
+        <span className="mt-0.5 block text-[0.65rem] leading-snug text-muted-foreground tabular-nums">
           {formatDate(interval.previous.date)} – {formatDate(r.date)} · {interval.days} nap
           {interval.dailyAverage !== null && ` · ${formatNumber(interval.dailyAverage)} ${unit}/nap`}
         </span>
@@ -516,7 +516,7 @@ export function MeterPanel({
           aria-label={`${meter.name} havi fogyasztása ${selectedYear - 1} és ${selectedYear} összehasonlításában, ${unit} mértékegységben${partialMonths.length > 0 ? `; részleges vagy becsült hónap: ${partialMonths.map((point) => point.monthName).join(', ')}` : ''}`}
         >
           <ResponsiveContainer width="100%" height={220}>
-            <AreaChart data={chartData} margin={{ top: 4, right: 12, left: 0, bottom: 0 }}>
+            <AreaChart data={chartData} margin={{ top: 4, right: 20, left: 0, bottom: 0 }}>
               <defs>
                 <linearGradient id={`colorIdei-${meter.id}`} x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor={accent} stopOpacity={0.25} />
@@ -677,7 +677,7 @@ export function MeterPanel({
                   <ul className="flex flex-col gap-3 p-4 lg:hidden">
                     {displayReadings.map((r) => (
                       <li key={r.id} className="rounded-lg border border-border bg-card p-4">
-                        <div className="flex items-start justify-between gap-3">
+                        <div className="flex flex-col gap-2 min-[480px]:flex-row min-[480px]:items-start min-[480px]:justify-between min-[480px]:gap-3">
                           <div className="flex min-w-0 items-center gap-3">
                             <div
                               className={classNames(
@@ -700,7 +700,7 @@ export function MeterPanel({
                               </p>
                             </div>
                           </div>
-                          <div className="shrink-0 text-right">
+                          <div className="min-w-0 pl-11 min-[480px]:shrink-0 min-[480px]:pl-0 min-[480px]:text-right">
                             <p className="text-[0.65rem] font-medium uppercase tracking-wider text-muted-foreground">
                               Időszak fogyasztása
                             </p>

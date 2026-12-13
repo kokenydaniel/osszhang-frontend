@@ -101,12 +101,12 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
       </Button>
 
       {showMonthPicker && (
-      <div className="flex items-center rounded-md border border-border bg-card">
+      <div className="flex h-11 max-h-11 shrink-0 items-center self-center overflow-hidden rounded-md border border-border bg-card">
         <Button
           variant="ghost"
           size="icon-sm"
           onClick={prevMonth}
-          className="h-11 w-11 text-foreground/75"
+          className="h-[42px] w-11 text-foreground/75"
           id="prev-month-btn"
           aria-label="Előző hónap"
         >
@@ -119,7 +119,7 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
           variant="ghost"
           size="icon-sm"
           onClick={nextMonth}
-          className="h-11 w-11 text-foreground/75"
+          className="h-[42px] w-11 text-foreground/75"
           id="next-month-btn"
           aria-label="Következő hónap"
         >
