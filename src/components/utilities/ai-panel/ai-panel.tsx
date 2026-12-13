@@ -11,6 +11,8 @@ import { TierGatedAiPanel } from '@/components/subscription/TierGatedAiPanel';
 import { TierGatedButton } from '@/components/subscription/TierGatedButton';
 import { ensureUtilityAnomaliesLoaded } from '@/helpers/utility-anomalies-loader';
 import { RefreshCw, Sparkles } from 'lucide-react';
+import { formatNumber } from '@/utils';
+import type { AiUtilityAnomalies } from '@/types';
 
 interface AiPanelProps {
   selectedMonth: number;
@@ -21,7 +23,7 @@ export function UtilitiesAiPanel({ selectedMonth, selectedYear }: AiPanelProps) 
   const { user } = useAuthStore();
   const canLoadAnomalies = canLoadUtilityAnomalies(user);
 
-  const [anomalies, setAnomalies] = useState<any>(null);
+  const [anomalies, setAnomalies] = useState<AiUtilityAnomalies | null>(null);
   const [loading, setLoading] = useState(false);
 
   const refresh = useCallback(async () => {
@@ -45,7 +47,7 @@ export function UtilitiesAiPanel({ selectedMonth, selectedYear }: AiPanelProps) 
         titleInfo={HELP.utilities.aiAnomaly}
         description="A modell szokatlan rezsiértékeket keres a havi adatokban"
         action={
-          <TierGatedButton feature="ai" featureLabel="AI anomáliafigyelés" variant="ghost" size="xs" showBadge={false}>
+          <TierGatedButton feature="ai" featureLabel="AI anomáliafigyelés" variant="ghost" size="xs" showBadge={false} className="max-md:min-h-11">
             Premium csomag
           </TierGatedButton>
         }
@@ -65,8 +67,15 @@ export function UtilitiesAiPanel({ selectedMonth, selectedYear }: AiPanelProps) 
       titleInfo={HELP.utilities.aiAnomaly}
       description="A modell az alábbi szokatlan értékeket észlelte"
       action={
-        <Button variant="ghost" size="xs" loading={loading} onClick={() => void refresh()}>
-          <RefreshCw size={11} /> Frissítés
+        <Button
+          variant="ghost"
+          size="xs"
+          loading={loading}
+          onClick={() => void refresh()}
+          className="max-md:min-h-11 max-md:px-3"
+          aria-label="AI anomáliák frissítése"
+        >
+          <RefreshCw size={11} aria-hidden /> Frissítés
         </Button>
       }
     >
@@ -78,7 +87,7 @@ export function UtilitiesAiPanel({ selectedMonth, selectedYear }: AiPanelProps) 
               <span>
                 <b className="font-medium text-foreground">{an.meter_name}</b>: {an.reason}{' '}
                 <span className="text-muted-foreground">
-                  (tény: {an.actual}, várható: {Math.round(an.expected)})
+                  (tény: {formatNumber(an.actual)}, várható: {formatNumber(Math.round(an.expected))})
                 </span>
               </span>
             </li>

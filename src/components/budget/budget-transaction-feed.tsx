@@ -36,7 +36,9 @@ import {
   Folder,
   History,
   PiggyBank,
+  Pencil,
   ReceiptText,
+  Trash2,
   Wallet,
 } from 'lucide-react';
 import { isExternallyManagedBudgetRow, mapTransactionsToGroupedFeed, type BudgetTableItem } from '@/helpers/budget-feed';
@@ -384,6 +386,92 @@ export function BudgetTransactionFeed({
 
   return (
     <Section title={`${title} · ${totalCount}`}>
+      {/* Mobile: stacked cards (no horizontal scroll). Desktop keeps the table below.
+          Only one variant is displayed (display:none), so hidden controls are not focusable/usable. */}
+      <div className="flex flex-col gap-5 md:hidden">
+        {Object.entries(grouped).map(([group, rows]) => {
+          const groupTotal = rows.reduce((s, r) => s + toHuf(r.amount, r.currency, exchangeRates), 0);
+          const color = categoryColor?.(group);
+          return (
+            <div key={group} className="flex flex-col gap-2">
+              <div className="flex items-center justify-between gap-2 px-0.5">
+                <span
+                  className="inline-flex items-center gap-2 text-[0.7rem] font-semibold uppercase tracking-wider"
+                  style={{ color: color ?? undefined }}
+                >
+                  <Folder size={11} strokeWidth={2.2} style={{ color: color ?? undefined }} />
+                  {group}
+                </span>
+                <span className="text-xs font-semibold tabular-nums text-foreground">{formatHUF(groupTotal)}</span>
+              </div>
+              <ul className="flex flex-col gap-2">
+                {rows.map((row, rowIndex) => {
+                  const t = { ...row, _category: group };
+                  const showActions =
+                    !t.isBill && !t.isSavingsGoal && !isExternallyManagedBudgetRow(t.id) && !isReader;
+                  return (
+                    <li key={`${group}-${t.id}`} className="rounded-lg border border-border bg-card p-3 shadow-soft">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0 flex-1">{columns[0].cell(t, rowIndex)}</div>
+                        <div className="shrink-0">{columns[3].cell(t, rowIndex)}</div>
+                      </div>
+                      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 [&_button]:min-h-11">
+                        {columns[1].cell(t, rowIndex)}
+                        {columns[4].cell(t, rowIndex)}
+                        {isExternallyManagedBudgetRow(t.id) ? (
+                          <span
+                            className="text-[0.65rem] text-muted-foreground"
+                            title="A Tartozások / Biztosítások modulban szerkeszthető"
+                          >
+                            szinkron
+                          </span>
+                        ) : null}
+                      </div>
+                      {t.isBudget ? (
+                        <div className="mt-1 [&_button]:min-h-11">{columns[2].cell(t, rowIndex)}</div>
+                      ) : null}
+                      {showActions ? (
+                        <div className="mt-1 flex items-center justify-end gap-1 border-t border-border/60 pt-1">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            className="min-h-11 min-w-11 text-muted-foreground hover:text-foreground"
+                            aria-label={`Szerkesztés: ${t.description}`}
+                            title="Szerkesztés"
+                            onClick={() => {
+                              const original = items.find((item) => item.id === t.id);
+                              if (original) onEdit(original);
+                            }}
+                          >
+                            <Pencil size={15} />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            className="min-h-11 min-w-11 text-muted-foreground hover:text-destructive"
+                            aria-label={`Törlés: ${t.description}`}
+                            title="Törlés"
+                            onClick={() =>
+                              requestDelete({
+                                title: 'Tétel törlése',
+                                message: `Biztosan törlöd a „${t.description}" tételt? Ez a művelet nem vonható vissza.`,
+                                onConfirm: () => onDeleteTransaction(t.id as number),
+                              })
+                            }
+                          >
+                            <Trash2 size={15} />
+                          </Button>
+                        </div>
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          );
+        })}
+      </div>
+      <div className="hidden md:block">
       <DataTable
         columns={columns}
         data={flatItems}
@@ -407,6 +495,7 @@ export function BudgetTransactionFeed({
         }}
         minWidth="650px"
       />
+      </div>
 
       <Modal
         isOpen={dateModalTx !== null}
@@ -432,7 +521,7 @@ export function BudgetTransactionFeed({
                   size="xs"
                   variant="secondary"
                   onClick={() => setSelectedDate(todayDate())}
-                  className="text-[0.7rem] h-6 font-normal"
+                  className="text-[0.7rem] min-h-11 font-normal"
                 >
                   Ma ({formatDate(todayDate())})
                 </Button>
@@ -442,7 +531,7 @@ export function BudgetTransactionFeed({
                     size="xs"
                     variant="secondary"
                     onClick={() => setSelectedDate(dateModalTx.dueDate.slice(0, 10))}
-                    className="text-[0.7rem] h-6 font-normal"
+                    className="text-[0.7rem] min-h-11 font-normal"
                   >
                     Határidő ({formatDate(dateModalTx.dueDate)})
                   </Button>

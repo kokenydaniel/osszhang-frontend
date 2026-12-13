@@ -17,6 +17,10 @@ interface LoadableGuardProps<T, Nullable extends boolean = false> {
   ) => ReactNode;
   showLoaderOnReload?: boolean;
   loaderComponent?: ReactNode;
+  /** Rendered for a not-found status; defaults to nothing (previous behaviour). */
+  notFoundComponent?: ReactNode;
+  /** Announced while loading. */
+  loadingLabel?: string;
   nullable?: Nullable;
 }
 
@@ -26,17 +30,24 @@ export function LoadableGuard<T, Nullable extends boolean = false>({
   children,
   showLoaderOnReload = false,
   nullable,
-  loaderComponent = <ModulePageSkeleton />,
+  loaderComponent,
+  notFoundComponent = null,
+  loadingLabel = 'Betöltés',
 }: LoadableGuardProps<T, Nullable>) {
   const isNullable = nullable ?? false;
   const isLoading = isStoreLoading(status);
 
   if (isLoading && (showLoaderOnReload || !data)) {
-    return loaderComponent;
+    return (
+      <div role="status" aria-busy="true" aria-label={loadingLabel}>
+        <span className="sr-only">{loadingLabel}…</span>
+        {loaderComponent ?? <ModulePageSkeleton label={loadingLabel} />}
+      </div>
+    );
   }
 
   if (isNotFoundStatus(status)) {
-    return null;
+    return notFoundComponent;
   }
 
   if (!isNullable && !data) {

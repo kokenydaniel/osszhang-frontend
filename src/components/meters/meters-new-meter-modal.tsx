@@ -57,14 +57,14 @@ export function MetersNewMeterModal({ open, metersSettings, onClose, onCreate }:
       await onCreate(values);
       onClose();
     } catch {
-      form.setError('root', { message: 'A mérőóra mentése nem sikerült.' });
+      form.setError('root', { message: 'A közműóra mentése nem sikerült.' });
     }
   });
 
   const { register, formState } = form;
 
   return (
-    <Modal isOpen={open} onClose={onClose} title="Új mérőóra hozzáadása">
+    <Modal isOpen={open} onClose={onClose} title="Új közműóra hozzáadása">
       <form onSubmit={submit} className="flex flex-col gap-4">
         {formState.errors.root?.message ? (
           <p className="text-sm text-destructive">{formState.errors.root.message}</p>
@@ -81,6 +81,8 @@ export function MetersNewMeterModal({ open, metersSettings, onClose, onCreate }:
                   variant="outline"
                   size="sm"
                   onClick={() => applyTemplate(template)}
+                  className="max-md:min-h-11"
+                  aria-label={`Sablon használata: ${template.name}`}
                 >
                   {template.name}
                 </Button>
@@ -91,19 +93,25 @@ export function MetersNewMeterModal({ open, metersSettings, onClose, onCreate }:
 
         <div className="space-y-1.5">
           <FieldLabel info={HELP.meters.newMeterName}>Megnevezés</FieldLabel>
-          <Input placeholder="pl. Villanyóra, Vízóra (Nappali)" {...register('name', { required: true })} />
+          <Input
+            placeholder="pl. Villanyóra, Vízóra (Nappali)"
+            aria-label="Közműóra megnevezése"
+            className="max-md:h-11"
+            {...register('name', { required: true })}
+          />
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <FieldLabel info={HELP.meters.newMeterUnit}>Mértékegység</FieldLabel>
             <select
-              className="h-9 w-full rounded-md border border-border bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
+              aria-label="Mértékegység"
+              className="h-11 sm:h-9 w-full rounded-md border border-border bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
               {...register('unit')}
             >
               {metersSettings.units.map((unit) => (
                 <option key={unit} value={unit}>
-                  {unit}
+                  {unit.trim().toLowerCase() === 'm3' ? 'm³' : unit}
                 </option>
               ))}
             </select>
@@ -112,7 +120,8 @@ export function MetersNewMeterModal({ open, metersSettings, onClose, onCreate }:
             <FieldLabel info={HELP.meters.newMeterLocation}>Helyszín</FieldLabel>
             {locationOptions.length > 1 ? (
               <select
-                className="h-9 w-full rounded-md border border-border bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
+                aria-label="Helyszín"
+                className="h-11 sm:h-9 w-full rounded-md border border-border bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
                 {...register('location', { required: true })}
               >
                 {locationOptions.map((loc) => (
@@ -122,13 +131,13 @@ export function MetersNewMeterModal({ open, metersSettings, onClose, onCreate }:
                 ))}
               </select>
             ) : (
-              <Input {...register('location', { required: true })} />
+              <Input aria-label="Helyszín" className="max-md:h-11" {...register('location', { required: true })} />
             )}
           </div>
         </div>
 
-        <Button type="submit" className="mt-1 w-full" loading={formState.isSubmitting}>
-          Mérőóra létrehozása
+        <Button type="submit" className="mt-1 min-h-11 w-full sm:min-h-0" loading={formState.isSubmitting}>
+          Közműóra létrehozása
         </Button>
       </form>
     </Modal>

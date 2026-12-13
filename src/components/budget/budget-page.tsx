@@ -331,7 +331,7 @@ export function BudgetPage() {
   };
 
   return (
-    <div className="flex flex-col gap-7 w-full max-w-[1500px] mx-auto">
+    <div className="flex flex-col gap-5 sm:gap-7 w-full max-w-[1500px] mx-auto">
       <PageHeader
         breadcrumbs={[{ label: 'Pénzügyek' }, { label: 'Költségvetés' }]}
         title="Cashflow"
@@ -356,15 +356,19 @@ export function BudgetPage() {
                 <Button
                   size="sm"
                   variant="outline"
-                  className="flex-1 min-w-0 justify-center sm:flex-none"
+                  className="min-h-11 flex-1 min-w-0 justify-center sm:flex-none"
                   loading={cloning}
+                  disabled={data.isLoading}
                   onClick={clonePreviousMonth}
+                  aria-label="Előző hónap tételeinek másolása az aktuális hónapba"
+                  title="Az előző hónap tételeit másolja át az aktuális hónapba"
                 >
-                  {!cloning && <Copy size={13} />} {cloning ? 'Másolás…' : 'Múlt havi'}
+                  {!cloning && <Copy size={13} />} {cloning ? 'Másolás…' : 'Előző hónap másolása'}
                 </Button>
                 <Button
                   size="sm"
-                  className="flex-1 min-w-0 justify-center sm:flex-none"
+                  className="min-h-11 flex-1 min-w-0 justify-center sm:flex-none"
+                  disabled={data.isLoading}
                   onClick={() => setTxModal({ mode: 'create', defaultType: 'expense' })}
                 >
                   <Plus size={13} /> Új tétel
@@ -423,7 +427,7 @@ export function BudgetPage() {
                 categoryColor={data.categoryColor}
               />
 
-              <div className="flex flex-col gap-7">
+              <div className="flex flex-col gap-5 sm:gap-7">
                 <BudgetTransactionFeed
                   {...feedCommon}
                   items={data.incomes}

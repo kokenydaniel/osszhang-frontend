@@ -55,14 +55,15 @@ export function MetersSettingsEditor({
           </div>
           <div className="flex flex-wrap gap-1.5">
             {value.units.map((unit) => (
-              <span key={unit} className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/30 pl-2 pr-1 py-1 text-xs font-medium">
+              <span key={unit} className="inline-flex min-h-11 items-center gap-1 rounded-md border border-border bg-muted/30 pl-2.5 pr-0.5 py-0.5 text-xs font-medium sm:min-h-0 sm:py-1">
                 {unit}
                 {value.units.length > 1 && (
                   <Button
                     type="button"
                     variant="ghost"
                     size="icon-xs"
-                    className="h-4 w-4 hover:bg-transparent text-muted-foreground hover:text-destructive"
+                    className="min-h-11 min-w-11 hover:bg-transparent text-muted-foreground hover:text-destructive sm:min-h-6 sm:min-w-6"
+                    aria-label={`${unit} mértékegység törlése`}
                     onClick={() => onChange({ ...value, units: value.units.filter((u) => u !== unit) })}
                   >
                     <X size={12} />
@@ -230,16 +231,16 @@ function LocationGroupRow({
             <Input value={group.name} onChange={(e) => onChange({ ...group, name: e.target.value })} placeholder="Otthon" />
           </FormField>
         </div>
-        <Button type="button" variant="ghost" size="icon-sm" onClick={onRemove} className="text-destructive">
+        <Button type="button" variant="ghost" size="icon-sm" onClick={onRemove} className="min-h-11 min-w-11 text-destructive sm:min-h-8 sm:min-w-8" aria-label="Helyszíncsoport törlése">
           <Trash2 size={14} />
         </Button>
       </div>
       <div className="flex flex-wrap gap-1">
         {group.locations.map((loc) => (
-          <span key={loc} className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-0.5 text-xs">
+          <span key={loc} className="inline-flex min-h-11 items-center gap-1 rounded-md border border-border pl-2.5 pr-0.5 py-0.5 text-xs sm:min-h-0">
             {loc}
-            <button type="button" onClick={() => onChange({ ...group, locations: group.locations.filter((l) => l !== loc) })}>
-              <X size={10} />
+            <button type="button" className="flex min-h-11 min-w-11 items-center justify-center rounded text-muted-foreground hover:bg-destructive/10 hover:text-destructive sm:min-h-6 sm:min-w-6" aria-label={`${loc} helyszín törlése`} onClick={() => onChange({ ...group, locations: group.locations.filter((l) => l !== loc) })}>
+              <X size={12} />
             </button>
           </span>
         ))}

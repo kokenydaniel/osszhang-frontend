@@ -52,7 +52,7 @@ function ModuleComingSoonCard({
         className="pointer-events-none absolute inset-0 bg-gradient-to-br from-sky-50/90 via-white to-white"
       />
 
-      <div className="relative z-[1] p-5 sm:p-6">
+      <div className="relative z-[1] p-4 sm:p-6">
         <div className="flex gap-4 sm:gap-5">
           <motion.div
             animate={{ y: [0, -6, 0] }}
@@ -81,7 +81,7 @@ function ModuleComingSoonCard({
         </div>
       </div>
 
-      <div className="relative z-[1] border-t border-sky-100 bg-sky-50/70 px-5 py-3.5 sm:px-6">
+      <div className="relative z-[1] border-t border-sky-100 bg-sky-50/70 px-4 py-3.5 sm:px-6">
         <div className="flex items-center gap-2.5">
           <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-sky-200/80 bg-white text-sky-600 shadow-sm">
             <Sparkles size={13} strokeWidth={2.3} />
@@ -190,7 +190,7 @@ export function ModuleFeatureCard({
               </div>
               <p className="text-sm text-muted-foreground mt-2 leading-relaxed max-w-prose">{description}</p>
               {!enabled && (
-                <p className="text-xs text-muted-foreground/80 mt-2 italic">
+                <p className="text-xs text-muted-foreground mt-2 italic">
                   Ki van kapcsolva — nem jelenik meg a menüben és a kapcsolódó beállítások rejtve maradnak.
                 </p>
               )}
@@ -200,24 +200,26 @@ export function ModuleFeatureCard({
                 </p>
               )}
             </div>
-            <Switch
-              checked={enabled}
-              onCheckedChange={onToggle}
-              aria-label={`${title} ${enabled ? 'kikapcsolása' : 'bekapcsolása'}`}
-              className="shrink-0 mt-0.5"
-            />
+            <span className="-mr-2 -mt-1 flex min-h-11 min-w-11 shrink-0 items-center justify-center">
+              <Switch
+                checked={enabled}
+                onCheckedChange={onToggle}
+                aria-label={`${title} ${enabled ? 'kikapcsolása' : 'bekapcsolása'}`}
+                className="shrink-0"
+              />
+            </span>
           </div>
         </div>
       </div>
 
       {showSettingsPanel ? (
-        <div className="border-t border-border bg-muted/20 px-5 pb-4 pt-4 sm:px-6 space-y-4">{children}</div>
+        <div className="border-t border-border bg-muted/20 px-3.5 pb-4 pt-4 sm:px-6 space-y-4 [&_input]:min-h-11 sm:[&_input]:min-h-9 [&_select]:min-h-11 sm:[&_select]:min-h-9">{children}</div>
       ) : null}
 
       {showExpandControl || footer ? (
         <div
           className={classNames(
-            'border-t border-border bg-muted/10 px-5 py-4 sm:px-6 flex flex-col gap-3',
+            'border-t border-border bg-muted/10 px-4 py-3.5 sm:px-6 sm:py-4 flex flex-col gap-3',
             showSettingsPanel && 'pt-3',
           )}
         >
@@ -226,7 +228,7 @@ export function ModuleFeatureCard({
               type="button"
               variant="outline"
               size="sm"
-              className="w-full justify-center gap-1.5"
+              className="min-h-11 w-full justify-center gap-1.5 sm:min-h-8"
               onClick={() => setExpanded((prev) => !prev)}
               aria-expanded={expanded}
             >
@@ -243,7 +245,11 @@ export function ModuleFeatureCard({
               )}
             </Button>
           ) : null}
-          {footer ? <div className="flex flex-wrap justify-end gap-2">{footer}</div> : null}
+          {footer ? (
+            <div className="flex flex-wrap justify-end gap-2 [&>*]:min-h-11 [&>*]:w-full sm:[&>*]:min-h-9 sm:[&>*]:w-auto">
+              {footer}
+            </div>
+          ) : null}
         </div>
       ) : null}
     </article>

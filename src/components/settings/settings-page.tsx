@@ -38,7 +38,7 @@ export default function SettingsPage() {
   ];
 
   return (
-    <div className="flex flex-col gap-7 w-full min-w-0 max-w-[1500px] mx-auto">
+    <div className="flex flex-col gap-5 sm:gap-7 w-full min-w-0 max-w-[1500px] mx-auto pb-28 lg:pb-0">
       <PageHeader
         breadcrumbs={[{ label: 'Rendszer' }, { label: 'Beállítások' }]}
         title="Beállítások"
@@ -54,7 +54,7 @@ export default function SettingsPage() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          className="flex flex-col gap-8 w-full"
+          className="flex flex-col gap-5 sm:gap-8 w-full"
         >
           {activeTab === 'profile' && <SettingsProfileTab openDeleteModal={() => setIsDeleteModalOpen(true)} />}
           {activeTab === 'household' && <SettingsHouseholdTab />}

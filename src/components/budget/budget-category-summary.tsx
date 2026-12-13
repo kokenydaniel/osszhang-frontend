@@ -1,5 +1,5 @@
 import classNames from 'classnames';
-import { formatHUF } from '@/utils';
+import { calcPercent, formatHUF } from '@/utils';
 import { HELP } from '@/config/help';
 import { ProgressBar, SectionPanel } from '@/components/design';
 import { Tag } from 'lucide-react';
@@ -23,7 +23,7 @@ export function BudgetCategorySummary({
     <SectionPanel
       title="Kategória összegzés"
       info={HELP.budget.categorySummary}
-      description="Tárgyhavi kiadások"
+      description="Tárgyhavi kiadások · a százalék az összes kiadáshoz viszonyít"
       icon={Tag}
       tone="primary"
       noPadding
@@ -48,7 +48,12 @@ export function BudgetCategorySummary({
                   />
                   {c.name}
                 </span>
-                <span className="text-xs font-semibold tabular-nums text-foreground">{formatHUF(c.value)}</span>
+                <span className="text-xs font-semibold tabular-nums text-foreground">
+                  {formatHUF(c.value)}
+                  <span className="ml-1.5 font-normal text-muted-foreground">
+                    ({calcPercent(c.value, totalProjectedExpense)}% az összes kiadásból)
+                  </span>
+                </span>
               </div>
               <ProgressBar
                 value={c.value}

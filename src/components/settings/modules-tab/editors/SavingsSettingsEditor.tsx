@@ -44,9 +44,9 @@ function StringListEditor({
         </div>
         <div className="flex flex-wrap gap-1.5 min-h-[2rem]">
               {items.map((item) => (
-                <span key={item} className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/30 pl-2 pr-1 py-1 text-xs font-medium">
+                <span key={item} className="inline-flex min-h-11 items-center gap-1 rounded-md border border-border bg-muted/30 pl-2.5 pr-0.5 py-0.5 text-xs font-medium sm:min-h-0 sm:py-1">
                   {item}
-                  <Button type="button" variant="ghost" size="icon-xs" className="h-4 w-4 hover:bg-transparent text-muted-foreground hover:text-destructive" onClick={() => onChange(items.filter((x) => x !== item))}>
+                  <Button type="button" variant="ghost" size="icon-xs" className="min-h-11 min-w-11 hover:bg-transparent text-muted-foreground hover:text-destructive sm:min-h-6 sm:min-w-6" aria-label={`${item} törlése`} onClick={() => onChange(items.filter((x) => x !== item))}>
                     <X size={12} />
                   </Button>
                 </span>

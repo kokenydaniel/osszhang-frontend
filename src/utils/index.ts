@@ -48,8 +48,8 @@ export function formatHUF(amount: number, compact = false): string {
 export function formatCurrency(amount: number, currency: string): string {
   if (isImpersonationMoneyMasked()) return IMPERSONATION_MONEY_PLACEHOLDER;
   if (currency === 'HUF') return formatHUF(amount);
-  if (currency === 'BTC') return `₿ ${amount.toFixed(6)}`;
-  if (currency === 'ETH') return `Ξ ${amount.toFixed(4)}`;
+  if (currency === 'BTC') return `₿ ${amount.toFixed(6).replace('.', ',')}`;
+  if (currency === 'ETH') return `Ξ ${amount.toFixed(4).replace('.', ',')}`;
   return new Intl.NumberFormat('hu-HU', {
     style: 'currency',
     currency,
@@ -90,7 +90,7 @@ export function calcPercent(part: number, total: number): number {
 }
 
 export function formatPercent(value: number): string {
-  return `${value > 0 ? '+' : ''}${value.toFixed(1)}%`;
+  return `${value > 0 ? '+' : ''}${value.toFixed(1).replace('.', ',')}%`;
 }
 
 export const STATUS_COLORS = {

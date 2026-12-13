@@ -7,33 +7,49 @@ interface RowActionsProps {
   onEdit?: () => void;
   onDelete?: () => void;
   editTitle?: string;
+  deleteTitle?: string;
   disabled?: boolean;
 }
 
-export function RowActions({ onEdit, onDelete, editTitle = 'Szerkesztés', disabled }: RowActionsProps) {
+export function RowActions({
+  onEdit,
+  onDelete,
+  editTitle = 'Szerkesztés',
+  deleteTitle = 'Törlés',
+  disabled,
+}: RowActionsProps) {
   if (disabled) return null;
 
   return (
-    <div className="flex items-center justify-end gap-0.5">
+    <div className="flex items-center justify-end gap-1">
       {onEdit ? (
         <Button
+          type="button"
           variant="ghost"
           size="icon-sm"
           title={editTitle}
+          aria-label={editTitle}
           onClick={onEdit}
-          className="text-muted-foreground hover:text-foreground"
+          className="h-11 w-11 text-foreground/70 hover:text-foreground"
         >
-          <Edit3 size={13} />
+          <Edit3 size={16} aria-hidden />
         </Button>
       ) : null}
       {onDelete ? (
         <Button
+          type="button"
           variant="ghost"
           size="icon-sm"
+          title={deleteTitle}
+          aria-label={deleteTitle}
           onClick={onDelete}
-          className="text-muted-foreground hover:text-destructive"
+          className={
+            onEdit
+              ? 'ml-2 h-11 w-11 text-foreground/70 hover:bg-destructive/10 hover:text-destructive'
+              : 'h-11 w-11 text-foreground/70 hover:bg-destructive/10 hover:text-destructive'
+          }
         >
-          <Trash2 size={13} />
+          <Trash2 size={16} aria-hidden />
         </Button>
       ) : null}
     </div>

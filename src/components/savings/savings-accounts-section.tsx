@@ -2,7 +2,8 @@
 
 import { formatHUF } from '@/utils';
 import { Section, EmptyState } from '@/components/design';
-import { Wallet } from 'lucide-react';
+import { Plus, Wallet } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import type { SavingsAccount } from '@/types';
 import { SavingsAccountCard } from './savings-account-card';
 
@@ -19,6 +20,7 @@ type SavingsAccountsSectionProps = {
   requestDelete: (options: { title: string; message: string; onConfirm: () => void }) => void;
   onOpenLedger: (accId: number) => void;
   isReader: boolean;
+  onAddAccount?: () => void;
 };
 
 export function SavingsAccountsSection({
@@ -27,6 +29,7 @@ export function SavingsAccountsSection({
   separateOwner,
   sumDisplayPersonalAccounts,
   sumDisplayWifeAccounts,
+  onAddAccount,
   ...cardProps
 }: SavingsAccountsSectionProps) {
   return (
@@ -39,12 +42,27 @@ export function SavingsAccountsSection({
           <EmptyState
             icon={Wallet}
             title="Nincs számla vagy vagyon tétel"
-            description="Adj hozzá egy bankszámlát, Revolutot vagy készpénzt a jobb felső „Új” gombbal."
+            description="Adj hozzá egy bankszámlát, Revolutot vagy készpénzt."
+            action={
+              onAddAccount ? (
+                <Button type="button" className="min-h-11 px-4" onClick={onAddAccount}>
+                  <Plus size={14} /> Számla hozzáadása
+                </Button>
+              ) : undefined
+            }
           />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
             {personalAccounts.map((acc) => (
-              <SavingsAccountCard key={acc.id} acc={acc} accent="primary" {...cardProps} />
+              <SavingsAccountCard
+                key={acc.id}
+                acc={acc}
+                accent="primary"
+                isDuplicateName={
+                  personalAccounts.filter((a) => a.institution === acc.institution).length > 1
+                }
+                {...cardProps}
+              />
             ))}
           </div>
         )}
@@ -55,9 +73,15 @@ export function SavingsAccountsSection({
           title={`${separateOwner} számlák`}
           description={`${wifeAccounts.length} aktív számla · ${formatHUF(sumDisplayWifeAccounts)} össz érték`}
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
             {wifeAccounts.map((acc) => (
-              <SavingsAccountCard key={acc.id} acc={acc} accent="rose" {...cardProps} />
+              <SavingsAccountCard
+                key={acc.id}
+                acc={acc}
+                accent="rose"
+                isDuplicateName={wifeAccounts.filter((a) => a.institution === acc.institution).length > 1}
+                {...cardProps}
+              />
             ))}
           </div>
         </Section>

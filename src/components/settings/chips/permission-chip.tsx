@@ -27,7 +27,7 @@ export function PermissionChip({
       onClick={onClick}
       title={title}
       className={classNames(
-        'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[0.8rem] font-medium transition-colors duration-100 touch-manipulation',
+        'inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[0.8rem] font-medium transition-colors duration-100 touch-manipulation sm:min-h-9',
         active
           ? 'border-primary/40 bg-primary/10 text-primary'
           : 'border-border bg-card text-muted-foreground',

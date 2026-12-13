@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import classNames from 'classnames';
-import { formatHUF } from '@/utils';
+import { formatHUF, formatNumber } from '@/utils';
 import { Section, EmptyState, ProgressBar, DataList, DataRow } from '@/components/design';
 import { Zap, Droplets, Flame, ChevronRight, PiggyBank, Calendar } from 'lucide-react';
 import type { Investment } from '@/types';
@@ -29,7 +29,7 @@ export function DashboardSideColumn({
           title="Közműfogyasztás"
           description="Naptári hónapra felosztott értékek"
           action={
-            <Link href="/meters" className="text-xs font-medium text-primary hover:underline inline-flex items-center gap-0.5">
+            <Link href="/meters" className="text-xs font-medium text-primary hover:underline shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 px-2 -my-2">
               Részletek <ChevronRight size={11} />
             </Link>
           }
@@ -76,9 +76,13 @@ export function DashboardSideColumn({
                         )}
                       </div>
                       <span className="text-sm font-semibold tabular-nums text-foreground shrink-0">
-                        {m.value === null ? '—' : `${m.isPartial || m.isEstimated ? '~' : ''}${m.value}`}
+                        {m.value === null
+                          ? '—'
+                          : `${m.isPartial || m.isEstimated ? '~' : ''}${formatNumber(m.value)}`}
                         {m.value !== null && (
-                          <span className="text-[0.65rem] font-normal text-muted-foreground ml-0.5">{m.unit}</span>
+                          <span className="text-[0.65rem] font-normal text-muted-foreground ml-0.5">
+                            {m.unit === 'm3' ? 'm³' : m.unit}
+                          </span>
                         )}
                       </span>
                     </div>
@@ -116,7 +120,7 @@ export function DashboardSideColumn({
               icon={PiggyBank}
               title="Nincs aktív állampapír"
               action={
-                <Link href="/budget" className="text-xs font-medium text-primary hover:underline">
+                <Link href="/budget" className="text-xs font-medium text-primary hover:underline inline-flex min-h-11 min-w-11 items-center justify-center px-2">
                   Befektetések →
                 </Link>
               }

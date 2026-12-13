@@ -16,6 +16,7 @@ import {
   tierPlanLabel,
 } from '@/config/billing/features';
 import { InsightBanner } from '@/components/design';
+import { SkeletonBlock } from '@/components/design/skeleton-primitives';
 import { effectiveTier, isBetaMode } from '@/helpers/check-access';
 import { toDayjs } from '@/utils/dates';
 import { getAuthToken } from '@/helpers/auth-token';
@@ -32,6 +33,16 @@ import { IMPERSONATION_MONEY_PLACEHOLDER, isImpersonationMoneyMasked } from '@/h
 
 interface BillingSettingsProps {
   user: UserProfile | null;
+}
+
+function BillingLoadingSkeleton({ label }: { label: string }) {
+  return (
+    <div className="space-y-2" role="status" aria-busy="true" aria-label={label}>
+      <SkeletonBlock className="h-4 w-2/3" />
+      <SkeletonBlock className="h-4 w-1/2" />
+      <span className="sr-only">{label}</span>
+    </div>
+  );
 }
 
 function formatBillingDate(iso: string): string {
@@ -63,7 +74,7 @@ function invoiceStatusClass(status: BillingInvoice['status']): string {
     return 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400';
   }
   if (status === 'open' || status === 'draft') {
-    return 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400';
+    return 'border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300';
   }
   return 'border-border bg-muted/40 text-muted-foreground';
 }
@@ -282,8 +293,8 @@ export function BillingSettings({ user }: BillingSettingsProps) {
       ) : null}
 
       {isCanceled && !loading && !betaMode && (
-        <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 flex items-start gap-3">
-          <AlertTriangle size={18} className="shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
+        <div className="rounded-xl border border-amber-500/50 bg-amber-500/10 px-4 py-3 flex items-start gap-3" role="alert">
+          <AlertTriangle size={18} className="shrink-0 text-amber-700 dark:text-amber-300 mt-0.5" />
           <div className="space-y-1">
             <p className="text-sm font-semibold text-foreground">Előfizetés lemondva</p>
             <p className="text-sm text-muted-foreground leading-relaxed">
@@ -304,7 +315,7 @@ export function BillingSettings({ user }: BillingSettingsProps) {
       {}
       <div
         className={classNames(
-          'rounded-2xl border p-6',
+          'rounded-2xl border p-4 sm:p-6',
           isCanceled
             ? 'border-amber-500/30 bg-gradient-to-br from-amber-500/[0.06] via-card to-card'
             : displayTier === 'premium'
@@ -317,7 +328,7 @@ export function BillingSettings({ user }: BillingSettingsProps) {
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             {displayTier === 'premium' && <Star size={18} className="text-violet-500 fill-current" />}
-            {displayTier === 'pro' && <Sparkles size={18} className="text-amber-600 dark:text-amber-400" />}
+            {displayTier === 'pro' && <Sparkles size={18} className="text-amber-700 dark:text-amber-300" />}
             <h3 className="text-xl font-semibold text-foreground tracking-tight">{planLabel}</h3>
             {displayTier === 'pro' && !isCanceled && <TierBadge tier="pro" />}
             {displayTier === 'premium' && !isCanceled && <TierBadge tier="premium" />}
@@ -329,7 +340,7 @@ export function BillingSettings({ user }: BillingSettingsProps) {
           </div>
 
           {loading ? (
-            <p className="text-sm text-muted-foreground">Betöltés…</p>
+            <BillingLoadingSkeleton label="Előfizetés betöltése" />
           ) : displayTier === 'free' && billingTier === 'free' ? (
             <p className="text-sm text-muted-foreground leading-relaxed max-w-lg">
               Egy közös kassza és alap cashflow — ingyenesen, korlátozások nélkül az alapfunkciókra.
@@ -365,7 +376,7 @@ export function BillingSettings({ user }: BillingSettingsProps) {
       </div>
 
       {billingTier !== 'premium' && !betaMode && (
-        <div className="rounded-2xl border border-border bg-card p-6">
+        <div className="rounded-2xl border border-border bg-card p-4 sm:p-6">
           <SubscriptionPlanCards
             currentTier={billingTier}
             interval={billingInterval}
@@ -445,7 +456,7 @@ export function BillingSettings({ user }: BillingSettingsProps) {
           }
         >
           {loading ? (
-            <p className="text-sm text-muted-foreground">Betöltés…</p>
+            <BillingLoadingSkeleton label="Fizetési mód betöltése" />
           ) : billing?.payment_method ? (
             <div
               className={classNames(
@@ -455,7 +466,7 @@ export function BillingSettings({ user }: BillingSettingsProps) {
             >
               <div className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-white/5" />
               <div className="relative flex items-start justify-between gap-3">
-                <p className="text-[0.65rem] font-semibold uppercase tracking-widest text-white/70">
+                <p className="text-xs font-semibold uppercase tracking-widest text-white/85">
                   {cardBrandLabel(billing.payment_method.brand)}
                 </p>
                 <CreditCard size={18} className="shrink-0 text-white/50" />
@@ -463,7 +474,7 @@ export function BillingSettings({ user }: BillingSettingsProps) {
               <p className="relative mt-auto font-mono text-base tracking-[0.15em] sm:text-lg sm:tracking-[0.2em]">
                 •••• •••• •••• {billing.payment_method.last4}
               </p>
-              <p className="relative mt-3 text-xs text-white/75">
+              <p className="relative mt-3 text-xs text-white/90">
                 Lejár: {formatCardExpiry(billing.payment_method.exp_month, billing.payment_method.exp_year)}
               </p>
             </div>
@@ -484,7 +495,9 @@ export function BillingSettings({ user }: BillingSettingsProps) {
           toneClassName="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
         >
           {loading ? (
-            <p className="text-sm text-muted-foreground py-4">Betöltés…</p>
+            <div className="py-2">
+              <BillingLoadingSkeleton label="Számlázási előzmények betöltése" />
+            </div>
           ) : !billing?.invoices.length ? (
             <p className="text-sm text-muted-foreground py-4 rounded-lg border border-dashed border-border px-4">
               Még nincs számlázási előzmény.
@@ -524,7 +537,8 @@ export function BillingSettings({ user }: BillingSettingsProps) {
                           type="button"
                           variant="ghost"
                           size="icon-sm"
-                          aria-label="Számla letöltése"
+                          className="min-h-11 min-w-11 sm:min-h-8 sm:min-w-8"
+                          aria-label={`${formatBillingDate(invoice.date)} számla letöltése`}
                           onClick={() => void handleDownloadInvoice(invoice)}
                         >
                           <Download size={14} />
@@ -543,7 +557,7 @@ export function BillingSettings({ user }: BillingSettingsProps) {
         <div className="flex justify-center pt-1 pb-2">
           <button
             type="button"
-            className="text-xs text-muted-foreground hover:text-destructive transition-colors underline-offset-2 hover:underline disabled:opacity-50"
+            className="min-h-11 px-4 text-sm text-foreground/75 hover:text-destructive transition-colors underline-offset-2 hover:underline disabled:opacity-50"
             disabled={actionLoading}
             onClick={() => void handlePortal()}
           >

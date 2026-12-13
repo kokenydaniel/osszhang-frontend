@@ -1,11 +1,10 @@
 'use client';
 
-import { Key, Save, Trash2, User } from 'lucide-react';
+import { Key, Lock, Save, Trash2, User } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/ui/FormField';
-import { HELP } from '@/config/help';
 import { DangerZonePanel } from '@/components/settings/blocks/danger-zone-panel';
 import { PushNotificationsBlock } from '@/components/settings/profile/push-notifications-block';
 import { SettingsBlock } from '@/components/settings/blocks/settings-block';
@@ -84,12 +83,12 @@ export function SettingsProfileTab({ openDeleteModal }: SettingsProfileTabProps)
     <>
       <SettingsSectionHeading
         title="Profilom"
-        description="Személyes adataid és biztonsági beállítások. A háztartás törlése csak adminnak érhető el lent."
+        description="Személyes adataid és biztonsági beállítások."
       />
 
       <SettingsBlock
         title="Személyes adatok"
-        description="A neved és e-mail címed megjelenik a többi családtag felé."
+        description="A neved megjelenik a többi családtag felé. A felhasználónév itt nem módosítható."
         icon={User}
         toneClassName="bg-primary/10 text-primary"
         footer={
@@ -101,21 +100,37 @@ export function SettingsProfileTab({ openDeleteModal }: SettingsProfileTabProps)
       >
         <form id="profile-form" onSubmit={handleProfileSave} className="flex flex-col gap-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <FormField label="Vezetéknév" info={HELP.settings.lastName}>
+            <FormField label="Vezetéknév">
               <Input
                 value={localProfile.lastName}
                 onChange={(e) => setLocalProfile({ ...localProfile, lastName: e.target.value })}
               />
             </FormField>
-            <FormField label="Keresztnév" info={HELP.settings.firstName}>
+            <FormField label="Keresztnév">
               <Input
                 value={localProfile.firstName}
                 onChange={(e) => setLocalProfile({ ...localProfile, firstName: e.target.value })}
               />
             </FormField>
           </div>
-          <FormField label="Felhasználónév" info={HELP.settings.username}>
-            <Input value={user?.username || ''} readOnly className="bg-muted/40" />
+          <FormField label="Felhasználónév (nem módosítható)">
+            <div className="relative">
+              <Lock
+                size={14}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                aria-hidden
+              />
+              <Input
+                value={user?.username || ''}
+                readOnly
+                aria-readonly="true"
+                title="A felhasználónév itt nem módosítható"
+                className="cursor-not-allowed border-dashed bg-muted pl-9 text-muted-foreground"
+              />
+            </div>
+            <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+              Bejelentkezéshez használt azonosító — a többi családtag ezt látja a neved mellett.
+            </p>
           </FormField>
         </form>
       </SettingsBlock>
@@ -124,7 +139,7 @@ export function SettingsProfileTab({ openDeleteModal }: SettingsProfileTabProps)
         title="Biztonság"
         description="Frissítsd a jelszavadat. Minimum 8 karakter."
         icon={Key}
-        toneClassName="bg-amber-500/10 text-amber-600"
+        toneClassName="bg-amber-500/15 text-amber-800 dark:text-amber-300"
         footer={
           <Button type="submit" form="password-form" disabled={isPasswordSaving}>
             <Key size={13} />
@@ -134,7 +149,7 @@ export function SettingsProfileTab({ openDeleteModal }: SettingsProfileTabProps)
       >
         <form id="password-form" onSubmit={handlePasswordSave} className="flex flex-col gap-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <FormField label="Új jelszó" info={HELP.settings.password}>
+            <FormField label="Új jelszó">
               <Input
                 type="password"
                 placeholder="••••••••"
@@ -143,7 +158,7 @@ export function SettingsProfileTab({ openDeleteModal }: SettingsProfileTabProps)
                 required
               />
             </FormField>
-            <FormField label="Új jelszó megerősítése" info={HELP.settings.passwordConfirm}>
+            <FormField label="Új jelszó megerősítése">
               <Input
                 type="password"
                 placeholder="••••••••"
@@ -163,12 +178,12 @@ export function SettingsProfileTab({ openDeleteModal }: SettingsProfileTabProps)
           title="Háztartás és fiókok törlése"
           description="Véglegesen törli a teljes háztartást, az összes pénzügyi adatot és minden családtag fiókját. A művelet nem vonható vissza."
         >
-          <ul className="text-xs text-muted-foreground space-y-1.5 mb-4 list-disc pl-4">
+          <ul className="text-sm text-foreground/80 space-y-1.5 mb-4 list-disc pl-5">
             <li>Minden költségvetés, rezsi, tartozás, megtakarítás törlődik</li>
             <li>Minden családtag fiókja törlődik az adatbázisból</li>
             <li>Azonnal kijelentkeztet és a bejelentkezés oldalra irányít</li>
           </ul>
-          <Button variant="destructive" onClick={openDeleteModal}>
+          <Button variant="destructive" className="min-h-11 w-full px-4 sm:w-auto" onClick={openDeleteModal}>
             <Trash2 size={13} /> Háztartás végleges törlése…
           </Button>
         </DangerZonePanel>

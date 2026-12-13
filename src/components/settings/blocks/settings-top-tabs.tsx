@@ -1,7 +1,7 @@
 'use client';
 
 import type { LucideIcon } from 'lucide-react';
-import { ChevronDown } from 'lucide-react';
+import classNames from 'classnames';
 import { SegmentedControl } from '@/components/design';
 
 export interface SettingsTabItem {
@@ -20,47 +20,42 @@ export function SettingsTopTabs<T extends string>({
   active: T;
   onChange: (id: T) => void;
 }) {
-  const activeTab = tabs.find((tab) => tab.id === active);
-  const ActiveIcon = activeTab?.icon;
-
   return (
-    <div className="w-full min-w-0 space-y-3">
-      <div className="md:hidden">
-        <label htmlFor="settings-section-select" className="sr-only">
-          Beállítások szekció
-        </label>
-        <div className="relative">
-          {ActiveIcon ? (
-            <ActiveIcon
-              size={16}
-              strokeWidth={2.2}
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-primary"
-              aria-hidden
-            />
-          ) : null}
-          <select
-            id="settings-section-select"
-            value={active}
-            onChange={(e) => onChange(e.target.value as T)}
-            className="h-11 w-full min-w-0 appearance-none rounded-xl border border-border bg-card py-2 pl-10 pr-10 text-sm font-semibold text-foreground shadow-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/30"
-          >
-            {tabs.map((tab) => (
-              <option key={tab.id} value={tab.id}>
+    <div className="w-full min-w-0">
+      {/* Mobile: all sections visible as a 2-column list instead of a hidden dropdown. */}
+      <nav aria-label="Beállítások szekciói" className="grid grid-cols-2 gap-2 md:hidden">
+        {tabs.map((tab) => {
+          const Icon = tab.icon;
+          const isActive = tab.id === active;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => onChange(tab.id as T)}
+              aria-current={isActive ? 'page' : undefined}
+              className={classNames(
+                'flex min-h-11 flex-col items-start gap-1 rounded-xl border px-3 py-2.5 text-left transition-colors',
+                isActive
+                  ? 'border-primary/50 bg-primary/10 text-foreground ring-1 ring-primary/30'
+                  : 'border-border bg-card text-foreground hover:bg-muted/40',
+              )}
+            >
+              <span className="flex items-center gap-2 text-sm font-semibold">
+                <Icon
+                  size={16}
+                  strokeWidth={2.2}
+                  className={isActive ? 'text-primary' : 'text-muted-foreground'}
+                  aria-hidden
+                />
                 {tab.label}
-              </option>
-            ))}
-          </select>
-          <ChevronDown
-            size={16}
-            strokeWidth={2.2}
-            className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground"
-            aria-hidden
-          />
-        </div>
-        {activeTab?.hint ? (
-          <p className="mt-2 px-0.5 text-xs leading-relaxed text-muted-foreground">{activeTab.hint}</p>
-        ) : null}
-      </div>
+              </span>
+              {tab.hint ? (
+                <span className="text-xs leading-snug text-muted-foreground">{tab.hint}</span>
+              ) : null}
+            </button>
+          );
+        })}
+      </nav>
 
       <SegmentedControl
         className="hidden md:flex w-full max-w-full"

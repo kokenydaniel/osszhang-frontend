@@ -26,7 +26,7 @@ export function TravelDayItinerary({ days }: TravelDayItineraryProps) {
   const minCost = Math.min(...costs, maxCost);
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
       {days.map((day) => {
         const isOpen = openDays[day.day] ?? false;
         const isExpensive = day.estimated_daily_cost >= maxCost * 0.9 && days.length > 1;
@@ -40,7 +40,7 @@ export function TravelDayItinerary({ days }: TravelDayItineraryProps) {
             description={formatHUF(day.estimated_daily_cost)}
             className={classNames(isExpensive && 'ring-1 ring-amber-500/30', isCheap && 'ring-1 ring-emerald-500/20')}
           >
-            <Button type="button" variant="ghost" size="xs" className="mb-2 -ml-2 gap-1" onClick={() => toggle(day.day)}>
+            <Button type="button" variant="ghost" size="xs" className="mb-2 -ml-2 min-h-11 gap-1 px-3 text-xs sm:min-h-7" onClick={() => toggle(day.day)} aria-expanded={isOpen} aria-label={`${day.day}. nap programjának ${isOpen ? 'összecsukása' : 'megnyitása'}`}>
               <ChevronDown size={14} className={classNames('transition-transform', isOpen && 'rotate-180')} />
               {isOpen ? 'Összecsukás' : 'Program megnyitása'}
             </Button>

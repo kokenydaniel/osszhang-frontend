@@ -115,13 +115,16 @@ export function DebtPayForm({
           </InsightBanner>
         ) : null}
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
         <div className="space-y-1.5">
           <FieldLabel info={HELP.debts.payAmount}>Összeg (Ft)</FieldLabel>
           <Input
             type="number"
+            inputMode="decimal"
             step="any"
             placeholder="0"
+            aria-label="Befizetés összege forintban"
+            className="max-md:h-11"
             {...register('payAmount', { required: 'Kötelező mező' })}
           />
           {debt.minimumPayment &&
@@ -158,8 +161,8 @@ export function DebtPayForm({
       </div>
       <div className="rounded-md border border-border bg-gradient-to-br from-primary/[0.04] to-card p-3.5 space-y-3">
         <p className="text-[0.72rem] text-muted-foreground leading-snug">{HELP.debts.payBudget}</p>
-        <label className="flex items-center gap-2.5 text-sm text-foreground cursor-pointer">
-          <input type="checkbox" className="h-4 w-4 accent-primary" {...register('payAddToBudget')} />
+        <label className="flex min-h-11 items-center gap-2.5 text-sm text-foreground cursor-pointer">
+          <input type="checkbox" className="h-5 w-5 shrink-0 accent-primary" {...register('payAddToBudget')} />
           <span className="inline-flex items-center gap-1.5">
             <Wallet size={14} className="text-primary" />
             <span className="font-medium">Költségvetésbe is rögzítem</span>
@@ -177,7 +180,8 @@ export function DebtPayForm({
               </p>
             ) : (
               <select
-                className="h-9 w-full rounded-md border border-border bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
+                aria-label="Költségvetési kategória"
+                className="h-11 sm:h-9 w-full rounded-md border border-border bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
                 {...register('payCategory', { required: payAddToBudget ? 'Válassz kategóriát' : false })}
               >
                 {categories.map((c) => (
@@ -188,7 +192,7 @@ export function DebtPayForm({
               </select>
             )}
             <p className="text-[0.7rem] text-muted-foreground">
-              Egy „kifizetve" státuszú kiadás-tételt rögzít a {selectedYear}.{' '}
+              Egy „kifizetve” státuszú kiadás-tételt rögzít a {selectedYear}.{' '}
               {String(selectedMonth).padStart(2, '0')}. hónapra.
             </p>
           </div>

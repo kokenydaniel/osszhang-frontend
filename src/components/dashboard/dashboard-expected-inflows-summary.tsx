@@ -39,7 +39,7 @@ export function DashboardExpectedInflowsSummary({ summary }: Props) {
       titleInfo={HELP.dashboard.expectedInflows}
       className="col-span-full"
     >
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
         <div>
           <p className="text-[0.65rem] font-medium uppercase tracking-wider text-muted-foreground">
             Nettó (kerekítve)
@@ -56,13 +56,13 @@ export function DashboardExpectedInflowsSummary({ summary }: Props) {
           </p>
         </div>
 
-        <ul className="flex flex-wrap gap-2 sm:justify-end sm:max-w-[70%]">
+        <ul className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-end sm:max-w-[70%]">
           {lines.map((line) => (
             <li key={line.id}>
               <Link
                 href={line.href}
                 className={classNames(
-                  'inline-flex flex-col gap-0.5 rounded-lg border px-3 py-2 text-left transition-colors hover:bg-card/80',
+                  'flex min-h-11 flex-col justify-center gap-0.5 rounded-lg border px-3 py-2 text-left transition-colors hover:bg-card/80',
                   line.amount > 0
                     ? 'border-emerald-500/25 bg-emerald-500/5'
                     : 'border-amber-500/25 bg-amber-500/5',

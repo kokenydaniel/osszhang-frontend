@@ -10,7 +10,7 @@ import {
   EmptyState,
   ModulePageSkeleton,
 } from '@/components/design';
-import { MapPin, RefreshCw, Sparkles, PlusCircle, Gauge } from 'lucide-react';
+import { MapPin, Sparkles, PlusCircle, Gauge } from 'lucide-react';
 import { useMetersPageData } from '@/hooks/useMetersPageData';
 import { canEditHousehold } from '@/utils/household-role';
 import { MeterPanel } from './meter-panel';
@@ -38,22 +38,32 @@ export function MetersPage() {
   };
 
   return (
-    <div className="flex flex-col gap-7 w-full max-w-[1500px] mx-auto">
+    <div className="flex flex-col gap-5 sm:gap-7 w-full max-w-[1500px] mx-auto">
       <PageHeader
-        breadcrumbs={[{ label: 'Közmű' }, { label: 'Mérőórák' }]}
-        title="Óraállások és trendek"
-        description="Mérőóra állások, fogyasztás és AI-alapú becslések."
+        breadcrumbs={[{ label: 'Közmű' }, { label: 'Közműórák' }]}
+        title="Közműórák"
+        description="Óraállások, fogyasztás és AI-alapú becslések."
         actions={
           !data.isReader ? (
-            <Button size="sm" onClick={openNewMeter}>
-              <PlusCircle size={13} /> Új mérőóra
+            <Button
+              size="sm"
+              onClick={openNewMeter}
+              disabled={data.pageLoading}
+              aria-busy={data.pageLoading || undefined}
+              aria-label={data.pageLoading ? 'Új közműóra (betöltés után elérhető)' : 'Új közműóra hozzáadása'}
+              className="max-md:min-h-11 disabled:opacity-70"
+            >
+              <PlusCircle size={13} aria-hidden /> Új közműóra
             </Button>
           ) : undefined
         }
       />
 
       {data.pageLoading ? (
-        <ModulePageSkeleton metrics={0} tableRows={4} />
+        <div role="status" aria-label="Közműórák betöltése">
+          <ModulePageSkeleton metrics={0} tableRows={4} />
+          <span className="sr-only">Betöltés…</span>
+        </div>
       ) : (
         <>
           {data.missingMeters.length > 0 && (
@@ -61,13 +71,21 @@ export function MetersPage() {
               tone="danger"
               icon={Gauge}
               title="Aktuális leolvasások esedékesek"
-              description={`A beállításokban megadott leolvasási dátum elmúlt, és még ${data.missingMeters.length} db órához nem rögzítetted a tárgyhavi állást.`}
+              description={`A beállításokban megadott leolvasási dátum elmúlt, és még ${data.missingMeters.length} db közműórához nem rögzítetted a tárgyhavi állást. Koppints egy névre, hogy az adott közműórához ugorj.`}
             >
-              <ul className="space-y-1.5 mt-2">
+              <ul className="mt-1">
                 {data.missingMeters.map((m) => (
-                  <li key={m.id} className="text-foreground/80 flex items-start gap-2 text-sm">
-                    <span className="mt-1 h-1.5 w-1.5 rounded-full bg-rose-500 shrink-0" />
-                    <span><b className="font-medium text-foreground">{m.name}</b> ({m.location || 'Nincs helyszín'})</span>
+                  <li key={m.id}>
+                    <a
+                      href={`#meter-${m.id}`}
+                      aria-label={`${m.name} közműórához ugrás a leolvasás rögzítéséhez`}
+                      className="flex min-h-11 items-center gap-2 rounded-md px-1 text-sm text-foreground/80 underline-offset-2 hover:bg-muted/40 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                    >
+                      <span className="h-1.5 w-1.5 rounded-full bg-rose-500 shrink-0" aria-hidden />
+                      <span>
+                        <b className="font-medium text-foreground">{m.name}</b> ({m.location || 'Nincs helyszín'})
+                      </span>
+                    </a>
                   </li>
                 ))}
               </ul>
@@ -82,13 +100,19 @@ export function MetersPage() {
               titleInfo={HELP.meters.aiAnomaly}
               description="A modell az alábbi szokatlan értékeket észlelte"
             >
-              <ul className="space-y-1.5">
+              <ul>
                 {data.aiUtilityAnomalies.anomalies.map((a) => (
-                  <li key={`${a.meter_id}-${a.actual}`} className="text-foreground/80 flex items-start gap-2">
-                    <span className="mt-1 h-1.5 w-1.5 rounded-full bg-amber-500 shrink-0" />
-                    <span>
-                      <b className="font-medium text-foreground">{a.meter_name}</b>: {a.reason}
-                    </span>
+                  <li key={`${a.meter_id}-${a.actual}`}>
+                    <a
+                      href={`#meter-${a.meter_id}`}
+                      aria-label={`${a.meter_name} közműórához ugrás`}
+                      className="flex min-h-11 items-center gap-2 rounded-md px-1 text-foreground/80 underline-offset-2 hover:bg-muted/40 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                    >
+                      <span className="h-1.5 w-1.5 rounded-full bg-amber-500 shrink-0" aria-hidden />
+                      <span>
+                        <b className="font-medium text-foreground">{a.meter_name}</b>: {a.reason}
+                      </span>
+                    </a>
                   </li>
                 ))}
               </ul>
@@ -101,7 +125,7 @@ export function MetersPage() {
               titleInfo={HELP.meters.aiAnomaly}
               description="A modell szokatlan fogyasztási értékeket keres"
               action={
-                <TierGatedButton feature="ai" featureLabel="AI anomáliafigyelés" variant="ghost" size="xs" showBadge={false}>
+                <TierGatedButton feature="ai" featureLabel="AI anomáliafigyelés" variant="ghost" size="xs" showBadge={false} className="max-md:min-h-11">
                   Premium csomag
                 </TierGatedButton>
               }
@@ -113,12 +137,12 @@ export function MetersPage() {
           {Object.keys(data.locationGroups).length === 0 ? (
             <EmptyState
               icon={Gauge}
-              title="Még nincs mérőóra"
-              description="Adj hozzá egy mérőórát az óraállások és fogyasztás követéséhez."
+              title="Még nincs közműóra"
+              description="Adj hozzá egy közműórát az óraállások és a fogyasztás követéséhez."
               action={
                 !data.isReader ? (
-                  <Button size="sm" onClick={openNewMeter}>
-                    <PlusCircle size={13} /> Új mérőóra
+                  <Button size="sm" onClick={openNewMeter} className="max-md:min-h-11" aria-label="Új közműóra hozzáadása">
+                    <PlusCircle size={13} aria-hidden /> Új közműóra
                   </Button>
                 ) : undefined
               }
@@ -133,7 +157,7 @@ export function MetersPage() {
                     {loc}
                   </span>
                 }
-                description={`${data.locationGroups[loc].length} mérőóra`}
+                description={`${data.locationGroups[loc].length} közműóra`}
               >
                 <div className="flex flex-col gap-4">
                   {data.locationGroups[loc].map((meter) => (

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import classNames from 'classnames';
 import { motion } from 'motion/react';
-import { Sparkles, Trash2, Pencil, X, Settings2 } from 'lucide-react';
+import { ChevronDown, Sparkles, Trash2, Pencil, X, Settings2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { StatusPill, MiniSwitch, ObjectDetails, type DetailGroup, metricLabelClassName } from '@/components/design';
@@ -42,6 +42,7 @@ export function SavingsInvestmentCard({
   const [editingPayout, setEditingPayout] = useState(false);
   const [payoutAmount, setPayoutAmount] = useState('');
   const [payoutDate, setPayoutDate] = useState('');
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
   const { totalValue, accruedInterest, daysPassed } = getInvestmentValue(inv);
   const supplementalRows = savingsCalculations.getInvestmentCardSupplementalRows(inv);
@@ -74,14 +75,25 @@ export function SavingsInvestmentCard({
     {
       items: [
         { label: 'Tőke', value: formatHUF(inv.principalAmount) },
-        { label: 'Éves kamat', value: `${inv.annualInterestRate}%` },
+        {
+          label: 'Éves kamat',
+          value: `${inv.annualInterestRate.toLocaleString('hu-HU', { maximumFractionDigits: 2 })}%`,
+        },
         ...supplementalRows.map((row) => ({
           label: row.date && row.label === 'Következő kamat'
             ? `${row.label} (${row.date.replace(/-/g, '.')})`
             : row.label,
           value: row.amount != null ? (
-            <span className={row.label.includes('Lejárat') ? 'text-amber-700' : 'text-emerald-600'}>
-              {row.label === 'Következő kamat' ? '+' : ''}
+            <span
+              className={
+                row.amount < 0
+                  ? 'text-rose-600 dark:text-rose-400'
+                  : row.label.includes('Lejárat')
+                    ? 'text-amber-800 dark:text-amber-300'
+                    : 'text-emerald-700 dark:text-emerald-400'
+              }
+            >
+              {row.label === 'Következő kamat' && row.amount > 0 ? '+' : ''}
               {formatHUF(row.amount)}
             </span>
           ) : (
@@ -91,7 +103,7 @@ export function SavingsInvestmentCard({
         {
           label: `Hozam (${daysPassed} nap)`,
           value: (
-            <span className={accruedInterest >= 0 ? 'text-emerald-600' : 'text-rose-600'}>
+            <span className={accruedInterest >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}>
               {accruedInterest >= 0 ? '+' : ''}
               {formatHUF(accruedInterest)}
             </span>
@@ -106,7 +118,7 @@ export function SavingsInvestmentCard({
       layout={false}
       whileHover={{ y: -2 }}
       className={classNames(
-        'rounded-lg border border-border bg-card p-5 flex flex-col gap-4 transition-shadow shadow-soft hover:shadow-lift',
+        'rounded-lg border border-border bg-card p-4 sm:p-5 flex flex-col gap-3 sm:gap-4 transition-shadow shadow-soft hover:shadow-lift',
       )}
     >
       <div className="flex items-start justify-between gap-2">
@@ -115,20 +127,20 @@ export function SavingsInvestmentCard({
             <Sparkles size={15} strokeWidth={2.2} />
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-foreground tracking-tight truncate">{inv.name}</p>
+            <p className="text-sm font-semibold text-foreground tracking-tight break-words">{inv.name}</p>
             <p className="text-xs text-muted-foreground">
               {inv.owner} · {inv.type === 'bond' ? 'Állampapír' : inv.type}
             </p>
           </div>
         </div>
         {!isReader ? (
-          <div className="flex shrink-0 items-center gap-0.5">
+          <div className="-mr-2 -mt-2 flex shrink-0 items-center gap-1">
             {onEditDetails ? (
               <button
                 type="button"
                 onClick={() => onEditDetails(inv)}
-                className="text-muted-foreground hover:text-foreground transition-colors p-1"
-                aria-label="Részletes szerkesztés"
+                className="flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                aria-label={`${inv.name} részletes szerkesztése`}
               >
                 <Settings2 size={13} />
               </button>
@@ -142,8 +154,8 @@ export function SavingsInvestmentCard({
                   onConfirm: () => deleteInvestment(inv.id),
                 })
               }
-              className="text-muted-foreground hover:text-destructive transition-colors p-1"
-              aria-label="Törlés"
+              className="flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
+              aria-label={`${inv.name} befektetés törlése`}
             >
               <Trash2 size={13} />
             </button>
@@ -159,7 +171,8 @@ export function SavingsInvestmentCard({
           {!editingValue && !isReader ? (
             <button
               onClick={startEditValue}
-              className="inline-flex items-center gap-1 text-[0.65rem] font-medium text-primary hover:text-primary/80 transition-colors"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-primary hover:bg-primary/10 transition-colors sm:min-h-7"
+              aria-label={`${inv.name} aktuális értékének szerkesztése`}
             >
               <Pencil size={9} /> Szerkeszt
             </button>
@@ -172,22 +185,29 @@ export function SavingsInvestmentCard({
               value={valueInput}
               onChange={(e) => setValueInput(e.target.value)}
               autoFocus
-              className="h-8 text-sm"
+              className="h-11 text-sm sm:h-8"
               onKeyDown={(e) => {
                 if (e.key === 'Enter') saveValue();
                 else if (e.key === 'Escape') setEditingValue(false);
               }}
             />
-            <Button size="xs" onClick={saveValue}>
-              OK
+            <Button size="xs" className="min-h-11 px-3 sm:min-h-7" onClick={saveValue}>
+              Mentés
             </Button>
-            <Button variant="ghost" size="xs" onClick={() => setEditingValue(false)} aria-label="Mégse">
+            <Button variant="ghost" size="xs" className="min-h-11 min-w-11 sm:min-h-7 sm:min-w-7" onClick={() => setEditingValue(false)} aria-label="Érték szerkesztésének mégse">
               <X size={14} />
             </Button>
           </div>
         ) : (
           <div className="flex items-center gap-2">
-            <p className="text-2xl font-semibold text-emerald-600 tabular-nums tracking-tight leading-none">
+            <p
+              className={classNames(
+                'text-xl sm:text-2xl font-semibold tabular-nums tracking-tight leading-none break-words',
+                accruedInterest < 0
+                  ? 'text-rose-600 dark:text-rose-400'
+                  : 'text-emerald-700 dark:text-emerald-400',
+              )}
+            >
               {formatHUF(totalValue)}
             </p>
             {inv.currentValue ? (
@@ -203,7 +223,21 @@ export function SavingsInvestmentCard({
         )}
       </div>
 
-      <ObjectDetails groups={detailGroups} columns={2} compact className="pt-3 border-t border-border" />
+      <button
+        type="button"
+        className="flex min-h-11 items-center justify-between gap-2 rounded-md border border-border px-3 text-xs font-medium text-foreground sm:hidden"
+        onClick={() => setDetailsOpen((open) => !open)}
+        aria-expanded={detailsOpen}
+      >
+        {detailsOpen ? 'Részletek összecsukása' : 'Részletek (tőke, kamat, hozam)'}
+        <ChevronDown size={14} className={classNames('transition-transform', detailsOpen && 'rotate-180')} />
+      </button>
+      <ObjectDetails
+        groups={detailGroups}
+        columns={2}
+        compact
+        className={classNames('pt-3 border-t border-border', detailsOpen ? 'block' : 'hidden sm:block')}
+      />
 
       {editingPayout ? (
         <div className="rounded-md border border-border bg-muted/30 px-3 py-2.5 space-y-2">
@@ -212,26 +246,26 @@ export function SavingsInvestmentCard({
             value={payoutAmount}
             onChange={(e) => setPayoutAmount(e.target.value)}
             placeholder="Összeg"
-            className="h-8 text-xs"
+            className="h-11 text-xs sm:h-8"
           />
           <Input
             type="date"
             value={payoutDate}
             onChange={(e) => setPayoutDate(e.target.value)}
-            className="h-8 text-xs"
+            className="h-11 text-xs sm:h-8"
           />
           <div className="flex gap-1.5">
-            <Button size="xs" onClick={savePayout} className="flex-1">
+            <Button size="xs" onClick={savePayout} className="min-h-11 flex-1 sm:min-h-7">
               Mentés
             </Button>
-            <Button variant="ghost" size="xs" onClick={() => setEditingPayout(false)} className="flex-1">
+            <Button variant="ghost" size="xs" onClick={() => setEditingPayout(false)} className="min-h-11 flex-1 sm:min-h-7">
               Mégse
             </Button>
           </div>
         </div>
       ) : null}
 
-      <div className="flex items-center justify-between gap-2 pt-2 border-t border-border">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-2 border-t border-border">
         <MiniSwitch
           checked={inv.countInSavings !== false}
           onChange={(checked) => void updateInvestment(inv.id, { countInSavings: checked })}
@@ -240,9 +274,9 @@ export function SavingsInvestmentCard({
           tone="success"
           disabled={isReader}
         />
-        <span className="text-[0.65rem] text-muted-foreground tabular-nums">
-          {formatDate(inv.purchaseDate)}
-          {inv.maturityDate && ` → ${formatDate(inv.maturityDate)}`}
+        <span className="text-xs text-muted-foreground tabular-nums">
+          Vásárlás: {formatDate(inv.purchaseDate)}
+          {inv.maturityDate ? ` · Lejárat: ${formatDate(inv.maturityDate)}` : ''}
         </span>
       </div>
     </motion.div>

@@ -135,7 +135,7 @@ export function TravelPage() {
     const noModuleAccess = user && !canAccessModule(user, 'travel_planner');
 
     return (
-      <div className="flex flex-col gap-7 w-full max-w-[1500px] mx-auto">
+      <div className="flex flex-col gap-5 sm:gap-7 w-full max-w-[1500px] mx-auto pb-24 lg:pb-0">
         <PageHeader
           breadcrumbs={[{ label: 'Okos eszközök' }, { label: 'Utazástervező' }]}
           title="AI Utazástervező"
@@ -150,7 +150,7 @@ export function TravelPage() {
               : 'Az utazástervező modul nincs bekapcsolva, vagy a csomagod nem tartalmazza.'
           }
           action={
-            <Link href="/" className="text-sm font-medium text-primary hover:underline">
+            <Link href="/" className="inline-flex min-h-11 items-center px-3 text-sm font-medium text-primary hover:underline">
               Vissza a vezérlőpultra
             </Link>
           }
@@ -160,7 +160,7 @@ export function TravelPage() {
   }
 
   return (
-    <div className="flex flex-col gap-7 w-full max-w-[1500px] mx-auto">
+    <div className="flex flex-col gap-5 sm:gap-7 w-full max-w-[1500px] mx-auto pb-24 lg:pb-0">
       <PageHeader
         breadcrumbs={[{ label: 'Okos eszközök' }, { label: 'Utazástervező' }]}
         title="AI Utazástervező"
@@ -178,7 +178,7 @@ export function TravelPage() {
         description="Determinisztikus minimum árak + AI program. Nem 5 000 Ft-os repülő — valós üzemanyag, jegy, szállás."
         glow
       >
-        <div className="flex flex-col gap-7">
+        <div className="flex flex-col gap-5 sm:gap-7">
           {!initialLoaded ? (
             <TravelPageSkeleton />
           ) : (

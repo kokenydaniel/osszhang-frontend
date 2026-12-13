@@ -99,7 +99,7 @@ export function MetersReadingModal({ open, target, meters, onClose, onSave }: Me
     <Modal
       isOpen={open}
       onClose={onClose}
-      title={isEdit ? 'Leolvasás szerkesztése' : 'Mérőóra rögzítése'}
+      title={isEdit ? 'Leolvasás szerkesztése' : 'Leolvasás rögzítése'}
     >
       <form onSubmit={submit} className="flex flex-col gap-4">
         {formState.errors.root?.message ? (
@@ -107,14 +107,15 @@ export function MetersReadingModal({ open, target, meters, onClose, onSave }: Me
         ) : null}
 
         <div className="space-y-1.5">
-          <FieldLabel info={HELP.meters.meterSelect}>Melyik mérőóra?</FieldLabel>
+          <FieldLabel info={HELP.meters.meterSelect}>Melyik közműóra?</FieldLabel>
           <select
-            className="h-9 w-full rounded-md border border-border bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
+            aria-label="Közműóra kiválasztása"
+            className="h-11 sm:h-9 w-full rounded-md border border-border bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none disabled:opacity-70"
             {...register('meterId', { valueAsNumber: true, required: true })}
             disabled={isEdit}
           >
             <option value={0} disabled>
-              Válassz mérőórát…
+              Válassz közműórát…
             </option>
             {meters.map((m) => (
               <option key={m.id} value={m.id}>
@@ -130,8 +131,14 @@ export function MetersReadingModal({ open, target, meters, onClose, onSave }: Me
         </div>
 
         <div className="space-y-1.5">
-          <FieldLabel info={HELP.meters.readingValue}>Mérőóra állás</FieldLabel>
-          <Input type="number" {...register('value', { required: true })} />
+          <FieldLabel info={HELP.meters.readingValue}>Közműóra állása</FieldLabel>
+          <Input
+            type="number"
+            inputMode="decimal"
+            aria-label="Közműóra állása"
+            className="max-md:h-11"
+            {...register('value', { required: true })}
+          />
         </div>
 
         <div className="flex flex-col gap-2.5">
@@ -155,7 +162,7 @@ export function MetersReadingModal({ open, target, meters, onClose, onSave }: Me
           />
         </div>
 
-        <Button type="submit" className="mt-1 w-full" loading={formState.isSubmitting}>
+        <Button type="submit" className="mt-1 min-h-11 w-full sm:min-h-0" loading={formState.isSubmitting}>
           Mentés
         </Button>
       </form>

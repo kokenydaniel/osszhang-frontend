@@ -258,7 +258,7 @@ export function SettingsHouseholdTab() {
             }
           >
             <form id="household-name-form" onSubmit={handleHouseholdNameSave}>
-              <FormField label="Megnevezés" info={HELP.settings.householdName}>
+              <FormField label="Megnevezés">
                 <Input
                   value={householdName}
                   onChange={(e) => setHouseholdName(e.target.value)}
@@ -323,7 +323,8 @@ export function SettingsHouseholdTab() {
                           };
                           void updateRole();
                         }}
-                        className="h-9 w-full max-w-full rounded-lg border border-border bg-input px-2.5 text-xs font-medium appearance-none focus:border-ring outline-none"
+                        className="h-11 w-full max-w-full rounded-lg border border-border bg-input px-2.5 text-sm font-medium appearance-none focus:border-ring outline-none sm:h-9 sm:text-xs"
+                        aria-label={`${formatDisplayName(member.first_name, member.last_name)} szerepköre`}
                       >
                         <option value="admin">Admin</option>
                         <option value="editor">Szerkesztő</option>
@@ -332,7 +333,8 @@ export function SettingsHouseholdTab() {
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        className="text-muted-foreground hover:text-destructive"
+                        className="min-h-11 min-w-11 text-muted-foreground hover:text-destructive sm:min-h-8 sm:min-w-8"
+                        aria-label={`${formatDisplayName(member.first_name, member.last_name)} fiókjának törlése`}
                         onClick={() =>
                           requestDelete({
                             title: 'Tag törlése',
@@ -394,7 +396,7 @@ export function SettingsHouseholdTab() {
         >
           <form id="new-member-form" onSubmit={handleAddMember} className="flex flex-col gap-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <FormField label="Vezetéknév" info={HELP.settings.lastName}>
+              <FormField label="Vezetéknév">
                 <Input
                   placeholder="Kovács"
                   value={newMemberData.lastName}
@@ -402,7 +404,7 @@ export function SettingsHouseholdTab() {
                   required
                 />
               </FormField>
-              <FormField label="Keresztnév" info={HELP.settings.firstName}>
+              <FormField label="Keresztnév">
                 <Input
                   placeholder="Ildi"
                   value={newMemberData.firstName}
@@ -445,7 +447,7 @@ export function SettingsHouseholdTab() {
               <div className="sm:col-span-2">
                 <FormField label="Szerepkör" info={HELP.settings.inviteRole}>
                   <select
-                    className="h-9 w-full rounded-md border border-border bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
+                    className="h-11 w-full rounded-md border border-border bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none sm:h-9"
                     value={newMemberData.role}
                     onChange={(e) =>
                       setNewMemberData({ ...newMemberData, role: e.target.value as 'admin' | 'editor' | 'reader' })

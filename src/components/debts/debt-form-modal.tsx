@@ -114,8 +114,8 @@ export function DebtFormModal({ open, debt, walletId, onClose, onSaved }: DebtFo
       />
       {!isEdit ? (
         <p className="text-xs text-muted-foreground mt-3">
-          Dokumentumok (szerződés, hitelkérelem stb.) a mentés után a táblázat „Dokumentum” oszlopából
-          érhetők el.
+          Dokumentumok (szerződés, hitelkérelem stb.) a mentés után a tartozás „Dokumentum”
+          gombjával érhetők el.
         </p>
       ) : null}
     </Modal>

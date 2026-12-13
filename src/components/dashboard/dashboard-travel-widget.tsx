@@ -35,7 +35,7 @@ export function DashboardTravelWidget() {
       title="Közelgő utazások"
       description="Mentett utazási tervek és becsült költségek"
       action={
-        <Link href="/tools/travel" className="text-xs font-medium text-primary hover:underline">
+        <Link href="/tools/travel" className="text-xs font-medium text-primary hover:underline inline-flex min-h-11 min-w-11 items-center justify-center px-2 -my-2">
           Utazástervező
         </Link>
       }

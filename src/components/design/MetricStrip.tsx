@@ -32,7 +32,7 @@ interface MetricStripProps {
 const toneClass: Record<NonNullable<MetricItem['tone']>, { value: string; icon: string; bg: string; bar: string; sparkStroke: string; sparkFill: string }> = {
   default: {
     value: 'text-foreground',
-    icon: 'text-muted-foreground bg-muted/50',
+    icon: 'text-foreground/70 bg-muted/50',
     bg: 'bg-gradient-to-br from-muted/30 via-muted/10 to-transparent',
     bar: 'bg-foreground/15',
     sparkStroke: 'oklch(0.50 0.012 260)',
@@ -48,7 +48,7 @@ const toneClass: Record<NonNullable<MetricItem['tone']>, { value: string; icon: 
   },
   success: {
     value: 'text-foreground',
-    icon: 'text-chart-3 bg-chart-3/12',
+    icon: 'text-emerald-700 bg-chart-3/12',
     bg: 'bg-gradient-to-br from-chart-3/10 via-chart-3/5 to-transparent',
     bar: 'bg-chart-3',
     sparkStroke: 'oklch(0.65 0.18 150)',
@@ -56,7 +56,7 @@ const toneClass: Record<NonNullable<MetricItem['tone']>, { value: string; icon: 
   },
   danger: {
     value: 'text-foreground',
-    icon: 'text-chart-5 bg-chart-5/12',
+    icon: 'text-rose-700 bg-chart-5/12',
     bg: 'bg-gradient-to-br from-chart-5/10 via-chart-5/5 to-transparent',
     bar: 'bg-chart-5',
     sparkStroke: 'oklch(0.62 0.22 25)',
@@ -64,7 +64,7 @@ const toneClass: Record<NonNullable<MetricItem['tone']>, { value: string; icon: 
   },
   warning: {
     value: 'text-foreground',
-    icon: 'text-chart-4 bg-chart-4/12',
+    icon: 'text-amber-700 bg-chart-4/12',
     bg: 'bg-gradient-to-br from-chart-4/10 via-chart-4/5 to-transparent',
     bar: 'bg-chart-4',
     sparkStroke: 'oklch(0.72 0.16 60)',
@@ -72,7 +72,7 @@ const toneClass: Record<NonNullable<MetricItem['tone']>, { value: string; icon: 
   },
   info: {
     value: 'text-foreground',
-    icon: 'text-chart-2 bg-chart-2/12',
+    icon: 'text-cyan-700 bg-chart-2/12',
     bg: 'bg-gradient-to-br from-chart-2/10 via-chart-2/5 to-transparent',
     bar: 'bg-chart-2',
     sparkStroke: 'oklch(0.62 0.16 200)',
@@ -81,17 +81,17 @@ const toneClass: Record<NonNullable<MetricItem['tone']>, { value: string; icon: 
 };
 
 const columnGridClass: Record<number, string> = {
-  2: 'grid-cols-1 sm:grid-cols-2',
-  3: 'grid-cols-1 md:grid-cols-3',
-  4: 'grid-cols-1 lg:grid-cols-4',
-  5: 'grid-cols-1 lg:grid-cols-5',
+  2: 'grid-cols-2',
+  3: 'grid-cols-2 md:grid-cols-3',
+  4: 'grid-cols-2 lg:grid-cols-4',
+  5: 'grid-cols-2 lg:grid-cols-5',
 };
 
 const separatedCardClass =
-  'group relative isolate overflow-hidden rounded-lg border border-border bg-card p-4 shadow-soft [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-lift transition-shadow';
+  'group relative isolate overflow-hidden rounded-lg border border-border bg-card p-3.5 shadow-soft sm:p-4 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-lift transition-shadow';
 
 const unifiedCellClass =
-  'relative flex flex-col gap-2 px-4 py-4 min-w-0 group [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted/30 transition-colors';
+  'relative flex min-w-0 flex-col gap-1.5 bg-card px-3 py-3 group sm:gap-2 sm:px-4 sm:py-4 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted/30 transition-colors';
 
 function MetricLabelRow({
   icon: Icon,
@@ -105,16 +105,18 @@ function MetricLabelRow({
   info?: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center gap-1.5 min-w-0">
+    <div className="flex min-w-0 flex-1 items-center gap-1.5">
       {Icon && (
         <div className={classNames('flex h-7 w-7 shrink-0 items-center justify-center rounded-md', iconClass)}>
           <Icon size={13} strokeWidth={2.2} />
         </div>
       )}
-      <span className={metricLabelClassName('min-w-0', 'flex-1', 'truncate')}>
+      <span className={metricLabelClassName('min-w-0', 'flex-1', 'break-words')}>
         {label}
       </span>
-      {info ? <InfoTooltip content={info} className="shrink-0" /> : null}
+      {info ? (
+        <InfoTooltip content={info} className="shrink-0" label={`${label} – további információ`} />
+      ) : null}
     </div>
   );
 }
@@ -131,24 +133,26 @@ function MetricLabelRowCompact({
   info?: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center gap-1.5 min-w-0">
+    <div className="flex min-w-0 flex-1 items-center gap-1.5">
       {Icon && (
         <div className={classNames('flex h-6 w-6 shrink-0 items-center justify-center rounded-md', iconClass)}>
           <Icon size={11} strokeWidth={2.2} />
         </div>
       )}
-      <span className={metricLabelClassName('min-w-0', 'flex-1', 'truncate')}>
+      <span className={metricLabelClassName('min-w-0', 'flex-1', 'break-words')}>
         {label}
       </span>
-      {info ? <InfoTooltip content={info} className="shrink-0" /> : null}
+      {info ? (
+        <InfoTooltip content={info} className="shrink-0" label={`${label} – további információ`} />
+      ) : null}
     </div>
   );
 }
 const trendIconMap = { up: TrendingUp, down: TrendingDown, flat: Minus };
 const trendToneMap = {
-  up: 'text-chart-3 bg-chart-3/12',
-  down: 'text-chart-5 bg-chart-5/12',
-  flat: 'text-muted-foreground bg-muted/60',
+  up: 'text-emerald-800 bg-emerald-600/15',
+  down: 'text-rose-800 bg-rose-600/15',
+  flat: 'text-foreground/75 bg-muted',
 };
 
 function metricMotionProps(reduceMotion: boolean | null, index: number, y: number) {
@@ -173,7 +177,7 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
     return (
       <div
         className={classNames(
-          'grid gap-3',
+          'grid gap-2 sm:gap-3',
           columnGridClass[cols] ?? 'grid-cols-1',
           className,
         )}
@@ -190,19 +194,12 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
             >
               <div className={classNames('pointer-events-none absolute inset-0', t.bg)} aria-hidden />
               <span className={classNames('absolute inset-x-0 top-0 z-[1] h-[2px]', t.bar)} />
-              <div
-                className={classNames(
-                  'relative z-[1] mb-3 flex flex-col gap-3 min-w-0',
-                  m.action ? 'lg:flex-row lg:items-start lg:justify-between lg:gap-3' : '',
-                )}
-              >
+              <div className="relative z-[1] mb-2.5 flex min-w-0 flex-wrap items-start justify-between gap-2 sm:mb-3 sm:gap-3">
                 <MetricLabelRow icon={Icon} iconClass={t.icon} label={m.label} info={m.info} />
-                {m.action ? (
-                  <div className="hidden lg:block shrink-0">{m.action}</div>
-                ) : null}
+                {m.action ? <div className="shrink-0">{m.action}</div> : null}
               </div>
               <div className="relative z-[1] flex items-end justify-between gap-2 min-w-0">
-                <div className={classNames('min-w-0 text-xl sm:text-[1.5rem] font-semibold tabular-nums tracking-tight leading-none', t.value)}>
+                <div className={classNames('min-w-0 text-lg min-[400px]:text-xl sm:text-[1.5rem] font-semibold tabular-nums tracking-tight leading-none', t.value)}>
                   {m.value}
                 </div>
                 {m.sparkline && m.sparkline.length > 1 && (
@@ -210,7 +207,7 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
                 )}
               </div>
               {(m.hint || m.trend) && (
-                <div className="relative z-[1] flex flex-wrap items-start gap-x-1.5 gap-y-1 text-xs text-muted-foreground mt-2 min-w-0">
+                <div className="relative z-[1] flex flex-wrap items-start gap-x-1.5 gap-y-1 text-xs text-foreground/70 mt-2 min-w-0">
                   {TrendIcon && (
                     <span className={classNames('inline-flex shrink-0 items-center gap-0.5 font-medium px-1.5 py-0.5 rounded text-[0.65rem]', trendToneMap[m.trend!])}>
                       <TrendIcon size={10} strokeWidth={2.5} />
@@ -220,7 +217,6 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
                   {m.hint && <span className="min-w-0 break-words leading-snug">{m.hint}</span>}
                 </div>
               )}
-              {m.action ? <div className="relative z-[1] mt-3 lg:hidden">{m.action}</div> : null}
             </motion.article>
           );
         })}
@@ -231,9 +227,8 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
   return (
     <div
       className={classNames(
-        'grid rounded-lg border border-border bg-card overflow-hidden shadow-soft divide-x divide-border',
+        'grid gap-px overflow-hidden rounded-lg border border-border bg-border shadow-soft',
         columnGridClass[cols] ?? 'grid-cols-1',
-        cols >= 4 ? '[&>*:not(:last-child)]:border-b lg:[&>*:not(:last-child)]:border-b-0' : '[&>*:nth-child(-n+2)]:border-b sm:[&>*:nth-child(-n+2)]:border-b-0',
         className,
       )}
     >
@@ -249,19 +244,12 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
           >
             <div className={classNames('pointer-events-none absolute inset-0', t.bg)} aria-hidden />
             <span className={classNames('absolute inset-y-0 left-0 z-[1] w-[2px] opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 transition-opacity', t.bar)} />
-            <div
-              className={classNames(
-                'relative z-[1] flex flex-col gap-2 min-w-0',
-                m.action ? 'lg:flex-row lg:items-start lg:justify-between lg:gap-3' : '',
-              )}
-            >
+            <div className="relative z-[1] flex min-w-0 flex-wrap items-start justify-between gap-2">
               <MetricLabelRowCompact icon={Icon} iconClass={t.icon} label={m.label} info={m.info} />
-              {m.action ? (
-                <div className="hidden lg:block shrink-0">{m.action}</div>
-              ) : null}
+              {m.action ? <div className="shrink-0">{m.action}</div> : null}
             </div>
             <div className="relative z-[1] flex items-end justify-between gap-2 min-w-0">
-              <div className={classNames('min-w-0 text-lg sm:text-xl md:text-[1.4rem] font-semibold tabular-nums tracking-tight leading-none', t.value)}>
+              <div className={classNames('min-w-0 text-base min-[400px]:text-lg sm:text-xl md:text-[1.4rem] font-semibold tabular-nums tracking-tight leading-none', t.value)}>
                 {m.value}
               </div>
               {m.sparkline && m.sparkline.length > 1 && (
@@ -269,7 +257,7 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
               )}
             </div>
             {(m.hint || m.trend) && (
-              <div className="relative z-[1] flex flex-wrap items-start gap-x-1.5 gap-y-1 text-xs text-muted-foreground min-h-[1rem] min-w-0">
+              <div className="relative z-[1] flex flex-wrap items-start gap-x-1.5 gap-y-1 text-xs text-foreground/70 min-h-[1rem] min-w-0">
                 {TrendIcon && (
                   <span className={classNames('inline-flex shrink-0 items-center gap-0.5 font-medium px-1.5 py-0.5 rounded text-[0.65rem]', trendToneMap[m.trend!])}>
                     <TrendIcon size={10} strokeWidth={2.5} />
@@ -279,7 +267,6 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
                 {m.hint && <span className="min-w-0 break-words leading-snug">{m.hint}</span>}
               </div>
             )}
-            {m.action ? <div className="relative z-[1] mt-1 lg:hidden">{m.action}</div> : null}
           </motion.div>
         );
       })}

@@ -24,7 +24,7 @@ export function DashboardMetersAnomalyBanner({ anomalies }: Props) {
       action={
         <Link
           href="/meters"
-          className="text-xs font-medium text-primary hover:underline shrink-0 inline-flex items-center gap-0.5"
+          className="text-xs font-medium text-primary hover:underline shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 px-2 -my-2"
         >
           Mérőórák <ChevronRight size={11} />
         </Link>

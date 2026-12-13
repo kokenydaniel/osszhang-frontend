@@ -133,7 +133,7 @@ export function DebtsPage() {
   const pageLoading = activeWalletId !== null && isStoreLoading(status);
 
   return (
-    <div className="flex flex-col gap-7 w-full max-w-[1500px] mx-auto">
+    <div className="flex flex-col gap-5 sm:gap-7 w-full max-w-[1500px] mx-auto">
       <PageHeader
         breadcrumbs={[{ label: 'Pénzügyek' }, { label: 'Tartozások' }]}
         title="Tartozások"
@@ -141,8 +141,8 @@ export function DebtsPage() {
         meta={<WalletSwitcher />}
         actions={
           !isReader ? (
-            <Button size="sm" onClick={() => setFormDebt('create')}>
-              <Plus size={13} /> Új tartozás
+            <Button size="sm" onClick={() => setFormDebt('create')} className="max-md:min-h-11" aria-label="Új tartozás rögzítése">
+              <Plus size={13} aria-hidden /> Új tartozás
             </Button>
           ) : undefined
         }
@@ -152,7 +152,13 @@ export function DebtsPage() {
         <ModulePageSkeleton />
       ) : (
         <>
-          <MetricStrip items={metrics} columns={4} variant="separated" />
+          {/* Mobilon 2 oszlopos, sűrűbb KPI-kártyák; lg-től a megszokott 4 oszlop. */}
+          <MetricStrip
+            items={metrics}
+            columns={4}
+            variant="separated"
+            className="!grid-cols-2 gap-2 sm:gap-3 lg:!grid-cols-4 [&>*]:!p-3 sm:[&>*]:!p-4"
+          />
 
           {activeDebtsWithPayoff.length > 0 ? (
             <div className="rounded-lg border border-border bg-gradient-to-br from-primary/[0.04] via-card to-card px-4 py-3 flex items-start gap-3">
@@ -162,7 +168,7 @@ export function DebtsPage() {
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-foreground">Hogyan használd?</p>
                 <p className="text-[0.78rem] text-muted-foreground mt-0.5 leading-relaxed">
-                  A „Lejár" oszlop a havi részlet és a kamat alapján mutatja, mikor fut ki a hitel. A „Befizetés"
+                  A „Lejár” érték a havi részlet és a kamat alapján mutatja, mikor fut ki a hitel. A „Befizetés”
                   gombbal egyszerre tudod csökkenteni a tartozást, és a havi törlesztést rögzíteni a költségvetésbe is.
                 </p>
               </div>

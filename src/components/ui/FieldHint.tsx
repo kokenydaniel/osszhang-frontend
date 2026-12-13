@@ -7,8 +7,8 @@ export function FieldHint({ children, className }: { children: React.ReactNode; 
   return (
     <p
       className={classNames(
-        'text-[0.72rem] leading-snug',
-        className ?? 'text-muted-foreground',
+        'text-xs leading-snug',
+        className ?? 'text-foreground/70',
       )}
     >
       {children}

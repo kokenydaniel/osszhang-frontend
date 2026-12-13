@@ -28,11 +28,11 @@ export function BudgetMissedIncomeBanner({ summary }: BudgetMissedIncomeBannerPr
         <p className="text-[0.7rem] text-muted-foreground">
           Lejárt, még nem befolyt bevételek összesítve ({summary.periodLabel}):
         </p>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap">
           {summary.items.map((item) => (
             <span
               key={`${item.transactionId}-${item.dueDate}`}
-              className="inline-flex flex-col gap-0.5 rounded-md bg-card border border-border px-2 py-1.5 text-[0.7rem] shadow-sm min-w-[8rem]"
+              className="inline-flex min-w-0 flex-col gap-0.5 rounded-md bg-card border border-border px-2 py-1.5 text-[0.7rem] shadow-sm sm:min-w-[8rem]"
             >
               <span className="font-medium text-foreground">{item.monthLabel}</span>
               <span className="text-muted-foreground truncate max-w-[12rem]" title={item.description}>
@@ -60,7 +60,7 @@ export function DashboardMissedIncomeBanner({ summary }: BudgetMissedIncomeBanne
       action={
         <Link
           href="/budget"
-          className="text-xs font-medium text-primary hover:underline shrink-0 inline-flex items-center gap-0.5"
+          className="text-xs font-medium text-primary hover:underline shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 px-2 -my-2"
         >
           Költségvetés <ChevronRight size={11} />
         </Link>

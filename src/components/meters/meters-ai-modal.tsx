@@ -84,12 +84,13 @@ export function MetersAiModal({
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <FieldLabel info={HELP.meters.estimateYear}>Év</FieldLabel>
-            <Input type="number" {...register('aiYear', { valueAsNumber: true })} />
+            <Input type="number" inputMode="numeric" aria-label="Becslés éve" className="max-md:h-11" {...register('aiYear', { valueAsNumber: true })} />
           </div>
           <div className="space-y-1.5">
             <FieldLabel info={HELP.meters.estimateMonth}>Hónap</FieldLabel>
             <select
-              className="h-9 w-full rounded-md border border-border bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
+              aria-label="Becslés hónapja"
+              className="h-11 sm:h-9 w-full rounded-md border border-border bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
               {...register('aiMonth', { valueAsNumber: true })}
             >
               {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((m) => (
@@ -102,11 +103,18 @@ export function MetersAiModal({
         </div>
 
         <div className="flex flex-col gap-2 mt-1">
-          <Button type="submit" disabled={loading}>
-            {loading ? <RefreshCw size={14} className="animate-spin" /> : null}
+          <Button type="submit" disabled={loading} className="min-h-11 disabled:opacity-70" aria-label="Egy hónap fogyasztásának AI-becslése">
+            {loading ? <RefreshCw size={14} className="animate-spin" aria-hidden /> : null}
             {loading ? 'Becslés…' : 'Egy hónap becslése'}
           </Button>
-          <Button type="button" variant="outline" disabled={loading} onClick={() => void handleFillGaps()}>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={loading}
+            onClick={() => void handleFillGaps()}
+            className="h-auto min-h-11 whitespace-normal py-2 text-center disabled:opacity-70"
+            aria-label="Összes hiányzó hónap kitöltése két saját rögzítés között"
+          >
             Összes hiány kitöltése (két saját rögzítés között)
           </Button>
         </div>

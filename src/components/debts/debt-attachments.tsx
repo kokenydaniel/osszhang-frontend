@@ -144,6 +144,8 @@ export function DebtAttachments({ debtId, canEdit = true, onCountChange }: DebtA
           <input
             ref={inputRef}
             type="file"
+            aria-label="Dokumentum kiválasztása feltöltéshez"
+            tabIndex={-1}
             className="hidden"
             accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
             onChange={(e) => void handleUpload(e.target.files)}
@@ -152,12 +154,13 @@ export function DebtAttachments({ debtId, canEdit = true, onCountChange }: DebtA
             type="button"
             variant="outline"
             size="sm"
-            className="h-7 text-xs"
+            className="min-h-11 text-xs sm:min-h-0 sm:h-7"
+            aria-label="Dokumentum feltöltése ehhez a tartozáshoz"
             loading={uploading}
             disabled={uploading}
             onClick={() => inputRef.current?.click()}
           >
-            <Upload size={12} />
+            <Upload size={12} aria-hidden />
             Dokumentum feltöltése
           </Button>
         </>

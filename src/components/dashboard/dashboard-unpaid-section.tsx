@@ -43,6 +43,62 @@ export function DashboardUnpaidSection({ unpaidItemsList, todayStr, exchangeRate
             description="A következő napokban és múltban sincs rendezetlen fizetendő tétel."
           />
         ) : (
+          <>
+          {/* Mobile: stacked cards. Desktop table below; display:none keeps hidden controls unusable. */}
+          <ul className="flex flex-col gap-2 md:hidden">
+            {unpaidItemsList.map((item) => {
+              const overdue = isDueOverdue(item, todayStr);
+              const Icon = item.type === 'bill' ? ReceiptText : Wallet;
+              const toneCls = overdue ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700';
+              return (
+                <li
+                  key={`${item.type}-${item.id}`}
+                  className="rounded-lg border border-border bg-card p-3 shadow-soft"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className={classNames('flex h-8 w-8 shrink-0 items-center justify-center rounded-md', toneCls)}>
+                        <Icon size={13} strokeWidth={2.2} />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="break-words text-sm font-medium text-foreground">{item.description}</div>
+                        <div className="mt-0.5 text-[0.7rem] text-muted-foreground">{item.category}</div>
+                      </div>
+                    </div>
+                    <span className="shrink-0 text-sm font-semibold tabular-nums text-foreground">
+                      {formatTransactionAmount(item.amount, item.currency, exchangeRates)}
+                    </span>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between gap-2">
+                    <span
+                      className={classNames(
+                        'inline-flex items-center gap-1.5 text-xs tabular-nums',
+                        overdue ? 'font-medium text-rose-600' : 'text-muted-foreground',
+                      )}
+                    >
+                      <Calendar size={11} strokeWidth={2.2} />
+                      {item.dueDate.replace(/-/g, '.')}
+                      <StatusPill status={overdue ? 'danger' : 'warning'} size="xs" dot>
+                        {overdue ? 'lejárt' : 'függőben'}
+                      </StatusPill>
+                    </span>
+                    {isReader ? null : (
+                      <Button
+                        variant="outline"
+                        className="min-h-11 min-w-11 gap-1.5 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-700"
+                        onClick={() => handlePayItem(item)}
+                        aria-label={`Kifizetve jelölés: ${item.description}`}
+                        title="Kifizetve"
+                      >
+                        <Check size={15} /> Kifizetve
+                      </Button>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="hidden md:block">
           <DataTable
             columns={[
               {
@@ -109,6 +165,7 @@ export function DashboardUnpaidSection({ unpaidItemsList, todayStr, exchangeRate
                     size="icon-sm"
                     onClick={() => handlePayItem(item)}
                     className="text-muted-foreground hover:text-emerald-600 hover:bg-emerald-50"
+                    aria-label={`Kifizetve jelölés: ${item.description}`}
                     title="Kifizetve"
                   >
                     <Check size={14} />
@@ -120,6 +177,8 @@ export function DashboardUnpaidSection({ unpaidItemsList, todayStr, exchangeRate
             rowKey={(item) => `${item.type}-${item.id}`}
             minWidth="540px"
           />
+          </div>
+          </>
         )}
       </Section>
     </div>

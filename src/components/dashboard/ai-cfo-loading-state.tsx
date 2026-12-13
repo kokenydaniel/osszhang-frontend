@@ -32,7 +32,7 @@ export function AiCfoLoadingState({ waitingForData }: AiCfoLoadingStateProps) {
   );
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4" role="status" aria-busy="true" aria-label="Betöltés">
       <div className="flex items-center gap-2.5 text-sm text-muted-foreground">
         <Loader2 size={16} className="animate-spin text-primary shrink-0" />
         <span className="transition-opacity duration-300">{message}</span>
