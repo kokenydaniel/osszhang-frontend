@@ -1,7 +1,8 @@
-export type PushNotificationCategory = 'utilities' | 'meters' | 'debts' | 'insurance';
+export type PushNotificationCategory = 'budget' | 'utilities' | 'meters';
 
 export interface PushNotificationPreferences {
   enabled: boolean;
+  budget: boolean;
   utilities: boolean;
   meters: boolean;
   debts: boolean;

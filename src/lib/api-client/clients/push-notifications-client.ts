@@ -13,6 +13,7 @@ import type {
 
 const DEFAULT_PREFERENCES: PushNotificationPreferences = {
   enabled: false,
+  budget: false,
   utilities: false,
   meters: false,
   debts: false,
@@ -38,6 +39,7 @@ function parsePreferences(value: unknown): PushNotificationPreferences | null {
   if (!isObject(value)) return null;
   return {
     enabled: toBoolean(value.enabled),
+    budget: toBoolean(value.budget),
     utilities: toBoolean(value.utilities),
     meters: toBoolean(value.meters),
     debts: toBoolean(value.debts),
