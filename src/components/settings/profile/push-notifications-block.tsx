@@ -6,15 +6,14 @@ import {
   BellOff,
   BellRing,
   CheckCircle2,
-  CreditCard,
   Gauge,
   Info,
   Loader2,
   ReceiptText,
   RefreshCw,
   Send,
-  ShieldCheck,
   Smartphone,
+  Wallet,
   type LucideIcon,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -48,44 +47,39 @@ const CATEGORIES: {
   icon: LucideIcon;
 }[] = [
   {
+    key: 'budget',
+    label: 'Költségvetés',
+    description:
+      'Ki nem fizetett kiadások 3 nappal előtte, a határidő napján és lejárt esetben másnap',
+    icon: Wallet,
+  },
+  {
     key: 'utilities',
     label: 'Rezsi',
-    description: 'Közelgő és lejárt rezsiszámlák',
+    description:
+      'Ki nem fizetett rezsiszámlák 3 nappal előtte, a határidő napján és lejárt esetben másnap',
     icon: ReceiptText,
   },
   {
     key: 'meters',
     label: 'Közműórák',
-    description: 'Emlékeztető az óraállások rögzítésére',
+    description:
+      'Hiányzó óraállások 3 nappal előtte, a leolvasás napján és lejárt esetben másnap',
     icon: Gauge,
-  },
-  {
-    key: 'debts',
-    label: 'Tartozások',
-    description: 'Közelgő törlesztési határidők',
-    icon: CreditCard,
-  },
-  {
-    key: 'insurance',
-    label: 'Biztosítások',
-    description: 'Közelgő díjfizetési határidők',
-    icon: ShieldCheck,
   },
 ];
 
 const ALL_CATEGORIES_ON: CategoryDraft = {
+  budget: true,
   utilities: true,
   meters: true,
-  debts: true,
-  insurance: true,
 };
 
 function draftFromPreferences(preferences: PushNotificationPreferences): CategoryDraft {
   const draft: CategoryDraft = {
+    budget: preferences.budget,
     utilities: preferences.utilities,
     meters: preferences.meters,
-    debts: preferences.debts,
-    insurance: preferences.insurance,
   };
   // Fresh account (never configured): preselect everything so enabling is
   // one tap. Notifications themselves stay off until the user enables them.
@@ -242,7 +236,7 @@ export function PushNotificationsBlock() {
     setBusy('preferences');
     setMessage(null);
     const [, result] = await pushNotificationsClient.updatePreferences({
-      enabled: preferences.enabled,
+      ...preferences,
       ...nextDraft,
     });
     setBusy(null);
@@ -338,6 +332,7 @@ export function PushNotificationsBlock() {
       }
 
       const [, preferencesResult] = await pushNotificationsClient.updatePreferences({
+        ...(preferences ?? createResult.data.preferences),
         enabled: true,
         ...draft,
       });
@@ -445,11 +440,8 @@ export function PushNotificationsBlock() {
       let preferencesWarning: string | null = null;
       if (remainingCount === 0 && serverPreferences?.enabled) {
         const [, preferencesResult] = await pushNotificationsClient.updatePreferences({
+          ...serverPreferences,
           enabled: false,
-          utilities: serverPreferences.utilities,
-          meters: serverPreferences.meters,
-          debts: serverPreferences.debts,
-          insurance: serverPreferences.insurance,
         });
         if (preferencesResult.success) {
           serverPreferences = preferencesResult.data;
@@ -677,10 +669,11 @@ export function PushNotificationsBlock() {
     >
       <div className="flex flex-col gap-4">
         <p className="text-sm text-muted-foreground leading-relaxed">
-          Naponta egyszer, reggel kb. 8 órakor küldünk egy rövid összefoglalót a
-          kiválasztott kategóriák közelgő határidőiről. Az értesítésben nem
-          szerepel összeg vagy más érzékeny pénzügyi adat — a részletek csak
-          bejelentkezés után, az appban láthatók.
+          Reggel kb. 8 órakor küldünk emlékeztetőt a kiválasztott
+          kategóriákról: 3 nappal a határidő előtt, a határidő napján, és ha
+          még rendezetlen, lejárt esetben másnap is. Az értesítésben a
+          tételnév és az összeg is szerepelhet, ezért a zárolt képernyőn is
+          látszódhatnak.
         </p>
 
         {banner && (
