@@ -426,12 +426,8 @@ export function BudgetTransactionFeed({
                             szinkron
                           </span>
                         ) : null}
-                      </div>
-                      {t.isBudget ? (
-                        <div className="mt-1 [&_button]:min-h-11">{columns[2].cell(t, rowIndex)}</div>
-                      ) : null}
-                      {showActions ? (
-                        <div className="mt-1 flex items-center justify-end gap-1 border-t border-border/60 pt-1">
+                        {showActions ? (
+                        <div className="ml-auto flex items-center gap-1">
                           <Button
                             type="button"
                             variant="ghost"
@@ -462,6 +458,10 @@ export function BudgetTransactionFeed({
                             <Trash2 size={15} />
                           </Button>
                         </div>
+                        ) : null}
+                      </div>
+                      {t.isBudget ? (
+                        <div className="mt-1 [&_button]:min-h-11 [&_button]:justify-center">{columns[2].cell(t, rowIndex)}</div>
                       ) : null}
                     </li>
                   );
