@@ -21,6 +21,7 @@ import {
   ReceivablesClient,
   TravelClient,
   HelpAssistantClient,
+  PushNotificationsClient,
 } from './clients';
 import { API_URL } from './public-env';
 
@@ -46,6 +47,7 @@ export class ApiClientFacade extends ApiClient {
   readonly receivables: ReceivablesClient;
   readonly travel: TravelClient;
   readonly helpAssistant: HelpAssistantClient;
+  readonly pushNotifications: PushNotificationsClient;
 
   constructor(baseUrl: string = API_URL) {
     super(baseUrl);
@@ -70,6 +72,7 @@ export class ApiClientFacade extends ApiClient {
     this.receivables = new ReceivablesClient(this);
     this.travel = new TravelClient(this);
     this.helpAssistant = new HelpAssistantClient(this);
+    this.pushNotifications = new PushNotificationsClient(this);
   }
 }
 

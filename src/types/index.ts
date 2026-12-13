@@ -32,3 +32,11 @@ export type {
 export type { BillingSummary, BillingInvoice, BillingPaymentMethod } from './billing';
 export type { PaymentStatus, Notification, Currency, Month } from './system';
 export { MONTH_NAMES } from './system';
+export type {
+  PushNotificationCategory,
+  PushNotificationPreferences,
+  PushNotificationConfig,
+  PushNotificationSubscriptionState,
+  PushNotificationTestResult,
+  PushSubscriptionPayload,
+} from './push-notifications';
