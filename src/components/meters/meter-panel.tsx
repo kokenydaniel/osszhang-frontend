@@ -38,7 +38,6 @@ import { metersCalculations } from '@/calculations/meters';
 export function MeterPanel({
   meter,
   selectedYear,
-  getPreviousYearValue,
   isReader,
   onQuickReadingSubmit,
   onAiClick,
@@ -50,7 +49,6 @@ export function MeterPanel({
 }: {
   meter: Meter;
   selectedYear: number;
-  getPreviousYearValue: (meterId: number, month: number, currentYear: number) => number | null;
   isReader: boolean;
   onQuickReadingSubmit: (meterId: number, value: string) => void;
   onAiClick: (id: number) => void;
@@ -82,10 +80,11 @@ export function MeterPanel({
     }
   };
 
-  const chartData = metersCalculations.buildChartData(meter, selectedYear, getPreviousYearValue);
+  const chartData = metersCalculations.buildChartData(meter, selectedYear);
   const meta = metersCalculations.getMeterMeta(meter.name);
   const { Icon, iconBg, surface, bar, accent } = meta;
-  const { yearTotal, prevYearTotal, trend } = metersCalculations.buildYearTotals(meter, selectedYear);
+  const { yearTotal, prevYearTotal, trend, isYearComplete, isPrevYearComplete, yearCompleteMonths, prevYearCompleteMonths } =
+    metersCalculations.buildYearTotals(meter, selectedYear);
   const { latestReading, latestOfficialReading, consumptionSinceOfficial } =
     metersCalculations.buildConsumptionSinceOfficial(meter);
   const officialComparison = metersCalculations.buildOfficialPeriodsComparison(meter);
@@ -168,7 +167,7 @@ export function MeterPanel({
     {
       key: 'type',
       header: 'Típus',
-      width: '30%',
+      width: '24%',
       cell: (r) => (
         <div className="flex flex-wrap items-center gap-1">
           {(r.is_official || r.is_official) && (
@@ -194,15 +193,36 @@ export function MeterPanel({
     },
     {
       key: 'consumption',
-      header: 'Fogyasztás',
+      header: 'Időszak fogyasztása',
       align: 'right',
-      width: '18%',
-      cell: (r) => (
-        <span className="text-sm font-semibold text-foreground tabular-nums">
-          +{formatNumber(r.consumption)}
-          <span className="text-[0.65rem] font-normal text-muted-foreground ml-1">{meter.unit}</span>
-        </span>
-      ),
+      width: '24%',
+      cell: (r) => {
+        const interval = metersCalculations.buildReadingInterval(meter, r);
+        if (interval.kind === 'estimated') {
+          return <span className="text-xs text-muted-foreground">becsült állás</span>;
+        }
+        if (interval.kind === 'first') {
+          return <span className="text-xs text-muted-foreground">kezdő állás</span>;
+        }
+        if (interval.kind === 'reset') {
+          return <span className="text-xs text-muted-foreground">új mérő kezdő állása</span>;
+        }
+        if (interval.kind === 'invalid' || interval.consumption === null || !interval.previous) {
+          return <span className="text-xs text-muted-foreground">nem számolható</span>;
+        }
+        return (
+          <span className="block text-right">
+            <span className="text-sm font-semibold text-foreground tabular-nums">
+              +{formatNumber(interval.consumption)}
+              <span className="text-[0.65rem] font-normal text-muted-foreground ml-1">{meter.unit}</span>
+            </span>
+            <span className="block text-[0.65rem] text-muted-foreground tabular-nums">
+              {formatDate(interval.previous.date)} – {formatDate(r.date)} · {interval.days} nap
+              {interval.dailyAverage !== null && ` · ${formatNumber(interval.dailyAverage)}/nap`}
+            </span>
+          </span>
+        );
+      },
     },
     {
       key: 'actions',
@@ -272,11 +292,14 @@ export function MeterPanel({
 
         <div className={classNames('grid divide-x divide-border border-b border-border', officialComparison ? 'grid-cols-4' : 'grid-cols-3')}>
           <div className="px-5 py-3">
-            <p className="text-[0.65rem] font-medium uppercase tracking-wider text-muted-foreground">Idei összes</p>
+            <p className="text-[0.65rem] font-medium uppercase tracking-wider text-muted-foreground">{selectedYear} összes{isYearComplete ? '' : ' eddig'}</p>
             <p className="text-lg font-semibold tabular-nums text-foreground mt-1">
               {formatNumber(yearTotal)}
               <span className="text-xs text-muted-foreground font-normal ml-1">{meter.unit}</span>
             </p>
+            {!isYearComplete && (
+              <p className="text-[0.65rem] mt-0.5 text-muted-foreground/70">részleges · {yearCompleteMonths} teljes hónap</p>
+            )}
             {trend !== null && (
               <p className={classNames('text-[0.65rem] mt-0.5 font-medium tabular-nums', trend < 0 ? 'text-emerald-600' : trend > 0 ? 'text-rose-600' : 'text-muted-foreground')}>
                 {trend > 0 ? '+' : ''}
@@ -285,12 +308,12 @@ export function MeterPanel({
             )}
           </div>
           <div className="px-5 py-3">
-            <p className="text-[0.65rem] font-medium uppercase tracking-wider text-muted-foreground">Tavalyi összes</p>
+            <p className="text-[0.65rem] font-medium uppercase tracking-wider text-muted-foreground">{selectedYear - 1} összes{isPrevYearComplete ? '' : ' eddig'}</p>
             <p className="text-lg font-semibold tabular-nums text-muted-foreground mt-1">
               {formatNumber(prevYearTotal)}
               <span className="text-xs font-normal ml-1">{meter.unit}</span>
             </p>
-            <p className="text-[0.65rem] mt-0.5 text-muted-foreground/70">{selectedYear - 1} teljes év</p>
+            <p className="text-[0.65rem] mt-0.5 text-muted-foreground/70">{isPrevYearComplete ? `${selectedYear - 1} teljes év` : `részleges · ${prevYearCompleteMonths} teljes hónap`}</p>
           </div>
           {officialComparison && (
             <div className="px-5 py-3 bg-primary/5">
@@ -414,6 +437,10 @@ export function MeterPanel({
             </AreaChart>
           </ResponsiveContainer>
         </div>
+
+        <p className="border-b border-border px-5 py-2 text-[0.65rem] text-muted-foreground">
+          Naptári hónapra felosztott fogyasztás. Az AI-becslések csak az eloszlást segítik; a ~ részleges vagy becsült értéket jelöl.
+        </p>
 
         <button
           type="button"

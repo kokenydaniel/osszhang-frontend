@@ -76,15 +76,6 @@ export function useMetersPageData() {
     });
   }, [canLoadAnomalies, selectedMonth, selectedYear, setAiUtilityAnomalies]);
 
-  const getPreviousYearValue = useCallback(
-    (mId: number, month: number, year: number): number | null => {
-      const meter = meters.find((m) => m.id === mId);
-      if (!meter) return null;
-      return metersCalculations.getPreviousYearConsumption(meter, month, year);
-    },
-    [meters],
-  );
-
   const createMeter = useCallback(
     async (values: { name: string; unit: string; location: string }) => {
       if (!canEditHousehold(user) || !householdId) return;
@@ -361,7 +352,6 @@ export function useMetersPageData() {
     canUseAi,
     canLoadAnomalies,
     locationGroups,
-    getPreviousYearValue,
     createMeter,
     saveReading,
     recordQuickReading,

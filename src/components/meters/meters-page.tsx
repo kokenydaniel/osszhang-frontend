@@ -141,7 +141,6 @@ export function MetersPage() {
                       key={meter.id}
                       meter={meter}
                       selectedYear={data.selectedYear}
-                      getPreviousYearValue={data.getPreviousYearValue}
                       isReader={data.isReader}
                       onQuickReadingSubmit={data.recordQuickReading}
                       onAiClick={setAiMeterId}
