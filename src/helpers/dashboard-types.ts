@@ -14,8 +14,13 @@ export type DashboardConsumptionItem = {
   id: number;
   name: string;
   location: string;
-  value: number;
+  value: number | null;
   unit: string;
+  isPartial: boolean;
+  coveredDays: number;
+  daysInMonth: number;
+  isEstimated: boolean;
+  isProvisional: boolean;
 };
 
 export type DashboardInvestmentPayout = {

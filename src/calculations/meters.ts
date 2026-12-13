@@ -7,7 +7,52 @@ export type MeterChartPoint = {
   monthName: string;
   idei: number | null;
   tavalyi: number | null;
+  ideiPartial: boolean;
+  tavalyiPartial: boolean;
+  ideiCoveredDays: number;
+  tavalyiCoveredDays: number;
+  daysInMonth: number;
+  ideiEstimated: boolean;
+  tavalyiEstimated: boolean;
+  ideiProvisional: boolean;
+  tavalyiProvisional: boolean;
 };
+
+export type MonthlyConsumptionStatus = 'complete' | 'partial' | 'estimated' | 'no-data' | 'invalid';
+export type MonthlyAllocationMethod =
+  | 'actual-linear'
+  | 'estimated-shape'
+  | 'estimated-provisional'
+  | 'mixed'
+  | 'none';
+
+export interface MonthlyConsumption {
+  year: number;
+  month: number;
+  /** Calendar-month consumption allocated by days; null when no valid interval covers the month. */
+  consumption: number | null;
+  coveredDays: number;
+  invalidDays: number;
+  daysInMonth: number;
+  coverage: number;
+  isComplete: boolean;
+  isPartial: boolean;
+  hasInvalidInterval: boolean;
+  /** True when an AI-estimated pattern shaped or provisionally supplied the value. */
+  isEstimated: boolean;
+  /** True only for the trailing period after the latest actual reading. */
+  isProvisional: boolean;
+  allocationMethod: MonthlyAllocationMethod;
+  status: MonthlyConsumptionStatus;
+}
+
+export interface ReadingInterval {
+  kind: 'interval' | 'first' | 'estimated' | 'reset' | 'invalid';
+  previous: MeterReading | null;
+  days: number | null;
+  consumption: number | null;
+  dailyAverage: number | null;
+}
 
 export type GapMonth = {
   year: number;
@@ -40,6 +85,42 @@ export type MeterMeta = {
 
 const MONTH_NAMES = ['Jan', 'Feb', 'Már', 'Ápr', 'Máj', 'Jún', 'Júl', 'Aug', 'Szep', 'Okt', 'Nov', 'Dec'];
 
+
+type ShapePoint = { time: number; value: number };
+
+function dedupeShapePoints(points: ShapePoint[]): ShapePoint[] | null {
+  const sorted = [...points].sort((a, b) => a.time - b.time);
+  const result: ShapePoint[] = [];
+  for (const point of sorted) {
+    if (!Number.isFinite(point.value)) return null;
+    const last = result.at(-1);
+    if (last && last.time === point.time) {
+      if (last.value !== point.value) return null;
+      continue;
+    }
+    if (last && point.value < last.value) return null;
+    result.push(point);
+  }
+  return result;
+}
+
+function shapeValueAt(points: ShapePoint[], time: number): number {
+  if (time <= points[0].time) return points[0].value;
+  for (let i = 1; i < points.length; i++) {
+    if (time <= points[i].time) {
+      const prev = points[i - 1];
+      const next = points[i];
+      const span = next.time - prev.time;
+      return span <= 0 ? next.value : prev.value + ((next.value - prev.value) * (time - prev.time)) / span;
+    }
+  }
+  const prev = points[points.length - 2];
+  const last = points[points.length - 1];
+  const span = last.time - prev.time;
+  const slope = span > 0 ? (last.value - prev.value) / span : 0;
+  return last.value + slope * (time - last.time);
+}
+
 export const metersCalculations = {
   isAnchorReading(r: MeterReading): boolean {
     return !r.is_estimated;
@@ -47,6 +128,249 @@ export const metersCalculations = {
 
   sortReadingsByDate(readings: MeterReading[]): MeterReading[] {
     return [...readings].sort((a, b) => compareDates(a.date, b.date) || a.id - b.id);
+  },
+
+  /**
+   * Allocate consumption to calendar months.
+   *
+   * Actual (own/official) readings are the only anchors and determine the
+   * exact total between two anchors. A reading date is a point in time and
+   * an interval is [previousDate, nextDate).
+   *
+   * AI-estimated readings inside an actual-to-actual gap are used only as a
+   * relative seasonal shape: their cumulative pattern is normalized so the
+   * allocated months still sum to the actual interval difference. They never
+   * change an endpoint or the total. A missing, zero, non-monotonic or
+   * otherwise inconsistent pattern falls back to day-proportional linear
+   * allocation.
+   *
+   * Estimated readings after the latest actual reading may provide a
+   * provisional trailing value. It is marked estimated/provisional and is
+   * naturally superseded when a later actual reading turns that period into
+   * an actual-to-actual interval.
+   *
+   * A reset reading starts a new segment, so no consumption is allocated
+   * across it. Negative or same-day non-zero actual changes are invalid and
+   * contribute no invented consumption. Months with no valid coverage return
+   * consumption=null rather than 0; a covered zero interval returns 0.
+   */
+  buildMonthlyConsumption(meter: Meter, year: number, month: number): MonthlyConsumption {
+    const monthStart = toDayjs(`${year}-${String(month).padStart(2, '0')}-01`).startOf('day');
+    const monthEnd = monthStart.add(1, 'month');
+    const daysInMonth = monthEnd.diff(monthStart, 'day');
+    const sorted = metersCalculations.sortReadingsByDate(meter.readings);
+    const anchors = sorted.filter(metersCalculations.isAnchorReading);
+    const estimates = sorted.filter((r) => r.is_estimated);
+
+    let allocated = 0;
+    let coveredDays = 0;
+    let invalidDays = 0;
+    let hasValidInterval = false;
+    let hasInvalidInterval = false;
+    let usedLinear = false;
+    let usedEstimatedShape = false;
+    let usedProvisional = false;
+
+    const overlap = (start: ReturnType<typeof toDayjs>, end: ReturnType<typeof toDayjs>) => {
+      const overlapStart = start.isAfter(monthStart) ? start : monthStart;
+      const overlapEnd = end.isBefore(monthEnd) ? end : monthEnd;
+      return {
+        start: overlapStart,
+        end: overlapEnd,
+        days: Math.max(0, overlapEnd.diff(overlapStart, 'day')),
+      };
+    };
+
+    for (let i = 1; i < anchors.length; i++) {
+      const previous = anchors[i - 1];
+      const current = anchors[i];
+      if (current.is_reset) continue;
+
+      const start = toDayjs(previous.date).startOf('day');
+      const end = toDayjs(current.date).startOf('day');
+      const intervalDays = end.diff(start, 'day');
+      const diff = current.value - previous.value;
+      const monthOverlap = overlap(start, end);
+
+      if (intervalDays <= 0 || diff < 0) {
+        if (diff !== 0) {
+          const touchesMonth =
+            monthOverlap.days > 0 ||
+            (intervalDays === 0 && !start.isBefore(monthStart) && start.isBefore(monthEnd));
+          if (touchesMonth) {
+            hasInvalidInterval = true;
+            invalidDays += monthOverlap.days;
+          }
+        }
+        continue;
+      }
+      if (monthOverlap.days <= 0) continue;
+
+      hasValidInterval = true;
+      coveredDays += monthOverlap.days;
+
+      if (diff === 0) {
+        usedLinear = true;
+        continue;
+      }
+
+      const gapEstimates = estimates.filter((r) => {
+        const date = toDayjs(r.date).startOf('day');
+        return date.isAfter(start) && date.isBefore(end);
+      });
+      let shapeAllocated: number | null = null;
+      if (gapEstimates.length >= 2) {
+        const points = dedupeShapePoints([
+          { time: start.valueOf(), value: previous.value },
+          ...gapEstimates.map((r) => ({
+            time: toDayjs(r.date).startOf('day').valueOf(),
+            value: r.value,
+          })),
+        ]);
+        if (points && points.length >= 3) {
+          const shapeTotal = shapeValueAt(points, end.valueOf()) - previous.value;
+          const shapeMonth =
+            shapeValueAt(points, monthOverlap.end.valueOf()) -
+            shapeValueAt(points, monthOverlap.start.valueOf());
+          if (shapeTotal > 0 && shapeMonth >= 0) {
+            shapeAllocated = diff * (shapeMonth / shapeTotal);
+          }
+        }
+      }
+
+      if (shapeAllocated !== null && Number.isFinite(shapeAllocated) && shapeAllocated >= 0) {
+        allocated += shapeAllocated;
+        usedEstimatedShape = true;
+      } else {
+        allocated += diff * (monthOverlap.days / intervalDays);
+        usedLinear = true;
+      }
+    }
+
+    // Provisional trailing estimates after the latest actual anchor. These
+    // are not normalized to a future actual total because none exists yet.
+    const latestAnchor = anchors.at(-1);
+    if (latestAnchor) {
+      const start = toDayjs(latestAnchor.date).startOf('day');
+      const trailing = estimates.filter((r) => toDayjs(r.date).startOf('day').isAfter(start));
+      if (trailing.length > 0) {
+        const points = dedupeShapePoints([
+          { time: start.valueOf(), value: latestAnchor.value },
+          ...trailing.map((r) => ({
+            time: toDayjs(r.date).startOf('day').valueOf(),
+            value: r.value,
+          })),
+        ]);
+        const lastEstimateDate = toDayjs(trailing[trailing.length - 1].date).startOf('day');
+        const monthOverlap = overlap(start, lastEstimateDate);
+        if (monthOverlap.days > 0) {
+          if (points && points.length >= 2) {
+            const provisional =
+              shapeValueAt(points, monthOverlap.end.valueOf()) -
+              shapeValueAt(points, monthOverlap.start.valueOf());
+            if (provisional >= 0 && Number.isFinite(provisional)) {
+              allocated += provisional;
+              coveredDays += monthOverlap.days;
+              hasValidInterval = true;
+              usedProvisional = true;
+            } else {
+              hasInvalidInterval = true;
+              invalidDays += monthOverlap.days;
+            }
+          } else {
+            hasInvalidInterval = true;
+            invalidDays += monthOverlap.days;
+          }
+        }
+      }
+    }
+
+    coveredDays = Math.min(daysInMonth, coveredDays);
+    invalidDays = Math.min(daysInMonth, invalidDays);
+    const isEstimated = usedEstimatedShape || usedProvisional;
+    const isComplete = coveredDays === daysInMonth && !hasInvalidInterval && !usedProvisional;
+    const isPartial = hasValidInterval && !isComplete;
+    const status: MonthlyConsumptionStatus = isComplete
+      ? 'complete'
+      : usedProvisional && hasValidInterval
+        ? 'estimated'
+        : hasValidInterval
+          ? 'partial'
+          : hasInvalidInterval
+            ? 'invalid'
+            : 'no-data';
+    const methodCount = [usedLinear, usedEstimatedShape, usedProvisional].filter(Boolean).length;
+    const allocationMethod: MonthlyAllocationMethod =
+      methodCount > 1
+        ? 'mixed'
+        : usedProvisional
+          ? 'estimated-provisional'
+          : usedEstimatedShape
+            ? 'estimated-shape'
+            : usedLinear
+              ? 'actual-linear'
+              : 'none';
+
+    return {
+      year,
+      month,
+      consumption: hasValidInterval ? Math.round(allocated * 10) / 10 : null,
+      coveredDays,
+      invalidDays,
+      daysInMonth,
+      coverage: daysInMonth > 0 ? coveredDays / daysInMonth : 0,
+      isComplete,
+      isPartial,
+      hasInvalidInterval,
+      isEstimated,
+      isProvisional: usedProvisional,
+      allocationMethod,
+      status,
+    };
+  },
+
+  buildMonthlyConsumptionSeries(meter: Meter, year: number): MonthlyConsumption[] {
+    return Array.from({ length: 12 }, (_, index) =>
+      metersCalculations.buildMonthlyConsumption(meter, year, index + 1),
+    );
+  },
+
+  /** Interval ending at a reading, measured from the previous actual reading. */
+  buildReadingInterval(meter: Meter, reading: MeterReading): ReadingInterval {
+    if (reading.is_estimated) {
+      return { kind: 'estimated', previous: null, days: null, consumption: null, dailyAverage: null };
+    }
+    if (reading.is_reset) {
+      return { kind: 'reset', previous: null, days: null, consumption: null, dailyAverage: null };
+    }
+
+    const anchors = metersCalculations
+      .sortReadingsByDate(meter.readings)
+      .filter(metersCalculations.isAnchorReading);
+    const index = anchors.findIndex((r) => r.id === reading.id);
+    if (index <= 0) {
+      return { kind: 'first', previous: null, days: null, consumption: null, dailyAverage: null };
+    }
+
+    const previous = anchors[index - 1];
+    const days = toDayjs(reading.date).startOf('day').diff(toDayjs(previous.date).startOf('day'), 'day');
+    const consumption = reading.value - previous.value;
+    if (days <= 0 || consumption < 0) {
+      return {
+        kind: consumption === 0 && days === 0 ? 'interval' : 'invalid',
+        previous,
+        days,
+        consumption: consumption === 0 && days === 0 ? 0 : null,
+        dailyAverage: null,
+      };
+    }
+    return {
+      kind: 'interval',
+      previous,
+      days,
+      consumption: Math.round(consumption * 10) / 10,
+      dailyAverage: Math.round((consumption / days) * 100) / 100,
+    };
   },
 
   monthKey(year: number, month: number): string {
@@ -191,7 +515,7 @@ export const metersCalculations = {
     return `Becsüld meg egy közműóra (${meter.name}) havi fogyasztását (kWh vagy ${meter.unit}, különbség az előző és jelen állás között).
 Célhónap: ${year}-${String(month).padStart(2, '0')}
 Múlt év azonos hónapja: ${prevYearSameMonth !== null ? prevYearSameMonth : 'nincs'}
-Korábbi havi fogyasztások (csak saját rögzítés): ${monthSeries || 'nincs'}
+Korábbi naptári havi fogyasztások (valódi leolvasásokból időarányosan felosztva): ${monthSeries || 'nincs'}
 
 Válasz: egyetlen egész szám, semmi más.`;
   },
@@ -201,14 +525,33 @@ Válasz: egyetlen egész szám, semmi más.`;
   },
 
   getPreviousYearConsumption(meter: Meter, month: number, year: number): number | null {
-    const py = meter.readings.find((r) => r.month === month && r.year === year - 1);
-    return py ? py.consumption : null;
+    const previous = metersCalculations.buildMonthlyConsumption(meter, year - 1, month);
+    return previous.isComplete ? previous.consumption : null;
   },
 
-  buildHistoricalReadings(meter: Meter, targetDate: string): Array<{ month: number; consumption: number }> {
-    return metersCalculations.sortReadingsByDate(meter.readings)
-      .filter((r) => metersCalculations.isAnchorReading(r) && toDayjs(r.date).isBefore(toDayjs(targetDate), 'day'))
-      .map((r) => ({ month: r.month, consumption: Math.max(0, r.consumption) }));
+  buildHistoricalReadings(
+    meter: Meter,
+    targetDate: string,
+  ): Array<{ year: number; month: number; consumption: number }> {
+    const target = toDayjs(targetDate).startOf('day');
+    const anchors = metersCalculations
+      .sortReadingsByDate(meter.readings)
+      .filter(metersCalculations.isAnchorReading);
+    if (anchors.length < 2) return [];
+
+    const first = toDayjs(anchors[0].date).startOf('day');
+    const result: Array<{ year: number; month: number; consumption: number }> = [];
+    let cursor = first.startOf('month');
+    while (cursor.isBefore(target, 'day')) {
+      const year = cursor.year();
+      const month = cursor.month() + 1;
+      const monthly = metersCalculations.buildMonthlyConsumption(meter, year, month);
+      if (monthly.isComplete && monthly.consumption !== null) {
+        result.push({ year, month, consumption: monthly.consumption });
+      }
+      cursor = cursor.add(1, 'month');
+    }
+    return result;
   },
 
   buildMeterPayload(fields: MeterFormFields): CreateMeterPayload {
@@ -231,40 +574,64 @@ Válasz: egyetlen egész szám, semmi más.`;
     };
   },
 
-  buildChartData(
-    meter: Meter,
-    selectedYear: number,
-    getPreviousYearValue: (meterId: number, month: number, currentYear: number) => number | null,
-  ): MeterChartPoint[] {
-    const result: MeterChartPoint[] = [];
-    for (let m = 1; m <= 12; m++) {
-      const cyData = meter.readings.find((r) => r.month === m && r.year === selectedYear);
-      const pyData = getPreviousYearValue(meter.id, m, selectedYear);
-      result.push({
-        monthName: MONTH_NAMES[m - 1],
-        idei: cyData ? cyData.consumption : null,
-        tavalyi: pyData !== null ? pyData : null,
-      });
-    }
-    return result;
+  buildChartData(meter: Meter, selectedYear: number): MeterChartPoint[] {
+    const current = metersCalculations.buildMonthlyConsumptionSeries(meter, selectedYear);
+    const previous = metersCalculations.buildMonthlyConsumptionSeries(meter, selectedYear - 1);
+    return current.map((point, index) => ({
+      monthName: MONTH_NAMES[index],
+      idei: point.consumption,
+      tavalyi: previous[index].consumption,
+      ideiPartial: point.isPartial,
+      tavalyiPartial: previous[index].isPartial,
+      ideiCoveredDays: point.coveredDays,
+      tavalyiCoveredDays: previous[index].coveredDays,
+      daysInMonth: point.daysInMonth,
+      ideiEstimated: point.isEstimated,
+      tavalyiEstimated: previous[index].isEstimated,
+      ideiProvisional: point.isProvisional,
+      tavalyiProvisional: previous[index].isProvisional,
+    }));
   },
 
   buildYearTotals(meter: Meter, selectedYear: number) {
-    const yearReadings = meter.readings.filter((r) => r.year === selectedYear);
-    const yearTotal = yearReadings.reduce((s, r) => s + r.consumption, 0);
-    const prevYearTotal = meter.readings
-      .filter((r) => r.year === selectedYear - 1)
-      .reduce((s, r) => s + r.consumption, 0);
+    const summarize = (year: number) => {
+      const months = metersCalculations.buildMonthlyConsumptionSeries(meter, year);
+      return {
+        total: Math.round(months.reduce((sum, m) => sum + (m.consumption ?? 0), 0) * 10) / 10,
+        coveredDays: months.reduce((sum, m) => sum + m.coveredDays, 0),
+        completeMonths: months.filter((m) => m.isComplete).length,
+        isComplete: months.every((m) => m.isComplete),
+        hasData: months.some((m) => m.consumption !== null),
+      };
+    };
+    const current = summarize(selectedYear);
+    const previous = summarize(selectedYear - 1);
     const trend =
-      prevYearTotal > 0 ? ((yearTotal - prevYearTotal) / prevYearTotal) * 100 : null;
-    return { yearTotal, prevYearTotal, trend };
+      current.isComplete && previous.isComplete && previous.total > 0
+        ? ((current.total - previous.total) / previous.total) * 100
+        : null;
+    return {
+      yearTotal: current.total,
+      prevYearTotal: previous.total,
+      trend,
+      yearCoveredDays: current.coveredDays,
+      prevYearCoveredDays: previous.coveredDays,
+      yearCompleteMonths: current.completeMonths,
+      prevYearCompleteMonths: previous.completeMonths,
+      isYearComplete: current.isComplete,
+      isPrevYearComplete: previous.isComplete,
+      hasYearData: current.hasData,
+      hasPrevYearData: previous.hasData,
+    };
   },
 
   buildConsumptionSinceOfficial(meter: Meter) {
-    const sortedAllReadings = [...meter.readings].sort((a, b) => compareDates(b.date, a.date));
+    const sortedAllReadings = meter.readings
+      .filter(metersCalculations.isAnchorReading)
+      .sort((a, b) => compareDates(b.date, a.date));
     const latestReading = sortedAllReadings[0];
     const sortedOfficialReadings = [...meter.readings]
-      .filter((r) => r.is_official)
+      .filter((r) => r.is_official && metersCalculations.isAnchorReading(r))
       .sort((a, b) => compareDates(b.date, a.date));
     const latestOfficialReading = sortedOfficialReadings[0];
     const consumptionSinceOfficial =
@@ -275,7 +642,9 @@ Válasz: egyetlen egész szám, semmi más.`;
   },
 
   buildNextOfficialPrediction(meter: Meter) {
-    const sortedAllReadings = [...meter.readings].sort((a, b) => compareDates(b.date, a.date));
+    const sortedAllReadings = meter.readings
+      .filter(metersCalculations.isAnchorReading)
+      .sort((a, b) => compareDates(b.date, a.date));
     const latestReading = sortedAllReadings[0];
     const officialReadings = sortedAllReadings.filter((r) => r.is_official);
     
@@ -355,7 +724,7 @@ Válasz: egyetlen egész szám, semmi más.`;
 
   buildOfficialPeriodsComparison(meter: Meter) {
     const officialReadings = [...meter.readings]
-      .filter((r) => r.is_official)
+      .filter((r) => r.is_official && metersCalculations.isAnchorReading(r))
       .sort((a, b) => compareDates(b.date, a.date));
       
     if (officialReadings.length < 2) return null;

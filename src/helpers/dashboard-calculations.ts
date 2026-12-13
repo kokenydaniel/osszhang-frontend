@@ -2,6 +2,7 @@ import { formatHUF, compareDates, hasSettlementDate, isDueOverdue } from '@/util
 import { isUpcomingWithinDays } from '@/helpers/debt-budget';
 import { dayjs, formatTodayLong, toDayjs } from '@/utils/dates';
 import { utilitiesCalculations } from '@/calculations/utilities';
+import { metersCalculations } from '@/calculations/meters';
 import { savingsCalculations } from '@/calculations/savings';
 import { HELP } from '@/config/help';
 import type { MetricItem } from '@/components/design';
@@ -158,8 +159,19 @@ export function computeDashboardSnapshot(input: DashboardSnapshotInput) {
     .sort((a, b) => compareDates(a.dueDate, b.dueDate));
 
   const consumptionData: DashboardConsumptionItem[] = input.meters.map((m) => {
-    const reading = m.readings.find((r) => r.month === input.selectedMonth && r.year === input.selectedYear);
-    return { id: m.id, name: m.name, location: m.location, value: reading?.consumption || 0, unit: m.unit };
+    const monthly = metersCalculations.buildMonthlyConsumption(m, input.selectedYear, input.selectedMonth);
+    return {
+      id: m.id,
+      name: m.name,
+      location: m.location,
+      value: monthly.consumption,
+      unit: m.unit,
+      isPartial: monthly.isPartial,
+      coveredDays: monthly.coveredDays,
+      daysInMonth: monthly.daysInMonth,
+      isEstimated: monthly.isEstimated,
+      isProvisional: monthly.isProvisional,
+    };
   });
 
   const sparklines = buildSparkline(

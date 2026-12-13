@@ -27,7 +27,7 @@ export function DashboardSideColumn({
       {showMetersConsumption && canUse('meters') && consumptionData.length > 0 && (
         <Section
           title="Közműfogyasztás"
-          description="Aktuális havi értékek"
+          description="Naptári hónapra felosztott értékek"
           action={
             <Link href="/meters" className="text-xs font-medium text-primary hover:underline inline-flex items-center gap-0.5">
               Részletek <ChevronRight size={11} />
@@ -42,7 +42,7 @@ export function DashboardSideColumn({
                 : m.name.includes('Víz')
                   ? 'bg-gradient-to-br from-sky-400 to-cyan-500'
                   : 'bg-gradient-to-br from-rose-400 to-orange-500';
-              const maxValue = Math.max(...consumptionData.map((c) => c.value || 1));
+              const maxValue = Math.max(...consumptionData.map((c) => c.value ?? 0), 1);
               return (
                 <div
                   key={m.id}
@@ -58,17 +58,32 @@ export function DashboardSideColumn({
                     <div className="flex items-center justify-between mb-1.5">
                       <div className="min-w-0 mr-2">
                         <span className="text-xs font-medium text-foreground block truncate">{m.name}</span>
-                        {m.location && (
-                          <span className="text-[0.65rem] text-muted-foreground truncate block">{m.location}</span>
+                        {(m.location || m.isPartial || m.isEstimated) && (
+                          <span className="text-[0.65rem] text-muted-foreground truncate block">
+                            {[
+                              m.location,
+                              m.isProvisional
+                                ? `előzetes AI-becslés (${m.coveredDays}/${m.daysInMonth} nap)`
+                                : m.isPartial
+                                  ? `részleges (${m.coveredDays}/${m.daysInMonth} nap)`
+                                  : m.isEstimated
+                                    ? 'AI-minta alapján felosztva'
+                                    : null,
+                            ]
+                              .filter(Boolean)
+                              .join(' · ')}
+                          </span>
                         )}
                       </div>
                       <span className="text-sm font-semibold tabular-nums text-foreground shrink-0">
-                        {m.value}
-                        <span className="text-[0.65rem] font-normal text-muted-foreground ml-0.5">{m.unit}</span>
+                        {m.value === null ? '—' : `${m.isPartial || m.isEstimated ? '~' : ''}${m.value}`}
+                        {m.value !== null && (
+                          <span className="text-[0.65rem] font-normal text-muted-foreground ml-0.5">{m.unit}</span>
+                        )}
                       </span>
                     </div>
                     <ProgressBar
-                      value={m.value}
+                      value={m.value ?? 0}
                       max={maxValue}
                       barClassName={
                         m.name.includes('Villany')
