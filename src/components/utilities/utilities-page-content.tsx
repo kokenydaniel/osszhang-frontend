@@ -202,7 +202,7 @@ export function UtilitiesPageContent({
         label={`Rezsi · ${monthLabel} havi összes`}
         value={formatHUF(monthSummary.total)}
         icon={Receipt}
-        className="max-sm:[&_dl]:grid-cols-1 [&_dd]:whitespace-nowrap"
+        className={`max-sm:p-3.5 max-sm:[&>p:nth-of-type(2)]:text-[28px] max-sm:[&>p:nth-of-type(3)]:hidden max-sm:[&_dl]:mt-2.5 max-sm:[&_dl]:grid-cols-2 max-sm:[&_dl]:gap-x-3 max-sm:[&_dl]:pt-2.5 max-sm:[&_dl_dd]:text-base max-sm:[&_dl_dd:nth-of-type(2)]:text-[11px] max-sm:[&_dl_dd:nth-of-type(2)]:leading-tight [&_dd]:whitespace-nowrap ${monthSummary.overdueTotal > 0 ? 'max-sm:[&_dl>div:nth-child(1)]:hidden' : 'max-sm:[&_dl>div:nth-child(3)]:hidden'}`}
         hint="A hónapra rögzített számlák összege, határidő szerint — kifizetett és fizetendő együtt."
         stats={[
           {
@@ -227,6 +227,7 @@ export function UtilitiesPageContent({
           },
         ]}
       >
+        <div className="max-sm:hidden">
         <div className="mb-1.5 mt-2.5 h-2.5 overflow-hidden rounded-full bg-white/30" aria-hidden>
           <i
             className="block h-full rounded-full bg-white"
@@ -237,15 +238,18 @@ export function UtilitiesPageContent({
           <span>Kifizetve eddig: {formatHUF(monthSummary.paidTotal)}</span>
           <span>Havi összes: {formatHUF(monthSummary.total)}</span>
         </div>
+        </div>
       </HeroCard>
 
       {/* Mobilon egymás alatt, 16px paddinggal; lg-től 4 oszlop. */}
-      <MetricStrip
-        items={metrics}
-        columns={4}
-        variant="separated"
-        gridClassName="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
-      />
+      <div className={utilitySplitEnabled ? 'max-sm:[&_article:nth-child(4)]:hidden max-sm:[&_article:nth-child(1)]:col-span-2' : 'max-sm:hidden'}>
+        <MetricStrip
+          items={metrics}
+          columns={4}
+          variant="separated"
+          gridClassName="grid-cols-2 lg:grid-cols-4"
+        />
+      </div>
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
         <div className="min-w-0">
@@ -261,7 +265,7 @@ export function UtilitiesPageContent({
             onRefresh={onRefresh}
           />
         </div>
-        <aside className="flex min-w-0 flex-col gap-4">
+        <aside className="flex min-w-0 flex-col gap-4 max-sm:gap-3">
           <UtilitiesSettlementPanel
             monthSettlement={monthSettlement}
             utilitySplitEnabled={utilitySplitEnabled}
@@ -285,7 +289,7 @@ export function UtilitiesPageContent({
                   Minden rendezve
                 </StatusPill>
               ) : null}
-              <b className="shrink-0 whitespace-nowrap tabular-nums text-[#211D33]">
+              <b className="shrink-0 whitespace-nowrap tabular-nums text-[#211D33] max-sm:hidden">
                 {formatHUF(monthSummary.total)}
               </b>
             </summary>

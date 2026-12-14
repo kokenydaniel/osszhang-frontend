@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import classNames from 'classnames';
 import type { LucideIcon } from 'lucide-react';
-import { IconPod, SummaryHeader, type IconPodTone } from '@/components/design';
+import { IconPod, type IconPodTone } from '@/components/design';
+import { ChevronDown } from 'lucide-react';
 
 /**
  * Business-only collapsible shell for secondary panels (VAT estimate,
@@ -79,24 +80,28 @@ export function BusinessCollapsiblePanel({
         onClick={toggle}
         aria-expanded={open}
         aria-controls={contentId}
-        className="flex min-h-11 w-full min-w-0 items-center px-4 py-3 text-left hover:bg-[#F4F2FE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/35 sm:px-[22px]"
+        className="flex min-h-[56px] w-full min-w-0 items-center px-3.5 py-2.5 text-left sm:min-h-11 sm:px-4 sm:py-3 hover:bg-[#F4F2FE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/35 sm:px-[22px]"
       >
-        <SummaryHeader
-          icon={icon ? <IconPod icon={icon} tone={tone} size="sm" /> : undefined}
-          title={title}
-          pills={badge}
-          amount={
-            summary ? (
-              <span className="text-base font-extrabold leading-tight text-[#211D33]">
-                {summary}
-              </span>
-            ) : undefined
-          }
-          open={open}
-        />
+        <span className="flex w-full min-w-0 items-center gap-2.5">
+          {icon ? <IconPod icon={icon} tone={tone} size="sm" /> : null}
+          <span className="min-w-0 flex-1 truncate text-[15px] font-bold leading-tight text-[#211D33] sm:text-[17px]">
+            {title}
+          </span>
+          {badge ? <span className="shrink-0 max-sm:hidden">{badge}</span> : null}
+          {summary ? (
+            <span className="shrink-0 whitespace-nowrap text-base font-extrabold leading-tight tabular-nums text-[#211D33]">
+              {summary}
+            </span>
+          ) : null}
+          <ChevronDown
+            size={18}
+            aria-hidden
+            className={classNames('shrink-0 text-[#6E6A82] transition-transform', open && 'rotate-180')}
+          />
+        </span>
       </button>
       {open ? (
-        <div id={contentId} className="min-w-0 border-t border-[#E6E3F2] p-4 sm:p-[22px]">
+        <div id={contentId} className="min-w-0 border-t border-[#E6E3F2] p-3.5 sm:p-[22px]">
           {description ? (
             <p className="mb-3 text-[13px] leading-relaxed text-[#6E6A82]">{description}</p>
           ) : null}

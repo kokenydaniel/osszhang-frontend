@@ -53,9 +53,21 @@ export function InsurancePage() {
   }, []);
 
   const filteredPolicies = useMemo(() => {
-    if (statusFilter === 'active') return policies.filter((p) => isPolicyEffectivelyActive(p));
-    if (statusFilter === 'inactive') return policies.filter((p) => !isPolicyEffectivelyActive(p));
-    return policies;
+    const base =
+      statusFilter === 'active'
+        ? policies.filter((p) => isPolicyEffectivelyActive(p))
+        : statusFilter === 'inactive'
+          ? policies.filter((p) => !isPolicyEffectivelyActive(p))
+          : policies;
+    // Exceptions first: expired coverage, then nearest renewal/end date;
+    // terminated policies last.
+    const rank = (p: (typeof base)[number]) =>
+      !p.isActive ? 2 : !isPolicyEffectivelyActive(p) ? 0 : 1;
+    const nextDate = (p: (typeof base)[number]) =>
+      [p.renewalDate, p.coveredUntil].filter(Boolean).sort()[0] ?? '9999-12-31';
+    return [...base].sort(
+      (a, b) => rank(a) - rank(b) || nextDate(a).localeCompare(nextDate(b)),
+    );
   }, [policies, statusFilter]);
 
   const summary = useMemo(
@@ -63,10 +75,22 @@ export function InsurancePage() {
     [policies, upcoming, exchangeRates],
   );
 
-  const metrics = useMemo(
-    () => insuranceCalculations.buildMetricStrip(summary, settings.default_currency),
-    [summary, settings.default_currency],
-  );
+  const metrics = useMemo(() => {
+    const items = insuranceCalculations.buildMetricStrip(summary, settings.default_currency);
+    // Mobile shows only the first two: upcoming events (exception) and the
+    // annual premium first; a zero upcoming count is demoted behind premiums.
+    const rank = (label: string) =>
+      label === 'Közelgő esemény'
+        ? summary.upcomingCount > 0
+          ? 0
+          : 4
+        : label === 'Éves díj (aktív)'
+          ? 1
+          : label === 'Becsült havi díj'
+            ? 2
+            : 3;
+    return [...items].sort((a, b) => rank(a.label) - rank(b.label));
+  }, [summary, settings.default_currency]);
 
   const activePolicies = useMemo(
     () => policies.filter((policy) => isPolicyEffectivelyActive(policy)),
@@ -113,7 +137,7 @@ export function InsurancePage() {
   const modalPolicyEntity = modalPolicy && modalPolicy !== 'create' ? modalPolicy : null;
 
   return (
-    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4 max-lg:px-0.5">
+    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4 max-lg:px-0.5 max-sm:gap-3">
       <PageHeader
         breadcrumbs={[{ label: 'Család' }, { label: 'Biztosítások' }]}
         title="Biztosítások"
@@ -128,12 +152,14 @@ export function InsurancePage() {
         }
       />
 
+      <InsuranceReminderBanner upcoming={upcoming} reminderDays={settings.reminder_days_before} />
+
       {/* Design: hero grid 1.4fr/1fr — solid purple coverage hero + status card. */}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="grid gap-4 max-sm:gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <HeroCard
           label="Biztosítási fedezet összesen"
           icon={ShieldCheck}
-          className="max-sm:[&_dl]:grid-cols-1 [&_dd]:whitespace-nowrap"
+          className="max-sm:p-3.5 max-sm:[&>p:nth-of-type(2)]:text-[28px] max-sm:[&>p:nth-of-type(3)]:hidden max-sm:[&_dl]:mt-2.5 max-sm:[&_dl]:grid-cols-2 max-sm:[&_dl]:gap-x-3 max-sm:[&_dl]:pt-2.5 max-sm:[&_dl_dd]:text-base max-sm:[&_dl_dd:nth-of-type(2)]:text-[11px] max-sm:[&_dl_dd:nth-of-type(2)]:leading-tight max-sm:[&_dl>div:nth-child(n+3)]:hidden [&_dl_dd:first-of-type]:whitespace-nowrap"
           value={
             coverage.enteredCoverageCount > 0 &&
             (coverage.fullyKnownCount > 0
@@ -170,6 +196,16 @@ export function InsurancePage() {
                   : 'pótlási érték rögzítésével számolható',
             },
             {
+              label: 'Fedezettség',
+              value: coveragePercent !== null ? `${coveragePercent}%` : '—',
+              hint:
+                coverage.missingFxCurrencies.length > 0
+                  ? `árfolyam nélkül kihagyva: ${coverage.missingFxCurrencies.join(', ')}`
+                  : coverage.missingData.length > 0
+                    ? `${coverage.missingData.length} szerződésnél hiányzik adat`
+                    : 'fedezet / pótlási érték',
+            },
+            {
               label: 'Pótlási érték',
               value:
                 coverage.fullyKnownCount > 0
@@ -180,25 +216,17 @@ export function InsurancePage() {
                   ? `${coverage.missingData.length} szerződésnél hiányzik adat`
                   : 'minden aktív szerződésnél rögzített',
             },
-            {
-              label: 'Fedezettség',
-              value: coveragePercent !== null ? `${coveragePercent}%` : '—',
-              hint:
-                coverage.missingFxCurrencies.length > 0
-                  ? `árfolyam nélkül kihagyva: ${coverage.missingFxCurrencies.join(', ')}`
-                  : 'fedezet / pótlási érték',
-            },
           ]}
         >
           {coveragePercent !== null ? (
             <>
-              <div className="mb-1.5 mt-2.5 h-2.5 overflow-hidden rounded-full bg-white/30">
+              <div className="mb-1.5 mt-2.5 h-2.5 overflow-hidden rounded-full bg-white/30 max-sm:mt-2 max-sm:h-1.5">
                 <i
                   className="block h-full rounded-full bg-white"
                   style={{ width: `${Math.min(100, coveragePercent)}%` }}
                 />
               </div>
-              <div className="flex flex-wrap justify-between gap-2.5 text-[13px]">
+              <div className="flex flex-wrap justify-between gap-2.5 text-[13px] max-sm:text-xs">
                 <span>Jelenlegi fedezet: {formatHUF(coverage.totalCoverageHuf)}</span>
                 <span>Pótlási érték: {formatHUF(coverage.totalReplacementHuf)}</span>
               </div>
@@ -207,6 +235,11 @@ export function InsurancePage() {
         </HeroCard>
 
         <DisclosureSection
+          className={
+            coverage.underinsured.length === 0 && coverage.missingData.length === 0
+              ? 'max-sm:hidden'
+              : undefined
+          }
           id="coverage-status"
           title="Fedezet állapota"
           description={`${summary.activeCount} aktív szerződésből ${coverage.fullyKnownCount} számolható teljesen a rögzített adatok alapján.`}
@@ -254,30 +287,32 @@ export function InsurancePage() {
         </DisclosureSection>
       </div>
 
-      <InsuranceReminderBanner upcoming={upcoming} reminderDays={settings.reminder_days_before} />
-
+      <div className="max-sm:[&_article:nth-child(n+3)]:hidden max-sm:[&_article>div:nth-child(3)]:hidden">
       <MetricStrip
         items={metrics}
         columns={Math.min(5, Math.max(2, metrics.length)) as 2 | 3 | 4 | 5}
         variant="separated"
         gridClassName={
-          metrics.length >= 5 ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-5' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
+          metrics.length >= 5 ? 'grid-cols-2 lg:grid-cols-5' : 'grid-cols-2 lg:grid-cols-4'
         }
       />
+      </div>
 
       {/* Design: grid 1.65fr/1fr — contracts main, coverage sidebar. */}
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
-        <SectionPanel title="Szerződések" icon={ShieldCheck}>
-          <div className="mb-4 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <SectionPanel title="Szerződések" icon={ShieldCheck} className="max-sm:p-3">
+          <div className="mb-4 flex gap-2 overflow-x-auto pb-1 max-sm:mb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <FilterChip active={statusFilter === 'all'} onClick={() => setStatusFilter('all')}>
               Mind ({policies.length})
             </FilterChip>
             <FilterChip active={statusFilter === 'active'} onClick={() => setStatusFilter('active')}>
               Aktív ({summary.activeCount})
             </FilterChip>
-            <FilterChip active={statusFilter === 'inactive'} onClick={() => setStatusFilter('inactive')}>
-              Megszűnt ({summary.inactiveCount})
-            </FilterChip>
+            {summary.inactiveCount > 0 || statusFilter === 'inactive' ? (
+              <FilterChip active={statusFilter === 'inactive'} onClick={() => setStatusFilter('inactive')}>
+                Megszűnt ({summary.inactiveCount})
+              </FilterChip>
+            ) : null}
           </div>
 
           {filteredPolicies.length === 0 ? (
@@ -292,7 +327,7 @@ export function InsurancePage() {
             />
           ) : (
             <>
-              <div className="mb-6 grid grid-cols-1 gap-4 xl:grid-cols-2">
+              <div className="mb-6 grid grid-cols-1 gap-4 max-sm:mb-0 max-sm:gap-0 xl:grid-cols-2">
                 {filteredPolicies.map((p) => (
                   <InsurancePolicyCard
                     key={p.id}

@@ -77,14 +77,14 @@ function Row({
   emphasis?: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-y-0.5 py-1.5 sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between sm:gap-x-3">
-      <span className="min-w-0 flex-1 break-words text-[13px] text-muted-foreground">
+    <div className="flex flex-row items-center justify-between gap-x-3 py-1.5 sm:items-baseline">
+      <span className="min-w-0 flex-1 truncate text-[13px] text-muted-foreground sm:whitespace-normal">
         {label}
-        {hint ? <span className="block break-words text-xs">{hint}</span> : null}
+        {hint ? <span className="block truncate text-xs sm:whitespace-normal">{hint}</span> : null}
       </span>
       <span
         className={classNames(
-          'max-w-full break-words tabular-nums text-foreground [overflow-wrap:anywhere] max-sm:self-start sm:shrink-0 sm:whitespace-nowrap sm:text-right',
+          'shrink-0 whitespace-nowrap tabular-nums text-foreground sm:text-right',
           emphasis ? 'text-base font-extrabold' : 'text-sm font-semibold',
         )}
       >
@@ -125,7 +125,7 @@ export function DashboardDecisionPanel({
       value={formatHUF(stillSpendable.amount)}
       negative={stillSpendable.isNegative}
       icon={Wallet}
-      className="min-w-0 max-sm:[&_dl]:grid-cols-1 [&_dd]:break-words [&_dd]:[overflow-wrap:anywhere]"
+      className="min-w-0"
       hint={`${balanceSource.label} ${formatHUF(stillSpendable.balance)} − még fizetendő ${formatHUF(stillSpendable.stillExpected)} − tartalékba félretett ${formatHUF(stillSpendable.reservesTotal)}`}
       note={
         stillSpendable.isNegative ? (
@@ -250,7 +250,7 @@ export function DashboardUpcomingPanel({
       title="Fizetendők"
       description={`${monthLabel} · lejárt és a következő 3 napban esedékes tételek`}
       icon={CalendarClock}
-      className="min-w-0 [&_dl>div]:max-sm:flex-col [&_dl>div]:max-sm:items-start [&_dl>div]:max-sm:gap-1 [&_dd]:max-sm:max-w-full [&_dd]:max-sm:text-left [&_dd]:break-words [&_dd]:[overflow-wrap:anywhere]"
+      className="min-w-0"
       tone={overdue.length > 0 ? 'danger' : 'warning'}
       badge={
         overdue.length > 0 ? (
@@ -260,17 +260,27 @@ export function DashboardUpcomingPanel({
         )
       }
       rows={[
-        {
-          label: 'Lejárt',
-          hint: overdue.length > 0 ? `${overdue.length} tétel határideje elmúlt` : 'nincs rendezetlen lejárt tétel',
-          value: formatHUF(sumHuf(overdue)),
-          emphasis: overdue.length > 0,
-        },
-        {
-          label: 'Következő 3 napban esedékes',
-          hint: upcoming.length > 0 ? `${upcoming.length} tétel` : 'nincs közeli határidő',
-          value: formatHUF(sumHuf(upcoming)),
-        },
+        // Exceptions first, zeros demoted on mobile: a 0 Ft overdue /
+        // upcoming row is noise next to the still-payable total.
+        ...(overdue.length > 0
+          ? [
+              {
+                label: 'Lejárt',
+                hint: `${overdue.length} tétel határideje elmúlt`,
+                value: formatHUF(sumHuf(overdue)),
+                emphasis: true,
+              },
+            ]
+          : []),
+        ...(upcoming.length > 0
+          ? [
+              {
+                label: 'Következő 3 napban esedékes',
+                hint: `${upcoming.length} tétel`,
+                value: formatHUF(sumHuf(upcoming)),
+              },
+            ]
+          : []),
         {
           label: 'Még fizetendő összesen a hónapban',
           hint: 'ez vonódik le a még elkölthetőből',
@@ -280,8 +290,10 @@ export function DashboardUpcomingPanel({
       ]}
       footer={
         <span>
-          A tételek listája lent, a „Közelgő kifizetések” alatt van, ott jelölhetők
-          kifizetettnek.{' '}
+          <span className="max-sm:hidden">
+            A tételek listája lent, a „Közelgő kifizetések” alatt van, ott jelölhetők
+            kifizetettnek.{' '}
+          </span>
           <Link href="/budget" className="inline-flex min-h-11 items-center font-bold text-accent-foreground hover:underline">
             Költségvetés megnyitása
           </Link>
@@ -340,7 +352,7 @@ export function DashboardNetWorthPanel({
       description="Számlák + célok + befektetések + kintlévőség − tartozások, a jelenlegi egyenlegek alapján"
       icon={Landmark}
     >
-      <p className="break-words text-[34px] font-extrabold leading-none tracking-[-0.02em] tabular-nums text-foreground [overflow-wrap:anywhere] max-sm:text-[28px]">
+      <p className="break-words text-[34px] font-extrabold leading-none tracking-[-0.02em] tabular-nums text-foreground [overflow-wrap:anywhere] max-sm:hidden">
         {formatHUF(breakdown.netWorth)}
       </p>
 

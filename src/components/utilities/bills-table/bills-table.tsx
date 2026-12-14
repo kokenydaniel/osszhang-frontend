@@ -21,11 +21,11 @@ import {
   StatusToggleButton,
   EmptyState,
   DueDateCell,
-  SummaryHeader,
 } from '@/components/design';
 import {
   CalendarDays,
   CheckCircle,
+  ChevronDown,
   Clock,
   Receipt,
   Users,
@@ -303,10 +303,10 @@ export function UtilitiesBillsTable({
   return (
     <section
       aria-label={`Számlák · ${selectedYear}. ${String(selectedMonth).padStart(2, '0')}.`}
-      className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4"
+      className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-3.5"
     >
-      <div className="flex min-w-0 flex-col gap-y-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3">
-        <h2 className="min-w-0 break-normal text-[17px] font-bold leading-tight text-[#211D33] [overflow-wrap:normal] hyphens-none sm:flex-1">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+        <h2 className="min-w-0 flex-1 break-normal text-[17px] font-bold leading-tight text-[#211D33] [overflow-wrap:normal] hyphens-none">
           Számlák · {selectedYear}. {String(selectedMonth).padStart(2, '0')}.
         </h2>
         <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 sm:contents">
@@ -315,24 +315,26 @@ export function UtilitiesBillsTable({
               {overdueCount} lejárt
             </StatusPill>
           ) : sortedBills.length > 0 ? (
-            <StatusPill status="primary">{sortedBills.length} tétel</StatusPill>
+            <StatusPill status="primary" className="max-sm:hidden">{sortedBills.length} tétel</StatusPill>
           ) : null}
-          <b className="ml-auto shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#211D33] sm:ml-0">
+          <b className="ml-auto shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#211D33] max-sm:hidden sm:ml-0">
             {formatHUF(billsTotal)}
           </b>
         </span>
-      </div>
       {sortedBills.length > 0 ? (
         <button
           type="button"
-          className="inline-flex min-h-11 items-center text-[13px] font-bold text-[#5748D6] hover:underline"
+          aria-label={allOpen ? 'Összes tétel becsukása' : 'Összes tétel kinyitása'}
+          className="inline-flex min-h-11 items-center text-[13px] font-bold text-[#5748D6] hover:underline max-sm:min-h-9"
           onClick={() =>
             persistOpen(allOpen ? new Set<number>() : new Set(sortedBills.map((b) => b.id)))
           }
         >
-          {allOpen ? 'Összes becsukása' : 'Összes kinyitása'}
+          <span className="max-sm:hidden">{allOpen ? 'Összes becsukása' : 'Összes kinyitása'}</span>
+          <span className="sm:hidden">{allOpen ? 'Becsukás' : 'Mind'}</span>
         </button>
       ) : null}
+      </div>
       {sortedBills.length === 0 ? (
         <EmptyState
           icon={Receipt}
@@ -352,29 +354,50 @@ export function UtilitiesBillsTable({
               );
               const overdue = billOverdue(bill);
               return (
-                <li key={bill.id} className="border-b border-[#E6E3F2] py-1 last:border-0">
+                <li
+                  key={bill.id}
+                  className={classNames(
+                    'border-b border-[#E6E3F2] last:border-0',
+                    overdue ? 'max-sm:order-1' : unsettled ? 'max-sm:order-2' : 'max-sm:order-3',
+                  )}
+                >
                   <button
                     type="button"
                     aria-expanded={open}
                     onClick={() => toggleBill(bill.id)}
-                    className="flex min-h-11 w-full min-w-0 items-center py-1 text-left"
+                    className="flex min-h-[64px] w-full min-w-0 items-center gap-2.5 py-2 text-left sm:min-h-11 sm:py-2.5"
                   >
-                    <SummaryHeader
-                      icon={
-                        <span className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#EFEDFD] text-[#5748D6]">
-                          <Icon size={18} aria-hidden />
-                        </span>
-                      }
-                      title={bill.type}
-                      titleClassName="text-base text-[#211D33]"
-                      pills={
-                        <StatusPill status={!unsettled ? 'success' : overdue ? 'danger' : 'warning'}>
-                          {!unsettled ? 'Kifizetve' : overdue ? 'Lejárt' : 'Függőben'}
-                        </StatusPill>
-                      }
-                      amount={<b className="text-[#211D33]">{formatHUF(bill.total)}</b>}
-                      open={open}
-                      chevronSize={16}
+                    <span className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#EFEDFD] text-[#5748D6]">
+                      <Icon size={18} aria-hidden />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[15px] font-bold leading-tight text-[#211D33] sm:text-base">
+                        {bill.type}
+                      </span>
+                      <span className="mt-0.5 block truncate text-xs leading-tight text-[#6E6A82]">
+                        Határidő: {shortUtilityDate(bill.dueDate)}
+                        {!unsettled
+                          ? ` · ${compactUtilityPaidLabel(bill.dueDate, bill.paidDate) ?? 'Kifizetve'}`
+                          : overdue
+                            ? ' · lejárt'
+                            : ' · fizetésre vár'}
+                        {bill.paidBy && utilitySplitEnabled
+                          ? ` · ${utilitiesCalculations.payerSideLabel(bill.paidBy, utilityLabels)} fizette`
+                          : ''}
+                      </span>
+                    </span>
+                    <span className={!unsettled ? 'shrink-0 max-sm:hidden' : 'shrink-0'}>
+                      <StatusPill status={!unsettled ? 'success' : overdue ? 'danger' : 'warning'}>
+                        {!unsettled ? 'Kifizetve' : overdue ? 'Lejárt' : 'Függőben'}
+                      </StatusPill>
+                    </span>
+                    <b className="shrink-0 whitespace-nowrap tabular-nums text-[#211D33]">
+                      {formatHUF(bill.total)}
+                    </b>
+                    <ChevronDown
+                      size={16}
+                      aria-hidden
+                      className={classNames('shrink-0 text-[#6E6A82] transition-transform', open && 'rotate-180')}
                     />
                   </button>
                   {open ? (

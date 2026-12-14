@@ -146,7 +146,7 @@ export function DebtsPage() {
   const pageLoading = activeWalletId !== null && isStoreLoading(status);
 
   return (
-    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4 max-lg:px-0.5">
+    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4 max-lg:px-0.5 max-sm:gap-3">
       <PageHeader
         breadcrumbs={[{ label: 'Pénzügyek' }, { label: 'Tartozások' }]}
         title="Tartozások"
@@ -166,11 +166,11 @@ export function DebtsPage() {
       ) : (
         <>
           {/* Design: hero grid 1.4fr/1fr — solid purple hero + how-to card. */}
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+          <div className="grid gap-4 max-sm:gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
             <HeroCard
               label="Hátralévő tartozás összesen"
               icon={TrendingDown}
-              className="max-sm:[&_dl]:grid-cols-1 [&_dd]:whitespace-nowrap"
+              className="max-sm:p-3.5 max-sm:[&>p:nth-of-type(2)]:text-[28px] max-sm:[&>p:nth-of-type(3)]:hidden max-sm:[&_dl]:mt-2.5 max-sm:[&_dl]:grid-cols-2 max-sm:[&_dl]:gap-x-3 max-sm:[&_dl]:pt-2.5 max-sm:[&_dl_dd]:text-base max-sm:[&_dl_dd:nth-of-type(2)]:text-[11px] max-sm:[&_dl_dd:nth-of-type(2)]:leading-tight max-sm:[&_dl>div:nth-child(n+3)]:hidden [&_dl_dd:first-of-type]:whitespace-nowrap"
               value={formatHUF(summary.totalDebt)}
               hint={
                 activeDebtsWithPayoff.length > 0
@@ -205,13 +205,13 @@ export function DebtsPage() {
                 },
               ]}
             >
-              <div className="mb-1.5 mt-2.5 h-2.5 overflow-hidden rounded-full bg-white/30">
+              <div className="mb-1.5 mt-2.5 h-2.5 overflow-hidden rounded-full bg-white/30 max-sm:mt-2 max-sm:h-1.5">
                 <i
                   className="block h-full rounded-full bg-white"
                   style={{ width: `${summary.progressPercent}%` }}
                 />
               </div>
-              <div className="flex flex-wrap justify-between gap-x-2.5 gap-y-1 text-[13px] [&_span]:[overflow-wrap:anywhere]">
+              <div className="flex flex-wrap justify-between gap-x-2.5 gap-y-1 text-[13px] max-sm:text-xs [&_span]:[overflow-wrap:anywhere]">
                 <span>Visszafizetve eddig: {formatHUF(summary.totalPaid)}</span>
                 <span>
                   Eredeti összesen: {formatHUF(summary.totalTarget)} · {summary.progressPercent}%
@@ -220,7 +220,7 @@ export function DebtsPage() {
             </HeroCard>
 
             {activeDebtsWithPayoff.length > 0 ? (
-              <details className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4">
+              <details className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-3">
                 <summary className="flex min-h-11 cursor-pointer items-center gap-3">
                   <IconPod icon={Info} tone="primary" />
                   <span className="text-[17px] font-bold leading-tight text-[#211D33]">Hogyan használd?</span>
@@ -232,7 +232,7 @@ export function DebtsPage() {
                 </p>
               </details>
             ) : (
-              <section className="rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD] p-[22px] max-sm:p-4">
+              <section className="rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD] p-[22px] max-sm:hidden">
                 <div className="flex items-start gap-3">
                   <IconPod icon={Info} tone="primary" />
                   <div className="min-w-0">
@@ -251,14 +251,17 @@ export function DebtsPage() {
           </div>
 
           {/* Mobilon egymás alatt, 16px paddinggal; lg-től 4 oszlop. */}
-          <MetricStrip
-            items={metrics}
-            columns={4}
-            variant="separated"
-            gridClassName="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
-          />
+          <div className="max-sm:hidden">
+            <MetricStrip
+              items={metrics}
+              columns={4}
+              variant="separated"
+              gridClassName="grid-cols-2 lg:grid-cols-4"
+            />
+          </div>
 
           {activeDebtsWithPayoff.length > 0 ? (
+            <div className="max-sm:order-1">
             <DebtsStrategySection
               walletId={activeWalletId}
               debtsSettings={debtsSettings}
@@ -268,6 +271,7 @@ export function DebtsPage() {
               farthestPayoff={summary.farthestPayoff}
               totalInterestRemaining={summary.totalInterestRemaining}
             />
+            </div>
           ) : null}
 
           {/* Design: grid 1.65fr/1fr — debts main, true-cost sidebar. */}

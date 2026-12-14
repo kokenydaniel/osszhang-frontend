@@ -347,7 +347,7 @@ export function DashboardNetWorthSection({
   ]);
 
   return (
-    <section aria-label="Döntési számok, nettó vagyon és tartalék" className="flex flex-col gap-4">
+    <section aria-label="Döntési számok, nettó vagyon és tartalék" className="flex flex-col gap-4 max-sm:gap-3">
       {decision ? (
         <DashboardMoneyExplanationPanel
           data={moneyWaterfall}
@@ -357,7 +357,7 @@ export function DashboardNetWorthSection({
       ) : null}
 
       {decision ? (
-        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <div className="grid items-start gap-4 max-sm:gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
           <DashboardDecisionPanel data={decision} balanceSource={balanceSource} />
           <DashboardUpcomingPanel
             items={unpaidItems}
@@ -370,7 +370,7 @@ export function DashboardNetWorthSection({
       ) : null}
 
       {data.breakdown.hasAnyData ? (
-        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <div className="grid items-start gap-4 max-sm:gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
           <DashboardNetWorthPanel
             data={data}
             monthLabel={monthLabel}

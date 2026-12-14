@@ -57,11 +57,11 @@ export function SavingsGoalCard({
   const walletName = goal.wallet?.name ?? 'Kassza';
 
   return (
-    <article className="flex flex-col gap-4 rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4">
+    <article className="flex flex-col gap-4 rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:gap-2.5 max-sm:p-3">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
           <IconPod icon={itemIcon.icon} tone={itemIcon.tone} />
-          <div className="min-w-0 space-y-2">
+          <div className="min-w-0 space-y-2 max-sm:space-y-1">
           <h3 className="break-words text-[15px] font-bold text-[#211D33]">{goal.institution}</h3>
           <p className="break-words text-[13px] text-[#6E6A82]">
             {goal.owner} · {goal.currency}
@@ -75,10 +75,14 @@ export function SavingsGoalCard({
             </Link>
           ) : null}
           <div className="flex flex-wrap items-center gap-1.5">
-            <WalletBadge isShared={walletIsShared} name={walletName} />
-            <StatusPill status={counted ? 'success' : 'neutral'} dot>
-              {counted ? 'Számít a megtakarításba' : 'Nem számít bele'}
-            </StatusPill>
+            <span className="max-sm:hidden">
+              <WalletBadge isShared={walletIsShared} name={walletName} />
+            </span>
+            <span className={counted ? 'max-sm:hidden' : undefined}>
+              <StatusPill status={counted ? 'success' : 'neutral'} dot>
+                {counted ? 'Számít a megtakarításba' : 'Nem számít bele'}
+              </StatusPill>
+            </span>
           </div>
           </div>
         </div>
@@ -103,11 +107,11 @@ export function SavingsGoalCard({
       </div>
 
       <div>
-        <span className={metricLabelClassName()}>
+        <span className={`${metricLabelClassName()} max-sm:hidden`}>
           Aktuális összeg
         </span>
         <div className="mt-1 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
-          <p className="whitespace-nowrap text-[21px] font-extrabold leading-tight tabular-nums text-[#211D33]">
+          <p className="whitespace-nowrap text-[21px] font-extrabold leading-tight tabular-nums text-[#211D33] max-sm:text-[17px]">
             {formatHUF(saved)}
           </p>
           <span className="flex shrink-0 items-center gap-2 pb-0.5">
@@ -118,7 +122,7 @@ export function SavingsGoalCard({
           </span>
         </div>
         <div
-          className="mt-3"
+          className="mt-3 max-sm:mt-2"
           role="progressbar"
           aria-label={`${goal.institution} haladása`}
           aria-valuenow={Math.round(progress)}
@@ -129,7 +133,7 @@ export function SavingsGoalCard({
         </div>
       </div>
 
-      <div className="space-y-1 text-sm text-[#211D33]">
+      <div className="space-y-1 text-sm text-[#211D33] max-sm:text-[13px]">
         <p className="text-[#6E6A82]">
           Hátralévő: <span className="font-bold text-[#211D33] tabular-nums">{formatHUF(remaining)}</span>
         </p>
@@ -139,7 +143,7 @@ export function SavingsGoalCard({
         )}
       </div>
 
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-[#E6E3F2] pt-3">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-[#E6E3F2] pt-3 max-sm:pt-2">
         <MiniSwitch
           checked={counted}
           onChange={(checked) => void updateSavingsAccount(goal.id, { count_in_savings: checked })}

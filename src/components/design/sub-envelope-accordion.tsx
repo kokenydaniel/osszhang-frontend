@@ -70,7 +70,7 @@ export function SubEnvelopeAccordion({
   const spent = spentAmount ?? breakdown.totalSpent;
 
   return (
-    <div className={classNames('rounded-[10px] border border-[#E6E3F2] bg-[#FCFBFF] p-4', className)}>
+    <div data-inner-card className={classNames('rounded-[10px] border border-[#E6E3F2] bg-[#FCFBFF] p-4 max-sm:p-3', className)}>
       <div className="flex min-w-0 items-center gap-1">
       <button
         type="button"
@@ -91,9 +91,9 @@ export function SubEnvelopeAccordion({
             </>
           }
           amount={
-            <span className="whitespace-normal text-right">
+            <span className="whitespace-nowrap text-right tabular-nums sm:whitespace-normal">
               <b className="text-[#211D33]">{formatAmount(spent)}</b>
-              {frameAmount !== undefined ? <span className="text-[13px] text-[#6E6A82]"> / keret {formatAmount(frameAmount)}</span> : null}
+              {frameAmount !== undefined ? <span className="text-[13px] text-[#6E6A82] max-sm:hidden"> / keret {formatAmount(frameAmount)}</span> : null}
             </span>
           }
           open={open}
@@ -116,7 +116,7 @@ export function SubEnvelopeAccordion({
       {frameAmount !== undefined ? (
         <>
           <div className="my-2"><ProgressBar value={spent} max={frameAmount} size="sm" tone="thresholds" /></div>
-          <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-[13px] leading-snug text-[#6E6A82]">
+          <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-[13px] leading-snug text-[#6E6A82] max-sm:flex-nowrap max-sm:truncate">
             <span>keretből marad {formatAmount(frameAmount - spent)}</span>
             <span>{breakdown.entryCount} költés ebben a hónapban</span>
           </div>

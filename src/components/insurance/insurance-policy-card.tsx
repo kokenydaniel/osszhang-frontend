@@ -70,7 +70,7 @@ export function InsurancePolicyCard({
 
   return (
     <article
-      className={`relative flex flex-col rounded-[10px] border border-[#E6E3F2] p-[22px] max-sm:p-4 ${
+      className={`relative flex flex-col rounded-[10px] border border-[#E6E3F2] p-[22px] max-sm:rounded-none max-sm:border-0 max-sm:border-b max-sm:px-1 max-sm:py-2.5 ${
         active ? 'bg-white' : 'bg-[#F7F8FA] opacity-90'
       }`}
     >
@@ -84,20 +84,36 @@ export function InsurancePolicyCard({
         <SummaryHeader
           icon={<IconPod icon={policyPresentation(p).icon} tone={policyPresentation(p).tone} />}
           title={p.name}
-          titleClassName="text-base text-[#211D33]"
+          titleClassName="text-base text-[#211D33] max-sm:text-[15px]"
+          className="max-sm:flex-row max-sm:items-center max-sm:gap-x-2 max-sm:[&>span:nth-child(2)]:shrink-0 max-sm:[&>span:nth-child(2)]:pl-0"
           subtitle={
             open ? (
               <span className="block break-normal text-sm text-[#6E6A82] [overflow-wrap:normal] hyphens-none">
                 {p.insurer || '—'}
               </span>
-            ) : undefined
+            ) : (
+              <span className="hidden break-normal text-xs tabular-nums text-[#6E6A82] [overflow-wrap:normal] hyphens-none max-sm:block">
+                {[
+                  p.insurer || null,
+                  policyStatusLabel(p) === 'Lejárt' && p.coveredUntil
+                    ? `fedezet vége: ${formatDate(p.coveredUntil)}`
+                    : p.renewalDate
+                      ? `megújítás: ${formatDate(p.renewalDate)}`
+                      : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ') || '—'}
+              </span>
+            )
           }
           pills={
-            <StatusPill
-              status={active ? 'success' : policyStatusLabel(p) === 'Lejárt' ? 'warning' : 'neutral'}
-            >
-              {policyStatusLabel(p)}
-            </StatusPill>
+            <span className={policyStatusLabel(p) === 'Aktív' ? 'max-sm:hidden' : undefined}>
+              <StatusPill
+                status={active ? 'success' : policyStatusLabel(p) === 'Lejárt' ? 'warning' : 'neutral'}
+              >
+                {policyStatusLabel(p)}
+              </StatusPill>
+            </span>
           }
           amount={
             <b className="text-[15px] text-[#211D33]">
@@ -143,7 +159,7 @@ export function InsurancePolicyCard({
         ) : null}
         {!p.premiumFree ? (
           <>
-            <div>
+            <div className="max-sm:hidden">
               <dt className="text-[0.65rem] uppercase tracking-wide text-muted-foreground">Éves díj</dt>
               <dd className="whitespace-nowrap font-semibold tabular-nums">
                 {insuranceCalculations.formatPremium(annual, p.currency)}

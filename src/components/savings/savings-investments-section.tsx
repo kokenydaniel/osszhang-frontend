@@ -59,7 +59,7 @@ export function SavingsInvestmentsSection({
           }
         />
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 max-sm:gap-2.5 md:grid-cols-2">
           {investments.map((inv) => (
             <SavingsInvestmentCard
               key={inv.id}

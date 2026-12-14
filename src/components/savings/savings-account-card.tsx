@@ -42,7 +42,7 @@ export function SavingsAccountCard({
   const counted = acc.count_in_savings !== false;
 
   return (
-    <article className="flex flex-col gap-4 overflow-hidden rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4">
+    <article className="flex flex-col gap-4 overflow-hidden rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:gap-2 max-sm:p-3">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-3 min-w-0">
           <IconPod icon={itemIcon.icon} tone={accent === 'rose' ? 'danger' : itemIcon.tone} />
@@ -75,19 +75,21 @@ export function SavingsAccountCard({
       </div>
 
       <div>
-        <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">Egyenleg</p>
+        <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82] max-sm:hidden">Egyenleg</p>
         <div className="mt-1 flex flex-wrap items-center gap-2">
           <p
             className={classNames(
-              'whitespace-nowrap text-[21px] font-extrabold leading-tight tabular-nums',
+              'whitespace-nowrap text-[21px] font-extrabold leading-tight tabular-nums max-sm:text-[17px]',
               balance < 0 ? 'text-[#DE3B4B]' : 'text-[#211D33]',
             )}
           >
             {formatCurrencyAmount(balance, acc.currency)}
           </p>
-          <StatusPill status={counted ? 'success' : 'neutral'} dot>
-            {counted ? 'Számít a megtakarításba' : 'Nem számít bele'}
-          </StatusPill>
+          <span className={counted ? 'max-sm:hidden' : undefined}>
+            <StatusPill status={counted ? 'success' : 'neutral'} dot>
+              {counted ? 'Számít a megtakarításba' : 'Nem számít bele'}
+            </StatusPill>
+          </span>
         </div>
         {acc.currency !== 'HUF' && (
           <p className="mt-1.5 text-[13px] tabular-nums text-[#6E6A82]">
@@ -96,7 +98,7 @@ export function SavingsAccountCard({
         )}
       </div>
 
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-[#E6E3F2] pt-3">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-[#E6E3F2] pt-3 max-sm:pt-2">
         <MiniSwitch
           checked={counted}
           onChange={(checked) => void updateSavingsAccount(acc.id, { count_in_savings: checked })}

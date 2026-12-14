@@ -185,13 +185,14 @@ export function TravelPage() {
         title="Prémium utazástervezés"
         description="Determinisztikus minimum árak + AI program. Nem 5 000 Ft-os repülő — valós üzemanyag, jegy, szállás."
       >
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 max-sm:gap-3">
           {!initialLoaded ? (
             <TravelPageSkeleton />
           ) : (
             <>
               {!plan && latestSavedPlan ? (
                 <HeroCard
+                  className="max-sm:p-3.5 max-sm:[&>p:nth-of-type(2)]:text-[28px] max-sm:[&>p:nth-of-type(3)]:hidden max-sm:[&_dl]:mt-2.5 max-sm:[&_dl]:grid-cols-2 max-sm:[&_dl]:gap-x-3 max-sm:[&_dl]:pt-2.5 max-sm:[&_dl_dd]:text-base max-sm:[&_dl_dd:nth-of-type(2)]:text-[11px] max-sm:[&_dl_dd:nth-of-type(2)]:leading-tight max-sm:[&_dl>div:nth-child(n+3)]:hidden [&_dl_dd:first-of-type]:whitespace-nowrap"
                   label={`Legutóbbi mentett terv · ${latestSavedPlan.destination}`}
                   value={formatHUF(latestSavedPlan.total_estimated_cost)}
                   icon={transportVisual(latestSavedPlan.transport_mode).icon}

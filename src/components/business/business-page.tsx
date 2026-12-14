@@ -136,6 +136,7 @@ export function BusinessPage() {
               label={`Havi forgalom · ${data.selectedYear}. ${String(data.selectedMonth).padStart(2, '0')}.`}
               value={formatHUF(monthSummary.total)}
               icon={TrendingUp}
+              className={`max-sm:p-3.5 max-sm:[&>p:nth-of-type(2)]:text-[28px] max-sm:[&>p:nth-of-type(3)]:hidden max-sm:[&_dl]:mt-2.5 max-sm:[&_dl]:grid-cols-2 max-sm:[&_dl]:gap-x-3 max-sm:[&_dl]:pt-2.5 max-sm:[&_dl_dd]:text-base max-sm:[&_dl_dd:nth-of-type(2)]:text-[11px] max-sm:[&_dl_dd:nth-of-type(2)]:leading-tight ${monthSummary.pendingTotal > 0 ? 'max-sm:[&_dl>div:nth-child(1)]:hidden max-sm:[&_dl>div:nth-child(4)]:hidden' : 'max-sm:[&_dl>div:nth-child(3)]:hidden max-sm:[&_dl>div:nth-child(4)]:hidden'}`}
               hint="A hónapra rögzített rendelések összege. Bevétel, nem nyereség: költségek nincsenek levonva."
               stats={[
                 { label: 'Rendelések', value: String(monthSummary.count), hint: `${monthSummary.paidCount} fizetve` },
@@ -151,7 +152,7 @@ export function BusinessPage() {
                 },
               ]}
             >
-              <div className="mb-1.5 mt-2.5 h-2.5 overflow-hidden rounded-full bg-white/30" aria-hidden>
+              <div className="mb-1.5 mt-2.5 h-2.5 overflow-hidden rounded-full bg-white/30 max-sm:hidden" aria-hidden>
                 <i
                   className="block h-full rounded-full bg-white"
                   style={{
@@ -173,6 +174,7 @@ export function BusinessPage() {
                 data.bizOptions.tax_regime === 'aam' ? data.annualTaxRevenue.total : data.totalYTD,
               )}
               icon={TrendingUp}
+              className={`max-sm:p-3.5 max-sm:[&>p:nth-of-type(2)]:text-[28px] max-sm:[&>p:nth-of-type(3)]:hidden max-sm:[&_dl]:mt-2.5 max-sm:[&_dl]:grid-cols-2 max-sm:[&_dl]:gap-x-3 max-sm:[&_dl]:pt-2.5 max-sm:[&_dl_dd]:text-base max-sm:[&_dl_dd:nth-of-type(2)]:text-[11px] max-sm:[&_dl_dd:nth-of-type(2)]:leading-tight ${yearVat.vatAmount > 0 ? 'max-sm:[&_dl>div:nth-child(1)]:hidden max-sm:[&_dl>div:nth-child(3)]:hidden' : 'max-sm:[&_dl>div:nth-child(3)]:hidden max-sm:[&_dl>div:nth-child(4)]:hidden'}`}
               hint={
                 data.bizOptions.tax_regime === 'aam'
                   ? 'Bizonylatos tételek összege — ez számít az AAM kerethez. Bevétel, nem nyereség.'
@@ -198,12 +200,14 @@ export function BusinessPage() {
           ) : null}
 
           {activeTab !== 'documents' ? (
+            <div className={activeTab === 'monthly' ? 'max-sm:hidden' : undefined}>
             <MetricStrip
               items={activeTab === 'monthly' ? data.monthlyMetrics : data.summaryMetrics}
               columns={4}
               variant="separated"
               gridClassName="grid-cols-2 md:grid-cols-4"
             />
+            </div>
           ) : null}
 
           {activeTab === 'monthly' && (

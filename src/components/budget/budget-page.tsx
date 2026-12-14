@@ -631,10 +631,20 @@ export function BudgetPage() {
   const nowrapAmount = (amount: number) => (
     <span className="whitespace-nowrap tabular-nums">{formatHUF(amount)}</span>
   );
+  const overdueKpi = {
+    label: 'Lejárt',
+    value: nowrapAmount(data.budgetCashflow.overdueTotal),
+    hint: `${insights.upcoming.filter((i) => i.overdue).length} tétel`,
+    tone: data.budgetCashflow.overdueTotal > 0 ? ('danger' as const) : ('default' as const),
+    // A 0 Ft overdue stat is noise on mobile; a real one leads.
+    className: data.budgetCashflow.overdueTotal > 0 ? undefined : 'max-sm:hidden',
+  };
   const kpiMetrics = [
+    ...(data.budgetCashflow.overdueTotal > 0 ? [overdueKpi] : []),
     { label: 'Fizetendő', value: nowrapAmount(insights.totals.stillExpected), hint: `${insights.upcoming.length} tétel hátra` },
-    { label: 'Marad', value: nowrapAmount(insights.stillSpendable.amount), hint: 'egyenleg − fizetendők − tartalékok' },
-    { label: 'Lejárt', value: nowrapAmount(data.budgetCashflow.overdueTotal), hint: `${insights.upcoming.filter((i) => i.overdue).length} tétel`, tone: data.budgetCashflow.overdueTotal > 0 ? 'danger' as const : 'default' as const },
+    // "Marad" is the hero figure verbatim: demoted on mobile.
+    { label: 'Marad', value: nowrapAmount(insights.stillSpendable.amount), hint: 'egyenleg − fizetendők − tartalékok', className: 'max-sm:hidden' },
+    ...(data.budgetCashflow.overdueTotal > 0 ? [] : [overdueKpi]),
     { label: 'Befolyt bevétel', value: nowrapAmount(data.totalIncomeReceived), hint: `várható még ${formatHUF(insights.totals.income?.stillExpected ?? 0)}` },
     { label: 'Megtakarítási arány', value: <span className="whitespace-nowrap tabular-nums">{savingsRate === null ? '—' : `${savingsRate}%`}</span>, hint: `${formatHUF(Math.round(insights.reservesTotal))} a ${formatHUF(data.totalProjectedIncome)} bevételből` },
   ];
@@ -674,7 +684,7 @@ export function BudgetPage() {
   };
 
   return (
-    <div className="mx-auto flex w-full min-w-0 max-w-[1320px] flex-col gap-4">
+    <div className="mx-auto flex w-full min-w-0 max-w-[1320px] flex-col gap-4 max-sm:gap-3">
       <PageHeader
         breadcrumbs={[{ label: 'Pénzügyek / Költségvetés' }]}
         title="Költségvetés"
@@ -691,24 +701,24 @@ export function BudgetPage() {
         }
       />
       {activeView === 'month' ? (
-        <div className="grid grid-cols-2 items-stretch gap-2.5 sm:flex sm:flex-wrap sm:items-center">
+        <div className="grid grid-cols-2 items-stretch gap-2.5 max-sm:gap-2 sm:flex sm:flex-wrap sm:items-center">
           {!data.isReader && canEditHousehold(data.user) ? (
             <>
               <Button variant="outline" loading={cloning} disabled={data.isLoading} onClick={clonePreviousMonth}
-                className="min-h-11 min-w-0 w-full sm:w-auto"
+                className="min-h-11 min-w-0 w-full max-sm:order-2 sm:w-auto"
                 aria-label="Előző hónap tételeinek másolása az aktuális hónapba">
                 {!cloning && <Copy size={16} />} {cloning ? 'Másolás…' : 'Előző hónap másolása'}
               </Button>
-              <Button disabled={data.isLoading} className="min-h-11 min-w-0 w-full sm:w-auto"
+              <Button disabled={data.isLoading} className="min-h-11 min-w-0 w-full max-sm:order-1 max-sm:col-span-2 sm:w-auto"
                 onClick={() => setTxModal({ mode: 'create', defaultType: 'expense' })}>
                 <Plus size={16} /> Új tétel
               </Button>
             </>
           ) : null}
-          <div className="col-span-2 min-w-0 [&_button]:min-h-11 [&_button]:w-full sm:col-span-1 sm:[&_button]:w-auto">
+          <div className="col-span-2 min-w-0 [&_button]:min-h-11 [&_button]:w-full max-sm:order-3 max-sm:col-span-1 sm:col-span-1 sm:[&_button]:w-auto">
             <WalletSwitcher />
           </div>
-          <details className="col-span-2 min-w-0 text-[13px] text-[#6E6A82] sm:col-span-1">
+          <details className="col-span-2 min-w-0 text-[13px] text-[#6E6A82] max-sm:order-4 sm:col-span-1">
             <summary className="flex min-h-11 cursor-pointer items-center font-bold text-[#5748D6]">Pénznemekről</summary>
             <p>Külföldi pénznemű tétel eredetiben látszik, az összesítők forintra számolnak élő árfolyamon.</p>
           </details>
@@ -717,7 +727,7 @@ export function BudgetPage() {
 
       {activeView === 'month' ? (
         data.isLoading ? <BudgetPageGridSkeleton /> : (
-        <div className="flex min-w-0 flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-4 max-sm:gap-3">
           {isCurrentMonth ? (
             <BudgetMoneyExplanationPanel
               explanation={moneyExplanation}
@@ -730,27 +740,27 @@ export function BudgetPage() {
             />
           ) : null}
           {/* Design: hero grid 1.4fr/1fr */}
-          <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+          <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] max-sm:gap-3">
             <HeroCard
               label="Még elkölthető ebben a hónapban"
               value={formatHUF(insights.stillSpendable.amount)}
               negative={insights.stillSpendable.isNegative}
               hint={`${REMAINING_FORMULA}${insights.daily.dailyAmount !== null ? ` · napi kb. ${formatHUF(insights.daily.dailyAmount)} a hónap végéig (${insights.daily.daysRemaining} nap)` : ''}`}
             >
-              <div className="mb-1.5 mt-2.5 h-2.5 overflow-hidden rounded-full bg-white/30">
+              <div className="mb-1.5 mt-2.5 h-2.5 overflow-hidden rounded-full bg-white/30 max-sm:mt-2 max-sm:h-2">
                 <i className="block h-full rounded-full bg-white" style={{ width: `${insights.totals.planned > 0 ? Math.min(100, (insights.totals.paid / insights.totals.planned) * 100) : 0}%` }} />
               </div>
-              <div className="flex flex-wrap justify-between gap-2.5 text-[13px]">
-                <span className="min-w-0">Kifizetve eddig: <span className="whitespace-nowrap tabular-nums">{formatHUF(insights.totals.paid)}</span></span>
-                <span className="min-w-0">Tervezett kiadás: <span className="whitespace-nowrap tabular-nums">{formatHUF(insights.totals.planned)}</span></span>
+              <div className="grid grid-cols-2 gap-2.5 text-[13px] max-sm:gap-2 max-sm:text-xs sm:flex sm:flex-wrap sm:justify-between">
+                <span className="min-w-0 truncate">Kifizetve<span className="max-sm:hidden"> eddig</span>: <span className="whitespace-nowrap tabular-nums">{formatHUF(insights.totals.paid)}</span></span>
+                <span className="min-w-0 truncate text-right sm:text-left">Tervezett<span className="max-sm:hidden"> kiadás</span>: <span className="whitespace-nowrap tabular-nums">{formatHUF(insights.totals.planned)}</span></span>
               </div>
               {insights.forecast ? (
                 <>
-                  <div className="mt-3 flex flex-col gap-y-0.5 border-t border-white/35 pt-3 text-[13px] sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between sm:gap-x-2.5">
-                    <span className="min-w-0 break-normal [overflow-wrap:normal] hyphens-none sm:flex-1">Várható hónap végi marad jelenlegi ütemmel</span>
+                  <div className="mt-3 flex flex-row items-baseline justify-between gap-x-2.5 border-t border-white/35 pt-3 text-[13px] max-sm:mt-2 max-sm:pt-2 sm:flex-wrap">
+                    <span className="min-w-0 flex-1 truncate sm:whitespace-normal">Várható hónap végi marad<span className="max-sm:hidden"> jelenlegi ütemmel</span></span>
                     <b className="shrink-0 whitespace-nowrap tabular-nums">{insights.forecast.projectedMonthEndBalance !== null ? formatHUF(insights.forecast.projectedMonthEndBalance) : '—'}</b>
                   </div>
-                  <div className="mt-0.5 text-[13px] text-[#E4E0FF]">
+                  <div className="mt-0.5 text-[13px] text-[#E4E0FF] max-sm:hidden">
                     {insights.forecast.projectedOverPlanned > 0
                       ? `A kiadás várható túllépése miatt kb. ${formatHUF(insights.forecast.projectedOverPlanned)} összeggel kevesebb a tervezettnél.`
                       : 'A kiadás a tervezeten belül alakulhat.'}
@@ -773,7 +783,7 @@ export function BudgetPage() {
           </div>
 
           {insights.forecast && insights.forecast.projectedOverPlanned > 0 ? (
-            <div className="flex items-start gap-3 rounded-2xl border border-[#F2DCAE] bg-[#FDF0DC] px-4 py-3.5">
+            <div className="flex items-start gap-3 rounded-2xl border border-[#F2DCAE] bg-[#FDF0DC] px-4 py-3.5 max-sm:hidden">
               <span className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#FDF0DC] text-[#9A5F04]"><Sparkles size={18} /></span>
               <div>
                 <b>Elemzés: a kiadás a jelenlegi ütemmel {formatHUF(insights.forecast.projectedOverPlanned)} összeggel a tervezett fölé mehet.</b>
@@ -785,14 +795,14 @@ export function BudgetPage() {
 
           <BudgetPlannedPaidStrip totals={insights.totals} />
           <MetricStrip items={kpiMetrics} columns={5} variant="separated" gridClassName="grid-cols-2 min-[900px]:grid-cols-3 lg:grid-cols-5" />
-          <details className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4">
+          <details className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-3.5">
             <summary className="flex min-h-11 cursor-pointer items-center text-sm font-bold">További mutatók</summary>
-            <div className="mt-3"><MetricStrip items={data.summaryMetrics} columns={2} variant="separated" gridClassName="grid-cols-2 md:grid-cols-3" /></div>
+            <div className="section-panel-body mt-3 max-sm:mt-2"><MetricStrip items={data.summaryMetrics} columns={2} variant="separated" gridClassName="grid-cols-2 md:grid-cols-3" /></div>
           </details>
 
           {/* Design: grid 1.65fr/1fr, main left, sidebar right */}
-          <div className="grid min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
-            <div className="flex min-w-0 flex-col gap-4">
+          <div className="grid min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] max-sm:gap-3">
+            <div className="flex min-w-0 flex-col gap-4 max-sm:gap-3">
               <BudgetTransactionFeed {...feedCommon} items={data.incomes} title="Bevételek" subtitle="Befolyt és várható bevételek ebben a hónapban." type="income" />
               {data.reserves.length > 0 ? (
                 <BudgetTransactionFeed {...feedCommon} items={data.reserves} title="Tartalékok" subtitle="Félretétel átvezetés: nem kiadás, a vagyon megmarad, csak áthelyeződik." type="expense" />
@@ -802,7 +812,7 @@ export function BudgetPage() {
                 type="expense" includeBills />
               <BudgetMovementsPanel items={movements} />
             </div>
-            <aside className="flex min-w-0 flex-col gap-4">
+            <aside className="flex min-w-0 flex-col gap-4 max-sm:gap-3">
               <BudgetCategorySummary categoryData={data.categoryData} totalProjectedExpense={data.totalProjectedExpense} categoryColor={data.categoryColor} />
               <BudgetUpcomingDuesPanel items={insights.upcoming} today={todayDate()} />
               <BudgetPaymentPriorityDesignPanel items={insights.upcoming} />

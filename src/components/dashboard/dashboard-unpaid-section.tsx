@@ -54,29 +54,24 @@ export function DashboardUnpaidSection({ unpaidItemsList, todayStr, exchangeRate
         ) : (
           <>
           {/* Mobile: stacked cards. Desktop table below; display:none keeps hidden controls unusable. */}
-          <ul className="flex flex-col gap-1.5 md:hidden">
+          <ul className="flex flex-col divide-y divide-[#E6E3F2] md:hidden">
             {unpaidItemsList.map((item) => {
               const overdue = isDueOverdue(item, todayStr);
               const Icon = item.type === 'bill' ? ReceiptText : Wallet;
               const tone = overdue ? 'danger' : 'warning';
               return (
-                <li
-                  key={`${item.type}-${item.id}`}
-                  className="rounded-[10px] border border-[#E6E3F2] bg-white p-4"
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <IconPod icon={Icon} tone={tone} />
-                      <div className="min-w-0">
-                        <div className="break-words text-sm font-bold text-[#211D33]">{item.description}</div>
-                        <div className="mt-0.5 text-xs text-[#6E6A82]">{item.category}</div>
-                      </div>
+                <li key={`${item.type}-${item.id}`} className="py-2.5 first:pt-0 last:pb-0">
+                  <div className="flex items-center gap-2.5">
+                    <IconPod icon={Icon} tone={tone} size="sm" />
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-sm font-bold text-[#211D33]">{item.description}</div>
+                      <div className="truncate text-xs text-[#6E6A82]">{item.category}</div>
                     </div>
-                    <span className="shrink-0 break-words text-right text-sm font-bold tabular-nums text-[#211D33] [overflow-wrap:anywhere] max-sm:basis-full max-sm:text-left">
+                    <span className="shrink-0 whitespace-nowrap text-right text-sm font-bold tabular-nums text-[#211D33]">
                       {formatTransactionAmount(item.amount, item.currency, exchangeRates)}
                     </span>
                   </div>
-                  <div className="mt-2 flex flex-col gap-2">
+                  <div className="mt-1 flex items-center justify-between gap-2 pl-[44px]">
                     <span
                       className={classNames(
                         'inline-flex flex-wrap items-center gap-1.5 text-xs tabular-nums',
@@ -92,7 +87,7 @@ export function DashboardUnpaidSection({ unpaidItemsList, todayStr, exchangeRate
                     {isReader ? null : (
                       <Button
                         variant="outline"
-                        className="min-h-11 w-full gap-1.5 px-2.5 text-[#177A4C] hover:bg-[#E7F6EE] hover:text-[#177A4C]"
+                        className="min-h-11 shrink-0 gap-1.5 px-3 text-[#177A4C] hover:bg-[#E7F6EE] hover:text-[#177A4C]"
                         onClick={() => handlePayItem(item)}
                         aria-label={`Kifizetve jelölés: ${item.description}`}
                         title="Kifizetve"

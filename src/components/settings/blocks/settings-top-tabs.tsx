@@ -34,7 +34,7 @@ export function SettingsTopTabs<T extends string>({
               onClick={() => onChange(tab.id as T)}
               aria-current={isActive ? 'page' : undefined}
               className={classNames(
-                'flex min-h-11 shrink-0 flex-col items-start justify-center gap-0.5 whitespace-nowrap rounded-[10px] border px-3.5 py-2 text-left transition-colors',
+                'flex min-h-11 shrink-0 flex-col items-start justify-center gap-0.5 whitespace-nowrap rounded-[10px] border px-3.5 py-2 text-left transition-colors max-sm:px-3',
                 isActive
                   ? 'border-[#6D5DF6] bg-[#EFEDFD] text-[#211D33] ring-1 ring-[#6D5DF6]'
                   : 'border-[#E6E3F2] bg-white text-[#211D33] hover:bg-[#EFEDFD]/60',
@@ -50,7 +50,7 @@ export function SettingsTopTabs<T extends string>({
                 {tab.label}
               </span>
               {tab.hint ? (
-                <span className="whitespace-nowrap text-xs leading-snug text-[#6E6A82]">{tab.hint}</span>
+                <span className="whitespace-nowrap text-xs leading-snug text-[#6E6A82] max-sm:hidden">{tab.hint}</span>
               ) : null}
             </button>
           );

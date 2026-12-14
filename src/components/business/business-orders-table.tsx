@@ -5,7 +5,7 @@ import classNames from 'classnames';
 import { formatHUF, formatDate } from '@/utils';
 import { BusinessOrder } from '@/types';
 import { Button } from '@/components/ui/button';
-import { EmptyState, IconPod, RowActions, StatusPill, SummaryHeader } from '@/components/design';
+import { EmptyState, IconPod, RowActions, StatusPill } from '@/components/design';
 import { OptionsSelect } from '@/components/ui/OptionsSelect';
 import { resolveOrderStatusTone } from '@/settings/business';
 import {
@@ -22,6 +22,7 @@ import {
   CreditCard,
   MapPin,
   Pause,
+  ChevronDown,
 } from 'lucide-react';
 import { channelVisual } from './business-channel-visual';
 import type { useConfirmDelete } from '@/hooks/useConfirmDelete';
@@ -106,6 +107,7 @@ function FilterChip({
       onClick={onClick}
       className={classNames(
         'inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-[13px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 sm:min-h-0',
+        count === 0 && !active && 'max-sm:hidden',
         active
           ? 'border-[#6D5DF6] bg-[#6D5DF6] text-white'
           : 'border-[#E6E3F2] bg-white text-[#211D33] hover:bg-[#F4F2FE]',
@@ -233,9 +235,9 @@ export function BusinessOrdersTable({
     <div className="min-w-0">
       {/* Státuszszűrők darabszámmal: fizetés és folyamat külön sorban,
           a chipek tördelnek, vízszintes görgetés nincs. */}
-      <div className="mb-3 space-y-2">
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Szűrés fizetés szerint">
-          <span className="w-16 shrink-0 text-xs font-extrabold uppercase tracking-wide text-[#6E6A82]">
+      <div className="mb-3 space-y-2 max-sm:flex max-sm:items-center max-sm:gap-1.5 max-sm:-mx-3.5 max-sm:mb-2 max-sm:space-y-0 max-sm:overflow-x-auto max-sm:px-3.5 max-sm:pb-1">
+        <div className="flex flex-wrap items-center gap-1.5 max-sm:flex-nowrap" role="group" aria-label="Szűrés fizetés szerint">
+          <span className="w-16 shrink-0 text-xs font-extrabold uppercase tracking-wide text-[#6E6A82] max-sm:hidden">
             Fizetés
           </span>
           {PAYMENT_FILTERS.map((option) => (
@@ -248,8 +250,8 @@ export function BusinessOrdersTable({
             />
           ))}
         </div>
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Szűrés folyamat szerint">
-          <span className="w-16 shrink-0 text-xs font-extrabold uppercase tracking-wide text-[#6E6A82]">
+        <div className="flex flex-wrap items-center gap-1.5 max-sm:flex-nowrap" role="group" aria-label="Szűrés folyamat szerint">
+          <span className="w-16 shrink-0 text-xs font-extrabold uppercase tracking-wide text-[#6E6A82] max-sm:hidden">
             Folyamat
           </span>
           <FilterChip
@@ -268,9 +270,11 @@ export function BusinessOrdersTable({
             />
           ))}
         </div>
-        <p className="text-xs text-[#6E6A82]" aria-live="polite">
-          {visibleOrders.length} / {filteredOrders.length} rendelés · legújabb elöl
-        </p>
+        {visibleOrders.length !== filteredOrders.length ? (
+          <p className="text-xs text-[#6E6A82] max-sm:shrink-0 max-sm:whitespace-nowrap" aria-live="polite">
+            {visibleOrders.length} / {filteredOrders.length} rendelés · legújabb elöl
+          </p>
+        ) : null}
       </div>
 
       {visibleOrders.length === 0 ? (
@@ -292,7 +296,7 @@ export function BusinessOrdersTable({
           }
         />
       ) : (
-        <ul className="flex min-w-0 flex-col gap-2" aria-label="Rendelések, legújabb elöl">
+        <ul className="flex min-w-0 flex-col gap-2 max-sm:gap-0" aria-label="Rendelések, legújabb elöl">
           {visibleOrders.map((order) => {
             const visual = channelVisual(order.channel);
             const ChannelIcon = visual.icon;
@@ -303,51 +307,57 @@ export function BusinessOrdersTable({
             return (
               <li
                 key={order.id}
-                className="@container min-w-0 overflow-hidden rounded-[10px] border border-[#E6E3F2] bg-white"
+                className="@container min-w-0 overflow-hidden rounded-[10px] border border-[#E6E3F2] bg-white max-sm:rounded-none max-sm:border-x-0 max-sm:border-t-0 max-sm:last:border-b-0"
               >
-                {/* Compact summary row: mobile row 1 is icon + customer
-                    name (full width, wraps at word boundaries) with the
-                    date under it; row 2 is payment pill + process pill +
-                    amount + chevron. Desktop (sm+) is a single row.
-                    Tap expands the details. */}
+                {/* Compact row (64px mobile): name + amount, thin meta
+                    line (date · workflow · channel); payment pill only
+                    for unpaid/parked on mobile. Tap expands details. */}
                 <button
                   type="button"
                   onClick={() => toggleOrder(order.id)}
                   aria-expanded={open}
                   aria-controls={detailsId}
-                  className="flex min-h-11 w-full min-w-0 items-center px-3 py-2.5 text-left hover:bg-[#F4F2FE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/35 sm:px-4"
+                  className="flex min-h-[64px] w-full min-w-0 items-center gap-2.5 px-3 py-2 text-left hover:bg-[#F4F2FE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/35 max-sm:px-0 sm:min-h-11 sm:px-4 sm:py-2.5"
                 >
-                  <SummaryHeader
-                    icon={<IconPod icon={visual.icon} tone={visual.tone} size="sm" />}
-                    title={order.customerName}
-                    titleClassName="text-sm text-[#211D33]"
-                    subtitle={<span className="text-xs leading-snug">{formatDate(order.date)}</span>}
-                    pills={
-                      <>
-                        <PaymentPill order={order} compact className="shrink-0" />
-                        <StatusPill
-                          status={workflowTone}
-                          className="min-w-0 max-w-[11rem] sm:max-w-[14rem]"
-                        >
-                          <ClipboardList aria-hidden />
-                          {workflowLabel}
-                        </StatusPill>
-                      </>
+                  <IconPod icon={visual.icon} tone={visual.tone} size="sm" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-bold leading-tight text-[#211D33]">
+                      {order.customerName}
+                    </span>
+                    <span className="mt-0.5 block truncate text-xs leading-tight text-[#6E6A82]">
+                      {formatDate(order.date)} · {workflowLabel}
+                      {order.channel ? ` · ${order.channel}` : ''}
+                    </span>
+                  </span>
+                  <span
+                    className={
+                      businessCalculations.orderPaymentKind(order) === 'paid'
+                        ? 'shrink-0 max-sm:hidden'
+                        : 'shrink-0'
                     }
-                    amount={
-                      <span className="text-[15px] font-extrabold text-[#211D33]">
-                        {formatHUF(order.amount)}
-                      </span>
-                    }
-                    open={open}
-                    chevronSize={18}
+                  >
+                    <PaymentPill order={order} compact />
+                  </span>
+                  <span className="shrink-0 max-sm:hidden">
+                    <StatusPill status={workflowTone} className="max-w-[14rem]">
+                      <ClipboardList aria-hidden />
+                      {workflowLabel}
+                    </StatusPill>
+                  </span>
+                  <span className="shrink-0 whitespace-nowrap text-[15px] font-extrabold tabular-nums text-[#211D33]">
+                    {formatHUF(order.amount)}
+                  </span>
+                  <ChevronDown
+                    size={18}
+                    aria-hidden
+                    className={classNames('shrink-0 text-[#6E6A82] transition-transform', open && 'rotate-180')}
                   />
                 </button>
 
                 {open ? (
                   <div
                     id={detailsId}
-                    className="min-w-0 border-t border-[#E6E3F2] px-3 py-3 sm:px-4"
+                    className="min-w-0 border-t border-[#E6E3F2] px-3 py-3 max-sm:px-0 sm:px-4"
                   >
                     <dl className="grid min-w-0 grid-cols-1 gap-x-4 gap-y-2.5 min-[420px]:grid-cols-2">
                       <DetailField label="Vevő">{order.customerName || '—'}</DetailField>

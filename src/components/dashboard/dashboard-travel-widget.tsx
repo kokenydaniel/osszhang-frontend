@@ -48,17 +48,17 @@ export function DashboardTravelWidget() {
     >
       <div className="space-y-3">
         {plans.map((plan) => (
-          <div key={plan.id} className="flex flex-wrap items-center gap-3 text-sm">
+          <div key={plan.id} className="flex items-center gap-3 text-sm max-sm:gap-2.5">
             <IconPod icon={plan.target_date ? Plane : MapPin} tone="info" />
             <div className="min-w-0 flex-1">
-              <p className="break-words font-bold text-[#211D33]">{plan.destination}</p>
-              <p className="text-[13px] text-[#6E6A82]">
+              <p className="truncate font-bold text-[#211D33]">{plan.destination}</p>
+              <p className="truncate text-[13px] text-[#6E6A82]">
                 {plan.duration_days} nap · {transportModeLabel(plan.transport_mode)}
                 {plan.target_date ? ` · ${plan.target_date}` : ''}
               </p>
             </div>
-            <span className="flex shrink-0 flex-col items-end gap-1 max-sm:basis-full max-sm:items-start">
-              <span className="break-words font-bold tabular-nums text-[#211D33] [overflow-wrap:anywhere]">
+            <span className="flex shrink-0 flex-col items-end gap-1">
+              <span className="whitespace-nowrap font-bold tabular-nums text-[#211D33]">
                 {formatHUF(plan.total_estimated_cost)}
               </span>
               {plan.target_date ? <StatusPill status="info">{plan.target_date}</StatusPill> : null}
@@ -66,7 +66,7 @@ export function DashboardTravelWidget() {
           </div>
         ))}
         {upcoming?.target_date ? (
-          <p className="border-t border-[#E6E3F2] pt-2 text-[13px] text-[#6E6A82]">
+          <p className="border-t border-[#E6E3F2] pt-2 text-[13px] text-[#6E6A82] max-sm:hidden">
             Következő: {upcoming.destination} — {upcoming.target_date}
           </p>
         ) : null}

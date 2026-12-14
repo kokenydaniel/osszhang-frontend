@@ -36,11 +36,12 @@ export function TravelHistoryPanel({ plans, loading, onLoad, onDelete }: TravelH
 
   return (
     <SectionPanel
+      className="max-sm:p-3 max-sm:[&_header_p]:hidden"
       icon={History}
       tone="info"
       title="Korábbi tervek"
       description="Az utolsó generált utazási tervek, legújabb elöl"
-      badge={<StatusPill status="primary">{plans.length} terv</StatusPill>}
+      badge={<span className="max-sm:hidden"><StatusPill status="primary">{plans.length} terv</StatusPill></span>}
     >
       <div className="flex flex-col">
         {chronological.map((plan) => {
@@ -57,13 +58,20 @@ export function TravelHistoryPanel({ plans, loading, onLoad, onDelete }: TravelH
                 onClick={() => toggleOpen(plan.id)}
                 aria-expanded={open}
                 aria-label={`${plan.destination} terv részleteinek ${open ? 'összecsukása' : 'megnyitása'}`}
-                className="flex min-h-11 w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-2 text-left"
+                className="flex min-h-11 w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-2 text-left max-sm:min-h-[64px] max-sm:flex-nowrap max-sm:py-2.5"
               >
                 <IconPod icon={visual.icon} tone={visual.tone} />
-                <span className="min-w-0 flex-1 truncate text-sm font-bold text-[#211D33]">{plan.destination}</span>
-                <StatusPill status={withinBudget ? 'success' : 'warning'}>
-                  {withinBudget ? 'Keretben' : 'Keret felett'}
-                </StatusPill>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-bold text-[#211D33]">{plan.destination}</span>
+                  <span className="hidden text-xs tabular-nums text-[#6E6A82] max-sm:block">
+                    {plan.duration_days} nap · {plan.travelers_count} fő · keret {formatHUF(plan.total_budget)}
+                  </span>
+                </span>
+                <span className={withinBudget ? 'max-sm:hidden' : undefined}>
+                  <StatusPill status={withinBudget ? 'success' : 'warning'}>
+                    {withinBudget ? 'Keretben' : 'Keret felett'}
+                  </StatusPill>
+                </span>
                 <b className="shrink-0 whitespace-nowrap text-sm tabular-nums text-[#211D33]">
                   {formatHUF(plan.total_estimated_cost)}
                 </b>

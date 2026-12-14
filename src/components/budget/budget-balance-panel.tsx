@@ -86,7 +86,7 @@ export function BudgetBalancePanel({
       animate={reduceMotion ? undefined : { y: 0 }}
       transition={{ duration: 0.3 }}
       className={classNames(
-        'rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4',
+        'rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-3.5',
         readOnly && 'opacity-90',
       )}
     >
@@ -174,12 +174,12 @@ export function BudgetBalancePanel({
           </div>
         </>
       ) : (
-        <div className="mt-2">
-          <span className="block whitespace-nowrap text-[34px] font-extrabold leading-tight tabular-nums text-[#211D33] max-sm:text-[28px]">
+        <div className="mt-2 max-sm:mt-1">
+          <span className="block whitespace-nowrap text-[34px] font-extrabold leading-tight tabular-nums text-[#211D33] max-sm:text-2xl">
             {formatGrouped(String(effective.amount)) || '0'}
             <span className="ml-1.5 text-lg font-bold">Ft</span>
           </span>
-          <span className="mt-0.5 block text-[13px] font-bold text-[#6E6A82]">
+          <span className="mt-0.5 block truncate text-[13px] font-bold text-[#6E6A82] sm:whitespace-normal">
             {bankInUse
               ? `Banki egyenleg${bankStatus?.connection ? ` · ${bankStatus.connection.aspspName}` : ''} · kézi egyenleg: ${formatGrouped(manualBalance) || '0'} Ft`
               : bankStatus?.status === 'connected'
@@ -191,7 +191,7 @@ export function BudgetBalancePanel({
               type="button"
               size="sm"
               variant="outline"
-              className="mt-3.5 min-h-11 gap-[7px]"
+              className="mt-3.5 min-h-11 gap-[7px] max-sm:mt-2"
               disabled={balanceSaving}
               onClick={startEditing}
               aria-label="Aktuális egyenleg szerkesztése"
@@ -201,8 +201,8 @@ export function BudgetBalancePanel({
           ) : null}
         </div>
       )}
-      <div className="mt-2 flex items-center justify-between gap-2 text-[13px] leading-snug text-[#6E6A82]">
-        <span className="inline-flex min-w-0 items-center gap-1">
+      <div className="mt-2 flex items-center justify-between gap-2 text-[13px] leading-snug text-[#6E6A82] max-sm:mt-1">
+        <span className="inline-flex min-w-0 items-center gap-1 max-sm:hidden">
           {readOnly ? <Lock size={11} strokeWidth={2.2} className="shrink-0" /> : null}
           <span>
             {readOnly ? 'Csak megtekintés · ' : ''}
@@ -222,7 +222,7 @@ export function BudgetBalancePanel({
           </span>
         ) : null}
       </div>
-      <div className="mt-4 border-t border-[#E6E3F2] pt-3.5">
+      <div className="mt-4 border-t border-[#E6E3F2] pt-3.5 max-sm:mt-2.5 max-sm:pt-2">
         <BankSyncPanel
           variant="compact"
           readOnly={readOnly}

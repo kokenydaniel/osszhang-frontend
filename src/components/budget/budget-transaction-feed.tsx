@@ -382,13 +382,13 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
 
     const nameBlock = (
       <>
-        <span className="flex flex-wrap items-center gap-2">
-          <b className="min-w-0 break-normal text-[15px] leading-snug text-[#211D33] [overflow-wrap:normal] hyphens-none">{t.description}</b>
+        <span className="flex min-w-0 items-center gap-2">
+          <b className="min-w-0 truncate text-[15px] leading-snug text-[#211D33] sm:whitespace-normal">{t.description}</b>
           {t.isBill ? <span className="rounded-full bg-[#f3f4f6] px-2 py-px text-[11px] font-bold text-[#4b5563]">rezsi</span> : null}
           {t.isSavingsGoal ? <span className="rounded-full bg-[#f3f4f6] px-2 py-px text-[11px] font-bold text-[#4b5563]">cél</span> : null}
           {external ? <span className="rounded-full bg-[#f3f4f6] px-2 py-px text-[11px] font-bold text-[#4b5563]" title="A saját moduljából jön, csak egyszer számolva">szinkron</span> : null}
         </span>
-        <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[13px] text-[#6E6A82]">
+        <span className="mt-0.5 flex min-w-0 items-center gap-1.5 truncate text-[13px] text-[#6E6A82] sm:flex-wrap sm:whitespace-normal">
           <span className="whitespace-nowrap">{t.dueDate ? shortDate(t.dueDate) : '—'}{overdue ? ' · lejárt, fizetendő' : !done ? ' · várható' : ''}</span>
           {badge && t.paidDate ? <StatusBadge kind={badge.kind} label={badge.label} /> : null}
         </span>
@@ -396,7 +396,7 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
     );
 
     return (
-      <div key={t.id} className="relative flex min-w-0 items-start gap-x-2 border-b border-[#E6E3F2] py-2.5 last:border-0 sm:gap-x-[11px]">
+      <div key={t.id} className="relative flex min-w-0 items-center gap-x-1 border-b border-[#E6E3F2] py-1.5 last:border-0 sm:items-start sm:gap-x-[11px] sm:py-2.5">
         <button
           type="button"
           disabled={!canToggle}
@@ -421,8 +421,8 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
             {done ? <Check size={14} strokeWidth={3} /> : null}
           </span>
         </button>
-        <div className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:gap-x-3">
-          <div className="min-w-0 sm:flex-1">
+        <div className="flex min-w-0 flex-1 flex-row items-center gap-x-2 sm:gap-x-3">
+          <div className="min-w-0 flex-1">
             {rowTap ? (
               <button
                 type="button"
@@ -436,7 +436,8 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
               <div className="min-h-11 min-w-0 px-1 py-1">{nameBlock}</div>
             )}
           </div>
-          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 px-1 sm:shrink-0 sm:flex-nowrap">
+          <div className="flex shrink-0 flex-row items-center gap-x-1 px-1 sm:gap-x-3">
+            <div className="flex flex-col items-end gap-y-0.5 max-sm:[&>*:first-child]:order-2 sm:contents">
             {t.isSavingsGoal && !goalPaid && !isReader ? (
               <Button type="button" size="sm" variant="outline" className="min-h-11" onClick={() => onOpenGoalPayment(t as unknown as CashTransaction)}>
                 {goalActual > 0 ? 'További befizetés' : 'Befizetés'}
@@ -451,13 +452,14 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
                 type="button"
                 aria-label={rowTapLabel}
                 onClick={rowTap}
-                className="ml-auto inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-[8px] px-1 text-right text-[15px] font-bold tabular-nums text-[#211D33] hover:bg-[#F4F2FE] sm:ml-0 sm:min-w-[104px] sm:justify-end"
+                className="ml-auto inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-[8px] px-1 text-right text-[15px] font-bold tabular-nums text-[#211D33] hover:bg-[#F4F2FE] max-sm:order-1 max-sm:min-h-6 sm:ml-0 sm:min-w-[104px] sm:justify-end"
               >
                 {signed}
               </button>
             ) : (
-              <b className="ml-auto inline-flex min-h-11 shrink-0 items-center whitespace-nowrap px-1 text-right text-[15px] tabular-nums text-[#211D33] sm:ml-0 sm:min-w-[104px] sm:justify-end">{signed}</b>
+              <b className="ml-auto inline-flex min-h-11 shrink-0 items-center whitespace-nowrap px-1 text-right text-[15px] tabular-nums text-[#211D33] max-sm:order-1 max-sm:min-h-6 sm:ml-0 sm:min-w-[104px] sm:justify-end">{signed}</b>
             )}
+            </div>
             {menuItems.length > 0 ? rowMenu(t.id, t.description, menuItems) : null}
           </div>
         </div>
@@ -496,15 +498,13 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
   const allOpen = allGroupKeys.length > 0 && allGroupKeys.every((k) => openGroups.has(k));
 
   return (
-    <section className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4" aria-label={title}>
-      <div className="flex min-w-0 flex-col gap-y-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3">
+    <section className="section-panel-body rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4" aria-label={title}>
+      <div className="flex min-w-0 flex-row flex-wrap items-center gap-x-3 gap-y-1">
         {groupedView ? (
           <>
-            <h2 className="min-w-0 break-normal text-[17px] font-bold leading-tight text-[#211D33] [overflow-wrap:normal] hyphens-none sm:flex-1">{title}</h2>
-            <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 sm:contents">
-              <StatusPill status={statusTone}>{statusLabel}</StatusPill>
-              <b className="ml-auto shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#211D33] sm:ml-0">{totalLabel ?? formatHUF(Math.round(total))}</b>
-            </span>
+            <h2 className="min-w-0 flex-1 truncate text-[17px] font-bold leading-tight text-[#211D33] sm:whitespace-normal">{title}</h2>
+            <span className="max-sm:hidden"><StatusPill status={statusTone}>{statusLabel}</StatusPill></span>
+            <b className="shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#211D33]">{totalLabel ?? formatHUF(Math.round(total))}</b>
           </>
         ) : (
           <button
@@ -532,7 +532,7 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
           {allOpen ? 'Összes becsukása' : 'Összes kinyitása'}
         </button>
       ) : null}
-      {subtitle && sectionOpen ? <p className="mb-3 mt-1 text-[13px] text-[#6E6A82]">{subtitle}</p> : null}
+      {subtitle && sectionOpen ? <p className="mb-3 mt-1 text-[13px] text-[#6E6A82] max-sm:mb-2 max-sm:line-clamp-2">{subtitle}</p> : null}
       {flat.length === 0 ? (
         <EmptyState icon={PiggyBank} title={`Nincs ${type === 'income' ? 'bevétel' : 'kiadás'}`}
           description="Használd az „Új tétel” gombot az első tétel rögzítéséhez." />
@@ -545,7 +545,7 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
             const pct = groupTotal > 0 ? Math.round((paid / groupTotal) * 100) : 0;
             const Icon = budgetCategoryIcon(group);
             return (
-              <div key={group} className="border-b border-[#E6E3F2] py-3.5 last:border-0">
+              <div key={group} className="border-b border-[#E6E3F2] py-3.5 last:border-0 max-sm:py-2">
                 <button type="button" aria-expanded={openGroups.has(group)} onClick={() => toggleGroup(group)} className="flex min-h-11 w-full cursor-pointer items-center text-left">
                   <SummaryHeader
                     icon={<span className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#EFEDFD] text-[#5748D6]"><Icon size={18} /></span>}
@@ -559,8 +559,8 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
                 </button>
                 {openGroups.has(group) ? (
                   <>
-                    <div className="my-2.5"><ProgressBar value={paid} max={groupTotal} size="md" tone="thresholds" /></div>
-                    <div className="mb-1.5 flex flex-wrap justify-between gap-2 text-[13px] text-[#6E6A82]">
+                    <div className="my-2.5 max-sm:my-1.5"><ProgressBar value={paid} max={groupTotal} size="md" tone="thresholds" /></div>
+                    <div className="mb-1.5 flex flex-wrap justify-between gap-2 text-[13px] text-[#6E6A82] max-sm:text-xs">
                       <span className="min-w-0">Kifizetve <span className="whitespace-nowrap tabular-nums">{formatHUF(Math.round(paid))}</span> · még fizetendő <span className="whitespace-nowrap tabular-nums">{formatHUF(Math.round(Math.max(0, groupTotal - paid)))}</span>{allEnvelopes ? <> · keret <span className="whitespace-nowrap tabular-nums">{formatHUF(Math.round(groupTotal))}</span></> : null}</span>
                       {allEnvelopes ? <span className="whitespace-nowrap">keretből marad <span className="tabular-nums">{formatHUF(Math.round(groupTotal - paid))}</span></span> : null}
                     </div>

@@ -71,9 +71,9 @@ describe('budget envelope edit/delete wiring', () => {
     expect(page).toContain('grid min-w-0 grid-cols-1 items-start gap-4');
     expect(feed).toContain('p-[22px] max-sm:p-4');
     expect(feed).toContain('whitespace-nowrap');
-    // Summary rows: icon+title full width, pill+amount+chevron below on
-    // mobile (no letter-by-letter title squeeze), one row from sm.
+    // Summary rows: one compact row (icon+title truncate, amount right),
+    // thin meta line below on mobile — no letter-by-letter squeeze.
     expect(feed).toContain('SummaryHeader');
-    expect(feed).toContain('flex-col gap-y-1 sm:flex-row');
+    expect(feed).not.toContain('flex-col gap-y-1 sm:flex-row');
   });
 });

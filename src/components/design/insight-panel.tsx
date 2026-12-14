@@ -51,28 +51,28 @@ export function InsightPanel({
       action={action}
       className={className}
     >
-      <div className="flex min-w-0 max-w-full flex-col gap-4 [&>*]:min-w-0 [&>*]:max-w-full">
+      <div className="flex min-w-0 max-w-full flex-col gap-4 max-sm:gap-2.5 [&>*]:min-w-0 [&>*]:max-w-full">
         {children}
         {rows && rows.length > 0 ? (
           <dl className="flex min-w-0 flex-col divide-y divide-[#E6E3F2]">
             {rows.map((row, i) => (
-              // Mobile: amount stacks below its label so neither squeezes
-              // the other off the right edge; side by side from sm up.
+              // Name + amount on one line at every width; the hint is
+              // the thin second line under the name (truncated mobile).
               <div
                 key={i}
-                className="flex min-w-0 flex-col gap-0.5 py-2.5 first:pt-0 last:pb-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
+                className="flex min-w-0 flex-row items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0 max-sm:py-2 sm:items-baseline sm:gap-4"
               >
-                <dt className="min-w-0 break-words text-[13px] leading-snug text-[#6E6A82] [&>*]:max-w-full">
+                <dt className="min-w-0 flex-1 break-words text-[13px] leading-snug text-[#6E6A82] [&>*]:max-w-full max-sm:truncate">
                   {row.label}
                   {row.hint ? (
-                    <span className="mt-0.5 block min-w-0 break-words text-xs leading-snug">{row.hint}</span>
+                    <span className="mt-0.5 block min-w-0 break-words text-xs leading-snug max-sm:truncate">{row.hint}</span>
                   ) : null}
                 </dt>
                 <dd
                   className={
                     row.emphasis
-                      ? 'min-w-0 max-w-full break-words [overflow-wrap:anywhere] text-sm font-bold leading-snug tabular-nums text-[#211D33] sm:max-w-[55%] sm:text-right [&>*]:max-w-full'
-                      : 'min-w-0 max-w-full break-words [overflow-wrap:anywhere] text-sm font-semibold leading-snug tabular-nums text-[#211D33] sm:max-w-[55%] sm:text-right [&>*]:max-w-full'
+                      ? 'shrink-0 whitespace-nowrap text-sm font-bold leading-snug tabular-nums text-[#211D33] sm:max-w-[55%] sm:whitespace-normal sm:text-right [&>*]:max-w-full'
+                      : 'shrink-0 whitespace-nowrap text-sm font-semibold leading-snug tabular-nums text-[#211D33] sm:max-w-[55%] sm:whitespace-normal sm:text-right [&>*]:max-w-full'
                   }
                 >
                   {row.value}

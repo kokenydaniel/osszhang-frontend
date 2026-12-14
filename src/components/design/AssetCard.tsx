@@ -38,7 +38,7 @@ export function AssetCard({
     <motion.article
       layout={false}
       className={classNames(
-        'rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4 flex flex-col gap-4 overflow-hidden',
+        'rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-3.5 flex flex-col gap-4 max-sm:gap-2.5 overflow-hidden',
         inactive && 'opacity-60',
         className,
       )}

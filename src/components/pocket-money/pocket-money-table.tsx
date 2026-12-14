@@ -71,11 +71,19 @@ export function PocketMoneyTable({
               onClick={() => toggleOpen(row.id)}
               aria-expanded={open}
               aria-label={`${row.memberLabel} ${POCKET_MONEY_ENTRY_LABELS[row.entryType]} tétel részleteinek ${open ? 'összecsukása' : 'megnyitása'}`}
-              className="flex min-h-11 w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-2 text-left"
+              className="flex min-h-11 w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-2 text-left max-sm:min-h-[64px] max-sm:flex-nowrap max-sm:py-2.5"
             >
               <IconPod icon={style.icon} tone={style.tone} />
-              <span className="min-w-0 flex-1 truncate text-sm font-bold text-[#211D33]">{row.memberLabel}</span>
-              <StatusPill status={style.pill}>{POCKET_MONEY_ENTRY_LABELS[row.entryType]}</StatusPill>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-bold text-[#211D33]">{row.memberLabel}</span>
+                <span className="hidden truncate text-xs tabular-nums text-[#6E6A82] max-sm:block">
+                  {POCKET_MONEY_ENTRY_LABELS[row.entryType]} · {formatDate(row.entryDate)}
+                  {row.note ? ` · ${row.note}` : ''}
+                </span>
+              </span>
+              <span className="max-sm:hidden">
+                <StatusPill status={style.pill}>{POCKET_MONEY_ENTRY_LABELS[row.entryType]}</StatusPill>
+              </span>
               <b
                 className={classNames(
                   'shrink-0 whitespace-nowrap text-[15px] tabular-nums',

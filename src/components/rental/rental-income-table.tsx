@@ -38,7 +38,13 @@ export function RentalIncomeTable({
     );
   }
 
-  const sorted = sortByEntryDateDesc(entries, (e) => e.dueDate ?? e.paidDate, (e) => e.id);
+  const byDate = sortByEntryDateDesc(entries, (e) => e.dueDate ?? e.paidDate, (e) => e.id);
+  // Exceptions first: overdue, then waiting/partial, paid last (date order kept within).
+  const sorted = [...byDate].sort((a, b) => {
+    const rank = (e: RentalIncomeEntry) =>
+      !e.paidDate && e.dueDate && e.dueDate < today() ? 0 : e.paidDate ? 2 : 1;
+    return rank(a) - rank(b);
+  });
 
   return (
     <ul className="divide-y divide-[#E6E3F2]">
@@ -55,13 +61,23 @@ export function RentalIncomeTable({
               onClick={() => toggleOpen(e.id)}
               aria-expanded={open}
               aria-label={`${property?.name ?? 'Bevétel'} részleteinek ${open ? 'összecsukása' : 'megnyitása'}`}
-              className="flex min-h-11 w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-2 text-left"
+              className="flex min-h-11 w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-2 text-left max-sm:min-h-[64px] max-sm:flex-nowrap max-sm:py-2.5"
             >
               <IconPod
                 icon={e.paidDate ? CircleCheck : CalendarClock}
                 tone={isOverdue ? 'danger' : isPartial ? 'warning' : e.paidDate ? 'success' : 'info'}
               />
-              <span className="min-w-0 flex-1 truncate text-sm font-bold text-[#211D33]">{property?.name ?? '—'}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-bold text-[#211D33]">{property?.name ?? '—'}</span>
+                <span className="hidden text-xs tabular-nums text-[#6E6A82] max-sm:block">
+                  {e.paidDate
+                    ? `befizetve: ${formatDate(e.paidDate)}`
+                    : e.dueDate
+                      ? `esedékes: ${formatDate(e.dueDate)}`
+                      : 'várakozik'}
+                </span>
+              </span>
+              <span className={isOverdue || isPartial ? undefined : 'max-sm:hidden'}>
               {isPartial ? (
                 <StatusBadge kind="pending" label={`Részben (${formatDate(e.paidDate!)})`} />
               ) : e.paidDate ? (
@@ -71,6 +87,7 @@ export function RentalIncomeTable({
               ) : (
                 <StatusBadge kind="pending" label="Várakozik" />
               )}
+              </span>
               <b className="shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#211D33]">
                 {rentalCalculations.formatMoney(e.amount, e.currency)}
               </b>

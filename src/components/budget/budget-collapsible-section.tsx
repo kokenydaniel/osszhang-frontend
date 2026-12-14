@@ -48,7 +48,7 @@ export function BudgetCollapsibleSection({
   return (
     <section
       aria-label={title}
-      className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4"
+      className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-3.5"
     >
       <button
         type="button"
@@ -70,7 +70,7 @@ export function BudgetCollapsibleSection({
           open={open}
         />
       </button>
-      {open ? <div className="mt-3 min-w-0">{children}</div> : null}
+      {open ? <div className="section-panel-body mt-3 min-w-0 max-sm:mt-2.5">{children}</div> : null}
     </section>
   );
 }

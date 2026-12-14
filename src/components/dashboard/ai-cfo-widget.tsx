@@ -88,11 +88,11 @@ export function AiCfoWidget({ context, financialDataReady, enabled = true }: AiC
         </Button>
       }
     >
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-5 max-sm:gap-3">
         <p className="min-w-0 break-words text-sm leading-relaxed text-[#211D33] [overflow-wrap:anywhere]">{brief.summary}</p>
 
         {brief.tips.length > 0 ? (
-          <div className="rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD] p-4">
+          <div className="rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD] p-4 max-sm:p-3.5">
             <p className="flex items-center gap-2.5 text-sm font-bold text-[#211D33]">
               <IconPod icon={Lightbulb} tone="primary" /> Tanácsok
             </p>
@@ -105,7 +105,7 @@ export function AiCfoWidget({ context, financialDataReady, enabled = true }: AiC
         ) : null}
 
         {brief.warnings.length > 0 ? (
-          <div className="rounded-[10px] border border-[#F2DCAE] bg-[#FDF0DC] p-4">
+          <div className="rounded-[10px] border border-[#F2DCAE] bg-[#FDF0DC] p-4 max-sm:p-3.5">
             <p className="flex items-center gap-2.5 text-sm font-bold text-[#211D33]">
               <IconPod icon={AlertTriangle} tone="warning" /> Figyelmeztetések
             </p>

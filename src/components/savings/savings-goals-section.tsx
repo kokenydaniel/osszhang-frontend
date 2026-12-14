@@ -50,7 +50,7 @@ export function SavingsGoalsSection({ goals, sumDisplayGoals, onAddGoal, ...card
           }
         />
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 max-sm:gap-2.5 md:grid-cols-2">
           {goals.map((goal) => (
             <SavingsGoalCard key={goal.id} goal={goal} {...cardProps} />
           ))}

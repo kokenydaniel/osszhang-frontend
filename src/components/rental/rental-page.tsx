@@ -168,7 +168,7 @@ export function RentalPage() {
   const fmt = (amount: number) => rentalCalculations.formatMoney(amount, 'HUF');
 
   return (
-    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4 max-sm:gap-3">
       <PageHeader
         breadcrumbs={[{ label: 'Család' }, { label: 'Bérbeadás' }]}
         title="Bérbeadás"
@@ -199,8 +199,16 @@ export function RentalPage() {
         }
       />
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <RentalOverdueBanner items={overdueRents} graceDays={settings.overdue_grace_days} />
+
+      <RentalContractBanner
+        items={upcomingContractEnds}
+        reminderDays={settings.contract_reminder_days_before}
+      />
+
+      <div className="grid gap-4 max-sm:gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <HeroCard
+          className="max-sm:p-3.5 max-sm:[&>p:nth-of-type(2)]:text-[28px] max-sm:[&>p:nth-of-type(3)]:hidden max-sm:[&_dl]:mt-2.5 max-sm:[&_dl]:grid-cols-2 max-sm:[&_dl]:gap-x-3 max-sm:[&_dl]:pt-2.5 max-sm:[&_dl_dd]:text-base max-sm:[&_dl_dd:nth-of-type(2)]:text-[11px] max-sm:[&_dl_dd:nth-of-type(2)]:leading-tight max-sm:[&_dl>div:nth-child(n+3)]:hidden [&_dl_dd:first-of-type]:whitespace-nowrap"
           label={`Várható havi bevétel · ${periodLabel}`}
           icon={Building2}
           value={fmt(summary.expectedGross)}
@@ -210,12 +218,12 @@ export function RentalPage() {
               : ''
           }`}
           stats={[
-            { label: 'Befolyt', value: fmt(summary.received), hint: `${summary.paidCount} befizetés` },
             {
               label: 'Hátralék',
               value: fmt(summary.outstanding),
               hint: summary.outstanding > 0 ? `${summary.unpaidCount} ingatlan várakozik` : 'nincs hiány',
             },
+            { label: 'Befolyt', value: fmt(summary.received), hint: `${summary.paidCount} befizetés` },
             {
               label: 'Nettó költség után',
               value: fmt(summary.expectedNet),
@@ -223,10 +231,10 @@ export function RentalPage() {
             },
           ]}
         >
-          <div className="mb-1.5 mt-3 h-2.5 overflow-hidden rounded-full bg-white/30">
+          <div className="mb-1.5 mt-3 h-2.5 overflow-hidden rounded-full bg-white/30 max-sm:mt-2 max-sm:h-1.5">
             <i className="block h-full rounded-full bg-white" style={{ width: `${yieldInsights.collectionRate}%` }} />
           </div>
-          <div className="flex flex-wrap justify-between gap-2.5 text-[13px]">
+          <div className="flex flex-wrap justify-between gap-2.5 text-[13px] max-sm:hidden">
             <span>Begyűjtve: {fmt(summary.received)}</span>
             <span>
               {Math.round(yieldInsights.collectionRate)}% · várható {fmt(summary.expectedGross)}
@@ -278,18 +286,11 @@ export function RentalPage() {
         </DisclosureSection>
       </div>
 
-      <RentalOverdueBanner items={overdueRents} graceDays={settings.overdue_grace_days} />
-
-      <RentalContractBanner
-        items={upcomingContractEnds}
-        reminderDays={settings.contract_reminder_days_before}
-      />
-
-      <MetricStrip items={metrics} columns={4} variant="separated" gridClassName="grid-cols-1 sm:grid-cols-2 md:grid-cols-4" />
+      <div className="max-sm:hidden"><MetricStrip items={metrics} columns={4} variant="separated" gridClassName="grid-cols-2 md:grid-cols-4" /></div>
 
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-4">
-          <SectionPanel title="Ingatlanok" icon={Building2} tone="primary">
+          <SectionPanel title="Ingatlanok" icon={Building2} tone="primary" className="max-sm:p-3">
             <RentalPropertiesTable
               properties={properties}
               monthEntries={monthEntries}
@@ -305,6 +306,7 @@ export function RentalPage() {
             description={HELP.settings.rentalIncome}
             icon={Wallet}
             tone="success"
+            className="max-sm:p-3 max-sm:[&_header_p]:hidden"
           >
             <RentalIncomeTable
               entries={monthEntries}
@@ -322,6 +324,7 @@ export function RentalPage() {
           description={HELP.settings.rentalExpense}
           icon={Hammer}
           tone="warning"
+          className="max-sm:p-3 max-sm:[&_header_p]:hidden"
         >
           <RentalExpensesTable
             expenses={yearExpenses}

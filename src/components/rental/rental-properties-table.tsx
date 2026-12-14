@@ -41,9 +41,27 @@ export function RentalPropertiesTable({
     );
   }
 
+  // Exceptions first: active properties still unpaid this month, inactive last.
+  const paidByProperty = new Map<string, number>();
+  for (const e of monthEntries) {
+    if (e.paidDate) {
+      const key = `${e.rentalPropertyId}:${e.currency}`;
+      paidByProperty.set(key, (paidByProperty.get(key) ?? 0) + e.amount);
+    }
+  }
+  const sortedProperties = [...properties].sort((a, b) => {
+    const rank = (p: RentalProperty) =>
+      !p.isActive
+        ? 2
+        : (paidByProperty.get(`${p.id}:${p.currency}`) ?? 0) < p.monthlyRent + p.monthlyCommonCost
+          ? 0
+          : 1;
+    return rank(a) - rank(b);
+  });
+
   return (
     <ul className="divide-y divide-[#E6E3F2]">
-      {properties.map((p, index) => {
+      {sortedProperties.map((p, index) => {
         const expected = p.monthlyRent + p.monthlyCommonCost;
         const paidThisMonth = monthEntries
           .filter((e) => e.rentalPropertyId === p.id && e.paidDate && e.currency === p.currency)
@@ -56,19 +74,39 @@ export function RentalPropertiesTable({
               onClick={() => toggleOpen(p.id)}
               aria-expanded={open}
               aria-label={`${p.name} részleteinek ${open ? 'összecsukása' : 'megnyitása'}`}
-              className="flex min-h-11 w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-2 text-left"
+              className="flex min-h-11 w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-2 text-left max-sm:min-h-[64px] max-sm:flex-nowrap max-sm:py-2.5"
             >
               <IconPod icon={index % 2 === 0 ? Building2 : Home} tone={p.isActive ? TONES[index % TONES.length] : 'neutral'} />
-              <span className="min-w-0 flex-1 truncate text-[15px] font-bold text-[#211D33]">{p.name}</span>
-              <StatusPill status={p.isActive ? 'success' : 'neutral'} dot>
-                {p.isActive ? 'Aktív' : 'Inaktív'}
-              </StatusPill>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[15px] font-bold text-[#211D33]">{p.name}</span>
+                <span className="hidden truncate text-xs tabular-nums text-[#6E6A82] max-sm:block">
+                  {[
+                    p.tenantName || null,
+                    p.isActive ? `esedékes: hó ${p.dueDay ?? 5}.` : 'Inaktív',
+                    p.isActive && paidThisMonth < expected
+                      ? `befizetve ${rentalCalculations.formatMoney(paidThisMonth, p.currency)} / ${rentalCalculations.formatMoney(expected, p.currency)}`
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
+              </span>
+              <span className={p.isActive ? 'max-sm:hidden' : undefined}>
+                <StatusPill status={p.isActive ? 'success' : 'neutral'} dot>
+                  {p.isActive ? 'Aktív' : 'Inaktív'}
+                </StatusPill>
+              </span>
               <b className="shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#211D33]">
                 {rentalCalculations.formatMoney(p.monthlyRent, p.currency)}
                 <span className="text-xs font-semibold text-[#6E6A82]"> / hó</span>
               </b>
               <ChevronDown size={16} aria-hidden className={classNames('shrink-0 text-[#6E6A82] transition-transform', open && 'rotate-180')} />
             </button>
+            {!open && p.isActive && expected > 0 ? (
+              <div className="hidden pb-2.5 pl-[46px] max-sm:block" aria-hidden>
+                <ProgressBar value={paidThisMonth} max={expected} size="sm" tone="primary" />
+              </div>
+            ) : null}
             {open ? (
               <div className="space-y-2 pb-3 pl-11 pr-1 max-sm:pl-1">
                 {p.budgetSyncEnabled ? <StatusPill status="primary">Költségvetésbe szinkronizál</StatusPill> : null}

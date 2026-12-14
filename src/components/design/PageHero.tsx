@@ -20,9 +20,14 @@ export function PageHero({ eyebrow, title, subtitle, icon: Icon, action, meta, c
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-      className={classNames('flex scroll-mt-20 flex-col gap-3 pb-2 sm:gap-4 lg:flex-row lg:items-end lg:justify-between', className)}
+      className={classNames(
+        'flex scroll-mt-20 flex-col gap-3 pb-2 max-sm:gap-2 max-sm:pb-0 sm:gap-4 lg:flex-row lg:items-end lg:justify-between',
+        !action && !meta && 'max-sm:hidden',
+        className,
+      )}
     >
-      <div className="flex items-center gap-3 min-w-0">
+      <h1 className="sr-only sm:hidden">{title}</h1>
+      <div className="hidden items-center gap-3 min-w-0 sm:flex">
         {Icon && (
           <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#EFEDFD] text-[#5748D6]">
             <Icon size={18} strokeWidth={2} />
@@ -41,7 +46,7 @@ export function PageHero({ eyebrow, title, subtitle, icon: Icon, action, meta, c
         </div>
       </div>
       {(action || meta) && (
-        <div className="flex min-w-0 max-w-full flex-col items-start gap-2 lg:shrink-0 lg:items-end [&>*]:max-w-full [&_a]:min-h-11 [&_button]:min-h-11">
+        <div className="flex min-w-0 max-w-full flex-row flex-wrap items-center gap-2 lg:shrink-0 lg:flex-col lg:items-end [&>*]:max-w-full [&_a]:min-h-11 [&_button]:min-h-11">
           {meta}
           {action}
         </div>

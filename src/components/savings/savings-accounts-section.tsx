@@ -62,7 +62,7 @@ export function SavingsAccountsSection({
             }
           />
         ) : (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 max-sm:gap-2.5 md:grid-cols-2">
             {personalAccounts.map((acc) => (
               <SavingsAccountCard
                 key={acc.id}
@@ -86,7 +86,7 @@ export function SavingsAccountsSection({
           description={`${wifeAccounts.length} aktív számla`}
           totalLabel={formatHUF(sumDisplayWifeAccounts)}
         >
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 max-sm:gap-2.5 md:grid-cols-2">
             {wifeAccounts.map((acc) => (
               <SavingsAccountCard
                 key={acc.id}

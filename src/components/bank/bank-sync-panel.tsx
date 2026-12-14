@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {
   AlertTriangle,
   Check,
+  ChevronDown,
   Copy,
   Landmark,
   Link2,
@@ -125,6 +126,9 @@ export function BankSyncPanel({
   const [actionError, setActionError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [disconnectOpen, setDisconnectOpen] = useState(false);
+  // Compact (budget) variant starts collapsed on mobile; urgent
+  // states (expired/error/load failure) always show. sm+ unchanged.
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const onStatusChangeRef = useRef(onStatusChange);
@@ -559,7 +563,31 @@ export function BankSyncPanel({
     </div>
   );
 
-  if (compact) return body;
+  if (compact) {
+    const urgent =
+      loadError !== null || status?.status === 'expired' || status?.status === 'error';
+    return (
+      <div className="min-w-0">
+        <button
+          type="button"
+          aria-expanded={mobileOpen || urgent}
+          onClick={() => setMobileOpen((v) => !v)}
+          className="flex min-h-11 w-full items-center justify-between gap-2 text-left text-[13px] font-bold text-[#5748D6] sm:hidden"
+        >
+          <span className="inline-flex min-w-0 items-center gap-1.5">
+            <Landmark size={15} aria-hidden className="shrink-0" />
+            <span className="truncate">Banki szinkron részletei</span>
+          </span>
+          <ChevronDown
+            size={16}
+            aria-hidden
+            className={classNames('shrink-0 transition-transform', (mobileOpen || urgent) && 'rotate-180')}
+          />
+        </button>
+        <div className={classNames(!mobileOpen && !urgent && 'max-sm:hidden')}>{body}</div>
+      </div>
+    );
+  }
 
   return (
     <SectionPanel

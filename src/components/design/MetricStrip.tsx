@@ -20,6 +20,8 @@ export interface MetricItem {
   action?: React.ReactNode;
   sparkline?: number[];
   emphasis?: boolean;
+  /** Per-item card classes, e.g. "max-sm:hidden" for a figure the hero already shows / a zero stat. */
+  className?: string;
 }
 
 interface MetricStripProps {
@@ -86,10 +88,10 @@ const columnGridClass: Record<number, string> = {
 };
 
 const separatedCardClass =
-  'relative flex h-full min-w-0 max-w-full flex-col rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-3.5';
+  'relative flex h-full min-w-0 max-w-full flex-col rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-3';
 
 const unifiedCellClass =
-  'relative flex min-w-0 max-w-full flex-col gap-2 bg-white p-3.5 group sm:p-4 lg:p-[22px] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#FAF9FF] transition-colors';
+  'relative flex min-w-0 max-w-full flex-col gap-2 bg-white p-3 group max-sm:gap-1 sm:p-4 lg:p-[22px] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#FAF9FF] transition-colors';
 
 function MetricLabelRow({
   icon: Icon,
@@ -109,7 +111,7 @@ function MetricLabelRow({
           <Icon size={14} strokeWidth={2.2} />
         </div>
       )}
-      <span className={metricLabelClassName('min-w-0', 'flex-1', 'break-normal hyphens-none [overflow-wrap:normal]')}>
+      <span className={metricLabelClassName('min-w-0', 'flex-1', 'truncate sm:whitespace-normal')}>
         {label}
       </span>
       {info ? (
@@ -137,7 +139,7 @@ function MetricLabelRowCompact({
           <Icon size={14} strokeWidth={2.2} />
         </div>
       )}
-      <span className={metricLabelClassName('min-w-0', 'flex-1', 'break-normal hyphens-none [overflow-wrap:normal]')}>
+      <span className={metricLabelClassName('min-w-0', 'flex-1', 'truncate sm:whitespace-normal')}>
         {label}
       </span>
       {info ? (
@@ -187,7 +189,7 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
             <motion.article
               key={i}
               {...metricMotionProps(reduceMotion, i, 6)}
-              className={separatedCardClass}
+              className={classNames(separatedCardClass, m.className)}
             >
               <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
                 <MetricLabelRow iconClass={t.icon} label={m.label} info={m.info} />
@@ -209,7 +211,7 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
                       <span className="min-w-0 truncate">{m.trendValue}</span>
                     </span>
                   )}
-                  {m.hint && <span className="min-w-0 max-w-full break-words leading-snug [&>*]:max-w-full">{m.hint}</span>}
+                  {m.hint && <span className="min-w-0 max-w-full break-words leading-snug [&>*]:max-w-full max-sm:line-clamp-1">{m.hint}</span>}
                 </div>
               )}
             </motion.article>
@@ -235,7 +237,7 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
           <motion.div
             key={i}
             {...metricMotionProps(reduceMotion, i, 4)}
-            className={classNames(unifiedCellClass, 'isolate')}
+            className={classNames(unifiedCellClass, 'isolate', m.className)}
           >
             <span className={classNames('absolute inset-y-0 left-0 z-[1] w-[2px] opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 transition-opacity', t.bar)} />
             <div className="relative z-[1] flex min-w-0 flex-wrap items-start justify-between gap-2">
@@ -258,7 +260,7 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
                     <span className="min-w-0 truncate">{m.trendValue}</span>
                   </span>
                 )}
-                {m.hint && <span className="min-w-0 max-w-full break-words leading-snug [&>*]:max-w-full">{m.hint}</span>}
+                {m.hint && <span className="min-w-0 max-w-full break-words leading-snug [&>*]:max-w-full max-sm:line-clamp-1">{m.hint}</span>}
               </div>
             )}
           </motion.div>

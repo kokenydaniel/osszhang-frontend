@@ -15,6 +15,7 @@ interface DataListProps {
 export function DataList({ children, className, bordered = true }: DataListProps) {
   return (
     <div
+      data-inner-card={bordered || undefined}
       className={classNames(
         'flex flex-col divide-y divide-[#E6E3F2]',
         bordered && 'rounded-[10px] border border-[#E6E3F2] bg-white overflow-hidden',
@@ -84,7 +85,7 @@ export function DataRow({
     <div
       onClick={onClick}
       className={classNames(
-        'flex min-h-11 items-center gap-3 px-4 py-3 transition-colors min-w-0',
+        'flex min-h-11 items-center gap-3 px-4 py-3 transition-colors min-w-0 max-sm:gap-2.5 max-sm:px-3.5 max-sm:py-2.5',
         isClickable && 'cursor-pointer hover:bg-muted/40',
         highlight && 'bg-primary/[0.04]',
         className,
@@ -96,7 +97,7 @@ export function DataRow({
         {subtitle && <div className="text-xs leading-snug text-[#6E6A82] mt-0.5 truncate">{subtitle}</div>}
       </div>
       {meta && <div className="hidden sm:flex flex-col items-end gap-0.5 shrink-0 text-xs text-muted-foreground">{meta}</div>}
-      {trailing && <div className="min-w-0 max-w-[50%] break-words text-right">{trailing}</div>}
+      {trailing && <div className="min-w-0 max-w-[50%] break-words text-right tabular-nums max-sm:shrink-0 max-sm:whitespace-nowrap">{trailing}</div>}
       {actions && <div className="flex items-center gap-1 shrink-0">{actions}</div>}
     </div>
   );
