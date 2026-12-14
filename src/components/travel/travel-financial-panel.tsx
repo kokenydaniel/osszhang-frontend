@@ -1,7 +1,7 @@
 'use client';
 
 import classNames from 'classnames';
-import { PageCollapsibleSection } from '@/components/design/page-collapsible-section';
+import { DisclosureSection } from './travel-disclosure';
 import { IconPod, ProgressBar, StatusPill, type IconPodTone } from '@/components/design';
 import { Landmark, PiggyBank, Target, TrendingUp, type LucideIcon } from 'lucide-react';
 import { InfoTooltip } from '@/components/ui/InfoTooltip';
@@ -117,11 +117,13 @@ export function TravelFinancialPanel({ financialFit }: TravelFinancialPanelProps
   const monthlyBreakdown = financialFit.monthly_surplus_breakdown ?? [];
 
   return (
-    <PageCollapsibleSection
+    <DisclosureSection
+      id="financial-fit"
       title="Belefér?"
-      badge={financialFit.fits_current_budget ? 'Belefér' : 'Nem fér bele'}
+      statusLabel={financialFit.fits_current_budget ? 'Belefér' : 'Nem fér bele'}
+      statusTone={financialFit.fits_current_budget ? 'success' : 'warning'}
+      summary={formatHUF(financialFit.trip_cost_huf ?? 0)}
       description={compactFinancialSummary(financialFit)}
-      defaultOpen={false}
       className={financialFit.fits_current_budget ? 'border-[#1E9E6A]/40' : 'border-[#E8890C]/50'}
     >
       <div className="flex items-center gap-1 text-xs text-muted-foreground -mt-1 mb-2">
@@ -274,6 +276,6 @@ export function TravelFinancialPanel({ financialFit }: TravelFinancialPanelProps
           ) : null}
         </div>
       ) : null}
-    </PageCollapsibleSection>
+    </DisclosureSection>
   );
 }

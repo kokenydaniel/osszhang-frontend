@@ -1,3 +1,4 @@
+import { Children, isValidElement, type ReactNode } from 'react';
 import classNames from 'classnames';
 
 type Status = 'success' | 'danger' | 'warning' | 'info' | 'neutral' | 'primary';
@@ -5,7 +6,7 @@ type Status = 'success' | 'danger' | 'warning' | 'info' | 'neutral' | 'primary';
 interface StatusPillProps {
   status?: Status;
   dot?: boolean;
-  children: React.ReactNode;
+  children: ReactNode;
   className?: string;
   size?: 'xs' | 'sm';
 }
@@ -19,20 +20,58 @@ const styles: Record<Status, { bg: string; text: string; dot: string }> = {
   neutral: { bg: 'bg-[#F4F2FE]', text: 'text-[#6E6A82]', dot: 'bg-[#6E6A82]' },
 };
 
-export function StatusPill({ status = 'neutral', dot, children, className }: StatusPillProps) {
+/**
+ * Children are laid out as flex items so an icon and its label always sit
+ * on one line. (Wrapping everything in a `truncate` span put the icon
+ * above the text: Tailwind preflight makes lucide SVGs `display: block`,
+ * which breaks the line inside an inline truncating span.)
+ * Consecutive text fragments are coalesced into a single truncating span
+ * so `{label}: {count}` keeps its natural spacing instead of flex gaps.
+ */
+function renderChildren(children: ReactNode): ReactNode[] {
+  const parts: ReactNode[] = [];
+  let text = '';
+
+  const flushText = () => {
+    if (text.trim()) {
+      parts.push(
+        <span key={`text-${parts.length}`} className="min-w-0 truncate">
+          {text}
+        </span>,
+      );
+    }
+    text = '';
+  };
+
+  for (const child of Children.toArray(children)) {
+    if (typeof child === 'string' || typeof child === 'number') {
+      text += String(child);
+    } else if (isValidElement(child)) {
+      flushText();
+      parts.push(child);
+    }
+  }
+  flushText();
+  return parts;
+}
+
+export function StatusPill({ status = 'neutral', dot, children, className, size = 'xs' }: StatusPillProps) {
   const s = styles[status];
   return (
     <span
       className={classNames(
-        'inline-flex max-w-full min-w-0 items-center gap-1.5 whitespace-nowrap rounded-full font-bold leading-[18px] [&_svg]:size-3 [&_svg]:shrink-0',
-        'px-[9px] py-[2px] text-xs',
+        'inline-flex max-w-full min-w-0 items-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full align-middle font-bold leading-none',
+        '[&_svg]:block [&_svg]:shrink-0 [&>*]:min-w-0',
+        size === 'sm'
+          ? 'h-6 px-2.5 text-[13px] [&_svg]:size-3.5'
+          : 'h-[22px] px-[9px] text-xs [&_svg]:size-3',
         s.bg,
         s.text,
         className,
       )}
     >
       {dot && <span className={classNames('h-1.5 w-1.5 shrink-0 rounded-full', s.dot)} />}
-      <span className="min-w-0 truncate">{children}</span>
+      {renderChildren(children)}
     </span>
   );
 }

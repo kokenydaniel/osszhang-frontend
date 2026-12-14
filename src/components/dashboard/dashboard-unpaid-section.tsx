@@ -1,14 +1,15 @@
 'use client';
 
 import classNames from 'classnames';
-import { formatTransactionAmount } from '@/utils/money';
+import { formatTransactionAmount, toHuf } from '@/utils/money';
+import { formatHUF } from '@/utils';
+import { DashboardCollapsiblePanel } from './dashboard-collapsible-panel';
 import { isDueOverdue } from '@/utils';
 import { Button } from '@/components/ui/button';
 import {
   DataTable,
   EmptyState,
   IconPod,
-  SectionPanel,
   StatusPill,
   type DataTableColumn,
 } from '@/components/design';
@@ -24,20 +25,25 @@ type Props = {
 };
 
 export function DashboardUnpaidSection({ unpaidItemsList, todayStr, exchangeRates, handlePayItem, isReader }: Props) {
+  const totalHuf = Math.round(
+    unpaidItemsList.reduce(
+      (sum, item) => sum + toHuf(item.amount, item.currency, exchangeRates),
+      0,
+    ),
+  );
   return (
     <div className="min-w-0">
-      <SectionPanel
+      <DashboardCollapsiblePanel
+        id="unpaid-items"
         title="Közelgő kifizetések"
+        summary={
+          unpaidItemsList.length > 0
+            ? `${unpaidItemsList.length} tétel · ${formatHUF(totalHuf)}`
+            : 'Minden rendezve'
+        }
         description={`${unpaidItemsList.length} tétel lejárt vagy esedékes a következő 3 napban`}
         icon={CalendarClock}
         tone="warning"
-        action={
-          unpaidItemsList.length > 0 ? (
-            <StatusPill status="primary" dot>
-              {unpaidItemsList.length} tétel
-            </StatusPill>
-          ) : null
-        }
       >
         {unpaidItemsList.length === 0 ? (
           <EmptyState
@@ -58,7 +64,7 @@ export function DashboardUnpaidSection({ unpaidItemsList, todayStr, exchangeRate
                   key={`${item.type}-${item.id}`}
                   className="rounded-[10px] border border-[#E6E3F2] bg-white p-4"
                 >
-                  <div className="flex items-start justify-between gap-3">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
                       <IconPod icon={Icon} tone={tone} />
                       <div className="min-w-0">
@@ -66,7 +72,7 @@ export function DashboardUnpaidSection({ unpaidItemsList, todayStr, exchangeRate
                         <div className="mt-0.5 text-xs text-[#6E6A82]">{item.category}</div>
                       </div>
                     </div>
-                    <span className="shrink-0 whitespace-nowrap text-right text-sm font-bold tabular-nums text-[#211D33]">
+                    <span className="shrink-0 break-words text-right text-sm font-bold tabular-nums text-[#211D33] [overflow-wrap:anywhere] max-sm:basis-full max-sm:text-left">
                       {formatTransactionAmount(item.amount, item.currency, exchangeRates)}
                     </span>
                   </div>
@@ -149,7 +155,7 @@ export function DashboardUnpaidSection({ unpaidItemsList, todayStr, exchangeRate
                 align: 'right',
                 width: '24%',
                 cell: (item) => (
-                  <span className="whitespace-nowrap text-sm font-bold tabular-nums text-[#211D33]">
+                  <span className="break-words text-sm font-bold tabular-nums text-[#211D33] [overflow-wrap:anywhere]">
                     {formatTransactionAmount(item.amount, item.currency, exchangeRates)}
                   </span>
                 ),
@@ -181,7 +187,7 @@ export function DashboardUnpaidSection({ unpaidItemsList, todayStr, exchangeRate
           </div>
           </>
         )}
-      </SectionPanel>
+      </DashboardCollapsiblePanel>
     </div>
   );
 }

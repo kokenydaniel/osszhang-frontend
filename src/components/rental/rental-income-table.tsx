@@ -1,6 +1,8 @@
 'use client';
 
-import { CalendarClock, CircleCheck, CircleDollarSign, Pencil, Trash2 } from 'lucide-react';
+import { CalendarClock, ChevronDown, CircleCheck, CircleDollarSign, Pencil, Trash2 } from 'lucide-react';
+import classNames from 'classnames';
+import { useSessionOpenIds } from './rental-disclosure';
 import { Button } from '@/components/ui/button';
 import { EmptyState, IconPod, StatusBadge } from '@/components/design';
 import { rentalCalculations } from '@/calculations/rental';
@@ -25,6 +27,7 @@ export function RentalIncomeTable({
   requestDelete,
   onDelete,
 }: Props) {
+  const [openIds, toggleOpen] = useSessionOpenIds('income');
   if (entries.length === 0) {
     return (
       <EmptyState
@@ -44,58 +47,71 @@ export function RentalIncomeTable({
         const expected = (property?.monthlyRent ?? 0) + (property?.monthlyCommonCost ?? 0);
         const isPartial = !!e.paidDate && expected > 0 && e.amount + 0.005 < expected;
         const isOverdue = !e.paidDate && !!e.dueDate && e.dueDate < today();
+        const open = openIds.has(e.id);
         return (
-          <li key={e.id} className="flex flex-wrap items-center gap-3 py-3 first:pt-1 last:pb-0">
-            <IconPod
-              icon={e.paidDate ? CircleCheck : CalendarClock}
-              tone={isOverdue ? 'danger' : isPartial ? 'warning' : e.paidDate ? 'success' : 'info'}
-            />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-bold text-[#211D33]">{property?.name ?? '—'}</p>
-              <p className="text-xs text-[#6E6A82]">
-                {[
-                  e.dueDate ? `Esedékes: ${formatDate(e.dueDate)}` : null,
-                  e.rentAmount > 0 || e.commonCostAmount > 0
-                    ? `bérlet ${rentalCalculations.formatMoney(e.rentAmount, e.currency)} + közös ${rentalCalculations.formatMoney(e.commonCostAmount, e.currency)}`
-                    : null,
-                  e.note,
-                ]
-                  .filter(Boolean)
-                  .join(' · ') || 'Nincs megjegyzés'}
-              </p>
-            </div>
-            {isPartial ? (
-              <StatusBadge kind="pending" label={`Részben (${formatDate(e.paidDate!)})`} />
-            ) : e.paidDate ? (
-              <StatusBadge kind="paid" label={`Befizetve: ${formatDate(e.paidDate)}`} />
-            ) : isOverdue ? (
-              <StatusBadge kind="overdue" />
-            ) : (
-              <StatusBadge kind="pending" label="Várakozik" />
-            )}
-            <span className="shrink-0 whitespace-nowrap text-[15px] font-extrabold tabular-nums text-[#211D33]">
-              {rentalCalculations.formatMoney(e.amount, e.currency)}
-            </span>
-            {!isReader ? (
-              <div className="flex shrink-0 gap-1">
-                <Button type="button" variant="ghost" size="icon-sm" aria-label="Bevétel szerkesztése" onClick={() => onEdit(e)}>
-                  <Pencil size={14} />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label="Bevétel törlése"
-                  onClick={() =>
-                    requestDelete({
-                      title: 'Bevétel törlése',
-                      message: 'Biztosan törlöd ezt a havi bevétel tételt?',
-                      onConfirm: () => onDelete(e),
-                    })
-                  }
-                >
-                  <Trash2 size={14} />
-                </Button>
+          <li key={e.id} className="py-1 first:pt-0 last:pb-0">
+            <button
+              type="button"
+              onClick={() => toggleOpen(e.id)}
+              aria-expanded={open}
+              aria-label={`${property?.name ?? 'Bevétel'} részleteinek ${open ? 'összecsukása' : 'megnyitása'}`}
+              className="flex min-h-11 w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-2 text-left"
+            >
+              <IconPod
+                icon={e.paidDate ? CircleCheck : CalendarClock}
+                tone={isOverdue ? 'danger' : isPartial ? 'warning' : e.paidDate ? 'success' : 'info'}
+              />
+              <span className="min-w-0 flex-1 truncate text-sm font-bold text-[#211D33]">{property?.name ?? '—'}</span>
+              {isPartial ? (
+                <StatusBadge kind="pending" label={`Részben (${formatDate(e.paidDate!)})`} />
+              ) : e.paidDate ? (
+                <StatusBadge kind="paid" label={`Befizetve: ${formatDate(e.paidDate)}`} />
+              ) : isOverdue ? (
+                <StatusBadge kind="overdue" />
+              ) : (
+                <StatusBadge kind="pending" label="Várakozik" />
+              )}
+              <b className="shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#211D33]">
+                {rentalCalculations.formatMoney(e.amount, e.currency)}
+              </b>
+              <ChevronDown size={16} aria-hidden className={classNames('shrink-0 text-[#6E6A82] transition-transform', open && 'rotate-180')} />
+            </button>
+            {open ? (
+              <div className="space-y-2 pb-3 pl-11 pr-1 max-sm:pl-1">
+                <p className="break-words text-xs text-[#6E6A82]">
+                  {[
+                    e.dueDate ? `Esedékes: ${formatDate(e.dueDate)}` : null,
+                    e.rentAmount > 0 || e.commonCostAmount > 0
+                      ? `bérlet ${rentalCalculations.formatMoney(e.rentAmount, e.currency)} + közös ${rentalCalculations.formatMoney(e.commonCostAmount, e.currency)}`
+                      : null,
+                    e.note,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ') || 'Nincs megjegyzés'}
+                </p>
+                {!isReader ? (
+                  <div className="flex flex-wrap gap-2">
+                    <Button type="button" variant="outline" size="sm" className="min-h-11" aria-label="Bevétel szerkesztése" onClick={() => onEdit(e)}>
+                      <Pencil size={14} /> Szerkesztés
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="min-h-11 text-[#B42332] hover:bg-[#FDEBEC] hover:text-[#B42332]"
+                      aria-label="Bevétel törlése"
+                      onClick={() =>
+                        requestDelete({
+                          title: 'Bevétel törlése',
+                          message: 'Biztosan törlöd ezt a havi bevétel tételt?',
+                          onConfirm: () => onDelete(e),
+                        })
+                      }
+                    >
+                      <Trash2 size={14} /> Törlés
+                    </Button>
+                  </div>
+                ) : null}
               </div>
             ) : null}
           </li>

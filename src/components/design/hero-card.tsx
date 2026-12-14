@@ -44,32 +44,35 @@ export function HeroCard({
   return (
     <section
       className={classNames(
-        'rounded-[10px] border border-[#6D5DF6] bg-[#6D5DF6] p-[22px] text-white max-sm:p-4',
+        'min-w-0 max-w-full rounded-[10px] border border-[#6D5DF6] bg-[#6D5DF6] p-[22px] text-white max-sm:p-4',
         className,
       )}
       aria-label={label}
       data-negative={negative || undefined}
     >
-      <p className="flex flex-wrap items-center gap-1.5 text-xs font-bold uppercase tracking-[0.06em] text-[#DCD6FF]">
-        <Icon size={18} aria-hidden /> {label}
+      <p className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs font-bold uppercase tracking-[0.06em] text-[#DCD6FF]">
+        <Icon size={18} aria-hidden className="shrink-0" />
+        <span className="min-w-0 break-words">{label}</span>
       </p>
-      <p className="mb-0.5 mt-1.5 text-[44px] font-extrabold leading-[1.05] tracking-[-0.02em] break-words [overflow-wrap:anywhere] tabular-nums max-sm:text-[32px]">
+      <p className="mb-0.5 mt-1.5 max-w-full text-[44px] font-extrabold leading-[1.05] tracking-[-0.02em] break-words [overflow-wrap:anywhere] tabular-nums max-sm:text-[32px]">
         {value}
       </p>
-      {hint ? <p className="mt-1.5 text-sm leading-relaxed text-[#E4E0FF]">{hint}</p> : null}
-      {note ? <div className="mt-1 text-sm text-[#E4E0FF]">{note}</div> : null}
+      {hint ? <p className="mt-1.5 min-w-0 break-words text-sm leading-relaxed text-[#E4E0FF]">{hint}</p> : null}
+      {note ? (
+        <div className="mt-1 min-w-0 max-w-full break-words text-sm text-[#E4E0FF] [&>*]:max-w-full">{note}</div>
+      ) : null}
       {stats && stats.length > 0 ? (
-        <dl className="mt-4 grid grid-cols-1 min-[400px]:grid-cols-2 gap-x-4 gap-y-3 border-t border-white/35 pt-3 sm:flex sm:flex-wrap sm:gap-x-8">
+        <dl className="mt-4 grid min-w-0 grid-cols-1 min-[400px]:grid-cols-2 gap-x-4 gap-y-3 border-t border-white/35 pt-3 sm:flex sm:flex-wrap sm:gap-x-8">
           {stats.map((stat) => (
-            <div key={stat.label} className="min-w-0">
+            <div key={stat.label} className="min-w-0 max-w-full">
               <dt className="break-words text-xs font-bold uppercase tracking-[0.06em] text-[#DCD6FF]">{stat.label}</dt>
-              <dd className="mt-1 break-words text-[19px] font-extrabold leading-tight tabular-nums">{stat.value}</dd>
-              {stat.hint ? <dd className="text-[13px] text-[#E4E0FF]">{stat.hint}</dd> : null}
+              <dd className="mt-1 break-words [overflow-wrap:anywhere] text-[19px] font-extrabold leading-tight tabular-nums">{stat.value}</dd>
+              {stat.hint ? <dd className="min-w-0 break-words text-[13px] leading-snug text-[#E4E0FF]">{stat.hint}</dd> : null}
             </div>
           ))}
         </dl>
       ) : null}
-      {children}
+      {children ? <div className="min-w-0 max-w-full [&>*]:max-w-full">{children}</div> : null}
     </section>
   );
 }

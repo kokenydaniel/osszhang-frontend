@@ -46,7 +46,7 @@ export function DashboardExpectedInflowsSummary({ summary }: Props) {
           </p>
           <p
             className={classNames(
-              'whitespace-nowrap text-[21px] font-extrabold tabular-nums',
+              'break-words text-[21px] [overflow-wrap:anywhere] font-extrabold tabular-nums',
               netExpected > 0 && 'text-[#177A4C]',
               netExpected < 0 && 'text-[#9A5F04]',
               netExpected === 0 && 'text-[#211D33]',
@@ -73,7 +73,7 @@ export function DashboardExpectedInflowsSummary({ summary }: Props) {
                 </span>
                 <span
                   className={classNames(
-                    'inline-flex items-center gap-1 whitespace-nowrap text-sm font-bold tabular-nums',
+                    'inline-flex flex-wrap items-center gap-1 break-words [overflow-wrap:anywhere] text-sm font-bold tabular-nums',
                     line.amount > 0 ? 'text-[#177A4C]' : 'text-[#9A5F04]',
                   )}
                 >

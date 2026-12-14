@@ -1,6 +1,7 @@
 'use client';
 
-import { IconPod, SectionPanel } from '@/components/design';
+import { IconPod } from '@/components/design';
+import { DashboardCollapsiblePanel } from './dashboard-collapsible-panel';
 import { TierGatedAiPanel } from '@/components/subscription/TierGatedAiPanel';
 import { useTierFeature } from '@/components/subscription/TierFeatureGate';
 import { Button } from '@/components/ui/button';
@@ -38,13 +39,15 @@ export function AiCfoWidget({ context, financialDataReady, enabled = true }: AiC
       );
     }
     return (
-      <SectionPanel
+      <DashboardCollapsiblePanel
+        id="ai-cfo"
         title={aiFeatureLabel('monthly_advisor')}
+        summary="Betöltés…"
         description="Személyre szabott havi összefoglaló, tanácsok és figyelmeztetések a rögzített adataidból"
         icon={Bot}
       >
         <AiCfoLoadingState waitingForData={waitingForData} />
-      </SectionPanel>
+      </DashboardCollapsiblePanel>
     );
   }
 
@@ -60,14 +63,22 @@ export function AiCfoWidget({ context, financialDataReady, enabled = true }: AiC
         title={aiFeatureLabel('monthly_advisor')}
         description="Személyre szabott havi összefoglaló, tanácsok és figyelmeztetések a rögzített adataidból"
       >
-        <p className="text-sm leading-relaxed text-[#211D33]">{brief.summary}</p>
+        <p className="min-w-0 break-words text-sm leading-relaxed text-[#211D33] [overflow-wrap:anywhere]">{brief.summary}</p>
       </TierGatedAiPanel>
     );
   }
 
   return (
-    <SectionPanel
+    <DashboardCollapsiblePanel
+      id="ai-cfo"
       title={aiFeatureLabel('monthly_advisor')}
+      summary={
+        brief.warnings.length > 0
+          ? `${brief.warnings.length} figyelmeztetés`
+          : brief.tips.length > 0
+            ? `${brief.tips.length} tanács`
+            : 'Összefoglaló'
+      }
       description="Személyre szabott havi összefoglaló, tanácsok és figyelmeztetések a rögzített adataidból"
       icon={Bot}
       action={
@@ -78,7 +89,7 @@ export function AiCfoWidget({ context, financialDataReady, enabled = true }: AiC
       }
     >
       <div className="flex flex-col gap-5">
-        <p className="text-sm leading-relaxed text-[#211D33]">{brief.summary}</p>
+        <p className="min-w-0 break-words text-sm leading-relaxed text-[#211D33] [overflow-wrap:anywhere]">{brief.summary}</p>
 
         {brief.tips.length > 0 ? (
           <div className="rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD] p-4">
@@ -106,6 +117,6 @@ export function AiCfoWidget({ context, financialDataReady, enabled = true }: AiC
           </div>
         ) : null}
       </div>
-    </SectionPanel>
+    </DashboardCollapsiblePanel>
   );
 }

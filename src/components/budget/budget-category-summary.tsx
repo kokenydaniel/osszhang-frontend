@@ -1,7 +1,8 @@
 import classNames from 'classnames';
 import { calcPercent, formatHUF } from '@/utils';
 import { HELP } from '@/config/help';
-import { ProgressBar, SectionPanel } from '@/components/design';
+import { ProgressBar } from '@/components/design';
+import { BudgetCollapsibleSection } from './budget-collapsible-section';
 import { budgetCategoryIcon } from './category-icon';
 
 type CategoryRow = { name: string; value: number };
@@ -19,12 +20,13 @@ export function BudgetCategorySummary({
 }: BudgetCategorySummaryProps) {
   
   return (
-    <SectionPanel
+    <BudgetCollapsibleSection
+      storageKey="category-summary"
       title="Kategória összegzés"
-      info={HELP.budget.categorySummary}
-      description={`Mire megy el a pénz ebben a hónapban, összesen ${formatHUF(totalProjectedExpense)}.`}
-      className="h-fit shadow-none"
+      totalLabel={formatHUF(totalProjectedExpense)}
+      statusLabel={`${categoryData.length} kategória`}
     >
+      <p className="mb-2 text-[13px] text-[#6E6A82]">Mire megy el a pénz ebben a hónapban. {HELP.budget.categorySummary}</p>
       {categoryData.length === 0 ? (
         <p className="text-xs text-muted-foreground text-center py-6 px-4">Még nincs adat.</p>
       ) : (
@@ -56,6 +58,6 @@ export function BudgetCategorySummary({
           })}
         </>
       )}
-    </SectionPanel>
+    </BudgetCollapsibleSection>
   );
 }

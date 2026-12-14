@@ -220,19 +220,17 @@ export function DebtsPage() {
             </HeroCard>
 
             {activeDebtsWithPayoff.length > 0 ? (
-              <section className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4">
-                <div className="flex items-start gap-3">
+              <details className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4">
+                <summary className="flex min-h-11 cursor-pointer items-center gap-3">
                   <IconPod icon={Info} tone="primary" />
-                  <div className="min-w-0">
-                    <h2 className="text-[17px] font-bold leading-tight text-[#211D33]">Hogyan használd?</h2>
-                    <p className="mt-1.5 text-[13px] leading-relaxed text-[#6E6A82]">
-                      A „Lejár” érték a havi részlet és a kamat alapján mutatja, mikor fut ki a
-                      hitel. A „Befizetés” gombbal egyszerre tudod csökkenteni a tartozást, és a
-                      havi törlesztést rögzíteni a költségvetésbe is.
-                    </p>
-                  </div>
-                </div>
-              </section>
+                  <span className="text-[17px] font-bold leading-tight text-[#211D33]">Hogyan használd?</span>
+                </summary>
+                <p className="mt-2 text-[13px] leading-relaxed text-[#6E6A82]">
+                  A „Lejár” érték a havi részlet és a kamat alapján mutatja, mikor fut ki a
+                  hitel. A tartozás kinyitása után a „Befizetés” gombbal egyszerre tudod
+                  csökkenteni a tartozást, és a havi törlesztést rögzíteni a költségvetésbe is.
+                </p>
+              </details>
             ) : (
               <section className="rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD] p-[22px] max-sm:p-4">
                 <div className="flex items-start gap-3">

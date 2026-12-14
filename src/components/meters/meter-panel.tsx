@@ -33,6 +33,7 @@ import {
   Square,
 } from 'lucide-react';
 import { CustomTooltip } from './meter-chart-tooltip';
+import { useSessionOpen } from './meters-disclosure';
 import { metersCalculations, type MeterChartPoint } from '@/calculations/meters';
 
 /** Megjelenítési egység: az m3 mindig m³ formában látszik (adat nem változik). */
@@ -92,8 +93,19 @@ export function MeterPanel({
   const [showFullHistory, setShowFullHistory] = useState(false);
   const [calcValue, setCalcValue] = useState('');
   const [selectedReadingIds, setSelectedReadingIds] = useState<Set<number>>(new Set());
-  // Mobilon összecsukható kártya (asztali nézetben a tartalom mindig látszik).
-  const [collapsed, setCollapsed] = useState(false);
+  // Compact summary card by default; explicit opens are session-remembered.
+  const [open, toggleOpen, setOpen] = useSessionOpen(`meter-${meter.id}`);
+  const collapsed = !open;
+
+  // A missing-reading / anomaly anchor link opens the target meter.
+  useEffect(() => {
+    const openFromHash = () => {
+      if (window.location.hash === `#meter-${meter.id}`) setOpen(true);
+    };
+    openFromHash();
+    window.addEventListener('hashchange', openFromHash);
+    return () => window.removeEventListener('hashchange', openFromHash);
+  }, [meter.id, setOpen]);
   // Érintős eszközön koppintásra nyílik a grafikon részletezője.
   const [touchChart, setTouchChart] = useState(false);
 
@@ -149,6 +161,10 @@ export function MeterPanel({
     metersCalculations.buildYearTotals(meter, selectedYear);
   const { latestReading, latestOfficialReading, consumptionSinceOfficial } =
     metersCalculations.buildConsumptionSinceOfficial(meter);
+  const now = new Date();
+  const recordedThisMonth = meter.readings.some(
+    (reading) => reading.year === now.getFullYear() && reading.month === now.getMonth() + 1,
+  );
   const officialComparison = metersCalculations.buildOfficialPeriodsComparison(meter);
   const prediction = metersCalculations.buildNextOfficialPrediction(meter);
 
@@ -363,72 +379,87 @@ export function MeterPanel({
     >
       <div className={classNames('w-[3px] shrink-0', bar)} />
       <div className="flex-1 min-w-0">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E3F2] bg-white p-4 sm:px-5">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className={classNames('flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px]', iconBg)}>
+        <header className="border-b border-[#E6E3F2] bg-white">
+          <button
+            type="button"
+            onClick={toggleOpen}
+            aria-expanded={open}
+            aria-label={`${meter.name} részleteinek ${open ? 'összecsukása' : 'megnyitása'}`}
+            className="flex min-h-11 w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 p-4 text-left hover:bg-[#F4F2FE] sm:px-5"
+          >
+            <span className={classNames('flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px]', iconBg)}>
               <Icon size={18} strokeWidth={2} />
-            </div>
-            <div className="min-w-0">
-              <h3 className="text-base font-semibold tracking-tight text-foreground leading-tight break-words">{meter.name}</h3>
-              <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block break-words text-base font-semibold leading-tight tracking-tight text-foreground">
+                {meter.name}
+              </span>
+              <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
                 <span className="font-medium">{unit}</span>
                 <span className="text-border">·</span>
                 <span className="inline-flex items-center gap-1">
                   <MapPin size={10} strokeWidth={2.2} /> {meter.location}
                 </span>
-              </div>
+              </span>
+            </span>
+            <StatusPill status={recordedThisMonth ? 'success' : 'warning'} dot>
+              {recordedThisMonth ? 'Tárgyhavi megvan' : 'Leolvasás hiányzik'}
+            </StatusPill>
+            <b className="shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#211D33]">
+              {latestReading ? (
+                <>
+                  {formatNumber(latestReading.value)}
+                  <span className="ml-1 text-xs font-semibold text-[#6E6A82]">{unit}</span>
+                </>
+              ) : (
+                '—'
+              )}
+            </b>
+            <ChevronDown
+              size={16}
+              aria-hidden
+              className={classNames('shrink-0 text-[#6E6A82] transition-transform', open && 'rotate-180')}
+            />
+          </button>
+          {open && !isReader ? (
+            <div className="flex flex-wrap items-center gap-1.5 border-t border-[#E6E3F2] px-4 py-3 sm:px-5">
+              <Button
+                size="sm"
+                onClick={() => onAddReading(meter)}
+                className="min-h-11 flex-1 sm:flex-none"
+                aria-label={`${meter.name}: új leolvasás rögzítése`}
+              >
+                <PlusCircle size={13} aria-hidden /> Leolvasás
+              </Button>
+              <TierGatedButton
+                feature="ai"
+                featureLabel="AI fogyasztás-becslés"
+                size="sm"
+                variant="outline"
+                onClick={() => onAiClick(meter.id)}
+                className="min-h-11 flex-1 sm:flex-none"
+                aria-label={`${meter.name}: AI fogyasztás-becslés`}
+              >
+                <Sparkles size={13} aria-hidden /> AI
+              </TierGatedButton>
+              {/* A törlés szándékosan elkülönül a többi művelettől. */}
+              <Button
+                type="button"
+                size="icon-sm"
+                variant="ghost"
+                title="Közműóra törlése"
+                aria-label={`${meter.name} közműóra törlése`}
+                className="ml-1 min-h-11 min-w-11 text-muted-foreground hover:text-destructive"
+                onClick={() => onDeleteMeter(meter.id)}
+              >
+                <Trash2 size={13} aria-hidden />
+              </Button>
             </div>
-          </div>
-          <div className="flex w-full flex-wrap items-center gap-1.5 sm:w-auto">
-            {!isReader && (
-              <>
-                <Button
-                  size="sm"
-                  onClick={() => onAddReading(meter)}
-                  className="min-h-11 flex-1 sm:flex-none"
-                  aria-label={`${meter.name}: új leolvasás rögzítése`}
-                >
-                  <PlusCircle size={13} aria-hidden /> Leolvasás
-                </Button>
-                <TierGatedButton
-                  feature="ai"
-                  featureLabel="AI fogyasztás-becslés"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => onAiClick(meter.id)}
-                  className="min-h-11 flex-1 sm:flex-none"
-                  aria-label={`${meter.name}: AI fogyasztás-becslés`}
-                >
-                  <Sparkles size={13} aria-hidden /> AI
-                </TierGatedButton>
-                {/* A törlés szándékosan elkülönül a többi művelettől. */}
-                <Button
-                  type="button"
-                  size="icon-sm"
-                  variant="ghost"
-                  title="Közműóra törlése"
-                  aria-label={`${meter.name} közműóra törlése`}
-                  className="ml-1 min-h-11 min-w-11 text-muted-foreground hover:text-destructive"
-                  onClick={() => onDeleteMeter(meter.id)}
-                >
-                  <Trash2 size={13} aria-hidden />
-                </Button>
-              </>
-            )}
-            <button
-              type="button"
-              onClick={() => setCollapsed((v) => !v)}
-              aria-expanded={!collapsed}
-              aria-label={collapsed ? `${meter.name} részleteinek megnyitása` : `${meter.name} részleteinek összecsukása`}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[8px] text-muted-foreground hover:bg-[#F4F2FE] hover:text-foreground md:hidden"
-            >
-              {collapsed ? <ChevronDown size={16} aria-hidden /> : <ChevronUp size={16} aria-hidden />}
-            </button>
-          </div>
+          ) : null}
         </header>
 
-        {/* Mobilon összecsukható; md-től mindig nyitva (asztali nézet változatlan). */}
-        <div className={classNames(collapsed && 'max-md:hidden')}>
+        {/* Összecsukva csak az összegző sor látszik. */}
+        <div className={classNames(collapsed && 'hidden')}>
 
         <div
           className={classNames(

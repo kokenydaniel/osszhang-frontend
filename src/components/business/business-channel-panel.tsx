@@ -5,6 +5,7 @@ import { IconPod, InsightPanel, ProgressBar, StatusPill } from '@/components/des
 import { formatHUF } from '@/utils';
 import type { BusinessChannelPoint } from '@/calculations/business';
 import { channelVisual } from './business-channel-visual';
+import { BusinessCollapsiblePanel } from './business-collapsible-panel';
 
 interface BusinessChannelPanelProps {
   title: string;
@@ -14,6 +15,8 @@ interface BusinessChannelPanelProps {
   total?: number;
   emptyText: string;
   className?: string;
+  /** Start collapsed behind a summary header (monthly sidebar). */
+  collapsible?: boolean;
 }
 
 /**
@@ -27,22 +30,23 @@ export function BusinessChannelPanel({
   total,
   emptyText,
   className,
+  collapsible = false,
 }: BusinessChannelPanelProps) {
   const sorted = [...channels].sort((a, b) => b.value - a.value);
   const denominator = total ?? sorted.reduce((sum, channel) => sum + channel.value, 0);
+  const badge =
+    sorted.length > 0 ? (
+      <StatusPill status="primary">{sorted.length} csatorna</StatusPill>
+    ) : undefined;
 
-  return (
+  const panel = (
     <InsightPanel
       title={title}
       description={description}
       icon={PieChart}
       tone="info"
-      className={className}
-      badge={
-        sorted.length > 0 ? (
-          <StatusPill status="primary">{sorted.length} csatorna</StatusPill>
-        ) : undefined
-      }
+      className={collapsible ? undefined : className}
+      badge={badge}
     >
       {sorted.length === 0 ? (
         <p className="py-6 text-center text-sm text-[#6E6A82]">{emptyText}</p>
@@ -72,5 +76,21 @@ export function BusinessChannelPanel({
         </ul>
       )}
     </InsightPanel>
+  );
+
+  if (!collapsible) return panel;
+
+  return (
+    <BusinessCollapsiblePanel
+      id="channel-mix"
+      title={title}
+      description={description}
+      icon={PieChart}
+      badge={badge}
+      summary={formatHUF(denominator)}
+      className={className}
+    >
+      {panel}
+    </BusinessCollapsiblePanel>
   );
 }

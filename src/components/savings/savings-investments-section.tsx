@@ -2,7 +2,7 @@
 
 import { formatHUF } from '@/utils';
 import { EmptyState } from '@/components/design';
-import { SavingsSectionHeader } from './savings-section-header';
+import { SavingsCollapsibleSection } from './savings-section-header';
 import { Landmark, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { Investment } from '@/types';
@@ -31,21 +31,20 @@ export function SavingsInvestmentsSection({
   ...cardProps
 }: SavingsInvestmentsSectionProps) {
   return (
-    <section aria-label="Állampapírok és kincstári számlák" className="flex flex-col gap-4">
-      <SavingsSectionHeader
-        icon={Landmark}
-        tone="success"
-        title="Állampapírok és kincstári számlák"
-        description={`${investments.length} aktív befektetés`}
-        totalLabel={formatHUF(sumDisplayAllInvestments)}
-        action={
-          onAddInvestment ? (
-            <Button type="button" variant="outline" size="sm" className="min-h-11 px-3 sm:min-h-9" onClick={onAddInvestment}>
-              <Plus size={14} /> Befektetés
-            </Button>
-          ) : undefined
-        }
-      />
+    <SavingsCollapsibleSection
+      icon={Landmark}
+      tone="success"
+      title="Állampapírok és kincstári számlák"
+      description={`${investments.length} aktív befektetés`}
+      totalLabel={formatHUF(sumDisplayAllInvestments)}
+      action={
+        onAddInvestment ? (
+          <Button type="button" variant="outline" size="sm" className="min-h-11 px-3 sm:min-h-9" onClick={onAddInvestment}>
+            <Plus size={14} /> Befektetés
+          </Button>
+        ) : undefined
+      }
+    >
       {investments.length === 0 ? (
         <EmptyState
           icon={Landmark}
@@ -71,6 +70,6 @@ export function SavingsInvestmentsSection({
           ))}
         </div>
       )}
-    </section>
+    </SavingsCollapsibleSection>
   );
 }

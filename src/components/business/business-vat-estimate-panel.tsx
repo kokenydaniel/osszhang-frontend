@@ -15,6 +15,7 @@ import {
   estimatedAamTaxableIncome,
 } from '@/utils/business-tax-revenue';
 import type { BusinessOrder } from '@/types/business';
+import { BusinessCollapsiblePanel } from './business-collapsible-panel';
 
 type Props = {
   year: number;
@@ -65,12 +66,20 @@ export function BusinessVatEstimatePanel({
     const showTaxable =
       aamEstimates.taxable != null && bizSettings.income_tax_method === 'cost_ratio';
     return (
+      <BusinessCollapsiblePanel
+        id="vat-estimate"
+        title="AAM — havi bevétel és jövedelem becslés"
+        description={`${TAX_REGIME_LABELS.aam}. Alap: ${revenueBasisLabel}.`}
+        icon={Receipt}
+        badge={<StatusPill status="info">ÁFA 0 Ft</StatusPill>}
+        summary={formatHUF(revenue.total)}
+        className={className}
+      >
       <InsightPanel
         tone="info"
         icon={Receipt}
         title="AAM — havi bevétel és jövedelem becslés"
         description={`${TAX_REGIME_LABELS.aam}. Alap: ${revenueBasisLabel}.`}
-        className={className}
         badge={<StatusPill status="info">ÁFA 0 Ft</StatusPill>}
         rows={[
           {
@@ -108,17 +117,26 @@ export function BusinessVatEstimatePanel({
           </>
         }
       />
+      </BusinessCollapsiblePanel>
     );
   }
 
   if (bizSettings.tax_regime === 'kata') {
     return (
+      <BusinessCollapsiblePanel
+        id="vat-estimate"
+        title="KATA — havi bevétel"
+        description={`Rögzített bevétel (${revenueBasisLabel}).`}
+        icon={Receipt}
+        badge={<StatusPill status="info">ÁFA 0 Ft</StatusPill>}
+        summary={formatHUF(revenue.total)}
+        className={className}
+      >
       <InsightPanel
         tone="info"
         icon={Receipt}
         title="KATA — havi bevétel"
         description={`Rögzített bevétel (${revenueBasisLabel}).`}
-        className={className}
         badge={<StatusPill status="info">ÁFA 0 Ft</StatusPill>}
         rows={[
           {
@@ -130,16 +148,25 @@ export function BusinessVatEstimatePanel({
         ]}
         footer={skippedNote}
       />
+      </BusinessCollapsiblePanel>
     );
   }
 
   return (
+    <BusinessCollapsiblePanel
+      id="vat-estimate"
+      title={isVat ? aiFeatureLabel('vat_estimate') : 'Havi bevétel'}
+      description={`${vatPercent}% ÁFA, ${bizSettings.price_input_mode === 'net' ? 'nettó' : 'bruttó'} árak — ${revenueBasisLabel}.`}
+      icon={Receipt}
+      badge={<StatusPill status="info">{vatPercent}% ÁFA</StatusPill>}
+      summary={formatHUF(vatAmount)}
+      className={className}
+    >
     <InsightPanel
       tone="info"
       icon={Receipt}
       title={isVat ? aiFeatureLabel('vat_estimate') : 'Havi bevétel'}
       description={`${vatPercent}% ÁFA, ${bizSettings.price_input_mode === 'net' ? 'nettó' : 'bruttó'} árak — ${revenueBasisLabel}.`}
-      className={className}
       badge={<StatusPill status="info">{vatPercent}% ÁFA</StatusPill>}
       rows={[
         { label: 'Nettó bevétel', value: formatHUF(revenue.total) },
@@ -162,5 +189,6 @@ export function BusinessVatEstimatePanel({
         ]}
       />
     </InsightPanel>
+    </BusinessCollapsiblePanel>
   );
 }

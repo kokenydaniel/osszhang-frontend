@@ -7,11 +7,11 @@ import {
   EmptyState,
   IconPod,
   InsightBanner,
-  InsightPanel,
   ProgressBar,
   StatusPill,
 } from '@/components/design';
 import { coverageBarClass, policyPresentation } from './insurance-presentation';
+import { DisclosureSection } from './insurance-disclosure';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -147,30 +147,20 @@ export function InsuranceCoveragePanel({
   );
 
   return (
-    <InsightPanel
+    <DisclosureSection
+      id="coverage"
       title="Biztosítási fedezet"
       description="A fedezeti összeg a pótlási értékhez képest — hol van rés, ha baj történik."
       icon={ShieldCheck}
-      badge={
-        summary.totalGapHuf > 0 ? (
-          <StatusPill status="warning" size="xs">
-            Összes fedezeti rés: {formatHUF(summary.totalGapHuf)}
-          </StatusPill>
-        ) : summary.fullyKnownCount > 0 ? (
-          <StatusPill status="success" size="xs">
-            Nincs fedezeti rés a rögzített adatok alapján
-          </StatusPill>
-        ) : undefined
+      statusLabel={
+        summary.totalGapHuf > 0
+          ? 'Fedezeti rés'
+          : summary.fullyKnownCount > 0
+            ? 'Nincs fedezeti rés'
+            : `${activePolicies.length} aktív`
       }
-      footer={
-        <>
-          A pótlási érték az, amennyibe ma kerülne pótolni a biztosított dolgot (pl. a
-          ház újjáépítése). A fedezeti összeg a kötvényben szereplő biztosítási összeg.
-          {summary.missingFxCurrencies.length > 0
-            ? ` Árfolyam nélkül kihagyva az összesítésből: ${summary.missingFxCurrencies.join(', ')}.`
-            : ''}
-        </>
-      }
+      statusTone={summary.totalGapHuf > 0 ? 'warning' : summary.fullyKnownCount > 0 ? 'success' : 'neutral'}
+      summary={summary.totalGapHuf > 0 ? formatHUF(summary.totalGapHuf) : undefined}
     >
       {activePolicies.length === 0 ? (
         <EmptyState
@@ -267,6 +257,13 @@ export function InsuranceCoveragePanel({
           })}
         </div>
       )}
-    </InsightPanel>
+      <p className="mt-4 text-[13px] leading-relaxed text-[#6E6A82]">
+        A pótlási érték az, amennyibe ma kerülne pótolni a biztosított dolgot (pl. a
+        ház újjáépítése). A fedezeti összeg a kötvényben szereplő biztosítási összeg.
+        {summary.missingFxCurrencies.length > 0
+          ? ` Árfolyam nélkül kihagyva az összesítésből: ${summary.missingFxCurrencies.join(', ')}.`
+          : ''}
+      </p>
+    </DisclosureSection>
   );
 }

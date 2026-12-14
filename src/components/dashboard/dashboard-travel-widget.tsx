@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { IconPod, SectionPanel, StatusPill } from '@/components/design';
+import { IconPod, StatusPill } from '@/components/design';
+import { DashboardCollapsiblePanel } from './dashboard-collapsible-panel';
 import { travelClient } from '@/lib/api-client';
 import { formatHUF } from '@/utils';
 import { useWalletStore } from '@/stores/useWalletStore';
@@ -29,9 +30,15 @@ export function DashboardTravelWidget() {
   const upcoming = plans.find((p) => p.target_date) ?? plans[0];
 
   return (
-    <SectionPanel
+    <DashboardCollapsiblePanel
+      id="travel-plans"
       icon={MapPinned}
       title="Közelgő utazások"
+      summary={
+        upcoming?.target_date
+          ? `${upcoming.destination} · ${upcoming.target_date}`
+          : `${plans.length} terv`
+      }
       description="Mentett utazási tervek és becsült költségek"
       action={
         <Link href="/tools/travel" className="-my-2 inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-xs font-bold text-[#5748D6] hover:underline">
@@ -50,8 +57,8 @@ export function DashboardTravelWidget() {
                 {plan.target_date ? ` · ${plan.target_date}` : ''}
               </p>
             </div>
-            <span className="flex shrink-0 flex-col items-end gap-1">
-              <span className="whitespace-nowrap font-bold tabular-nums text-[#211D33]">
+            <span className="flex shrink-0 flex-col items-end gap-1 max-sm:basis-full max-sm:items-start">
+              <span className="break-words font-bold tabular-nums text-[#211D33] [overflow-wrap:anywhere]">
                 {formatHUF(plan.total_estimated_cost)}
               </span>
               {plan.target_date ? <StatusPill status="info">{plan.target_date}</StatusPill> : null}
@@ -64,6 +71,6 @@ export function DashboardTravelWidget() {
           </p>
         ) : null}
       </div>
-    </SectionPanel>
+    </DashboardCollapsiblePanel>
   );
 }

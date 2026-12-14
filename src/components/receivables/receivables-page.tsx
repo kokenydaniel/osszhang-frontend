@@ -8,7 +8,6 @@ import {
   HeroCard,
   MetricStrip,
   ModulePageSkeleton,
-  InsightPanel,
   ProgressBar,
   EmptyState,
 } from '@/components/design';
@@ -27,6 +26,7 @@ import type { ReceivableEntryType } from '@/config/receivables';
 import { ReceivableContactModal } from './receivable-contact-modal';
 import { ReceivableEntryModal } from './receivable-entry-modal';
 import { ReceivableContactPanel } from './receivable-contact-panel';
+import { DisclosureRows, DisclosureSection } from './receivables-disclosure';
 
 export function ReceivablesPage() {
   const user = useAuthStore((s) => s.user);
@@ -172,38 +172,44 @@ export function ReceivablesPage() {
           </div>
         </HeroCard>
 
-        <InsightPanel
+        <DisclosureSection
+          id="repayment-picture"
           title="Visszafizetési kép"
           description="A rögzített tételekből számolva."
           icon={ChartPie}
-          rows={[
-            {
-              label: 'Visszakapott arány',
-              value: `${Math.round(insights.collectedShare)}%`,
-              hint: `${fmt(summary.totalRepaid)} / ${fmt(summary.totalLent)}`,
-              emphasis: true,
-            },
-            {
-              label: 'Legnagyobb nyitott kintlévőség',
-              value: insights.largestOpen ? fmt(insights.largestOpen.outstanding) : '—',
-              hint: insights.largestOpen?.name,
-            },
-            {
-              label: 'Legrégebbi nyitott tétel',
-              value: insights.oldestOpenEntryDate ? formatDate(insights.oldestOpenEntryDate) : '—',
-              hint: 'esedékesség nincs rögzítve, ezért lejárat nem számolható',
-            },
-            { label: 'Rögzített tételek', value: String(insights.entryCount) },
-          ]}
-          footer={
-            <span className="inline-flex items-center gap-1.5">
+          statusLabel={`${summary.openContactCount} nyitott`}
+          statusTone={summary.openContactCount > 0 ? 'warning' : 'success'}
+          summary={`${Math.round(insights.collectedShare)}%`}
+        >
+          <div className="flex min-w-0 flex-col gap-4">
+            <ProgressBar value={insights.collectedShare} max={100} size="md" tone="primary" />
+            <DisclosureRows
+              rows={[
+                {
+                  label: 'Visszakapott arány',
+                  value: `${Math.round(insights.collectedShare)}%`,
+                  hint: `${fmt(summary.totalRepaid)} / ${fmt(summary.totalLent)}`,
+                  emphasis: true,
+                },
+                {
+                  label: 'Legnagyobb nyitott kintlévőség',
+                  value: insights.largestOpen ? fmt(insights.largestOpen.outstanding) : '—',
+                  hint: insights.largestOpen?.name,
+                },
+                {
+                  label: 'Legrégebbi nyitott tétel',
+                  value: insights.oldestOpenEntryDate ? formatDate(insights.oldestOpenEntryDate) : '—',
+                  hint: 'esedékesség nincs rögzítve, ezért lejárat nem számolható',
+                },
+                { label: 'Rögzített tételek', value: String(insights.entryCount) },
+              ]}
+            />
+            <p className="inline-flex items-center gap-1.5 text-[13px] text-[#6E6A82]">
               <CalendarClock size={13} aria-hidden />
               Nyitott ügyek elöl, rendezett személyek a lista végén.
-            </span>
-          }
-        >
-          <ProgressBar value={insights.collectedShare} max={100} size="md" tone="primary" />
-        </InsightPanel>
+            </p>
+          </div>
+        </DisclosureSection>
       </div>
 
       <MetricStrip items={metrics} columns={4} variant="separated" gridClassName="grid-cols-1 sm:grid-cols-2 md:grid-cols-4" />

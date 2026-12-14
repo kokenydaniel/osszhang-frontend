@@ -29,9 +29,9 @@ describe('budget envelope edit/delete wiring', () => {
     expect(feed).not.toContain('actions={rowMenu(t.id');
   });
 
-  it('categories/sections default open so items are visible', () => {
-    expect(feed).toContain('budget-open-v2:');
-    expect(feed).toContain('openGroupsChoice ?? new Set(allGroupKeys)');
+  it('categories/sections default collapsed, explicit open remembered', () => {
+    expect(feed).toContain('budget-open-v3:');
+    expect(feed).toContain('openGroupsChoice ?? new Set<string>()');
   });
 
   it('költésnapló entries open in edit mode and delete via the API', () => {

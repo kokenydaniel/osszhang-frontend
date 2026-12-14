@@ -1,7 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { Calendar, Pencil, Clock, CheckCircle2, Trash2 } from 'lucide-react';
+import { Calendar, ChevronDown, Pencil, Clock, CheckCircle2, Trash2 } from 'lucide-react';
+import classNames from 'classnames';
+import { useSessionOpen } from './insurance-disclosure';
 import { Button } from '@/components/ui/button';
 import { IconPod, ProgressBar, StatusPill } from '@/components/design';
 import {
@@ -56,6 +58,7 @@ export function InsurancePolicyCard({
   const attachmentsEnabled =
     isPlatformFeatureEnabled(user, 'enable_attachments') && canUseFeature(user, 'attachments');
   const [docsOpen, setDocsOpen] = useState(false);
+  const [open, toggleOpen] = useSessionOpen(`policy-${p.id}`);
 
   const hasPaidHistory = p.budgetSyncEnabled && !p.premiumFree && p.paidBudgetPeriods?.length > 0;
   const paidPeriods = hasPaidHistory ? newestFirstPaidPeriods(p.paidBudgetPeriods) : [];
@@ -72,33 +75,56 @@ export function InsurancePolicyCard({
         active ? 'bg-white' : 'bg-[#F7F8FA] opacity-90'
       }`}
     >
-      <div className="mb-3 flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <IconPod icon={policyPresentation(p).icon} tone={policyPresentation(p).tone} />
-          <div className="min-w-0">
-            <h3 className="break-words font-bold text-[#211D33]">{p.name}</h3>
-            <p className="break-words text-sm text-[#6E6A82]">{p.insurer || '—'}</p>
-          </div>
-        </div>
-        <div className="flex flex-col items-end gap-1 shrink-0">
-          <StatusPill
-            status={active ? 'success' : policyStatusLabel(p) === 'Lejárt' ? 'warning' : 'neutral'}
-          >
-            {policyStatusLabel(p)}
-          </StatusPill>
+      <button
+        type="button"
+        onClick={toggleOpen}
+        aria-expanded={open}
+        aria-label={`${p.name} részleteinek ${open ? 'összecsukása' : 'megnyitása'}`}
+        className="-m-1 flex min-h-11 w-[calc(100%+0.5rem)] min-w-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-[8px] p-1 text-left hover:bg-[#F4F2FE]"
+      >
+        <IconPod icon={policyPresentation(p).icon} tone={policyPresentation(p).tone} />
+        <span className="min-w-0 flex-1">
+          <span className="block break-words font-bold text-[#211D33]">{p.name}</span>
+          {open ? (
+            <span className="block break-words text-sm text-[#6E6A82]">{p.insurer || '—'}</span>
+          ) : null}
+        </span>
+        <StatusPill
+          status={active ? 'success' : policyStatusLabel(p) === 'Lejárt' ? 'warning' : 'neutral'}
+        >
+          {policyStatusLabel(p)}
+        </StatusPill>
+        <b className="shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#211D33]">
           {p.premiumFree ? (
-            <StatusPill status="info" size="xs">
-              Díjmentes
-            </StatusPill>
-          ) : null}
-          {p.policyKind === 'life_investment' ? (
-            <StatusPill status="primary" size="xs">
-              Élet / alap
-            </StatusPill>
-          ) : null}
-        </div>
-      </div>
+            'Díjmentes'
+          ) : (
+            <>
+              {insuranceCalculations.formatPremium(annual, p.currency)}
+              <span className="text-xs font-semibold text-[#6E6A82]"> / év</span>
+            </>
+          )}
+        </b>
+        <ChevronDown
+          size={16}
+          aria-hidden
+          className={classNames('shrink-0 text-[#6E6A82] transition-transform', open && 'rotate-180')}
+        />
+      </button>
 
+      {open ? (
+        <>
+          <div className="mb-3 mt-2 flex flex-wrap gap-1.5">
+            {p.premiumFree ? (
+              <StatusPill status="info" size="xs">
+                Díjmentes
+              </StatusPill>
+            ) : null}
+            {p.policyKind === 'life_investment' ? (
+              <StatusPill status="primary" size="xs">
+                Élet / alap
+              </StatusPill>
+            ) : null}
+          </div>
       <dl className="mb-3 grid grid-cols-1 gap-x-3 gap-y-2 text-sm min-[420px]:grid-cols-2">
         {p.policyKind === 'life_investment' && p.fundValue != null && p.fundValue > 0 ? (
           <div className="min-[420px]:col-span-2">
@@ -275,6 +301,8 @@ export function InsurancePolicyCard({
             </Button>
           ) : null}
         </div>
+      ) : null}
+        </>
       ) : null}
     </article>
   );

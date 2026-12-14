@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { formatHUF, formatNumber, shortMonthName } from '@/utils';
 import { ResponsiveContainer, CartesianGrid, XAxis, YAxis, Tooltip, AreaChart, Area } from 'recharts';
-import { SectionPanel } from '@/components/design';
+import { DashboardCollapsiblePanel } from './dashboard-collapsible-panel';
 import { BarChart3, ChevronRight } from 'lucide-react';
 import type { DashboardChartPoint } from '@/helpers/dashboard-types';
 
@@ -80,9 +80,12 @@ export function DashboardBusinessChart({ businessEnabled, chartData }: Props) {
     return null;
   }
 
+  const latest = chartData[chartData.length - 1];
   return (
-    <SectionPanel
+    <DashboardCollapsiblePanel
+      id="business-chart"
       title="Árbevétel · utolsó 6 hónap"
+      summary={latest ? `${formatMonthLabel(latest.name)}: ${formatHUF(latest.amount)}` : undefined}
       description="Vállalkozás havi forgalom trend"
       icon={BarChart3}
       tone="info"
@@ -155,6 +158,6 @@ export function DashboardBusinessChart({ businessEnabled, chartData }: Props) {
           </AreaChart>
         </ResponsiveContainer>
       </div>
-    </SectionPanel>
+    </DashboardCollapsiblePanel>
   );
 }

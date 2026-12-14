@@ -38,7 +38,8 @@ export function StatusBadge({
   const Icon = config.Icon;
   return (
     <StatusPill status={config.status} size={size} className={className}>
-      <Icon size={12} aria-hidden /> {label ?? config.label}
+      <Icon size={12} aria-hidden className="shrink-0" />
+      <span className="min-w-0 truncate">{label ?? config.label}</span>
     </StatusPill>
   );
 }

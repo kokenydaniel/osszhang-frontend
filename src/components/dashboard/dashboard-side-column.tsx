@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { formatHUF, formatNumber } from '@/utils';
-import { EmptyState, IconPod, ProgressBar, SectionPanel, StatusPill, type IconPodTone } from '@/components/design';
+import { EmptyState, IconPod, ProgressBar, StatusPill, type IconPodTone } from '@/components/design';
+import { DashboardCollapsiblePanel } from './dashboard-collapsible-panel';
 import { Zap, Droplets, Flame, ChevronRight, PiggyBank, Calendar, Gauge, Landmark, type LucideIcon } from 'lucide-react';
 import type { Investment } from '@/types';
 import type { DashboardConsumptionItem, DashboardInvestmentPayout, DashboardModuleAccess } from '@/helpers/dashboard-types';
@@ -30,8 +31,10 @@ export function DashboardSideColumn({
   return (
     <div className="flex min-w-0 flex-col gap-4">
       {showMetersConsumption && canUse('meters') && consumptionData.length > 0 && (
-        <SectionPanel
+        <DashboardCollapsiblePanel
+          id="meters-consumption"
           title="Közműfogyasztás"
+          summary={`${consumptionData.length} közmű`}
           description="Naptári hónapra felosztott értékek"
           icon={Gauge}
           action={
@@ -71,7 +74,7 @@ export function DashboardSideColumn({
                           </span>
                         )}
                       </div>
-                      <span className="shrink-0 whitespace-nowrap text-sm font-bold tabular-nums text-[#211D33]">
+                      <span className="shrink-0 break-words text-sm font-bold tabular-nums text-[#211D33] [overflow-wrap:anywhere] max-sm:basis-full">
                         {m.value === null
                           ? '—'
                           : `${m.isPartial || m.isEstimated ? '~' : ''}${formatNumber(m.value)}`}
@@ -88,16 +91,17 @@ export function DashboardSideColumn({
               );
             })}
           </div>
-        </SectionPanel>
+        </DashboardCollapsiblePanel>
       )}
 
       {canUse('savings') && (
-        <SectionPanel
+        <DashboardCollapsiblePanel
+          id="investment-payouts"
           title="Állampapír kifizetések"
+          summary={formatHUF(totalUpcomingPayouts)}
           description="Soron következő kamatok"
           icon={PiggyBank}
           tone="success"
-          action={<StatusPill status="success">{formatHUF(totalUpcomingPayouts)}</StatusPill>}
         >
           {investments.length === 0 ? (
             <EmptyState
@@ -114,7 +118,7 @@ export function DashboardSideColumn({
           ) : (
             <ul className="flex flex-col divide-y divide-[#E6E3F2]">
               {investmentPayouts.slice(0, 4).map((p, idx) => (
-                <li key={idx} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                <li key={idx} className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0">
                   <IconPod icon={Landmark} tone="success" />
                   <span className="min-w-0 flex-1">
                     <span className="block break-words text-sm font-bold text-[#211D33]">{p.invName}</span>
@@ -122,8 +126,8 @@ export function DashboardSideColumn({
                       {p.owner} · {p.label}
                     </span>
                   </span>
-                  <span className="flex shrink-0 flex-col items-end gap-1">
-                    <span className="whitespace-nowrap text-sm font-bold tabular-nums text-[#177A4C]">+{formatHUF(p.amount)}</span>
+                  <span className="flex shrink-0 flex-col items-end gap-1 max-sm:basis-full max-sm:items-start">
+                    <span className="break-words text-sm font-bold tabular-nums text-[#177A4C] [overflow-wrap:anywhere]">+{formatHUF(p.amount)}</span>
                     <StatusPill status="success">
                       {p.date ? p.date.replace(/-/g, '.') : 'Lejáratkor'}
                     </StatusPill>
@@ -132,7 +136,7 @@ export function DashboardSideColumn({
               ))}
             </ul>
           )}
-        </SectionPanel>
+        </DashboardCollapsiblePanel>
       )}
     </div>
   );

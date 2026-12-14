@@ -7,11 +7,10 @@ import {
   InsightBanner,
   MetricStrip,
   ProgressBar,
-  SectionPanel,
   SegmentedBar,
   StatusPill,
 } from '@/components/design';
-import { PageCollapsibleSection } from '@/components/design/page-collapsible-section';
+import { DisclosureSection } from './travel-disclosure';
 import { Button } from '@/components/ui/button';
 import { formatHUF } from '@/utils';
 import type { AiMeta, AiTravelPlan } from '@/types/ai';
@@ -230,11 +229,13 @@ export function TravelResult({
         }
       >
         <div className="flex min-w-0 flex-col gap-4">
-          <PageCollapsibleSection
+          <DisclosureSection
+            id="cost-editor"
             title="Költségek szerkesztése"
-            badge={formatHUF(remaining)}
+            statusLabel={remaining > 0 ? 'Hátralévő' : 'Rendezve'}
+            statusTone={remaining > 0 ? 'warning' : 'success'}
+            summary={formatHUF(remaining)}
             description="Kifizetve / kizárva / megosztás / új tétel — a Belefér blokk automatikusan frissül"
-            defaultOpen={false}
           >
             <TravelCostEditor
               lineItems={lineItems}
@@ -246,14 +247,17 @@ export function TravelResult({
               onRemove={removeItem}
               onAdd={addItem}
             />
-          </PageCollapsibleSection>
+          </DisclosureSection>
 
-          <SectionPanel
+          <DisclosureSection
+            id="cost-breakdown"
             title="Költségbontás és megoszlás"
             description="Kategóriánként, a mi költségünk arányában"
             icon={PieChart}
             tone="info"
-            badge={<StatusPill status="primary">{formatHUF(adjustedPlan.total_estimated_cost)}</StatusPill>}
+            statusLabel={`${breakdownEntries.length} kategória`}
+            statusTone="info"
+            summary={formatHUF(adjustedPlan.total_estimated_cost)}
           >
             <SegmentedBar
               ariaLabel="Költségbontás kategóriánként"
@@ -308,17 +312,20 @@ export function TravelResult({
                 total={adjustedPlan.total_estimated_cost}
               />
             </div>
-          </SectionPanel>
+          </DisclosureSection>
 
-          <SectionPanel
+          <DisclosureSection
+            id="daily-itinerary"
             title="Napi program"
             description="Napsorrendben, becsült napi költséggel"
             icon={CalendarDays}
             tone="primary"
-            badge={<StatusPill status="primary">{adjustedPlan.duration_days} nap</StatusPill>}
+            statusLabel={`${adjustedPlan.duration_days} nap`}
+            statusTone="primary"
+            summary={formatHUF(adjustedPlan.total_estimated_cost)}
           >
             <TravelDayItinerary days={adjustedPlan.daily_itinerary} />
-          </SectionPanel>
+          </DisclosureSection>
         </div>
 
         {hasSidebar ? (

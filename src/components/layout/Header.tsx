@@ -73,21 +73,25 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
     : 'ÖS';
 
   return (
-    <header className="sticky top-0 z-30 flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center gap-2 bg-[#F7F8FA] px-4 pt-[env(safe-area-inset-top)] sm:gap-3 lg:px-[26px]">
-      <p className="min-w-0 flex-1 truncate text-sm font-bold leading-snug tracking-tight text-[#211D33] lg:hidden">
+    <header className="sticky top-0 z-30 flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center gap-1.5 bg-[#F7F8FA] px-3 pt-[env(safe-area-inset-top)] sm:gap-3 sm:px-4 lg:px-[26px]">
+      {/* One compact row at 360px: short title (never squeezed by the month
+          pill), abbreviated month, 32px avatar. The max-width only guards
+          against an unexpectedly long fallback title. */}
+      <p className="max-w-[42vw] flex-none truncate whitespace-nowrap text-[13px] font-bold leading-snug tracking-tight text-[#211D33] sm:text-sm lg:hidden">
         {getPageTitle(pathname)}
       </p>
+      <div className="min-w-0 flex-1 lg:hidden" aria-hidden />
 
       <div className="hidden flex-1 lg:block" aria-hidden />
 
 
       {showMonthPicker && (
-      <div className="relative flex shrink-0 items-center self-center gap-0.5 rounded-full border border-[#E6E3F2] bg-white px-1 py-1 font-bold sm:gap-1 sm:px-1.5">
+      <div className="relative flex shrink-0 items-center self-center gap-0 rounded-full border border-[#E6E3F2] bg-white px-0.5 py-0.5 font-bold sm:gap-0.5 sm:px-1">
         <Button
           variant="ghost"
           size="icon-sm"
           onClick={prevMonth}
-          className="h-[42px] w-11 lg:h-[34px] lg:w-9 text-foreground/75"
+          className="h-10 w-9 shrink-0 lg:h-[34px] text-foreground/75"
           id="prev-month-btn"
           aria-label="Előző hónap"
         >
@@ -95,21 +99,22 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
         </Button>
         <button
           type="button"
-          className="flex min-h-11 items-center justify-center whitespace-nowrap px-1 text-center text-[13px] font-bold leading-none tabular-nums text-[#211D33]"
-          aria-label="Hónap választása"
+          className="flex min-h-10 shrink-0 items-center justify-center whitespace-nowrap px-0.5 text-center text-[13px] font-bold leading-none tabular-nums text-[#211D33] sm:px-1"
+          aria-label={`Hónap választása: ${formatMonthYear(month, year)}`}
           aria-expanded={pickerOpen}
           onClick={() => {
             setPickerYear(year);
             setPickerOpen((open) => !open);
           }}
         >
-          {formatMonthYear(month, year)}
+          <span className="sm:hidden">{year}. {shortMonthName(month).toLowerCase()}.</span>
+          <span className="hidden sm:inline">{formatMonthYear(month, year)}</span>
         </button>
         <Button
           variant="ghost"
           size="icon-sm"
           onClick={nextMonth}
-          className="h-[42px] w-11 lg:h-[34px] lg:w-9 text-foreground/75"
+          className="h-10 w-9 shrink-0 lg:h-[34px] text-foreground/75"
           id="next-month-btn"
           aria-label="Következő hónap"
         >
@@ -192,10 +197,10 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
           <Button
             variant="ghost"
             id="user-menu-btn"
-            className="flex h-11 lg:h-9 min-w-0 max-w-full items-center gap-2 px-2 text-sm"
+            className="flex h-11 lg:h-9 min-w-0 max-w-full shrink-0 items-center gap-2 px-1 text-sm sm:px-2"
             aria-label="Felhasználói menü"
           >
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-bold leading-none text-primary-foreground">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-bold leading-none text-primary-foreground">
               {initials}
             </div>
             <span className="hidden max-w-[160px] truncate whitespace-nowrap font-medium text-foreground md:block">

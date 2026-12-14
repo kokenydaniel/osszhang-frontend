@@ -8,7 +8,6 @@ import {
   HeroCard,
   MetricStrip,
   ModulePageSkeleton,
-  InsightPanel,
   ProgressBar,
   SectionPanel,
 } from '@/components/design';
@@ -36,6 +35,7 @@ import { RentalExpensesTable } from './rental-expenses-table';
 import { RentalPropertyModal } from './rental-property-modal';
 import { RentalIncomeModal } from './rental-income-modal';
 import { RentalExpenseModal } from './rental-expense-modal';
+import { DisclosureRows, DisclosureSection } from './rental-disclosure';
 
 export function RentalPage() {
   const user = useAuthStore((s) => s.user);
@@ -234,40 +234,48 @@ export function RentalPage() {
           </div>
         </HeroCard>
 
-        <InsightPanel
+        <DisclosureSection
+          id="yield-collection"
           title="Hozam és begyűjtés"
           description="Ingatlanérték nincs rögzítve, ezért értékre vetített hozam nem számolható — a nettó arány és az évesített nettó mutatja a képet."
           icon={ChartPie}
-          rows={[
-            {
-              label: 'Begyűjtési arány (tárgyhó)',
-              value: `${Math.round(yieldInsights.collectionRate)}%`,
-              hint: `${fmt(summary.received)} / ${fmt(summary.expectedGross)}`,
-              emphasis: true,
-            },
-            {
-              label: 'Nettó arány költség után',
-              value: `${Math.round(yieldInsights.netMargin)}%`,
-              hint: `${fmt(summary.expectedNet)} / ${fmt(summary.expectedGross)}`,
-            },
-            {
-              label: 'Évesített nettó (havi × 12)',
-              value: fmt(yieldInsights.annualisedNet),
-              hint: 'becslés a tárgyhavi nettóból',
-            },
-            {
-              label: `${selectedYear}. évi nettó eddig`,
-              value: fmt(yieldInsights.yearNet),
-              hint: `befolyt ${fmt(yieldInsights.yearReceived)} − költség ${fmt(yieldInsights.yearExpenses)}`,
-            },
-            {
-              label: 'Aktív ingatlanok',
-              value: `${yieldInsights.activeCount} / ${yieldInsights.propertyCount}`,
-            },
-          ]}
+          statusLabel={`${yieldInsights.activeCount} aktív`}
+          statusTone={summary.outstanding > 0 ? 'warning' : 'success'}
+          summary={`${Math.round(yieldInsights.collectionRate)}%`}
         >
-          <ProgressBar value={yieldInsights.collectionRate} max={100} size="md" tone="primary" />
-        </InsightPanel>
+          <div className="flex min-w-0 flex-col gap-4">
+            <ProgressBar value={yieldInsights.collectionRate} max={100} size="md" tone="primary" />
+            <DisclosureRows
+              rows={[
+                {
+                  label: 'Begyűjtési arány (tárgyhó)',
+                  value: `${Math.round(yieldInsights.collectionRate)}%`,
+                  hint: `${fmt(summary.received)} / ${fmt(summary.expectedGross)}`,
+                  emphasis: true,
+                },
+                {
+                  label: 'Nettó arány költség után',
+                  value: `${Math.round(yieldInsights.netMargin)}%`,
+                  hint: `${fmt(summary.expectedNet)} / ${fmt(summary.expectedGross)}`,
+                },
+                {
+                  label: 'Évesített nettó (havi × 12)',
+                  value: fmt(yieldInsights.annualisedNet),
+                  hint: 'becslés a tárgyhavi nettóból',
+                },
+                {
+                  label: `${selectedYear}. évi nettó eddig`,
+                  value: fmt(yieldInsights.yearNet),
+                  hint: `befolyt ${fmt(yieldInsights.yearReceived)} − költség ${fmt(yieldInsights.yearExpenses)}`,
+                },
+                {
+                  label: 'Aktív ingatlanok',
+                  value: `${yieldInsights.activeCount} / ${yieldInsights.propertyCount}`,
+                },
+              ]}
+            />
+          </div>
+        </DisclosureSection>
       </div>
 
       <RentalOverdueBanner items={overdueRents} graceDays={settings.overdue_grace_days} />

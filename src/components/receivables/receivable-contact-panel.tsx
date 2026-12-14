@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -23,6 +22,7 @@ import {
 import { receivablesCalculations } from '@/calculations/receivables';
 import type { ReceivableContact, ReceivableEntry } from '@/types/receivables';
 import type { ReceivableEntryType } from '@/config/receivables';
+import { useSessionOpen } from './receivables-disclosure';
 
 type ReceivableContactPanelProps = {
   contact: ReceivableContact;
@@ -48,66 +48,65 @@ export function ReceivableContactPanel({
   onEditEntry,
   onDeleteEntry,
 }: ReceivableContactPanelProps) {
-  const [expanded, setExpanded] = useState(!contact.isSettled);
+  // Compact summary row by default; explicit opens are session-remembered.
+  const [expanded, toggleExpanded] = useSessionOpen(`contact-${contact.id}`);
   const repaidShare = receivablesCalculations.repaidShare(contact);
   const entries = sortByEntryDateDesc(contact.entries, (entry) => entry.entryDate, (entry) => entry.id);
 
   return (
     <article className="overflow-hidden rounded-[10px] border border-[#E6E3F2] bg-white">
-      <div className="flex flex-wrap items-start gap-3 p-[22px] max-sm:p-4">
-        <button
-          type="button"
-          className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-left"
-          onClick={() => setExpanded((v) => !v)}
-          aria-expanded={expanded}
-        >
-          <IconPod icon={contact.isSettled ? HandCoins : UserRound} tone={contact.isSettled ? 'success' : 'primary'} />
-          <span className="min-w-0">
-            <span className="flex flex-wrap items-center gap-2">
-              <span className="truncate text-[15px] font-bold text-[#211D33]">{contact.name}</span>
-              <StatusPill status={contact.isSettled ? 'success' : 'warning'} dot>
-                {contact.isSettled
-                  ? 'Rendezve'
-                  : `${receivablesCalculations.formatMoney(contact.outstanding, 'HUF')} kint`}
-              </StatusPill>
-            </span>
-            {contact.note ? (
-              <span className="mt-0.5 block truncate text-[13px] text-[#6E6A82]">{contact.note}</span>
-            ) : null}
-            <span className="mt-2 block max-w-[320px]">
-              <ProgressBar value={repaidShare} max={100} size="md" tone="primary" />
-              <span className="mt-1 block text-xs text-[#6E6A82]">
-                Visszakapva {Math.round(repaidShare)}% · {contact.entries.length} tétel
-              </span>
-            </span>
-          </span>
-          <ChevronDown
-            size={16}
-            aria-hidden
-            className={classNames('shrink-0 text-[#6E6A82] transition-transform', expanded && 'rotate-180')}
-          />
-        </button>
-        {canEdit ? (
-          <div className="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">
-            <Button type="button" variant="outline" size="sm" onClick={() => onAddEntry('lent')}>
-              <Plus size={12} />
-              Kiadtam
-            </Button>
-            <Button type="button" variant="outline" size="sm" onClick={() => onAddEntry('repaid')}>
-              Visszakaptam
-            </Button>
-            <Button type="button" variant="ghost" size="icon-sm" aria-label="Szerkesztés" onClick={onEditContact}>
-              <Pencil size={14} />
-            </Button>
-            <Button type="button" variant="ghost" size="icon-sm" aria-label="Törlés" onClick={onDeleteContact}>
-              <Trash2 size={14} />
-            </Button>
-          </div>
-        ) : null}
-      </div>
+      <button
+        type="button"
+        className="flex min-h-11 w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 p-4 text-left hover:bg-[#F4F2FE] sm:px-[22px]"
+        onClick={toggleExpanded}
+        aria-expanded={expanded}
+        aria-label={`${contact.name} részleteinek ${expanded ? 'összecsukása' : 'megnyitása'}`}
+      >
+        <IconPod icon={contact.isSettled ? HandCoins : UserRound} tone={contact.isSettled ? 'success' : 'primary'} />
+        <span className="min-w-0 flex-1 truncate text-[15px] font-bold text-[#211D33]">
+          {contact.name}
+        </span>
+        <StatusPill status={contact.isSettled ? 'success' : 'warning'} dot>
+          {contact.isSettled ? 'Rendezve' : 'Nyitott'}
+        </StatusPill>
+        <b className="shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#211D33]">
+          {receivablesCalculations.formatMoney(contact.outstanding, 'HUF')}
+        </b>
+        <ChevronDown
+          size={16}
+          aria-hidden
+          className={classNames('shrink-0 text-[#6E6A82] transition-transform', expanded && 'rotate-180')}
+        />
+      </button>
 
       {expanded ? (
         <div className="space-y-4 border-t border-[#E6E3F2] px-[22px] pb-[22px] pt-4 max-sm:px-4 max-sm:pb-4">
+          {contact.note ? (
+            <p className="break-words text-[13px] text-[#6E6A82]">{contact.note}</p>
+          ) : null}
+          <div className="max-w-[320px]">
+            <ProgressBar value={repaidShare} max={100} size="md" tone="primary" />
+            <p className="mt-1 text-xs text-[#6E6A82]">
+              Visszakapva {Math.round(repaidShare)}% · {contact.entries.length} tétel
+            </p>
+          </div>
+          {canEdit ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => onAddEntry('lent')}>
+                <Plus size={12} />
+                Kiadtam
+              </Button>
+              <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => onAddEntry('repaid')}>
+                Visszakaptam
+              </Button>
+              <Button type="button" variant="ghost" size="icon-sm" className="min-h-11 min-w-11" aria-label="Szerkesztés" onClick={onEditContact}>
+                <Pencil size={14} />
+              </Button>
+              <Button type="button" variant="ghost" size="icon-sm" className="min-h-11 min-w-11" aria-label="Törlés" onClick={onDeleteContact}>
+                <Trash2 size={14} />
+              </Button>
+            </div>
+          ) : null}
           <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {(
               [

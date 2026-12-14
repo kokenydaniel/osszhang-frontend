@@ -3,8 +3,10 @@
 import { useMemo, type ReactNode } from 'react';
 import classNames from 'classnames';
 import { formatDisplayInitials, formatDisplayName, formatGivenName } from '@/utils/person-name';
-import { HELP } from '@/config/help';
-import { PageHeader, MetricStrip, AccentPanel, ModulePageSkeleton } from '@/components/design';
+import { PageHeader, MetricStrip, ModulePageSkeleton } from '@/components/design';
+import { withDashboardBankBalance } from '@/helpers/dashboard-calculations';
+import { useDashboardBankStatus } from './dashboard-bank-balance';
+import { DashboardCollapsiblePanel } from './dashboard-collapsible-panel';
 import {
   canLoadDashboardAiCfo,
   canShowDashboardAiBriefing,
@@ -31,6 +33,15 @@ export function DashboardPage() {
   const { GreetingIcon } = state;
   const showAiCfo = canLoadDashboardAiCfo(user);
   const showAiBriefing = canShowDashboardAiBriefing(user);
+  // Live bank-sync status, shared by the decision section and the metric
+  // strip so the whole dashboard names the same balance source. Refetched
+  // when the active wallet changes.
+  const bankState = useDashboardBankStatus(true, state.activeWalletId);
+  const primaryMetrics = withDashboardBankBalance(
+    state.primaryMetrics,
+    state.dashboardBalance,
+    bankState,
+  );
 
   const orderedWidgets = useMemo(() => {
     const widgets: Record<DashboardWidgetId, ReactNode | null> = {
@@ -70,42 +81,44 @@ export function DashboardPage() {
       // are collapsible detail instead of a second copy on screen.
       // Nothing is removed: business/rezsi figures only exist here.
       primary_metrics:
-        state.primaryMetrics.length > 0 ? (
-          <details
+        primaryMetrics.length > 0 ? (
+          <DashboardCollapsiblePanel
             key="primary_metrics"
-            className="rounded-[10px] border border-border bg-card px-[22px] py-2 max-sm:px-4"
+            id="primary-metrics"
+            title="További mutatók"
+            summary={
+              primaryMetrics.find((metric) => metric.label === 'Még elkölthető')?.value
+            }
+            description="Egyenleg, fizetendő, még elkölthető, lejárt"
           >
-            <summary className="flex min-h-11 cursor-pointer items-center text-sm font-bold text-foreground">
-              További mutatók · egyenleg, fizetendő, marad, lejárt
-            </summary>
-            <div className="pb-3">
-              <MetricStrip
-                items={state.primaryMetrics}
-                columns={4}
-                variant="separated"
-                gridClassName="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
-              />
-            </div>
-          </details>
+            <MetricStrip
+              items={primaryMetrics}
+              columns={4}
+              variant="separated"
+              gridClassName="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
+            />
+          </DashboardCollapsiblePanel>
         ) : null,
       secondary_metrics:
         state.secondaryMetrics.length > 0 ? (
-          <details
+          <DashboardCollapsiblePanel
             key="secondary_metrics"
-            className="rounded-[10px] border border-border bg-card px-[22px] py-2 max-sm:px-4"
+            id="secondary-metrics"
+            title="További mutatók"
+            summary={
+              state.secondaryMetrics[0]
+                ? `${state.secondaryMetrics[0].label}: ${String(state.secondaryMetrics[0].value)}`
+                : undefined
+            }
+            description="Vagyon, vállalkozás, rezsi, tartozások"
           >
-            <summary className="flex min-h-11 cursor-pointer items-center text-sm font-bold text-foreground">
-              További mutatók · vagyon, vállalkozás, rezsi, tartozások
-            </summary>
-            <div className="pb-3">
-              <MetricStrip
-                items={state.secondaryMetrics}
-                columns={Math.min(4, Math.max(2, state.secondaryMetrics.length)) as 2 | 3 | 4}
-                variant="separated"
-                gridClassName="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
-              />
-            </div>
-          </details>
+            <MetricStrip
+              items={state.secondaryMetrics}
+              columns={Math.min(4, Math.max(2, state.secondaryMetrics.length)) as 2 | 3 | 4}
+              variant="separated"
+              gridClassName="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
+            />
+          </DashboardCollapsiblePanel>
         ) : null,
       main_grid: (
         <div
@@ -149,16 +162,18 @@ export function DashboardPage() {
       ),
       ai_briefing:
         showAiBriefing && state.aiDashboardAdvice ? (
-          <AccentPanel
+          <DashboardCollapsiblePanel
             key="ai_briefing"
-            tone="ai"
-            icon={Sparkles}
+            id="ai-briefing"
             title={aiFeatureLabel('weekly_report')}
-            titleInfo={HELP.dashboard.aiBriefing}
+            summary="Összegzés"
             description="Az aktuális adatokra szabott összegzés"
+            icon={Sparkles}
           >
-            {state.aiDashboardAdvice}
-          </AccentPanel>
+            <div className="min-w-0 break-words text-sm leading-relaxed text-[#211D33] [overflow-wrap:anywhere]">
+              {state.aiDashboardAdvice}
+            </div>
+          </DashboardCollapsiblePanel>
         ) : null,
     };
 
@@ -178,10 +193,11 @@ export function DashboardPage() {
         canUse={state.canUse}
         unpaidItems={state.unpaidItemsList}
         todayStr={state.todayStr}
+        bankState={bankState}
       />
     );
     return [netWorthSection, ...ordered.map((entry) => entry.node)];
-  }, [state, showAiBriefing, showAiCfo]);
+  }, [state, showAiBriefing, showAiCfo, bankState, primaryMetrics]);
 
   const contentReady = isDashboardContentReady({
     financialDataReady: state.financialDataReady,

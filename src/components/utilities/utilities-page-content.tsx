@@ -11,7 +11,7 @@ import { isHouseholdReader, canEditHousehold } from '@/utils/household-role';
 import { utilitiesCalculations } from '@/calculations/utilities';
 import type { UtilityBill } from '@/types';
 import type { UtilitiesIndex } from '@/types/utilities';
-import { PageHeader, MetricStrip, InsightPanel, HeroCard, StatusPill } from '@/components/design';
+import { PageHeader, MetricStrip, HeroCard, StatusPill } from '@/components/design';
 import { Button } from '@/components/ui/button';
 import { useNotificationStore } from '@/stores/useNotificationStore';
 import { utilitiesClient } from '@/lib/api-client';
@@ -270,12 +270,13 @@ export function UtilitiesPageContent({
             selectedMonth={selectedMonth}
             selectedYear={selectedYear}
           />
-          <InsightPanel
-            className="[&_dd]:max-w-none [&_dd]:whitespace-nowrap"
-            title="Hogyan számol a rezsi?"
-            icon={Scale}
-            badge={
-              monthSummary.overdueCount > 0 ? (
+          <details className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4">
+            <summary className="flex min-h-11 cursor-pointer flex-wrap items-center gap-x-3 gap-y-1">
+              <span className="inline-flex min-w-0 flex-1 items-center gap-2 break-words text-[17px] font-bold leading-tight text-[#211D33]">
+                <Scale size={18} aria-hidden className="shrink-0 text-[#5748D6]" />
+                Hogyan számol a rezsi?
+              </span>
+              {monthSummary.overdueCount > 0 ? (
                 <StatusPill status="danger" dot>
                   {monthSummary.overdueCount} lejárt
                 </StatusPill>
@@ -283,20 +284,31 @@ export function UtilitiesPageContent({
                 <StatusPill status="success" dot>
                   Minden rendezve
                 </StatusPill>
-              ) : undefined
-            }
-            rows={[
-              { label: 'Havi összes', value: formatHUF(monthSummary.total) },
-              { label: 'Kifizetve', value: formatHUF(monthSummary.paidTotal) },
-              { label: 'Fizetendő', value: formatHUF(monthSummary.unpaidTotal) },
-              {
-                label: 'Lejárt (a fizetendő része)',
-                value: formatHUF(monthSummary.overdueTotal),
-                emphasis: monthSummary.overdueTotal > 0,
-              },
-            ]}
-          >
-            <p className="text-[13px] leading-relaxed text-[#6E6A82]">
+              ) : null}
+              <b className="shrink-0 whitespace-nowrap tabular-nums text-[#211D33]">
+                {formatHUF(monthSummary.total)}
+              </b>
+            </summary>
+            <dl className="mt-3 flex flex-col divide-y divide-[#E6E3F2]">
+              {[
+                { label: 'Havi összes', value: formatHUF(monthSummary.total), emphasis: false },
+                { label: 'Kifizetve', value: formatHUF(monthSummary.paidTotal), emphasis: false },
+                { label: 'Fizetendő', value: formatHUF(monthSummary.unpaidTotal), emphasis: false },
+                {
+                  label: 'Lejárt (a fizetendő része)',
+                  value: formatHUF(monthSummary.overdueTotal),
+                  emphasis: monthSummary.overdueTotal > 0,
+                },
+              ].map((row) => (
+                <div key={row.label} className="flex items-baseline justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+                  <dt className="min-w-0 text-[13px] leading-snug text-[#6E6A82]">{row.label}</dt>
+                  <dd className={row.emphasis ? 'shrink-0 whitespace-nowrap text-sm font-bold tabular-nums text-[#211D33]' : 'shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums text-[#211D33]'}>
+                    {row.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-3 text-[13px] leading-relaxed text-[#6E6A82]">
               {utilitySplitEnabled ? (
                 <>
                   Miért térnek el az összegek? A „Te fizettél” és a „{utilityLabels.counterpartyLabel}{' '}
@@ -312,7 +324,7 @@ export function UtilitiesPageContent({
                 </>
               )}
             </p>
-          </InsightPanel>
+          </details>
           <UtilitiesAiPanel selectedMonth={selectedMonth} selectedYear={selectedYear} />
         </aside>
       </div>
