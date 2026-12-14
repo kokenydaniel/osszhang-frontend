@@ -65,7 +65,7 @@ export function DebtForm({
                 key={tpl.label}
                 type="button"
                 aria-label={`Sablon használata: ${tpl.label}`}
-                className="inline-flex min-h-11 items-center rounded-full border border-[#E6E3F2] bg-white px-[13px] py-1.5 text-[13px] font-bold text-[#211D33] transition-colors hover:bg-[#F4F2FE] sm:min-h-0"
+                className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full border border-[#E6E3F2] bg-white px-[13px] py-1.5 text-[13px] font-bold text-[#211D33] transition-colors hover:bg-[#F4F2FE] sm:min-h-0"
                 onClick={() => {
                   setValue('name', tpl.label);
                   if (tpl.default_interest_rate_annual > 0) {

@@ -355,7 +355,7 @@ export function DebtsStrategySection({
                     aria-label={`Extra havi befizetés: ${formatHUF(amt)}${extraMonthly === amt ? ' (kiválasztva, koppintásra kikapcsol)' : ''}`}
                     onClick={() => setExtraMonthly((cur) => (cur === amt ? 0 : amt))}
                     className={classNames(
-                      'inline-flex min-h-11 items-center gap-1 rounded-full border px-3 py-1 text-xs font-bold transition-colors sm:min-h-0',
+                      'inline-flex min-h-11 items-center gap-1 rounded-full border px-3 py-1 text-xs font-bold whitespace-nowrap shrink-0 transition-colors sm:min-h-0',
                       extraMonthly === amt
                         ? 'border-[#6D5DF6] bg-[#6D5DF6] text-white'
                         : 'border-[#E6E3F2] bg-white text-[#211D33] hover:border-[#6D5DF6]/50',

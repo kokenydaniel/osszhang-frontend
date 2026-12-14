@@ -503,7 +503,7 @@ export function UtilitiesBillsTable({
                         setPaymentDraft({ ...paymentDraft, date: q.date, custom: false })
                       }
                       className={classNames(
-                        'min-h-11 rounded-full px-[13px] py-1.5 text-[13px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-0',
+                        'min-h-11 shrink-0 whitespace-nowrap rounded-full px-[13px] py-1.5 text-[13px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-0',
                         selected
                           ? 'bg-[#6D5DF6] text-white'
                           : 'bg-[#EFEDFD] text-[#5748D6] hover:bg-[#E3DEFC]',
