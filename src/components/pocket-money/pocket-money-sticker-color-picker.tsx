@@ -33,8 +33,8 @@ function SwatchGrid({
           title="Alapértelmezett"
           onClick={() => onChange(null)}
           className={classNames(
-            'h-8 min-w-[2.5rem] rounded-lg border border-dashed px-2 text-[0.65rem] text-muted-foreground',
-            value === null ? 'border-primary bg-primary/10 text-primary' : 'border-border hover:bg-muted',
+            'min-h-11 min-w-11 rounded-[10px] border border-dashed px-3 text-xs font-bold text-[#6E6A82]',
+            value === null ? 'border-[#6D5DF6] bg-[#EFEDFD] text-[#5748D6]' : 'border-[#E6E3F2] hover:bg-[#F4F2FE]',
           )}
         >
           Auto
@@ -49,8 +49,8 @@ function SwatchGrid({
             title={p.label}
             onClick={() => onChange(p.hex)}
             className={classNames(
-              'h-8 w-8 rounded-lg border-2 shadow-sm transition-transform hover:scale-105',
-              selected ? 'border-primary ring-2 ring-primary/30 scale-105' : 'border-white/80',
+              'h-11 w-11 shrink-0 rounded-[10px] border-2 transition-colors',
+              selected ? 'border-[#6D5DF6] ring-2 ring-[#6D5DF6]/30' : 'border-[#E6E3F2]',
             )}
             style={{ backgroundColor: p.hex }}
           />
@@ -70,7 +70,7 @@ export function PocketMoneyStickerColorPicker({
   const iconInput = iconColor ?? '#78350F';
 
   return (
-    <div className="space-y-4 rounded-xl border border-border/80 bg-muted/20 p-3">
+    <div className="space-y-4 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4">
       <div className="space-y-2">
         <p className="text-xs font-medium text-foreground">Matrica háttere (opcionális)</p>
         <SwatchGrid
@@ -79,18 +79,18 @@ export function PocketMoneyStickerColorPicker({
           onChange={onStickerColorChange}
           allowClear
         />
-        <label className="flex items-center gap-2 text-xs text-muted-foreground">
+        <label className="flex flex-wrap items-center gap-2 text-xs text-[#6E6A82]">
           <span className="shrink-0">Saját:</span>
           <input
             type="color"
             value={normalizeStickerHex(stickerColor) ?? stickerInput}
             onChange={(e) => onStickerColorChange(e.target.value.toUpperCase())}
-            className="h-8 w-10 cursor-pointer rounded border border-border bg-transparent"
+            className="h-11 w-11 shrink-0 cursor-pointer rounded-[10px] border border-[#E6E3F2] bg-white"
           />
           {stickerColor ? (
             <button
               type="button"
-              className="text-primary hover:underline"
+              className="inline-flex min-h-11 items-center px-2 font-bold text-[#5748D6] hover:underline"
               onClick={() => onStickerColorChange(null)}
             >
               Törlés
@@ -107,16 +107,16 @@ export function PocketMoneyStickerColorPicker({
           onChange={onIconColorChange}
           allowClear
         />
-        <label className="flex items-center gap-2 text-xs text-muted-foreground">
+        <label className="flex flex-wrap items-center gap-2 text-xs text-[#6E6A82]">
           <span className="shrink-0">Saját:</span>
           <input
             type="color"
             value={normalizeStickerHex(iconColor) ?? iconInput}
             onChange={(e) => onIconColorChange(e.target.value.toUpperCase())}
-            className="h-8 w-10 cursor-pointer rounded border border-border bg-transparent"
+            className="h-11 w-11 shrink-0 cursor-pointer rounded-[10px] border border-[#E6E3F2] bg-white"
           />
           {iconColor ? (
-            <button type="button" className="text-primary hover:underline" onClick={() => onIconColorChange(null)}>
+            <button type="button" className="inline-flex min-h-11 items-center px-2 font-bold text-[#5748D6] hover:underline" onClick={() => onIconColorChange(null)}>
               Törlés
             </button>
           ) : null}

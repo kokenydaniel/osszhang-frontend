@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Modal } from '@/components/ui/Modal';
+import { Button } from '@/components/ui/button';
+import { Trash2 } from 'lucide-react';
 import { HELP } from '@/config/help';
 import { today as todayIso } from '@/utils/dates';
 import { budgetClient } from '@/lib/api-client';
@@ -55,16 +57,21 @@ type BudgetTransactionModalProps = {
   open: boolean;
   target: BudgetTxModalTarget | null;
   categories: string[];
+  isReader?: boolean;
   onClose: () => void;
   onSaved: (tx: CashTransaction, mode: 'create' | 'update') => void;
+  /** Delete the edited tétel/keret (confirm handled by the caller). */
+  onDelete?: (tx: CashTransaction) => void;
 };
 
 export function BudgetTransactionModal({
   open,
   target,
   categories,
+  isReader = false,
   onClose,
   onSaved,
+  onDelete,
 }: BudgetTransactionModalProps) {
   const household = useAuthStore((s) => s.user?.household);
   const defaultCurrency = resolveDefaultCurrency(household);
@@ -107,6 +114,7 @@ export function BudgetTransactionModal({
   };
 
   const submit = form.handleSubmit(async (values) => {
+    if (isReader) return;
     const cleanAmount = values.txAmount.replace(',', '.');
     const walletId = getActiveWalletId() ?? undefined;
     const data = {
@@ -123,7 +131,7 @@ export function BudgetTransactionModal({
     };
 
     if (isEdit && editTx) {
-      const res = await budgetClient.update(editTx.id as number, data);
+      const res = await budgetClient.update(Number(editTx.id), data);
       if (!res || res[0] !== StatusCodes.Http200) {
         form.setError('root', { message: 'A tétel mentése nem sikerült.' });
         return;
@@ -146,19 +154,42 @@ export function BudgetTransactionModal({
     <Modal
       isOpen={open}
       onClose={onClose}
-      title={isEdit ? 'Tétel szerkesztése' : 'Új tétel'}
-      description={HELP.budget.txTypeIntro}
+      title={
+        isEdit
+          ? editTx?.isBudget
+            ? 'Keret szerkesztése'
+            : 'Tétel szerkesztése'
+          : 'Új tétel'
+      }
+      description={
+        isReader
+          ? 'Olvasó jogosultság: csak megtekintés, módosítás nem engedélyezett.'
+          : HELP.budget.txTypeIntro
+      }
       contentKey={`${txType}-${txIsBudget}-${txIsReserve}`}
     >
-      <BudgetTransactionForm
-        form={form}
-        categories={categories}
-        isEdit={isEdit}
-        isCategoryLoading={isCategoryLoading}
-        onAutoCategory={() => void handleAutoCategory()}
-        onCancel={onClose}
-        onSubmit={submit}
-      />
+      <div className="flex min-w-0 flex-col gap-3">
+        <BudgetTransactionForm
+          form={form}
+          categories={categories}
+          isEdit={isEdit}
+          isCategoryLoading={isCategoryLoading}
+          onAutoCategory={() => void handleAutoCategory()}
+          onCancel={onClose}
+          onSubmit={submit}
+        />
+        {isEdit && editTx && !isReader && onDelete ? (
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11 w-full text-[#B42332] hover:bg-[#FDEBEC]"
+            aria-label={editTx.isBudget ? `${editTx.description} keret törlése` : `${editTx.description} tétel törlése`}
+            onClick={() => onDelete(editTx)}
+          >
+            <Trash2 size={15} /> {editTx.isBudget ? 'Keret törlése' : 'Tétel törlése'}
+          </Button>
+        ) : null}
+      </div>
     </Modal>
   );
 }

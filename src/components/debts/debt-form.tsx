@@ -59,7 +59,7 @@ export function DebtForm({
         />
         {errors.name ? <p className="text-xs text-destructive">{errors.name.message}</p> : null}
         {!isEdit && typeTemplates.length > 0 ? (
-          <div className="flex flex-wrap gap-1.5 pt-1">
+          <div className="flex gap-1.5 overflow-x-auto pb-1 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {typeTemplates.map((tpl) => (
               <button
                 key={tpl.label}
@@ -123,7 +123,7 @@ export function DebtForm({
         </FormField>
       </div>
 
-      <div className="rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] px-4 py-3 space-y-3">
+      <div className="space-y-3 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4">
         <MiniSwitch
           checked={budgetSyncEnabled}
           onChange={(checked) => setValue('budgetSyncEnabled', checked)}

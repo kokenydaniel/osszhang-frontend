@@ -134,7 +134,7 @@ export function DebtsStrategySection({
           size="sm"
           onClick={requestAiOptimize}
           disabled={isAiLoading}
-          className="max-md:min-h-11"
+          className="min-h-11 w-full sm:w-auto"
           aria-label={
             aiDebtPlan
               ? 'Visszafizetési sorrend újraszámítása a kiválasztott stratégiával'
@@ -206,7 +206,7 @@ export function DebtsStrategySection({
       </p>
 
       {!aiDebtPlan || orderedDebts.length === 0 ? (
-        <div className="rounded-[10px] border border-dashed border-[#E6E3F2] bg-white px-5 py-8 text-center">
+        <div className="rounded-[10px] border border-dashed border-[#E6E3F2] bg-white p-4 text-center sm:px-5 sm:py-8">
           <div className="mb-3 flex justify-center">
             <IconPod icon={Cpu} tone="primary" />
           </div>
@@ -288,7 +288,7 @@ export function DebtsStrategySection({
                   {idx + 1}
                 </div>
                 <div className="min-w-0">
-                  <div className="text-sm font-medium text-foreground truncate">{d.name}</div>
+                  <div className="break-words text-sm font-medium text-foreground">{d.name}</div>
                   {idx === 0 ? (
                     <span className={metricLabelClassName('text-primary', 'inline-flex', 'items-center', 'gap-1', 'mt-0.5')}>
                       <Zap size={9} strokeWidth={2.4} aria-hidden /> ide tedd a plusz pénzt
@@ -305,7 +305,7 @@ export function DebtsStrategySection({
                       : `lejár ${debtsCalculations.formatPayoffDate(d.payoff.payoffDate)}`}
                   </span>
                 </div>
-                <div className="min-w-0 max-w-[40vw] break-words text-right tabular-nums">
+                <div className="shrink-0 whitespace-nowrap text-right tabular-nums">
                   <span className="text-sm font-semibold text-foreground">{formatHUF(d.remaining)}</span>
                 </div>
                 <div className="text-right tabular-nums hidden sm:block">
@@ -318,7 +318,7 @@ export function DebtsStrategySection({
                 </div>
                 <div className="text-right tabular-nums hidden sm:block">
                   {d.payoff.isUnderwater ? (
-                    <span className="inline-flex items-center gap-1 text-xs text-rose-600 font-medium">
+                    <span className="inline-flex items-center gap-1 text-xs text-[#B42332] font-medium">
                       <AlertTriangle size={11} /> nincs vége
                     </span>
                   ) : (
@@ -346,7 +346,7 @@ export function DebtsStrategySection({
               <p className="text-[0.78rem] text-muted-foreground mb-3 leading-relaxed">
                 A „{focusDebt.name}” hitelre extra havi befizetés. A többi hitelnél a minimum marad.
               </p>
-              <div className="flex flex-wrap gap-1.5 mb-3">
+              <div className="mb-3 flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {[10000, 25000, 50000, 100000, 250000].map((amt) => (
                   <button
                     key={amt}
@@ -367,21 +367,21 @@ export function DebtsStrategySection({
               </div>
               {acceleration ? (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div className="rounded-[10px] border border-[#E6E3F2] bg-white px-3 py-3">
+                  <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-4">
                     <p className={metricLabelClassName()}>Új lejárat</p>
                     <p className="text-base font-semibold text-foreground tabular-nums mt-0.5">
                       {debtsCalculations.formatPayoffDate(acceleration.newPayoffDate)}
                     </p>
                     <p className="text-[0.7rem] text-muted-foreground">{debtsCalculations.formatTerm(acceleration.newTotalMonths)}</p>
                   </div>
-                  <div className="rounded-[10px] border border-[#E6E3F2] bg-[#E7F6EE] px-3 py-3">
+                  <div className="rounded-[10px] border border-[#E6E3F2] bg-[#E7F6EE] p-4">
                     <p className={metricLabelClassName('text-[#177A4C]')}>Megspórolt idő</p>
                     <p className="text-base font-extrabold text-[#177A4C] tabular-nums mt-0.5">
                       {debtsCalculations.formatTerm(acceleration.monthsSaved)}
                     </p>
                     <p className="text-[13px] text-[#177A4C]">ennyivel hamarabb fizeted le</p>
                   </div>
-                  <div className="rounded-[10px] border border-[#E6E3F2] bg-[#E7F6EE] px-3 py-3">
+                  <div className="rounded-[10px] border border-[#E6E3F2] bg-[#E7F6EE] p-4">
                     <p className={metricLabelClassName('text-[#177A4C]')}>Megspórolt kamat</p>
                     <p className="text-base font-extrabold text-[#177A4C] tabular-nums mt-0.5">
                       {formatHUF(acceleration.interestSaved)}

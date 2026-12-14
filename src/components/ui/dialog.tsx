@@ -39,7 +39,7 @@ function DialogOverlay({
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={classNames(
-        "fixed inset-0 isolate z-50 bg-[#211D33]/40 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 isolate z-50 bg-[#211D33]/40 duration-100 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
         className
       )}
       {...props}
@@ -71,7 +71,7 @@ function DialogContent({
           <DialogPrimitive.Close data-slot="dialog-close" asChild>
             <Button
               variant="ghost"
-              className="absolute top-2 right-2 rounded-[10px] text-[#6E6A82] hover:text-[#211D33] hover:bg-[#EFEDFD]"
+              className="absolute top-2.5 right-2 min-h-11 min-w-11 rounded-[10px] text-[#6E6A82] hover:text-[#211D33] hover:bg-[#EFEDFD]"
               size="icon-sm"
             >
               <XIcon
@@ -89,7 +89,7 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-header"
-      className={classNames("flex flex-col gap-2 pr-12", className)}
+      className={classNames("flex flex-col gap-1.5 pr-12", className)}
       {...props}
     />
   )
@@ -107,7 +107,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={classNames(
-        "-mx-[22px] -mb-[22px] max-sm:-mx-4 max-sm:-mb-[max(1rem,env(safe-area-inset-bottom))] flex flex-col-reverse gap-2 rounded-b-[10px] border-t border-[#E6E3F2] bg-white px-[22px] py-3.5 max-sm:px-4 sm:flex-row sm:justify-end",
+        "-mx-[22px] -mb-[22px] max-sm:-mx-4 max-sm:-mb-[max(1rem,env(safe-area-inset-bottom))] flex flex-col-reverse gap-2 rounded-b-[10px] border-t border-[#E6E3F2] bg-white px-[22px] py-3.5 max-sm:px-4 max-sm:[&>button]:w-full sm:flex-row sm:items-center sm:justify-end",
         className
       )}
       {...props}

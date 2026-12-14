@@ -16,8 +16,8 @@ export function FieldLabel({ info, hint, children, className, required, ...props
   const labelText = reactNodeToText(children);
   return (
     <div className="space-y-1">
-      <div className="flex min-h-[1.125rem] items-center gap-1.5">
-        <Label className={classNames('text-xs font-bold text-[#211D33]', className)} {...props}>
+      <div className="flex min-h-5 items-center gap-1.5">
+        <Label className={classNames('text-xs font-bold leading-snug text-[#211D33]', className)} {...props}>
           {children}
           {required ? <span className="ml-0.5 font-semibold text-destructive" aria-hidden>*</span> : null}
         </Label>

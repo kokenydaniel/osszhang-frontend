@@ -66,8 +66,8 @@ export function MobileBottomNav({ drawerOpen, onMoreClick }: MobileBottomNavProp
 
   const itemClassName = (active: boolean) =>
     classNames(
-      'flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 py-1.5',
-      'text-[0.625rem] leading-tight transition-colors min-[400px]:text-[0.6875rem]',
+      'flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 py-1.5',
+      'text-[11px] leading-none transition-colors',
       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
       active ? 'font-semibold text-primary' : 'font-medium text-foreground/70 active:text-foreground',
     );
@@ -83,7 +83,7 @@ export function MobileBottomNav({ drawerOpen, onMoreClick }: MobileBottomNavProp
       aria-label="Fő navigáció"
       className={classNames(
         'fixed inset-x-0 bottom-0 z-30 flex border-t border-border bg-background',
-        'pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_oklch(0.20_0.02_265/0.06)]',
+        'pb-[env(safe-area-inset-bottom)]',
         'lg:hidden',
       )}
     >
@@ -101,7 +101,7 @@ export function MobileBottomNav({ drawerOpen, onMoreClick }: MobileBottomNavProp
             <span className={iconWrapClassName(active)}>
               <Icon size={20} strokeWidth={active ? 2.4 : 2} aria-hidden />
             </span>
-            <span className="max-w-full truncate">{item.label}</span>
+            <span className="max-w-full truncate leading-tight">{item.label}</span>
           </Link>
         );
       })}
@@ -116,7 +116,7 @@ export function MobileBottomNav({ drawerOpen, onMoreClick }: MobileBottomNavProp
         <span className={iconWrapClassName(moreActive)}>
           <Menu size={20} strokeWidth={moreActive ? 2.4 : 2} aria-hidden />
         </span>
-        <span className="max-w-full truncate">Több</span>
+        <span className="max-w-full truncate leading-tight">Több</span>
       </button>
     </nav>
   );

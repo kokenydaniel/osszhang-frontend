@@ -83,7 +83,7 @@ export function DashboardPage() {
                 items={state.primaryMetrics}
                 columns={4}
                 variant="separated"
-                gridClassName="grid-cols-2 lg:grid-cols-4"
+                gridClassName="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
               />
             </div>
           </details>
@@ -102,7 +102,7 @@ export function DashboardPage() {
                 items={state.secondaryMetrics}
                 columns={Math.min(4, Math.max(2, state.secondaryMetrics.length)) as 2 | 3 | 4}
                 variant="separated"
-                gridClassName="grid-cols-2 lg:grid-cols-4"
+                gridClassName="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
               />
             </div>
           </details>
@@ -190,7 +190,7 @@ export function DashboardPage() {
   });
 
   return (
-    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4 max-lg:px-0.5">
       <PageHeader
         breadcrumbs={[
           { label: 'Háztartás' },

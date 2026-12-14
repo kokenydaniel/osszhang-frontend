@@ -16,8 +16,8 @@ export function DataList({ children, className, bordered = true }: DataListProps
   return (
     <div
       className={classNames(
-        'flex flex-col divide-y divide-border',
-        bordered && 'rounded-lg border border-border bg-card overflow-hidden',
+        'flex flex-col divide-y divide-[#E6E3F2]',
+        bordered && 'rounded-[10px] border border-[#E6E3F2] bg-white overflow-hidden',
         className,
       )}
     >
@@ -42,12 +42,12 @@ interface DataRowProps {
 }
 
 const iconToneClass = {
-  primary: 'bg-primary/10 text-primary',
-  success: 'bg-emerald-50 text-emerald-700',
-  danger: 'bg-rose-50 text-rose-700',
-  warning: 'bg-amber-50 text-amber-700',
-  info: 'bg-sky-50 text-sky-700',
-  neutral: 'bg-muted text-muted-foreground',
+  primary: 'bg-[#EFEDFD] text-[#5748D6]',
+  success: 'bg-[#E7F6EE] text-[#177A4C]',
+  danger: 'bg-[#FDEBEC] text-[#B42332]',
+  warning: 'bg-[#FDF0DC] text-[#9A5F04]',
+  info: 'bg-[#E8F1FC] text-[#1F5FA8]',
+  neutral: 'bg-[#EFEDFD] text-[#5748D6]',
 };
 
 export function DataRow({
@@ -73,8 +73,8 @@ export function DataRow({
     } else {
       const Icon = IconProp as LucideIcon;
       iconNode = (
-        <div className={classNames('flex h-8 w-8 shrink-0 items-center justify-center rounded-md', iconToneClass[iconTone])}>
-          <Icon size={14} strokeWidth={2} />
+        <div className={classNames('flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px]', iconToneClass[iconTone])}>
+          <Icon size={18} strokeWidth={2} />
         </div>
       );
     }
@@ -84,7 +84,7 @@ export function DataRow({
     <div
       onClick={onClick}
       className={classNames(
-        'flex items-center gap-3 px-4 py-3 transition-colors min-w-0',
+        'flex min-h-11 items-center gap-3 px-4 py-3 transition-colors min-w-0',
         isClickable && 'cursor-pointer hover:bg-muted/40',
         highlight && 'bg-primary/[0.04]',
         className,
@@ -92,8 +92,8 @@ export function DataRow({
     >
       {iconNode}
       <div className="flex-1 min-w-0">
-        <div className="text-sm font-medium text-foreground truncate">{title}</div>
-        {subtitle && <div className="text-xs text-muted-foreground mt-0.5 truncate">{subtitle}</div>}
+        <div className="text-sm font-bold leading-snug text-[#211D33] truncate">{title}</div>
+        {subtitle && <div className="text-xs leading-snug text-[#6E6A82] mt-0.5 truncate">{subtitle}</div>}
       </div>
       {meta && <div className="hidden sm:flex flex-col items-end gap-0.5 shrink-0 text-xs text-muted-foreground">{meta}</div>}
       {trailing && <div className="min-w-0 max-w-[50%] break-words text-right">{trailing}</div>}
@@ -121,16 +121,16 @@ export function Section({ title, description, info, action, children, className,
       className={classNames('flex flex-col gap-3', className)}
     >
       {(title || action) && (
-        <div className="flex flex-wrap items-end justify-between gap-3 px-1">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             {title && (
-              <h2 className="inline-flex items-center gap-1.5 text-[0.78rem] font-semibold uppercase tracking-wider text-muted-foreground">
+              <h2 className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.06em] leading-snug text-[#6E6A82]">
                 {title}
                 {info && <InfoTooltip content={info} />}
               </h2>
             )}
             {description && (
-              <p className="text-xs text-muted-foreground/80 mt-0.5">{description}</p>
+              <p className="text-[13px] leading-relaxed text-[#6E6A82] mt-1">{description}</p>
             )}
           </div>
           {action && <div className="min-w-0 max-w-full [&_a]:max-w-full [&_button]:max-w-full">{action}</div>}

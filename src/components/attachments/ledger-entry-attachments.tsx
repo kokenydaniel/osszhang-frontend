@@ -131,7 +131,7 @@ export function LedgerEntryAttachments({ ledgerEntryId, transactionId, compact }
         type="button"
         variant="outline"
         size="sm"
-        className="h-7 text-xs"
+        className="min-h-11 w-full text-xs sm:w-auto"
         loading={uploading}
         disabled={uploading}
         onClick={() => inputRef.current?.click()}

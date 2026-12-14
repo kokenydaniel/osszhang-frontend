@@ -39,13 +39,13 @@ export function TierUpgradeBenefitsList({
             <span
               className={classNames(
                 'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full',
-                isPremium ? 'bg-violet-500/12 text-violet-600 dark:text-violet-400' : 'bg-primary/12 text-primary',
+                isPremium ? 'bg-[#EFEDFD] text-[#5748D6]' : 'bg-[#EFEDFD] text-[#5748D6]',
                 checkClassName,
               )}
             >
               <Check size={12} strokeWidth={2.5} />
             </span>
-            <span>{item}</span>
+            <span className="min-w-0 break-words">{item}</span>
           </li>
         ))}
       </ul>

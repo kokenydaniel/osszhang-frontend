@@ -120,12 +120,12 @@ export function BusinessSummaryTab({
             tone="primary"
             badge={<StatusPill status="primary">{formatHUF(totalYTD)}</StatusPill>}
           >
-            <div>
-              <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+            <div className="min-w-0" role="img" aria-label={`Havi cashflow diagram ${selectedYear}: bevétel és kintlévőség hónaponként`}>
+              <ResponsiveContainer width="100%" height={260}>
+                <BarChart data={chartData} margin={{ top: 10, right: 4, left: 0, bottom: 0 }} barCategoryGap="18%">
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E6E3F2" />
-                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#6E6A82', fontSize: 11 }} />
-                  <YAxis axisLine={false} tickLine={false} tickFormatter={formatCompactThousands} tick={{ fill: '#6E6A82', fontSize: 11 }} />
+                  <XAxis dataKey="name" axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={8} tick={{ fill: '#6E6A82', fontSize: 11 }} />
+                  <YAxis width={44} axisLine={false} tickLine={false} tickFormatter={formatCompactThousands} tick={{ fill: '#6E6A82', fontSize: 11 }} />
                   <Tooltip
                     cursor={{ fill: '#EFEDFD' }}
                     content={({ active, payload, label }) => {
@@ -138,11 +138,11 @@ export function BusinessSummaryTab({
                             {payload.map((p, i) => {
                                 const meta = cashflowBarMeta(p.dataKey, p.name);
                                 return (
-                                  <div key={`${String(p.dataKey ?? i)}-${i}`} className="flex items-center justify-between gap-4 text-xs">
+                                  <div key={`${String(p.dataKey ?? i)}-${i}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs">
                                     <span className="text-foreground/70">{meta.label}</span>
                                     <span
                                       className={classNames(
-                                        'font-semibold tabular-nums',
+                                        'whitespace-nowrap font-semibold tabular-nums',
                                         meta.isBevetel ? 'text-[#5748D6]' : 'text-[#DE3B4B]',
                                       )}
                                     >
@@ -157,7 +157,7 @@ export function BusinessSummaryTab({
                       return null;
                     }}
                   />
-                  <Legend verticalAlign="top" align="right" wrapperStyle={{ paddingBottom: 12, fontSize: 11 }} />
+                  <Legend verticalAlign="top" align="left" wrapperStyle={{ paddingBottom: 12, fontSize: 12 }} />
                   <Bar dataKey="bevetel" fill="#6D5DF6" name="Bevétel" radius={[3, 3, 0, 0]} />
                   <Bar dataKey="kintlevoseg" fill="#DE3B4B" name="Kintlévőség" radius={[3, 3, 0, 0]} />
                 </BarChart>

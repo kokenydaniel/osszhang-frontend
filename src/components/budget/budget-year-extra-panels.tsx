@@ -109,7 +109,7 @@ function SavingsMonthTooltip({
   const point = payload?.[0]?.payload;
   if (!active || !point) return null;
   return (
-    <div className="rounded-md border border-border bg-card px-3 py-2 text-xs shadow-md">
+    <div className="rounded-md border border-border bg-card px-3 py-2 text-xs">
       <p className="font-semibold text-foreground">{label}</p>
       <p className="text-emerald-700">Elrakva: +{formatHUF(point.deposits ?? 0)}</p>
       <p className="text-rose-600">Kivéve: −{formatHUF(point.withdrawals ?? 0)}</p>
@@ -188,7 +188,7 @@ export function BudgetYearIncomePanel({ snapshot, selectedYear }: Pick<BudgetYea
               <div className="flex justify-between items-start gap-3 text-xs">
                 <span className="inline-flex items-center gap-1.5 font-medium text-foreground min-w-0">
                   <span className="h-2 w-2 rounded-sm shrink-0" style={{ background: color }} />
-                  <span className="truncate">{row.name}</span>
+                  <span className="min-w-0 break-words">{row.name}</span>
                 </span>
                 <span className="font-semibold text-emerald-700 tabular-nums shrink-0">
                   {row.sharePercent}% · {formatHUF(row.value)}
@@ -222,7 +222,7 @@ export function BudgetYearMissedIncomePanel({
         {[...missed.byMonth].sort((a, b) => b.month - a.month).map((month) => (
           <span
             key={month.month}
-            className="inline-flex flex-col gap-0.5 rounded-md bg-card border border-border px-2 py-1.5 text-[0.7rem] shadow-sm min-w-[7rem]"
+            className="inline-flex flex-col gap-0.5 rounded-md bg-card border border-border px-2 py-1.5 text-[0.7rem] min-w-[7rem]"
           >
             <span className="font-medium text-foreground">{month.monthLabel}</span>
             <span className="text-muted-foreground">{month.count} tétel</span>
@@ -245,7 +245,7 @@ export function BudgetYearDebtsSavingsPanel({
   if (!debts && !savings) return null;
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2">
       {debts ? (
         <SectionPanel
           title="Tartozás törlesztése"
@@ -256,16 +256,16 @@ export function BudgetYearDebtsSavingsPanel({
           className="shadow-soft"
           noPadding
         >
-          <div className="p-4 flex flex-col gap-4">
-            <div className="grid grid-cols-2 gap-3 text-xs">
+          <div className="flex min-w-0 flex-col gap-4 p-4">
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 text-xs">
               <div className="rounded-md border border-border bg-muted/30 px-3 py-2">
                 <p className="text-muted-foreground">Kifizetve {selectedYear}-ban</p>
-                <p className="text-base font-semibold tabular-nums text-foreground">{formatHUF(debts.totalPaidInYear)}</p>
+                <p className="text-base font-semibold whitespace-nowrap tabular-nums text-foreground">{formatHUF(debts.totalPaidInYear)}</p>
                 <p className="text-[0.65rem] text-muted-foreground mt-0.5">rögzített részletfizetések alapján</p>
               </div>
               <div className="rounded-md border border-border bg-muted/30 px-3 py-2">
                 <p className="text-muted-foreground">Hátralévő tartozás most</p>
-                <p className="text-base font-semibold tabular-nums text-foreground">
+                <p className="text-base font-semibold whitespace-nowrap tabular-nums text-foreground">
                   {formatHUF(debts.totalRemainingNow)}
                 </p>
                 <p className="text-[0.65rem] text-muted-foreground mt-0.5">{debts.activeDebtsCount} aktív tartozás</p>
@@ -291,24 +291,24 @@ export function BudgetYearDebtsSavingsPanel({
           className="shadow-soft"
           noPadding
         >
-          <div className="p-4 flex flex-col gap-4">
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+          <div className="flex min-w-0 flex-col gap-4 p-4">
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
               <div className="rounded-md border border-border bg-muted/30 px-3 py-2">
                 <p className="text-muted-foreground">Elrakva az évben</p>
-                <p className="text-base font-semibold tabular-nums text-emerald-700">
+                <p className="text-base font-semibold whitespace-nowrap tabular-nums text-emerald-700">
                   +{formatHUF(savings.totalDepositsInYear)}
                 </p>
               </div>
               <div className="rounded-md border border-border bg-muted/30 px-3 py-2">
                 <p className="text-muted-foreground">Kivéve az évben</p>
-                <p className="text-base font-semibold tabular-nums text-rose-600">
+                <p className="text-base font-semibold whitespace-nowrap tabular-nums text-rose-600">
                   −{formatHUF(savings.totalWithdrawalsInYear)}
                 </p>
               </div>
-              <div className="rounded-md border border-border bg-muted/30 px-3 py-2 col-span-2 sm:col-span-1">
+              <div className="rounded-md border border-border bg-muted/30 px-3 py-2 min-[420px]:col-span-2 sm:col-span-1">
                 <p className="text-muted-foreground">Nettó félretett</p>
                 <p
-                  className={`text-base font-semibold tabular-nums ${
+                  className={`text-base font-semibold whitespace-nowrap tabular-nums ${
                     savings.netInYear < 0 ? 'text-rose-600' : 'text-foreground'
                   }`}
                 >
@@ -331,7 +331,7 @@ export function BudgetYearDebtsSavingsPanel({
                         {point.monthLabel}
                       </p>
                       <p
-                        className={`text-xs font-semibold tabular-nums ${
+                        className={`shrink-0 whitespace-nowrap text-xs font-semibold tabular-nums ${
                           point.net < 0 ? 'text-rose-600' : 'text-emerald-600'
                         }`}
                       >
@@ -346,11 +346,11 @@ export function BudgetYearDebtsSavingsPanel({
                         key={row.reason}
                         className="text-[0.7rem] tabular-nums text-muted-foreground pl-3 flex justify-between gap-2"
                       >
-                        <span className="truncate" title={row.reason}>
+                        <span className="min-w-0 break-words" title={row.reason}>
                           {row.reason}
                           {row.count > 1 ? ` (${row.count}×)` : ''}
                         </span>
-                        <span className="shrink-0">−{formatHUF(row.total)}</span>
+                        <span className="shrink-0 whitespace-nowrap">−{formatHUF(row.total)}</span>
                       </p>
                     ))}
                   </div>
@@ -367,10 +367,10 @@ export function BudgetYearDebtsSavingsPanel({
                   return (
                     <div key={row.reason} className="flex flex-col gap-1">
                       <div className="flex justify-between gap-2 text-xs">
-                        <span className="font-medium text-foreground truncate" title={row.reason}>
+                        <span className="min-w-0 break-words font-medium text-foreground" title={row.reason}>
                           {row.reason}
                         </span>
-                        <span className="tabular-nums text-muted-foreground shrink-0">
+                        <span className="shrink-0 whitespace-nowrap tabular-nums text-muted-foreground">
                           {row.count > 1 ? `${row.count}× · ` : ''}−{formatHUF(row.total)} ·{' '}
                           {Math.round(share * 100)}%
                         </span>
@@ -403,10 +403,10 @@ function LedgerGroupCard({ group }: { group: BudgetYearLedgerGroup }) {
     <div className="rounded-lg border border-border bg-card/50 overflow-hidden">
       <div className="px-4 py-3 border-b border-border bg-muted/20 flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-foreground truncate">{group.parentDescription}</p>
+          <p className="break-words text-sm font-semibold text-foreground">{group.parentDescription}</p>
           <p className="text-[0.65rem] text-muted-foreground">{group.parentCategory}</p>
         </div>
-        <p className="text-sm font-semibold tabular-nums text-foreground shrink-0">
+        <p className="shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums text-foreground">
           {formatHUF(group.totalSpent)}
         </p>
       </div>
@@ -419,10 +419,10 @@ function LedgerGroupCard({ group }: { group: BudgetYearLedgerGroup }) {
             return (
               <div key={merchant.label} className="flex flex-col gap-1">
                 <div className="flex justify-between gap-2 text-xs">
-                  <span className="font-medium text-foreground truncate" title={merchant.label}>
+                  <span className="min-w-0 break-words font-medium text-foreground" title={merchant.label}>
                     {merchant.label}
                   </span>
-                  <span className="tabular-nums text-muted-foreground shrink-0">
+                  <span className="shrink-0 whitespace-nowrap tabular-nums text-muted-foreground">
                     {merchant.entryCount}× · {formatHUF(merchant.amount)} ·{' '}
                     {Math.round(share * 100)}%
                   </span>
@@ -470,7 +470,7 @@ export function BudgetYearExtraPanels(props: BudgetYearExtraPanelsProps) {
   const hasIncome = props.snapshot.incomeCategoryRows.length > 0;
 
   return (
-    <div className="flex flex-col gap-7">
+    <div className="flex min-w-0 flex-col gap-7">
       {hasIncome ? (
         <BudgetYearIncomePanel snapshot={props.snapshot} selectedYear={props.selectedYear} />
       ) : null}

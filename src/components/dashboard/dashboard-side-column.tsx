@@ -51,11 +51,11 @@ export function DashboardSideColumn({
                 >
                   <IconPod icon={itemIcon.icon} tone={itemIcon.tone} />
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between mb-1.5">
+                    <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
                       <div className="min-w-0 mr-2">
-                        <span className="block truncate text-sm font-bold text-[#211D33]">{m.name}</span>
+                        <span className="block break-words text-sm font-bold text-[#211D33]">{m.name}</span>
                         {(m.location || m.isPartial || m.isEstimated) && (
-                          <span className="block truncate text-xs text-[#6E6A82]">
+                          <span className="block break-words text-xs text-[#6E6A82]">
                             {[
                               m.location,
                               m.isProvisional
@@ -71,7 +71,7 @@ export function DashboardSideColumn({
                           </span>
                         )}
                       </div>
-                      <span className="shrink-0 text-sm font-bold tabular-nums text-[#211D33]">
+                      <span className="shrink-0 whitespace-nowrap text-sm font-bold tabular-nums text-[#211D33]">
                         {m.value === null
                           ? '—'
                           : `${m.isPartial || m.isEstimated ? '~' : ''}${formatNumber(m.value)}`}
@@ -117,13 +117,13 @@ export function DashboardSideColumn({
                 <li key={idx} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
                   <IconPod icon={Landmark} tone="success" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-bold text-[#211D33]">{p.invName}</span>
-                    <span className="block truncate text-[13px] text-[#6E6A82]">
+                    <span className="block break-words text-sm font-bold text-[#211D33]">{p.invName}</span>
+                    <span className="block break-words text-[13px] text-[#6E6A82]">
                       {p.owner} · {p.label}
                     </span>
                   </span>
                   <span className="flex shrink-0 flex-col items-end gap-1">
-                    <span className="text-sm font-bold tabular-nums text-[#177A4C]">+{formatHUF(p.amount)}</span>
+                    <span className="whitespace-nowrap text-sm font-bold tabular-nums text-[#177A4C]">+{formatHUF(p.amount)}</span>
                     <StatusPill status="success">
                       {p.date ? p.date.replace(/-/g, '.') : 'Lejáratkor'}
                     </StatusPill>

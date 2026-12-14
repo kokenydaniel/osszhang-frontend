@@ -66,7 +66,7 @@ function Details({
   children: React.ReactNode;
 }) {
   return (
-    <details className="rounded-[10px] border border-border bg-card px-3.5 py-1 text-foreground">
+    <details className="rounded-[10px] border border-border bg-card px-4 py-1 text-foreground">
       <summary className="flex min-h-11 cursor-pointer items-center text-[13px] font-bold">
         {summary}
       </summary>
@@ -89,14 +89,14 @@ function Row({
   emphasis?: boolean;
 }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 py-1.5">
-      <span className="min-w-0 text-[13px] text-muted-foreground">
+    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 py-1.5">
+      <span className="min-w-0 flex-1 text-[13px] text-muted-foreground">
         {label}
         {hint ? <span className="block text-xs">{hint}</span> : null}
       </span>
       <span
         className={classNames(
-          'min-w-0 max-w-[55%] break-words text-right tabular-nums text-foreground',
+          'shrink-0 whitespace-nowrap text-right tabular-nums text-foreground',
           emphasis ? 'text-base font-extrabold' : 'text-sm font-semibold',
         )}
       >
@@ -129,6 +129,7 @@ export function DashboardDecisionPanel({ data }: { data: DashboardDecisionData }
       value={formatHUF(stillSpendable.amount)}
       negative={stillSpendable.isNegative}
       icon={Wallet}
+      className="max-sm:[&_dl]:grid-cols-1 [&_dd]:whitespace-nowrap"
       hint={`Kézi egyenleg ${formatHUF(stillSpendable.balance)} − még fizetendő ${formatHUF(stillSpendable.stillExpected)} − tartalékba félretett ${formatHUF(stillSpendable.reservesTotal)}`}
       note={
         stillSpendable.isNegative ? (
@@ -249,6 +250,7 @@ export function DashboardUpcomingPanel({
       title="Fizetendők"
       description={`${monthLabel} · lejárt és a következő 3 napban esedékes tételek`}
       icon={CalendarClock}
+      className="[&_dd]:max-w-none [&_dd]:whitespace-nowrap"
       tone={overdue.length > 0 ? 'danger' : 'warning'}
       badge={
         overdue.length > 0 ? (
@@ -280,7 +282,7 @@ export function DashboardUpcomingPanel({
         <span>
           A tételek listája lent, a „Közelgő kifizetések” alatt van, ott jelölhetők
           kifizetettnek.{' '}
-          <Link href="/budget" className="font-bold text-accent-foreground hover:underline">
+          <Link href="/budget" className="inline-flex min-h-11 items-center font-bold text-accent-foreground hover:underline">
             Költségvetés megnyitása
           </Link>
         </span>
@@ -336,7 +338,7 @@ export function DashboardNetWorthPanel({
       description="Számlák + célok + befektetések + kintlévőség − tartozások, a jelenlegi egyenlegek alapján"
       icon={Landmark}
     >
-      <p className="text-[34px] font-extrabold leading-none tracking-[-0.02em] tabular-nums text-foreground max-sm:text-[28px]">
+      <p className="whitespace-nowrap text-[34px] font-extrabold leading-none tracking-[-0.02em] tabular-nums text-foreground max-sm:text-[28px]">
         {formatHUF(breakdown.netWorth)}
       </p>
       <p className="mt-1.5 text-[13px] text-muted-foreground">
@@ -413,7 +415,7 @@ export function DashboardNetWorthPanel({
                 values={movements.map((m) => m.total)}
                 width={220}
                 height={44}
-                className="max-w-full"
+                className="h-auto w-full max-w-[220px]"
                 stroke="var(--primary)"
                 fill="var(--accent)"
                 positive={currentMonthMovement.total >= 0}

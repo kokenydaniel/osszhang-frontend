@@ -26,9 +26,9 @@ interface SubscriptionPlanCardsProps {
 
 function planIcon(tier: 'pro' | 'premium') {
   if (tier === 'premium') {
-    return <Star size={18} className="text-violet-500 fill-current" />;
+    return <Star size={18} className="fill-current text-[#5748D6]" />;
   }
-  return <Sparkles size={18} className="text-amber-600 dark:text-amber-400" />;
+  return <Sparkles size={18} className="text-[#9A5F04]" />;
 }
 
 function tierRank(tier: SubscriptionTier): number {
@@ -63,17 +63,17 @@ export function SubscriptionPlanCards({
 
       <div
         className={classNames(
-          'grid gap-4',
+          'grid grid-cols-1 gap-4',
           showFreePlan ? 'md:grid-cols-3' : 'md:grid-cols-2',
         )}
       >
         {showFreePlan && (
           <div
             className={classNames(
-              'relative flex flex-col rounded-2xl border p-5 transition-shadow',
+              'relative flex min-w-0 flex-col rounded-[10px] border p-4 sm:p-5',
               currentTier === 'free'
-                ? 'border-border bg-muted/30 ring-2 ring-primary/20'
-                : 'border-border bg-card',
+                ? 'border-[#6D5DF6] bg-[#FAF9FF] ring-1 ring-[#6D5DF6]'
+                : 'border-[#E6E3F2] bg-white',
             )}
           >
             {currentTier === 'free' && (
@@ -83,7 +83,7 @@ export function SubscriptionPlanCards({
             )}
             <div className="mb-4">
               <h4 className="text-lg font-semibold text-foreground">Ingyenes</h4>
-              <p className="mt-2 text-3xl font-bold tracking-tight text-foreground tabular-nums">
+              <p className="mt-2 break-words text-3xl font-bold tracking-tight text-[#211D33] tabular-nums">
                 {formatHUF(0)}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">örökre ingyenes</p>
@@ -117,13 +117,13 @@ export function SubscriptionPlanCards({
             <div
               key={plan.id}
               className={classNames(
-                'relative flex flex-col rounded-2xl border p-5 transition-shadow',
+                'relative flex min-w-0 flex-col rounded-[10px] border p-4 sm:p-5',
                 plan.highlighted && !isPremium
-                  ? 'border-amber-500/35 bg-gradient-to-b from-amber-500/[0.06] to-card shadow-md shadow-amber-500/5'
+                  ? 'border-[#F2DCAE] bg-[#FDF0DC]/60'
                   : isPremium
-                    ? 'border-violet-500/35 bg-gradient-to-b from-violet-500/[0.06] to-card shadow-md shadow-violet-500/5'
-                    : 'border-border bg-card',
-                isCurrent && 'ring-2 ring-primary/25',
+                    ? 'border-[#CFC9EC] bg-[#FAF9FF]'
+                    : 'border-[#E6E3F2] bg-white',
+                isCurrent && 'ring-1 ring-[#6D5DF6]',
               )}
             >
               {isCurrent && (
@@ -138,16 +138,16 @@ export function SubscriptionPlanCards({
               )}
 
               <div className="mb-4">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   {planIcon(plan.id)}
                   <h4 className="text-lg font-semibold text-foreground">{plan.name}</h4>
                   <TierBadge tier={plan.id} />
                 </div>
-                <p className="mt-3 text-3xl font-bold tracking-tight text-foreground tabular-nums">
+                <p className="mt-3 break-words text-3xl font-bold tracking-tight text-[#211D33] tabular-nums">
                   {formatPlanPrice(plan.id, interval)}
                 </p>
                 {subline ? (
-                  <p className="mt-1 text-xs text-emerald-700 dark:text-emerald-400 font-medium">{subline}</p>
+                  <p className="mt-1 text-xs font-bold text-[#177A4C]">{subline}</p>
                 ) : (
                   <p className="mt-1 text-xs text-muted-foreground">havonta számlázva</p>
                 )}
@@ -160,7 +160,7 @@ export function SubscriptionPlanCards({
                     <span
                       className={classNames(
                         'mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full',
-                        isPremium ? 'bg-violet-500/15 text-violet-600 dark:text-violet-400' : 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
+                        isPremium ? 'bg-[#EFEDFD] text-[#5748D6]' : 'bg-[#FDF0DC] text-[#9A5F04]',
                       )}
                     >
                       <Check size={10} strokeWidth={3} />
@@ -176,7 +176,7 @@ export function SubscriptionPlanCards({
                 size="lg"
                 className={classNames(
                   'w-full min-h-11 h-auto whitespace-normal py-3 text-center leading-snug',
-                  isPremium && !isCurrent && 'bg-violet-600 hover:bg-violet-700 dark:bg-violet-600 dark:hover:bg-violet-500',
+                  isPremium && !isCurrent && 'bg-[#6D5DF6] hover:bg-[#5748D6]',
                 )}
                 disabled={isCurrent || (isBelowCurrent && !isCurrent)}
                 loading={loadingPriceId === pricing.priceId}

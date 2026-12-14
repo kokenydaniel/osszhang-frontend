@@ -127,23 +127,29 @@ export function OnboardingPersonalizationStep({
         totalQuestions={questions.length}
       />
 
-      <div className="flex items-center justify-between gap-2 px-0.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
         <p className="text-xs text-muted-foreground">
           Kérdés <strong className="text-foreground">{questionIndex + 1}</strong> / {questions.length}
         </p>
-        <div className="flex gap-1">
+        <div className="flex max-w-[55%] gap-0.5 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {questions.map((q, i) => (
             <button
               key={q.id}
               type="button"
               aria-label={`${i + 1}. kérdés`}
+              aria-current={i === questionIndex ? 'step' : undefined}
               onClick={() => goToQuestion(i)}
-              className={classNames(
-                'h-1.5 rounded-full transition-all',
-                i === questionIndex ? 'w-5 bg-[#6D5DF6]' : 'w-1.5 bg-[#E6E3F2] hover:bg-[#CFC9EC]',
-                isQuestionAnswered(q, answers[q.id]) && i !== questionIndex && 'bg-[#CFC9EC]',
-              )}
-            />
+              className="flex min-h-11 min-w-6 shrink-0 items-center justify-center px-0.5"
+            >
+              <span
+                aria-hidden
+                className={classNames(
+                  'h-1.5 rounded-full transition-all',
+                  i === questionIndex ? 'w-5 bg-[#6D5DF6]' : 'w-1.5 bg-[#E6E3F2]',
+                  isQuestionAnswered(q, answers[q.id]) && i !== questionIndex && 'bg-[#CFC9EC]',
+                )}
+              />
+            </button>
           ))}
         </div>
       </div>
@@ -325,7 +331,7 @@ export function OnboardingPersonalizationStep({
           Kihagyom
         </Button>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {!isLastQuestion && (
             <Button
               type="button"

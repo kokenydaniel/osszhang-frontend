@@ -46,7 +46,7 @@ export function DashboardExpectedInflowsSummary({ summary }: Props) {
           </p>
           <p
             className={classNames(
-              'text-[21px] font-extrabold tabular-nums',
+              'whitespace-nowrap text-[21px] font-extrabold tabular-nums',
               netExpected > 0 && 'text-[#177A4C]',
               netExpected < 0 && 'text-[#9A5F04]',
               netExpected === 0 && 'text-[#211D33]',
@@ -56,7 +56,7 @@ export function DashboardExpectedInflowsSummary({ summary }: Props) {
           </p>
         </div>
 
-        <ul className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-end sm:max-w-[70%]">
+        <ul className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:justify-end sm:max-w-[70%]">
           {lines.map((line) => (
             <li key={line.id}>
               <Link
@@ -73,7 +73,7 @@ export function DashboardExpectedInflowsSummary({ summary }: Props) {
                 </span>
                 <span
                   className={classNames(
-                    'inline-flex items-center gap-1 text-sm font-bold tabular-nums',
+                    'inline-flex items-center gap-1 whitespace-nowrap text-sm font-bold tabular-nums',
                     line.amount > 0 ? 'text-[#177A4C]' : 'text-[#9A5F04]',
                   )}
                 >

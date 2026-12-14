@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { Check, Lock, Pencil, Wallet, X } from 'lucide-react';
+import { Check, Lock, Pencil, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FieldLabel } from '@/components/ui/FieldLabel';
@@ -90,7 +90,7 @@ export function BudgetBalancePanel({
         readOnly && 'opacity-90',
       )}
     >
-      <div className="flex items-center justify-between gap-2"><FieldLabel info={HELP.budget.manualBalance} className="text-[#6E6A82]">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2"><FieldLabel info={HELP.budget.manualBalance} className="text-[#6E6A82]">
         <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.06em]">
           {bankStatus?.status === 'connected' && bankStatus.connection
             ? `Aktuális egyenleg · ${bankStatus.connection.aspspName}`
@@ -175,7 +175,7 @@ export function BudgetBalancePanel({
         </>
       ) : (
         <div className="mt-2">
-          <span className="block whitespace-nowrap text-[34px] font-extrabold leading-tight tabular-nums text-[#211D33]">
+          <span className="block whitespace-nowrap text-[34px] font-extrabold leading-tight tabular-nums text-[#211D33] max-sm:text-[28px]">
             {formatGrouped(String(effective.amount)) || '0'}
             <span className="ml-1.5 text-lg font-bold">Ft</span>
           </span>
@@ -191,7 +191,7 @@ export function BudgetBalancePanel({
               type="button"
               size="sm"
               variant="outline"
-              className="mt-3.5 gap-[7px]"
+              className="mt-3.5 min-h-11 gap-[7px]"
               disabled={balanceSaving}
               onClick={startEditing}
               aria-label="Aktuális egyenleg szerkesztése"

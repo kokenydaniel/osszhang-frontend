@@ -37,8 +37,8 @@ export function StatusBadge({
   const config = KIND_CONFIG[kind];
   const Icon = config.Icon;
   return (
-    <StatusPill status={config.status} size={size} dot className={className}>
-      <Icon size={9} aria-hidden /> {label ?? config.label}
+    <StatusPill status={config.status} size={size} className={className}>
+      <Icon size={12} aria-hidden /> {label ?? config.label}
     </StatusPill>
   );
 }

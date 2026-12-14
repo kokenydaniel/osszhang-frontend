@@ -120,7 +120,7 @@ export function ProductUpdateModal() {
               <Button
                 variant="ghost"
                 size="icon-sm"
-                className="absolute top-3 right-3 z-10 rounded-[10px] text-[#6E6A82] hover:bg-[#EFEDFD] hover:text-[#211D33]"
+                className="absolute top-2.5 right-2 z-10 min-h-11 min-w-11 rounded-[10px] text-[#6E6A82] hover:bg-[#EFEDFD] hover:text-[#211D33]"
                 onClick={() => void handleDismiss()}
                 aria-label="Bezárás"
               >
@@ -131,11 +131,11 @@ export function ProductUpdateModal() {
                 <ProductUpdatePreview update={update} embedded />
               </div>
 
-              <div className="shrink-0 border-t border-[#E6E3F2] bg-white px-[22px] py-3.5 max-sm:px-4 max-sm:pb-[max(0.875rem,env(safe-area-inset-bottom))] flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div className="shrink-0 border-t border-[#E6E3F2] bg-white px-[22px] py-3.5 max-sm:px-4 pb-[max(0.875rem,env(safe-area-inset-bottom))] flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2 [&>button]:w-full sm:[&>button]:w-auto">
                 <Button variant="ghost" onClick={() => void handleDismiss()} loading={dismissing}>
                   Később emlékeztess
                 </Button>
-                <div className="flex flex-col sm:flex-row gap-2 sm:justify-end">
+                <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:justify-end [&>button]:w-full sm:[&>button]:w-auto [&>a]:w-full sm:[&>a]:w-auto">
                   {cta?.type === 'link' ? (
                     <Button asChild onClick={() => void handleDismiss()}>
                       <Link href={cta.href}>

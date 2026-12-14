@@ -111,13 +111,13 @@ export function BudgetUpcomingDuesPanel({ items, today }: { items: UpcomingDueIt
                 {Number(item.dueDate.slice(8,10))}<small className="text-[10px] font-bold uppercase">{['jan','febr','márc','ápr','máj','jún','júl','aug','szept','okt','nov','dec'][Number(item.dueDate.slice(5,7))-1]}</small>
               </span>
               <span className="min-w-0 flex-1">
-                <b className="block truncate text-[15px] text-[#211D33]">{item.label}</b>
+                <b className="block break-words text-[15px] leading-snug text-[#211D33]">{item.label}</b>
                 <span className="flex flex-wrap items-center gap-1.5 text-[13px] text-[#6E6A82]">
                   {item.overdue ? 'lejárt' : item.dueDate===today ? 'ma esedékes' : formatDate(item.dueDate)} · {item.category}{item.kindLabel ? ` · ${item.kindLabel}` : ''} · push emlékeztető megy
                   {item.overdue ? <StatusBadge kind="overdue" /> : null}
                 </span>
               </span>
-              <b className="shrink-0 tabular-nums text-[#211D33]">{formatHUF(item.amount)}</b>
+              <b className="shrink-0 whitespace-nowrap tabular-nums text-[#211D33]">{formatHUF(item.amount)}</b>
             </li>
           ))}
         </ul>
@@ -140,11 +140,21 @@ export function BudgetFixedVariablePanel({ split }: { split: FixedVariableSplit 
       rows={[
         {
           label: 'Fix · hitel, rezsi, biztosítás, előfizetés',
-          value: `${formatHUF(split.fixed.paid)} / ${formatHUF(split.fixed.stillExpected)}`,
+          value: (
+            <span className="flex flex-col items-end gap-0.5">
+              <span className="whitespace-nowrap tabular-nums">kifizetve {formatHUF(split.fixed.paid)}</span>
+              <span className="whitespace-nowrap tabular-nums">még várható {formatHUF(split.fixed.stillExpected)}</span>
+            </span>
+          ),
         },
         {
           label: 'Változó · kaja, autó, szórakozás – itt lehet spórolni',
-          value: `${formatHUF(split.variable.paid)} / ${formatHUF(split.variable.stillExpected)}`,
+          value: (
+            <span className="flex flex-col items-end gap-0.5">
+              <span className="whitespace-nowrap tabular-nums">kifizetve {formatHUF(split.variable.paid)}</span>
+              <span className="whitespace-nowrap tabular-nums">még várható {formatHUF(split.variable.stillExpected)}</span>
+            </span>
+          ),
         },
       ]}
       footer={`Fix kifizetve / még várható: ${formatHUF(split.fixed.paid)} / ${formatHUF(split.fixed.stillExpected)} · Változó: ${formatHUF(split.variable.paid)} / ${formatHUF(split.variable.stillExpected)}`}
@@ -198,10 +208,10 @@ export function BudgetSubscriptionsPanel({ summary }: { summary: SubscriptionsSu
         {summary.items.map((item) => (
           <li
             key={`${item.id}-${item.name}`}
-            className="flex items-center justify-between gap-3 border-b border-[#E6E3F2] py-[7px] text-sm last:border-0"
+            className="flex min-w-0 flex-col gap-1 border-b border-[#E6E3F2] py-2.5 text-sm last:border-0 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
           >
             <span className="min-w-0">
-              <span className="block truncate text-[#211D33]">{item.name}</span>
+              <span className="block break-words text-[#211D33]">{item.name}</span>
               <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[0.65rem] text-muted-foreground">
                 {item.category}
                 {item.dueDate ? ` · ${formatDate(item.dueDate)}` : ''}
@@ -209,7 +219,7 @@ export function BudgetSubscriptionsPanel({ summary }: { summary: SubscriptionsSu
               </span>
             </span>
             <span className="shrink-0 text-right">
-              <span className="tabular-nums text-[#211D33]">{formatHUF(item.monthlyAmount)}/hó · <b>{formatHUF(item.yearlyAmount)}/év</b></span>
+              <span className="whitespace-nowrap tabular-nums text-[#211D33]">{formatHUF(item.monthlyAmount)}/hó · <b>{formatHUF(item.yearlyAmount)}/év</b></span>
             </span>
           </li>
         ))}
@@ -268,8 +278,8 @@ export function BudgetPaymentPriorityDesignPanel({ items }: { items: UpcomingDue
       {ranked.length===0 ? <p className="text-[13px] text-[#6E6A82]">Nincs fizetendő tétel.</p> : (
         <ul>{ranked.map((item,i)=>(
           <li key={item.id} className="flex items-center justify-between gap-3 border-b border-[#E6E3F2] py-[7px] text-sm last:border-0">
-            <span className="min-w-0 truncate">{i+1}. {item.label} {item.overdue ? <StatusBadge kind="overdue" /> : null}</span>
-            <b className="shrink-0 tabular-nums">{formatHUF(item.amount)}</b>
+            <span className="min-w-0 break-words">{i+1}. {item.label} {item.overdue ? <StatusBadge kind="overdue" /> : null}</span>
+            <b className="shrink-0 whitespace-nowrap tabular-nums">{formatHUF(item.amount)}</b>
           </li>))}</ul>
       )}
     </InsightPanel>
@@ -282,11 +292,11 @@ export function BudgetMovementsPanel({ items }: { items: BudgetMovementItem[] })
   return (
     <InsightPanel title="Részletes költések és mozgások" description="Legújabb elöl, dátum szerint – azonos napon a később rögzített tétel kerül előbbre." icon={History} className="shadow-none">
       {items.length===0 ? <p className="text-[13px] text-[#6E6A82]">Még nincs rögzített mozgás ebben a hónapban.</p> : items.map((item)=>(
-        <div key={item.id} className="flex min-w-0 items-center gap-3 border-b border-[#E6E3F2] py-2.5 last:border-0 max-sm:gap-2">
+        <div key={item.id} className="flex min-w-0 items-start gap-3 border-b border-[#E6E3F2] py-2.5 last:border-0 max-sm:gap-2">
           <span className="w-[52px] shrink-0 rounded-[11px] border border-[#E6E3F2] bg-[#FAF9FF] py-[5px] text-center text-[13px] font-extrabold leading-[1.15]">
             {Number(item.date.slice(8,10))}<small className="block text-[10px] font-bold uppercase text-[#6E6A82]">{months[Number(item.date.slice(5,7))-1]}</small>
           </span>
-          <span className="min-w-0 flex-1"><b className="block truncate text-[15px]">{item.label}</b><span className="block truncate text-[13px] text-[#6E6A82]">{item.detail}</span></span>
+          <span className="min-w-0 flex-1"><b className="block break-words text-[15px] leading-snug">{item.label}</b><span className="block break-words text-[13px] text-[#6E6A82]">{item.detail}</span></span>
           <b className={item.amount>=0?'shrink-0 whitespace-nowrap tabular-nums text-[#177A4C]':'shrink-0 whitespace-nowrap tabular-nums text-[#DE3B4B]'}>{item.amount>=0?'+':'−'}{formatHUF(Math.abs(item.amount))}</b>
         </div>
       ))}

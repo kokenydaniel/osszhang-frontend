@@ -16,7 +16,7 @@ export function BillingIntervalToggle({ value, onChange, className }: BillingInt
   return (
     <div
       className={classNames(
-        'inline-flex shrink-0 items-center rounded-full border border-border bg-muted/40 p-1',
+        'inline-flex max-w-full shrink-0 items-center overflow-x-auto overscroll-x-contain rounded-full border border-[#E6E3F2] bg-[#FAF9FF] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
         className,
       )}
       role="group"
@@ -26,10 +26,10 @@ export function BillingIntervalToggle({ value, onChange, className }: BillingInt
         type="button"
         onClick={() => onChange('monthly')}
         className={classNames(
-          'rounded-full px-4 py-1.5 text-sm font-medium whitespace-nowrap transition-all',
+          'inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold transition-colors',
           value === 'monthly'
-            ? 'bg-background text-foreground shadow-sm'
-            : 'text-muted-foreground hover:text-foreground',
+            ? 'bg-[#6D5DF6] text-white'
+            : 'text-[#6E6A82] hover:bg-[#EFEDFD] hover:text-[#211D33]',
         )}
       >
         Havi
@@ -38,15 +38,15 @@ export function BillingIntervalToggle({ value, onChange, className }: BillingInt
         type="button"
         onClick={() => onChange('yearly')}
         className={classNames(
-          'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-all',
+          'inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-bold transition-colors',
           value === 'yearly'
-            ? 'bg-background text-foreground shadow-sm'
-            : 'text-muted-foreground hover:text-foreground',
+            ? 'bg-[#6D5DF6] text-white'
+            : 'text-[#6E6A82] hover:bg-[#EFEDFD] hover:text-[#211D33]',
         )}
       >
         Éves
         {freeMonths > 0 && (
-          <span className="rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold leading-none text-emerald-700 dark:text-emerald-400">
+          <span className="rounded-full bg-[#E7F6EE] px-1.5 py-0.5 text-[0.65rem] font-bold leading-none text-[#177A4C]">
             {freeMonths} hó ingyen
           </span>
         )}

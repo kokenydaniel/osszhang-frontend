@@ -34,7 +34,7 @@ export function AnnouncementsPage() {
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
       <PageHeader
         breadcrumbs={[
           { label: 'Platform admin', href: '/admin/households' },
@@ -97,7 +97,7 @@ export function AnnouncementsPage() {
       </form>
 
       {data.isAnnouncementsLoading ? (
-        <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-12 flex items-center justify-center">
+        <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-4 sm:p-12 flex items-center justify-center">
           <div className="h-8 w-8 rounded-full border-2 border-[#6D5DF6] border-t-transparent animate-spin" />
         </div>
       ) : (

@@ -36,7 +36,7 @@ export function ClickableSelect({
     <label
       title={title}
       className={classNames(
-        'group relative inline-flex max-w-full min-w-0 items-center gap-1 rounded-[8px] border px-2 py-1 max-lg:min-h-11 transition-colors',
+        'group relative inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-[8px] border px-2.5 py-1 max-lg:min-h-11 transition-colors',
         'cursor-pointer focus-within:ring-2 focus-within:ring-[#6D5DF6]/30',
         disabled && 'cursor-not-allowed opacity-60',
         toneClass,
@@ -49,7 +49,7 @@ export function ClickableSelect({
         onChange={(e) => onChange(e.target.value)}
         aria-label={title}
         className={classNames(
-          'min-w-0 max-w-full cursor-pointer appearance-none bg-transparent pr-5 text-xs font-medium outline-none',
+          'min-w-0 max-w-full cursor-pointer appearance-none truncate bg-transparent pr-5 text-xs max-lg:text-base leading-normal font-medium outline-none',
           disabled && 'cursor-not-allowed',
         )}
       >
@@ -60,9 +60,9 @@ export function ClickableSelect({
         ))}
       </select>
       <ChevronDown
-        size={12}
+        size={14}
         strokeWidth={2.5}
-        className="pointer-events-none absolute right-1.5 text-[#6E6A82]"
+        className="pointer-events-none absolute right-2 text-[#6E6A82]"
         aria-hidden
       />
     </label>

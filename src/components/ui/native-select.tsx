@@ -32,11 +32,11 @@ export function NativeSelect({
       <select
         data-slot="native-select"
         className={classNames(
-          'w-full appearance-none rounded-[8px] border pr-9 pl-3 text-sm outline-none transition-colors',
+          'w-full min-w-0 appearance-none truncate rounded-[8px] border pr-9 pl-3 text-sm max-lg:text-base leading-normal outline-none transition-colors',
           'focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30',
           'disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50',
           'aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20',
-          size === 'sm' ? 'h-8 max-lg:h-11 text-xs' : 'h-9 max-lg:h-11',
+          size === 'sm' ? 'h-8 max-lg:h-11 text-xs max-lg:text-base' : 'h-9 max-lg:h-11',
           surfaceClassName ?? 'border-[#E6E3F2] bg-white text-[#211D33]',
           className,
         )}
@@ -45,7 +45,7 @@ export function NativeSelect({
         {children}
       </select>
       <ChevronDown
-        size={15}
+        size={16}
         strokeWidth={2.2}
         aria-hidden
         className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[#6E6A82]"

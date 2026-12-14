@@ -78,7 +78,7 @@ function CoverageEntryForm({
     label: string,
     placeholder: string,
   ) => (
-    <label className="flex min-w-[130px] flex-1 flex-col gap-1 text-xs font-bold text-[#6E6A82]">
+    <label className="flex w-full min-w-0 flex-1 flex-col gap-1 text-xs font-bold text-[#6E6A82] sm:min-w-[130px]">
       {label} ({policy.currency})
       <Input
         type="number"
@@ -94,19 +94,19 @@ function CoverageEntryForm({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         {field('coverageAmount', 'Fedezeti összeg', 'pl. 40000000')}
         {field('replacementValue', 'Pótlási érték', 'pl. 55000000')}
         {row.isLifeInvestment
           ? field('annualIncome', 'Éves jövedelem', 'pl. 9600000')
           : null}
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Button
           type="button"
           size="sm"
           variant="outline"
-          className="min-h-11 px-3 sm:min-h-8"
+          className="min-h-11 w-full px-3 sm:min-h-8 sm:w-auto"
           loading={form.formState.isSubmitting}
           onClick={() => void submit()}
         >
@@ -202,10 +202,10 @@ export function InsuranceCoveragePanel({
             return (
               <div
                 key={row.policyId}
-                className="flex flex-col gap-2 rounded-[10px] border border-[#E6E3F2] bg-white px-3.5 py-3.5"
+                className="flex flex-col gap-2 rounded-[10px] border border-[#E6E3F2] bg-white p-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                  <p className="inline-flex min-w-0 items-center gap-2.5 text-sm font-bold text-[#211D33]">
+                  <p className="inline-flex min-w-0 flex-1 items-center gap-2.5 break-words text-sm font-bold text-[#211D33]">
                     <IconPod
                       icon={policyPresentation(policy).icon}
                       tone={row.status === 'underinsured' ? 'warning' : policyPresentation(policy).tone}

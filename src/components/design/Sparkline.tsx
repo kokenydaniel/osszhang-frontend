@@ -1,7 +1,5 @@
 'use client';
 
-import { useId } from 'react';
-
 interface SparklineProps {
   values: number[];
   height?: number;
@@ -23,9 +21,6 @@ export function Sparkline({
   showDot = true,
   className,
 }: SparklineProps) {
-  const uid = useId().replace(/:/g, '');
-  const gradientId = `spark-${uid}`;
-
   if (!values || values.length < 2) return null;
 
   const min = Math.min(...values);
@@ -33,7 +28,7 @@ export function Sparkline({
   const range = max - min || 1;
 
   const points = values.map((v, i) => {
-    const x = (i / (values.length - 1)) * width;
+    const x = 3 + (i / (values.length - 1)) * (width - 6);
     const y = height - ((v - min) / range) * (height - 4) - 2;
     return [x, y] as const;
   });
@@ -54,16 +49,12 @@ export function Sparkline({
       width={width}
       height={height}
       viewBox={`0 0 ${width} ${height}`}
-      className={className}
+      className={className ? `max-w-full ${className}` : 'max-w-full'}
       preserveAspectRatio="none"
+      aria-hidden
+      focusable="false"
     >
-      <defs>
-        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={fillStart} stopOpacity={1} />
-          <stop offset="100%" stopColor={fillStart} stopOpacity={0} />
-        </linearGradient>
-      </defs>
-      <path d={fillPath} fill={`url(#${gradientId})`} />
+      <path d={fillPath} fill={fillStart} />
       <path
         d={linePath}
         fill="none"

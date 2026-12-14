@@ -41,7 +41,7 @@ export function SectionPanel({
         className,
       )}
     >
-      <header className="mb-1.5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <header className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3 min-w-0">
           {icon && <IconPod icon={icon} tone={tone} size="sm" />}
           <div className="min-w-0">
@@ -52,7 +52,7 @@ export function SectionPanel({
               </h2>
               {badge}
             </div>
-            {description && <p className="mb-3 mt-1 text-[13px] text-[#6E6A82]">{description}</p>}
+            {description && <p className="mt-1 text-[13px] leading-relaxed text-[#6E6A82]">{description}</p>}
           </div>
         </div>
         {action ? <div className="min-w-0 max-w-full shrink-0 max-sm:w-full [&_a]:max-w-full [&_button]:max-w-full">{action}</div> : null}

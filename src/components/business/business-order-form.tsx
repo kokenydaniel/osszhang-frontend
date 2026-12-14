@@ -130,7 +130,7 @@ export function BusinessOrderForm({ form, bizOptions, isEdit, onCancel, onSubmit
         <LabelWithInfo className="text-xs font-medium" info={HELP.business.paymentSection}>
           Kifizetés és számla
         </LabelWithInfo>
-        <div className="flex items-center justify-between gap-3 rounded-[10px] border border-[#E6E3F2] bg-white px-3 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#E6E3F2] bg-white px-4 py-3">
           <div>
             <p className="text-xs font-medium text-foreground">Számla vagy nyugta készült</p>
             <p className="text-[0.65rem] text-muted-foreground mt-0.5">

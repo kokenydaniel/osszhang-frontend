@@ -79,7 +79,7 @@ export function SavingsAccountCard({
         <div className="mt-1 flex flex-wrap items-center gap-2">
           <p
             className={classNames(
-              'break-words text-[21px] font-extrabold leading-tight tabular-nums',
+              'whitespace-nowrap text-[21px] font-extrabold leading-tight tabular-nums',
               balance < 0 ? 'text-[#DE3B4B]' : 'text-[#211D33]',
             )}
           >
@@ -107,7 +107,7 @@ export function SavingsAccountCard({
         <Button
           variant="ghost"
           size="xs"
-          className="min-h-11 px-3 text-xs sm:min-h-7"
+          className="min-h-11 flex-1 px-3 text-xs sm:min-h-7 sm:flex-none"
           onClick={() => onOpenLedger(acc.id)}
           aria-label={`${acc.institution} (${disambiguator}) mozgásai`}
         >

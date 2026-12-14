@@ -49,7 +49,7 @@ export function UtilitiesActionButtons({
 
 function NewBillButton({ onOpenNewBill }: { onOpenNewBill: () => void }) {
   return (
-    <Button size="sm" onClick={onOpenNewBill} className="max-md:min-h-11" aria-label="Új rezsi tétel rögzítése">
+    <Button size="sm" onClick={onOpenNewBill} className="min-h-11 flex-1 sm:flex-none" aria-label="Új rezsi tétel rögzítése">
       <Plus size={13} aria-hidden /> Új rögzítés
     </Button>
   );
@@ -87,7 +87,7 @@ function ClonePreviousMonthButton({
       size="sm"
       loading={cloning}
       onClick={() => void handleClone()}
-      className="max-md:min-h-11"
+      className="min-h-11 flex-1 sm:flex-none"
       aria-label="Előző hónap rezsi tételeinek másolása erre a hónapra"
     >
       {!cloning && <Copy size={13} aria-hidden />} {cloning ? 'Másolás…' : 'Múlt havi'}
@@ -143,7 +143,7 @@ function GenerateFromTemplatesButton({
       size="sm"
       loading={generating}
       onClick={() => void handleGenerate()}
-      className="max-md:min-h-11"
+      className="min-h-11 flex-1 sm:flex-none"
       aria-label="Hiányzó rezsi tételek létrehozása sablonból"
     >
       {!generating && <LayoutTemplate size={13} aria-hidden />} {generating ? 'Generálás…' : 'Sablonból'}

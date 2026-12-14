@@ -23,19 +23,19 @@ export function MiniSwitch({ checked, onChange, label, title, tone = 'primary', 
         disabled={disabled}
         onClick={() => onChange(!checked)}
         className={classNames(
-          'relative h-4 w-7 rounded-full transition-colors',
+          'relative h-6 w-11 shrink-0 rounded-full transition-colors',
           checked ? activeClass : 'bg-[#CFC9EC]',
           disabled && 'opacity-50 cursor-not-allowed',
         )}
       >
         <span
           className={classNames(
-            'absolute top-0.5 left-0.5 h-3 w-3 rounded-full bg-white shadow transition-transform',
-            checked && 'translate-x-3',
+            'absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white transition-transform',
+            checked && 'translate-x-5',
           )}
         />
       </button>
-      <span className="text-xs font-bold text-[#6E6A82]">{label}</span>
+      <span className="text-[13px] font-bold leading-snug text-[#211D33]">{label}</span>
     </label>
   );
 }

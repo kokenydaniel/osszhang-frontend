@@ -155,7 +155,7 @@ export function MetersSettingsEditor({
         />
       </FormField>
 
-      <div className="flex items-center justify-between gap-3 rounded-lg border border-[#E6E3F2] bg-white px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#E6E3F2] bg-white px-4 py-3 [&>*:first-child]:min-w-0 [&>*:first-child]:flex-1">
         <div>
           <p className="text-sm font-medium text-[#211D33]">Éves összesítő a vezérlőpulton</p>
           <p className="text-xs text-[#6E6A82] mt-0.5">Fogyasztási trend megjelenítése az oldalsávban.</p>
@@ -246,7 +246,7 @@ function LocationGroupRow({
         ))}
       </div>
       <div className="flex gap-2">
-        <Input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Új helyszín…" className="h-8 text-sm" />
+        <Input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Új helyszín…" className="min-h-11 min-w-0 flex-1 text-sm sm:h-8 sm:min-h-0" />
         <Button
           type="button"
           size="sm"

@@ -81,7 +81,7 @@ export function BusinessSumupDocumentSection({
               : 'Még nem futott automatikus SumUp import ebben a háztartásban.'}
           </p>
         ) : (
-          <p className="text-xs text-amber-700 dark:text-amber-400 mb-3">
+          <p className="mb-3 text-xs font-bold text-[#9A5F04]">
             Add meg a Merchant kódot és API kulcsot a Beállítások → Modulok → Vállalkozás menüben az automatikus importhoz.
           </p>
         )}

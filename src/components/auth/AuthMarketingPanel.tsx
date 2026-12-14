@@ -27,19 +27,19 @@ const highlights = [
     icon: Layers3,
     title: 'Minden modul egy helyen',
     text: 'Költségvetés, rezsi, megtakarítás és tartozások összekapcsolva.',
-    tone: 'from-primary/12 to-primary/4 text-primary',
+    tone: 'bg-[#EFEDFD] text-[#5748D6]',
   },
   {
     icon: Users,
     title: 'Közös háztartás',
     text: 'Több tag, egy átlátható pénzügyi kép — privát marad.',
-    tone: 'from-sky-500/12 to-sky-500/4 text-sky-700',
+    tone: 'bg-[#E8F1FC] text-[#1F5FA8]',
   },
   {
     icon: Lock,
     title: 'Csak a tiétek',
     text: 'Nincs reklám, nincs adat-eladás — családi rendszer.',
-    tone: 'from-emerald-500/12 to-emerald-500/4 text-emerald-700',
+    tone: 'bg-[#E7F6EE] text-[#177A4C]',
   },
 ];
 
@@ -59,53 +59,42 @@ function AuthPreviewMockup() {
   return (
     <div className="relative mx-auto w-full max-w-[420px] xl:max-w-none">
       <motion.div
-        aria-hidden
-        initial={{ opacity: 0, rotate: -4, y: 16 }}
-        animate={{ opacity: 1, rotate: -3, y: 0 }}
-        transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-        className="absolute inset-x-6 top-6 h-[88%] rounded-[1.35rem] border border-border/50 bg-card/40 shadow-soft backdrop-blur-sm"
-      />
-
-      <motion.div
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.65, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-        className="relative overflow-hidden rounded-[1.35rem] border border-border/70 bg-card/95 shadow-[0_24px_60px_-28px_oklch(0.20_0.02_265_/_0.28)] backdrop-blur-md"
+        className="relative overflow-hidden rounded-[10px] border border-[#E6E3F2] bg-white"
       >
-        <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-primary/[0.07] to-transparent pointer-events-none" />
-        <div className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-primary/35 to-transparent" />
-
-        <div className="relative border-b border-border/60 px-5 py-4">
+        <div className="relative border-b border-[#E6E3F2] px-[22px] py-4">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              <p className="text-[11px] font-bold uppercase tracking-[0.06em] leading-snug text-muted-foreground">
                 Irányítópult
               </p>
               <p className="mt-1 text-sm font-semibold text-foreground">Kovács háztartás</p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="rounded-md border border-border bg-background/80 px-2 py-1 text-[0.62rem] font-medium tabular-nums text-muted-foreground">
+              <span className="rounded-[8px] border border-[#E6E3F2] bg-[#FAF9FF] px-2.5 py-1 text-[11px] font-bold leading-none tabular-nums text-[#6E6A82]">
                 2026. máj.
               </span>
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-primary text-[0.6rem] font-semibold text-primary-foreground">
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-primary text-[11px] font-bold leading-none text-primary-foreground">
                 KI
               </span>
             </div>
           </div>
         </div>
 
-        <div className="relative space-y-3 p-5">
-          <div className="rounded-xl border border-primary/15 bg-gradient-to-br from-primary/[0.08] via-card to-card p-4 shadow-glow">
-            <div className="flex items-start justify-between gap-3">
+        <div className="relative space-y-3 p-[22px]">
+          <div className="rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD]/60 p-4">
+            <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-[0.62rem] font-semibold uppercase tracking-wider text-muted-foreground">
+                <p className="text-[11px] font-bold uppercase tracking-[0.06em] leading-snug text-muted-foreground">
                   Havi egyenleg
                 </p>
                 <p className="mt-1.5 text-2xl font-semibold tabular-nums tracking-tight text-foreground">
                   842 500 Ft
                 </p>
-                <span className="mt-2 inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-2 py-0.5 text-[0.62rem] font-semibold text-emerald-700">
-                  <ArrowUpRight size={10} strokeWidth={2.5} />
+                <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#E7F6EE] px-[9px] py-[2px] text-xs font-bold leading-[18px] text-[#177A4C]">
+                  <ArrowUpRight size={12} strokeWidth={2.5} />
                   +4,2% az előző hónaphoz
                 </span>
               </div>
@@ -120,43 +109,43 @@ function AuthPreviewMockup() {
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
-            <div className="rounded-xl border border-border/70 bg-background/70 p-3">
-              <p className="text-[0.62rem] font-medium uppercase tracking-wider text-muted-foreground">
+            <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-4">
+              <p className="text-[11px] font-bold uppercase tracking-[0.06em] leading-snug text-muted-foreground">
                 Kiadás
               </p>
               <p className="mt-1 text-base font-semibold tabular-nums text-foreground">318 200 Ft</p>
-              <span className="mt-1 inline-flex items-center gap-0.5 text-[0.62rem] font-semibold text-rose-600">
-                <ArrowDownRight size={10} strokeWidth={2.5} />
+              <span className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-bold leading-[18px] text-[#B42332]">
+                <ArrowDownRight size={12} strokeWidth={2.5} />
                 −2,1%
               </span>
             </div>
-            <div className="rounded-xl border border-border/70 bg-background/70 p-3">
-              <p className="text-[0.62rem] font-medium uppercase tracking-wider text-muted-foreground">
+            <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-4">
+              <p className="text-[11px] font-bold uppercase tracking-[0.06em] leading-snug text-muted-foreground">
                 Megtakarítás
               </p>
               <p className="mt-1 text-base font-semibold tabular-nums text-foreground">1,2 M Ft</p>
-              <span className="mt-1 inline-flex items-center gap-0.5 text-[0.62rem] font-semibold text-emerald-600">
-                <ArrowUpRight size={10} strokeWidth={2.5} />
+              <span className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-bold leading-[18px] text-[#177A4C]">
+                <ArrowUpRight size={12} strokeWidth={2.5} />
                 +18%
               </span>
             </div>
           </div>
 
-          <div className="rounded-xl border border-border/70 bg-muted/20 p-3.5">
+          <div className="rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4">
             <div className="mb-2 flex items-center justify-between gap-2">
-              <p className="text-[0.62rem] font-semibold uppercase tracking-wider text-muted-foreground">
+              <p className="text-[11px] font-bold uppercase tracking-[0.06em] leading-snug text-muted-foreground">
                 Költségvetés kihasználtság
               </p>
-              <span className="text-[0.62rem] font-semibold tabular-nums text-foreground">68%</span>
+              <span className="text-xs font-bold leading-none tabular-nums text-[#211D33]">68%</span>
             </div>
             <div className="h-2 overflow-hidden rounded-full bg-muted">
-              <div className="h-full w-[68%] rounded-full bg-gradient-to-r from-primary to-violet-500" />
+              <div className="h-full w-[68%] rounded-full bg-[#6D5DF6]" />
             </div>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {modules.slice(0, 4).map(({ icon: Icon, label, tone }) => (
                 <span
                   key={label}
-                  className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-background/80 px-2 py-0.5 text-[0.6rem] font-medium text-foreground"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#E6E3F2] bg-white px-[9px] py-[2px] text-xs font-bold leading-[18px] text-[#211D33]"
                 >
                   <span className={classNames('flex h-3.5 w-3.5 items-center justify-center rounded-full', tone)}>
                     <Icon size={8} strokeWidth={2.5} />
@@ -173,9 +162,9 @@ function AuthPreviewMockup() {
         initial={{ opacity: 0, x: 16, y: 12 }}
         animate={{ opacity: 1, x: 0, y: 0 }}
         transition={{ duration: 0.55, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
-        className="absolute -right-2 xl:-right-5 bottom-8 w-[11.5rem] rounded-2xl border border-border/80 bg-card/95 p-3 shadow-lift backdrop-blur-md"
+        className="absolute -right-2 xl:-right-5 bottom-8 w-[11.5rem] rounded-[10px] border border-[#E6E3F2] bg-white p-4"
       >
-        <p className="text-[0.58rem] font-semibold uppercase tracking-wider text-muted-foreground">
+        <p className="text-[11px] font-bold uppercase tracking-[0.06em] leading-snug text-muted-foreground">
           Megtakarítás trend
         </p>
         <Sparkline
@@ -193,7 +182,7 @@ function AuthPreviewMockup() {
         initial={{ opacity: 0, scale: 0.92 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.4, delay: 0.38 }}
-        className="absolute -left-1 xl:-left-4 top-10 rounded-full border border-emerald-200/80 bg-emerald-50/95 px-3 py-1.5 text-[0.62rem] font-semibold text-emerald-700 shadow-soft backdrop-blur-sm"
+        className="absolute -left-1 xl:-left-4 top-10 rounded-full border border-[#E6E3F2] bg-[#E7F6EE] px-3 py-1.5 text-[11px] font-bold leading-none text-[#177A4C]"
       >
         <span className="inline-flex items-center gap-1.5">
           <span className="relative flex h-1.5 w-1.5">
@@ -213,31 +202,7 @@ export function AuthMarketingPanel() {
 
   return (
     <div className="relative hidden lg:flex min-h-screen flex-col overflow-hidden px-10 xl:px-14 py-10 xl:py-12">
-      <div
-        className="absolute inset-0 -z-20"
-        style={{
-          background: `
-            radial-gradient(circle at 12% 8%, oklch(0.56 0.24 275 / 0.16) 0%, transparent 38%),
-            radial-gradient(circle at 88% 18%, oklch(0.62 0.16 200 / 0.12) 0%, transparent 36%),
-            radial-gradient(circle at 72% 92%, oklch(0.65 0.18 150 / 0.10) 0%, transparent 42%),
-            linear-gradient(180deg, oklch(0.995 0.002 250) 0%, oklch(0.985 0.004 255) 100%)
-          `,
-        }}
-      />
-
-      <div
-        className="absolute inset-0 -z-10 opacity-[0.035]"
-        style={{
-          backgroundImage: `
-            linear-gradient(to right, oklch(0.20 0.02 265 / 0.08) 1px, transparent 1px),
-            linear-gradient(to bottom, oklch(0.20 0.02 265 / 0.08) 1px, transparent 1px)
-          `,
-          backgroundSize: '72px 72px',
-        }}
-      />
-
-      <div className="pointer-events-none absolute -z-10 right-0 top-0 h-80 w-80 rounded-full bg-primary/10 blur-3xl" />
-      <div className="pointer-events-none absolute -z-10 -left-16 bottom-0 h-72 w-72 rounded-full bg-emerald-500/8 blur-3xl" />
+      <div className="absolute inset-0 -z-10 bg-[#F7F8FA]" />
 
       <div className="relative z-10">
         <AppLogo size="md" />
@@ -251,9 +216,9 @@ export function AuthMarketingPanel() {
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             className="max-w-lg"
           >
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/8 px-3 py-1">
-              <Sparkles size={11} className="text-primary" strokeWidth={2.3} />
-              <span className="text-[0.65rem] font-semibold uppercase tracking-wider text-primary">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#E6E3F2] bg-[#EFEDFD] px-[9px] py-[2px]">
+              <Sparkles size={12} className="text-primary" strokeWidth={2.3} />
+              <span className="text-[11px] font-bold uppercase tracking-[0.06em] leading-none text-[#5748D6]">
                 Családi pénzügyek
               </span>
             </div>
@@ -261,7 +226,7 @@ export function AuthMarketingPanel() {
             <h2 className="mt-5 text-[2.65rem] xl:text-[3.15rem] 2xl:text-[3.35rem] font-semibold tracking-tight text-foreground leading-[1.02]">
               {taglineLead},
               <br />
-              <span className="text-gradient">{taglineAccent}</span>
+              <span className="text-[#6D5DF6]">{taglineAccent}</span>
             </h2>
 
             <p className="mt-5 text-[0.98rem] xl:text-base text-muted-foreground/90 leading-relaxed max-w-md">
@@ -275,19 +240,19 @@ export function AuthMarketingPanel() {
                   initial={{ opacity: 0, x: -12 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.4, delay: 0.12 + i * 0.07, ease: [0.22, 1, 0.36, 1] }}
-                  className="group flex items-start gap-3 rounded-2xl border border-border/60 bg-card/50 p-3.5 backdrop-blur-sm transition-colors hover:border-primary/20 hover:bg-card/80"
+                  className="group flex items-center gap-3 rounded-[10px] border border-[#E6E3F2] bg-white p-4 transition-colors hover:bg-[#FAF9FF]"
                 >
                   <div
                     className={classNames(
-                      'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br',
+                      'flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px]',
                       tone,
                     )}
                   >
-                    <Icon size={15} strokeWidth={2.2} />
+                    <Icon size={18} strokeWidth={2} />
                   </div>
-                  <div className="min-w-0 pt-0.5">
-                    <p className="text-sm font-semibold text-foreground">{title}</p>
-                    <p className="mt-0.5 text-[0.8rem] leading-snug text-muted-foreground">{text}</p>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold leading-snug text-[#211D33]">{title}</p>
+                    <p className="mt-1 text-[13px] leading-relaxed text-[#6E6A82]">{text}</p>
                   </div>
                 </motion.div>
               ))}
@@ -312,7 +277,7 @@ export function AuthMarketingPanel() {
 
       <div className="relative z-10 flex items-center justify-between gap-4 border-t border-border/50 pt-5 text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-2">
-          <ShieldCheck size={13} className="text-primary" />
+          <ShieldCheck size={14} className="text-primary" />
           Privát családi rendszer · {dayjs().year()}
         </span>
         <span className="hidden xl:inline text-muted-foreground/80">6 modul · 1 háztartás · korlátlan áttekintés</span>

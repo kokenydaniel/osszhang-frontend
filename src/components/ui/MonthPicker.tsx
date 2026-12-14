@@ -110,7 +110,7 @@ export function MonthPicker({
               }}
               className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center text-[#6E6A82] transition-colors hover:text-[#211D33] lg:-ml-0.5 lg:h-auto lg:w-auto"
             >
-              <CalendarIcon size={15} />
+              <CalendarIcon size={16} />
             </button>
           </PopoverTrigger>
           <input
@@ -149,7 +149,7 @@ export function MonthPicker({
                 setIsOpen(true);
               }
             }}
-            className="flex-1 min-w-0 bg-transparent outline-none text-[#211D33] placeholder:text-muted-foreground capitalize"
+            className="flex-1 min-w-0 bg-transparent outline-none text-[#211D33] max-lg:text-base leading-normal placeholder:text-muted-foreground capitalize"
           />
           {value ? (
             <button
@@ -165,7 +165,7 @@ export function MonthPicker({
                 setIsOpen(false);
               }}
             >
-              <X size={14} />
+              <X size={16} />
             </button>
           ) : null}
         </div>
@@ -182,7 +182,7 @@ export function MonthPicker({
           }
         }}
       >
-        <div className="flex justify-between items-center mb-3 px-1">
+        <div className="mb-2 flex items-center justify-between gap-2">
           <Button
             type="button"
             variant="ghost"
@@ -190,9 +190,9 @@ export function MonthPicker({
             onClick={() => setViewYear((year) => year - 1)}
             className="text-muted-foreground hover:text-foreground"
           >
-            <ChevronLeft size={15} />
+            <ChevronLeft size={16} />
           </Button>
-          <div className="text-sm font-bold text-[#211D33]">{viewYear}</div>
+          <div className="text-sm font-bold leading-snug tabular-nums text-[#211D33]">{viewYear}</div>
           <Button
             type="button"
             variant="ghost"
@@ -200,7 +200,7 @@ export function MonthPicker({
             onClick={() => setViewYear((year) => year + 1)}
             className="text-muted-foreground hover:text-foreground"
           >
-            <ChevronRight size={15} />
+            <ChevronRight size={16} />
           </Button>
         </div>
 
@@ -216,7 +216,7 @@ export function MonthPicker({
                 type="button"
                 onClick={() => selectMonth(month)}
                 className={classNames(
-                  'h-11 lg:h-9 rounded-[8px] text-xs font-medium capitalize transition-colors touch-manipulation',
+                  'h-11 lg:h-9 min-w-0 truncate px-1 rounded-[8px] text-[13px] leading-none font-medium capitalize transition-colors touch-manipulation',
                   isSelected && 'bg-[#6D5DF6] text-white font-bold',
                   !isSelected && isCurrent && 'border border-[#6D5DF6] text-[#5748D6] font-bold',
                   !isSelected && !isCurrent && 'hover:bg-[#F4F2FE] text-[#211D33] active:bg-[#EFEDFD]',

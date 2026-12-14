@@ -71,7 +71,7 @@ export function AiCfoWidget({ context, financialDataReady, enabled = true }: AiC
       description="Személyre szabott havi összefoglaló, tanácsok és figyelmeztetések a rögzített adataidból"
       icon={Bot}
       action={
-        <Button type="button" variant="ghost" size="sm" onClick={() => reload()} className="min-h-11 min-w-11 gap-1.5" aria-label="AI összefoglaló frissítése">
+        <Button type="button" variant="ghost" size="sm" onClick={() => reload()} className="min-h-11 w-full gap-1.5 sm:w-auto" aria-label="AI összefoglaló frissítése">
           <RefreshCw size={14} />
           Frissítés
         </Button>

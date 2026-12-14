@@ -110,7 +110,7 @@ export function SavingsTaxPanel({
                   ) : null}
                 </span>
                 {row.accountNames.length > 0 ? (
-                  <p className="text-sm font-bold tabular-nums text-[#211D33]">
+                  <p className="text-sm font-bold tabular-nums text-[#211D33] [overflow-wrap:anywhere]">
                     {formatHUF(row.paidThisYearHuf)}
                     <span className="font-normal text-[#6E6A82]">
                       {' '}
@@ -161,7 +161,7 @@ export function SavingsTaxPanel({
       )}
 
       {!isReader && accounts.length > 0 ? (
-        <details className="rounded-[14px] border border-[#E6E3F2] bg-[#FCFBFF] px-3.5 py-2">
+        <details className="rounded-[10px] border border-[#E6E3F2] bg-[#FCFBFF] px-4 py-2">
           <summary className="flex min-h-11 cursor-pointer items-center text-[13px] font-bold text-[#211D33]">
             Számlák jelölése adókedvezményesnek
           </summary>
@@ -172,7 +172,7 @@ export function SavingsTaxPanel({
               return (
                 <label
                   key={account.id}
-                  className="flex flex-wrap items-center justify-between gap-2 text-xs"
+                  className="flex flex-col gap-2 text-xs sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
                 >
                   <span className="min-w-0 font-medium text-[#211D33]">
                     {account.institution}
@@ -185,7 +185,7 @@ export function SavingsTaxPanel({
                     ) : null}
                   </span>
                   <NativeSelect
-                    wrapperClassName="w-auto min-w-44"
+                    wrapperClassName="w-full min-w-0 sm:w-auto sm:min-w-44"
                     className="text-xs"
                     value={tagged}
                     disabled={savingId === account.id}

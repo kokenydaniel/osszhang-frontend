@@ -7,10 +7,11 @@ import { DatePicker } from '@/components/ui/DatePicker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FieldLabel } from '@/components/ui/FieldLabel';
-import { LedgerHistoryPanel } from '@/components/design';
 import { LedgerEntryAttachments } from '@/components/attachments/ledger-entry-attachments';
 import { HELP } from '@/config/help';
 import { today as todayDate } from '@/utils/dates';
+import { formatDate, formatHUF, sortByEntryDateDesc } from '@/utils';
+import classNames from 'classnames';
 import { Check, Edit3, Pencil, Plus, Trash2 } from 'lucide-react';
 import { budgetClient } from '@/lib/api-client';
 import { StatusCodes } from '@/types/api';
@@ -42,6 +43,7 @@ type BudgetLedgerModalProps = {
   selectedYear: number;
   selectedMonth: number;
   activeWalletId: number | null;
+  isReader?: boolean;
   onClose: () => void;
   onSaved: (updated: CashTransaction, isGoal: boolean) => void;
   requestDelete: (options: ConfirmDeleteOptions) => void;
@@ -54,6 +56,7 @@ export function BudgetLedgerModal({
   selectedYear,
   selectedMonth,
   activeWalletId,
+  isReader = false,
   onClose,
   onSaved,
   requestDelete,
@@ -117,7 +120,7 @@ export function BudgetLedgerModal({
   };
 
   const submit = handleSubmit(async (values) => {
-    if (!target) return;
+    if (!target || isReader) return;
 
     const cleanAmount = values.ledgerAmount.replace(',', '.');
     const amtNum = Number(cleanAmount);
@@ -163,13 +166,16 @@ export function BudgetLedgerModal({
   });
 
   const deleteLedgerEntry = async (item: LedgerEntry) => {
-    if (!target || isGoal) return;
+    if (!target || isReader) return;
     const res = await budgetClient.deleteItem(target.txId, item.id);
     if (!res || res[0] !== StatusCodes.Http200) {
       form.setError('root', { message: 'A törlés nem sikerült.' });
       return;
     }
-    onSaved(res[1], false);
+    if (isGoal && activeWalletId !== null) {
+      void syncSavingsForWallet(activeWalletId);
+    }
+    onSaved(res[1], isGoal);
     if (editingLedgerId === item.id) clearForm();
   };
 
@@ -179,14 +185,25 @@ export function BudgetLedgerModal({
     <Modal
       isOpen={open}
       onClose={onClose}
-      title={isGoal ? `Befizetés: ${target.goalTitle}` : 'Költés rögzítése'}
-      description={
+      title={
         isGoal
-          ? 'A tervezett havi összeg előre kitöltve — ellenőrizd, majd mentsd a befizetést.'
-          : HELP.budget.ledgerModalIntro
+          ? `Befizetés: ${target.goalTitle}`
+          : editingLedgerId
+            ? 'Költés szerkesztése'
+            : 'Költés rögzítése'
+      }
+      description={
+        isReader
+          ? 'Olvasó jogosultság: csak megtekintés, módosítás nem engedélyezett.'
+          : isGoal
+            ? 'A tervezett havi összeg előre kitöltve — ellenőrizd, majd mentsd a befizetést.'
+            : editingLedgerId
+              ? 'A kiválasztott költést módosítod — mentés után a keret felhasználása is frissül.'
+              : HELP.budget.ledgerModalIntro
       }
     >
-      <form onSubmit={submit} className="flex flex-col gap-4">
+      <form onSubmit={submit} className="flex min-w-0 flex-col gap-4">
+        {!isReader ? (<>
         {formState.errors.root?.message ? (
           <p className="text-sm text-destructive">{formState.errors.root.message}</p>
         ) : null}
@@ -251,42 +268,45 @@ export function BudgetLedgerModal({
           }
         />
 
+        </>) : null}
         {!isGoal ? (
-          <LedgerHistoryPanel
+          <BudgetLedgerHistory
             items={ledgerItems}
             heading="Költésnapló"
             emptyText="Még nincs rögzített költés."
             editingId={editingLedgerId}
-            actions={(item) => (
-              <>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  className="min-h-11 min-w-11"
-                  aria-label="Szerkesztés"
-                  onClick={() => startEditLedger(item)}
-                >
-                  <Edit3 size={13} />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  className="min-h-11 min-w-11 text-muted-foreground hover:text-destructive"
-                  aria-label="Törlés"
-                  onClick={() =>
-                    requestDelete({
-                      title: 'Költés törlése',
-                      message: `Biztosan törlöd a „${item.reason}" tételt?`,
-                      onConfirm: () => deleteLedgerEntry(item),
-                    })
-                  }
-                >
-                  <Trash2 size={13} />
-                </Button>
-              </>
-            )}
+            actions={
+              isReader
+                ? undefined
+                : (item) => (
+                    <>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="min-h-11 min-w-0 flex-1 px-2"
+                        aria-label={`${item.reason} költés szerkesztése`}
+                        onClick={() => startEditLedger(item)}
+                      >
+                        <Edit3 size={14} /> Szerkesztés
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="min-h-11 min-w-0 flex-1 px-2 text-[#B42332] hover:bg-[#FDEBEC]"
+                        aria-label={`${item.reason} költés törlése`}
+                        onClick={() =>
+                          requestDelete({
+                            title: 'Költés törlése',
+                            message: `Biztosan törlöd a „${item.reason}" tételt?`,
+                            onConfirm: () => deleteLedgerEntry(item),
+                          })
+                        }
+                      >
+                        <Trash2 size={14} /> Törlés
+                      </Button>
+                    </>
+                  )
+            }
             rowFooter={(item) => {
               const txId = target?.txId;
               const transactionId =
@@ -305,9 +325,108 @@ export function BudgetLedgerModal({
             }}
           />
         ) : (
-          <LedgerHistoryPanel items={ledgerItems} heading="Befizetések" emptyText="Még nincs befizetés." />
+          <BudgetLedgerHistory
+            items={ledgerItems}
+            heading="Befizetések"
+            emptyText="Még nincs befizetés."
+            actions={
+              isReader
+                ? undefined
+                : (item) => (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="min-h-11 min-w-0 flex-1 px-2 text-[#B42332] hover:bg-[#FDEBEC]"
+                      aria-label={`${item.reason} befizetés törlése`}
+                      onClick={() =>
+                        requestDelete({
+                          title: 'Befizetés törlése',
+                          message: `Biztosan törlöd a „${item.reason}" befizetést? A cél összege is frissül.`,
+                          onConfirm: () => deleteLedgerEntry(item),
+                        })
+                      }
+                    >
+                      <Trash2 size={14} /> Törlés
+                    </Button>
+                  )
+            }
+          />
         )}
       </form>
     </Modal>
+  );
+}
+
+/**
+ * Költésnapló history inside the budget ledger modal. Local (not the shared
+ * panel) so each entry gets a stacked mobile row: reason wraps, date and
+ * amount stay nowrap on their own line, edit/delete are explicit 44px
+ * text buttons under the entry instead of squeezed icon buttons.
+ */
+function BudgetLedgerHistory({
+  items,
+  heading,
+  emptyText,
+  editingId,
+  actions,
+  rowFooter,
+}: {
+  items?: LedgerEntry[];
+  heading: string;
+  emptyText: string;
+  editingId?: number | null;
+  actions?: (item: LedgerEntry) => React.ReactNode;
+  rowFooter?: (item: LedgerEntry) => React.ReactNode;
+}) {
+  const sorted = items
+    ? sortByEntryDateDesc(items, (item) => item.date, (item) => item.id)
+    : [];
+  return (
+    <div className="min-w-0 border-t border-[#E6E3F2] pt-4">
+      <p className="mb-3 text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
+        {heading}
+      </p>
+      <div className="flex max-h-[320px] min-w-0 flex-col gap-2 overflow-y-auto overscroll-contain">
+        {sorted.length === 0 ? (
+          <p className="rounded-[10px] border border-dashed border-[#E6E3F2] px-4 py-5 text-center text-sm text-[#6E6A82]">
+            {emptyText}
+          </p>
+        ) : (
+          sorted.map((item) => (
+            <div
+              key={item.id}
+              className={classNames(
+                'min-w-0 rounded-[10px] border border-[#E6E3F2] bg-white px-3.5 py-3',
+                editingId === item.id && 'bg-[#EFEDFD]/60 ring-1 ring-[#6D5DF6]/30',
+              )}
+            >
+              <p className="min-w-0 break-words text-sm font-bold leading-snug text-[#211D33]">
+                {item.reason}
+              </p>
+              <div className="mt-1 flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <span className="whitespace-nowrap text-[13px] tabular-nums text-[#6E6A82]">
+                  {formatDate(item.date)}
+                </span>
+                <b
+                  className={classNames(
+                    'shrink-0 whitespace-nowrap text-sm tabular-nums',
+                    item.amount >= 0 ? 'text-[#177A4C]' : 'text-[#B42332]',
+                  )}
+                >
+                  {item.amount >= 0 ? '+' : ''}
+                  {formatHUF(item.amount)}
+                </b>
+              </div>
+              {actions ? (
+                <div className="mt-2 flex min-w-0 gap-2">{actions(item)}</div>
+              ) : null}
+              {rowFooter ? (
+                <div className="mt-2 border-t border-[#E6E3F2] pt-2">{rowFooter(item)}</div>
+              ) : null}
+            </div>
+          ))
+        )}
+      </div>
+    </div>
   );
 }

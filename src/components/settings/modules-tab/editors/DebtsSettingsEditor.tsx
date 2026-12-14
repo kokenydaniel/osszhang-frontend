@@ -39,7 +39,7 @@ export function DebtsSettingsEditor({
         />
       </FormField>
 
-      <div className="flex items-center justify-between gap-3 rounded-lg border border-[#E6E3F2] bg-white px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#E6E3F2] bg-white px-4 py-3 [&>*:first-child]:min-w-0 [&>*:first-child]:flex-1">
         <div>
           <p className="text-sm font-medium text-[#211D33]">Törlesztés a költségvetésben</p>
           <p className="text-xs text-[#6E6A82] mt-0.5">Fizetés rögzítésekor alapból jöjjön létre kiadás tétel.</p>

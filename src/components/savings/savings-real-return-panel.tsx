@@ -37,14 +37,14 @@ export function SavingsRealReturnPanel({ investments }: { investments: Investmen
       description="Nominális kamat mínusz feltételezett infláció — ennyivel nő a pénzed vásárlóereje."
       icon={TrendingUp}
       action={
-        <label className="flex items-center gap-2 text-[13px] text-[#6E6A82]">
+        <label className="flex flex-wrap items-center gap-2 text-[13px] text-[#6E6A82]">
           Feltételezett infláció
           <span className="flex items-center gap-1">
             <Input
               type="number"
               step="0.1"
               min="0"
-              className="h-9 w-20 tabular-nums"
+              className="h-11 w-24 tabular-nums sm:h-9"
               aria-label="Feltételezett infláció százalékban"
               {...form.register('inflation')}
             />
@@ -72,8 +72,8 @@ export function SavingsRealReturnPanel({ investments }: { investments: Investmen
         <div className="flex flex-col gap-3">
           {result.weightedNominalPercent !== null &&
           result.weightedRealPercent !== null ? (
-            <div className="grid grid-cols-3 gap-2 text-center [&>*]:min-w-0 [&_p]:break-words">
-              <div className="rounded-[10px] border border-[#E6E3F2] bg-white px-1.5 py-3 sm:px-2">
+            <div className="grid grid-cols-1 gap-2 text-center [&>*]:min-w-0 sm:grid-cols-3">
+              <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-4">
                 <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
                   Nominális (súlyozott)
                 </p>
@@ -81,7 +81,7 @@ export function SavingsRealReturnPanel({ investments }: { investments: Investmen
                   {formatPercent(result.weightedNominalPercent)}
                 </p>
               </div>
-              <div className="rounded-[10px] border border-[#E6E3F2] bg-white px-1.5 py-3 sm:px-2">
+              <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-4">
                 <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
                   Infláció (feltételezett)
                 </p>
@@ -89,7 +89,7 @@ export function SavingsRealReturnPanel({ investments }: { investments: Investmen
                   {formatPercent(result.inflationAssumptionPercent)}
                 </p>
               </div>
-              <div className="rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD] px-1.5 py-3 sm:px-2">
+              <div className="rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD] p-4">
                 <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
                   Reálhozam
                 </p>

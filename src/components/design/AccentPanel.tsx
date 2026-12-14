@@ -20,55 +20,13 @@ interface AccentPanelProps {
   glow?: boolean;
 }
 
-const styles: Record<Tone, { surface: string; iconBg: string; iconColor: string; bar: string; chip: string; mesh: string }> = {
-  primary: {
-    surface: 'from-primary/8 via-primary/3',
-    iconBg: 'bg-primary text-primary-foreground',
-    iconColor: 'text-primary',
-    bar: 'bg-gradient-to-b from-primary to-primary/40',
-    chip: 'bg-primary/15 text-primary',
-    mesh: 'before:bg-[radial-gradient(at_100%_0%,oklch(0.56_0.24_275/0.18),transparent_50%),radial-gradient(at_0%_100%,oklch(0.62_0.16_200/0.10),transparent_50%)]',
-  },
-  ai: {
-    surface: 'from-primary/8 via-primary/2',
-    iconBg: 'bg-gradient-to-br from-primary to-violet-500 text-primary-foreground',
-    iconColor: 'text-primary',
-    bar: 'bg-gradient-to-b from-primary via-violet-500 to-fuchsia-500',
-    chip: 'bg-primary/15 text-primary',
-    mesh: 'before:bg-[radial-gradient(at_100%_0%,oklch(0.56_0.24_275/0.18),transparent_55%),radial-gradient(at_0%_100%,oklch(0.55_0.22_320/0.10),transparent_50%)]',
-  },
-  success: {
-    surface: 'from-emerald-100/40 via-emerald-50/20',
-    iconBg: 'bg-emerald-500 text-white',
-    iconColor: 'text-emerald-600',
-    bar: 'bg-gradient-to-b from-emerald-500 to-teal-400',
-    chip: 'bg-emerald-100 text-emerald-700',
-    mesh: 'before:bg-[radial-gradient(at_100%_0%,oklch(0.65_0.18_150/0.15),transparent_50%)]',
-  },
-  warning: {
-    surface: 'from-amber-100/40 via-amber-50/20',
-    iconBg: 'bg-amber-500 text-white',
-    iconColor: 'text-amber-700',
-    bar: 'bg-gradient-to-b from-amber-500 to-orange-400',
-    chip: 'bg-amber-100 text-amber-800',
-    mesh: 'before:bg-[radial-gradient(at_100%_0%,oklch(0.72_0.16_60/0.18),transparent_50%)]',
-  },
-  danger: {
-    surface: 'from-rose-100/40 via-rose-50/20',
-    iconBg: 'bg-rose-500 text-white',
-    iconColor: 'text-rose-600',
-    bar: 'bg-gradient-to-b from-rose-500 to-pink-400',
-    chip: 'bg-rose-100 text-rose-700',
-    mesh: 'before:bg-[radial-gradient(at_100%_0%,oklch(0.62_0.22_25/0.18),transparent_50%)]',
-  },
-  info: {
-    surface: 'from-sky-100/40 via-sky-50/20',
-    iconBg: 'bg-sky-500 text-white',
-    iconColor: 'text-sky-700',
-    bar: 'bg-gradient-to-b from-sky-500 to-indigo-400',
-    chip: 'bg-sky-100 text-sky-700',
-    mesh: 'before:bg-[radial-gradient(at_100%_0%,oklch(0.62_0.16_200/0.18),transparent_50%)]',
-  },
+const styles: Record<Tone, { surface: string; iconBg: string }> = {
+  primary: { surface: 'border-[#E6E3F2] bg-[#EFEDFD]/60', iconBg: 'bg-white text-[#5748D6]' },
+  ai: { surface: 'border-[#E6E3F2] bg-[#EFEDFD]/60', iconBg: 'bg-white text-[#5748D6]' },
+  success: { surface: 'border-[#E6E3F2] bg-[#E7F6EE]/60', iconBg: 'bg-white text-[#177A4C]' },
+  warning: { surface: 'border-[#F2DCAE] bg-[#FDF0DC]', iconBg: 'bg-white text-[#9A5F04]' },
+  danger: { surface: 'border-[#E6E3F2] bg-[#FDEBEC]/60', iconBg: 'bg-white text-[#B42332]' },
+  info: { surface: 'border-[#E6E3F2] bg-[#E8F1FC]/60', iconBg: 'bg-white text-[#1F5FA8]' },
 };
 
 export function AccentPanel({
@@ -80,7 +38,6 @@ export function AccentPanel({
   action,
   children,
   className,
-  glow = false,
 }: AccentPanelProps) {
   const s = styles[tone];
   return (
@@ -89,35 +46,34 @@ export function AccentPanel({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
       className={classNames(
-        'relative overflow-hidden rounded-2xl border border-[#F2DCAE] bg-[#FDF0DC]',
+        'relative overflow-hidden rounded-[10px] border p-[22px] max-sm:p-4',
+        s.surface,
         className,
       )}
     >
       <div className="relative">
-        <div className="flex gap-3 px-4 py-3.5">
-          <div className="flex-1 min-w-0">
-            <div className="mb-2 flex flex-wrap items-start justify-between gap-3">
-              <div className="flex items-start gap-3 min-w-0">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
                 {Icon && (
-                  <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#FDF0DC] text-[#9A5F04]">
+                  <div className={classNames('flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px]', s.iconBg)}>
                     <Icon size={18} strokeWidth={2} />
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
                   {title && (
-                    <h3 className="inline-flex items-center gap-1.5 text-sm font-semibold tracking-tight text-foreground leading-tight">
+                    <h3 className="inline-flex items-center gap-1.5 text-sm font-bold text-[#211D33] leading-snug">
                       {title}
                       {titleInfo && <InfoTooltip content={titleInfo} />}
                     </h3>
                   )}
-                  {description && <p className="text-xs text-muted-foreground mt-0.5">{description}</p>}
+                  {description && <p className="text-[13px] leading-relaxed text-[#6E6A82] mt-1">{description}</p>}
                 </div>
               </div>
               {action && <div className="min-w-0 max-w-full [&_a]:max-w-full [&_button]:max-w-full">{action}</div>}
             </div>
-            {children && <div className="text-sm text-foreground/85">{children}</div>}
+            {children && <div className="mt-3 text-sm leading-relaxed text-[#211D33]">{children}</div>}
           </div>
-        </div>
       </div>
     </motion.section>
   );

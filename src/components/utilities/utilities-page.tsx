@@ -52,7 +52,7 @@ export function UtilitiesPage() {
 
   if (initialLoading) {
     return (
-      <div className="flex flex-col gap-7 max-w-[1320px] mx-auto w-full">
+      <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4 max-lg:px-0.5">
         <ModulePageSkeleton />
       </div>
     );

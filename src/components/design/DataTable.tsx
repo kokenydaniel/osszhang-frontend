@@ -55,7 +55,7 @@ export function DataTable<T>({
     s === 'left' ? 'sticky left-0 bg-card z-[1]' : s === 'right' ? 'sticky right-0 bg-card z-[1]' : '';
 
   if (data.length === 0 && empty) {
-    return <div className={classNames('rounded-lg border border-border bg-card overflow-hidden', className)}>{empty}</div>;
+    return <div className={classNames('rounded-[10px] border border-[#E6E3F2] bg-white overflow-hidden', className)}>{empty}</div>;
   }
 
   const groups: { name: string | null; rows: { row: T; idx: number }[] }[] = (() => {
@@ -76,7 +76,7 @@ export function DataTable<T>({
   return (
     <div
       className={classNames(
-        'rounded-lg border border-border bg-card overflow-hidden shadow-soft',
+        'rounded-[10px] border border-[#E6E3F2] bg-white overflow-hidden',
         className,
       )}
     >
@@ -104,9 +104,9 @@ export function DataTable<T>({
               <React.Fragment key={grp.name ?? `__nogrp-${gi}`}>
                 {grp.name !== null && (
                   <tr className="bg-muted/60">
-                    <td colSpan={columns.length} className="!py-2 !px-5 border-y border-border">
+                    <td colSpan={columns.length} className="!py-2.5 !px-[22px] max-lg:!px-4 border-y border-[#E6E3F2]">
                       {groupHeader ? groupHeader(grp.name, grp.rows.map((r) => r.row)) : (
-                        <span className="inline-flex items-center gap-2 text-[0.7rem] font-semibold uppercase tracking-wider text-primary">
+                        <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] leading-snug text-[#5748D6]">
                           <span className="h-1 w-1 rounded-full bg-primary" />
                           {grp.name}
                         </span>
@@ -143,8 +143,8 @@ export function DataTable<T>({
                     ))}
                   </motion.tr>
                   {expandedRow ? (
-                    <tr>
-                      <td colSpan={columns.length} className="!px-5 !py-3">
+                    <tr className="data-table-expanded-row">
+                      <td colSpan={columns.length} className="!px-[22px] !py-3 max-lg:!px-4">
                         {expandedRow}
                       </td>
                     </tr>

@@ -33,13 +33,13 @@ export function HelpIndexPage() {
   const totalTopics = sections.reduce((sum, section) => sum + section.topicCount, 0);
 
   return (
-    <div className="flex flex-col gap-7 w-full max-w-[1320px] mx-auto pb-10">
+    <div className="flex flex-col gap-4 sm:gap-6 w-full max-w-[1320px] mx-auto pb-10">
       <PageHeader
         title="Súgó és útmutatók"
         description="Válassz egy témakört — minden modulhoz részletes leírást, lépéseket és mezőmagyarázatokat találsz."
         meta={
-          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-            <BookOpen className="h-3.5 w-3.5" />
+          <span className="inline-flex items-center gap-1.5 text-[13px] leading-snug text-[#6E6A82]">
+            <BookOpen className="h-4 w-4 shrink-0" />
             {sections.length} témakör · {totalTopics} modul
           </span>
         }
@@ -54,32 +54,27 @@ export function HelpIndexPage() {
               key={section.id}
               href={helpSectionPath(section.slug)}
               className={classNames(
-                'group relative overflow-hidden rounded-xl border border-border bg-card p-5',
-                'flex flex-col gap-4 transition-all shadow-sm hover:shadow-md hover:border-foreground/15',
+                'group relative overflow-hidden rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4',
+                'flex min-h-11 flex-col gap-4 transition-colors hover:bg-[#FAF9FF]',
               )}
             >
-              <span className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r opacity-0 transition-opacity group-hover:opacity-100 from-primary via-violet-500 to-primary" />
-
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center justify-between gap-3">
                 <div
-                  className={classNames(
-                    'flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-white shadow-sm',
-                    section.gradient,
-                  )}
+                  className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#EFEDFD] text-[#5748D6]"
                 >
-                  <Icon size={20} strokeWidth={2.2} />
+                  <Icon size={18} strokeWidth={2} />
                 </div>
-                <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
+                <ArrowRight className="h-4 w-4 shrink-0 text-[#6E6A82] transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
               </div>
 
               <div className="min-w-0 flex-1">
-                <h2 className="text-base font-semibold text-foreground">{section.title}</h2>
-                <p className="text-sm text-muted-foreground mt-2 leading-relaxed line-clamp-3">
+                <h2 className="text-base font-bold leading-snug text-[#211D33]">{section.title}</h2>
+                <p className="text-sm text-[#6E6A82] mt-1.5 leading-relaxed line-clamp-3">
                   {section.cardTeaser}
                 </p>
               </div>
 
-              <div className="flex items-center gap-2 text-[0.7rem] text-muted-foreground pt-1 border-t border-border/60">
+              <div className="flex flex-wrap items-center gap-2 text-xs leading-snug text-[#6E6A82] pt-3 border-t border-[#E6E3F2]">
                 <span>{section.topicCount} modul</span>
                 <span className="text-border">·</span>
                 <span>{section.faqCount} részletes válasz</span>

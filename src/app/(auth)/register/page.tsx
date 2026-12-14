@@ -82,29 +82,29 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-background relative overflow-hidden">
+    <div className="min-h-dvh w-full bg-background relative overflow-x-clip">
 
-      <div className="min-h-screen flex items-center justify-center px-4 py-10">
+      <div className="min-h-dvh flex items-center justify-center px-4 py-10 pt-[max(2.5rem,env(safe-area-inset-top))] pb-[max(2.5rem,env(safe-area-inset-bottom))]">
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
           className="w-full max-w-lg"
         >
-          <div className="flex flex-col items-center mb-7">
-            <Link href="/login" className="mb-5">
+          <div className="flex flex-col items-center mb-6">
+            <Link href="/login" className="mb-5 inline-flex min-h-11 items-center">
               <AppLogo size="lg" />
             </Link>
             <div className="inline-flex items-center gap-1.5 rounded-full border border-[#E6E3F2] bg-[#EFEDFD] px-[9px] py-[2px] mb-3">
-              <Sparkles size={11} className="text-[#5748D6]" strokeWidth={2.3} />
+              <Sparkles size={12} className="text-[#5748D6]" strokeWidth={2.3} />
               <span className="text-xs font-bold text-[#5748D6]">
                 Új háztartás
               </span>
             </div>
-            <h1 className="text-3xl font-bold tracking-tight text-[#211D33]">
+            <h1 className="text-center text-[28px] font-extrabold leading-tight tracking-tight text-[#211D33]">
               Indítsd el a <span className="text-[#6D5DF6]">családi pénztárcát</span>
             </h1>
-            <p className="mt-2 text-sm text-muted-foreground text-center max-w-sm">
+            <p className="mt-2 text-sm leading-relaxed text-[#6E6A82] text-center max-w-sm">
               Néhány adattal készíthetsz egy saját, privát háztartást — később meghívhatsz másokat.
             </p>
           </div>
@@ -120,13 +120,13 @@ export default function RegisterPage() {
               </motion.div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-3">
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
-                  <Users size={12} className="text-[#5748D6]" strokeWidth={2.3} />
+                  <Users size={14} className="text-[#5748D6]" strokeWidth={2.3} />
                   Adminisztrátor adatai
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1.5">
                     <FieldLabel info={HELP.auth.lastName}>
                       Vezetéknév
@@ -173,19 +173,19 @@ export default function RegisterPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1.5">
                     <FieldLabel info={HELP.auth.password}>
                       Jelszó
                     </FieldLabel>
                     <div className="relative">
                       <Lock
-                        size={14}
+                        size={16}
                         className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
                       />
                       <Input
                         type="password"
-                        className="pl-8"
+                        className="pl-9"
                         value={formData.password}
                         onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                         required
@@ -199,12 +199,12 @@ export default function RegisterPage() {
                     </FieldLabel>
                     <div className="relative">
                       <Lock
-                        size={14}
+                        size={16}
                         className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
                       />
                       <Input
                         type="password"
-                        className="pl-8"
+                        className="pl-9"
                         value={formData.password_confirmation}
                         onChange={(e) =>
                           setFormData({ ...formData, password_confirmation: e.target.value })
@@ -219,7 +219,7 @@ export default function RegisterPage() {
 
               <div className="space-y-2 pt-3 border-t border-[#E6E3F2]">
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
-                  <ShieldCheck size={12} className="text-[#5748D6]" strokeWidth={2.3} />
+                  <ShieldCheck size={14} className="text-[#5748D6]" strokeWidth={2.3} />
                   Háztartás
                 </div>
                 <div className="space-y-1.5">
@@ -232,7 +232,7 @@ export default function RegisterPage() {
                     onChange={(e) => setFormData({ ...formData, householdName: e.target.value })}
                     required
                   />
-                  <p className="text-[0.7rem] text-muted-foreground">
+                  <p className="text-xs leading-snug text-[#6E6A82]">
                     Bármikor változtatható a beállításokban.
                   </p>
                 </div>
@@ -244,7 +244,7 @@ export default function RegisterPage() {
                 ) : (
                   <>
                     Háztartás létrehozása
-                    <ArrowRight size={15} />
+                    <ArrowRight size={16} />
                   </>
                 )}
               </Button>
@@ -253,9 +253,9 @@ export default function RegisterPage() {
             <div className="mt-6 text-center">
               <Link
                 href="/login"
-                className="text-xs font-medium text-muted-foreground hover:text-foreground transition-colors inline-flex items-center gap-1.5"
+                className="inline-flex min-h-11 items-center gap-1.5 px-2 text-[13px] font-bold leading-snug text-[#5748D6] hover:text-[#211D33] transition-colors"
               >
-                <ArrowLeft size={12} /> Vissza a bejelentkezéshez
+                <ArrowLeft size={16} /> Vissza a bejelentkezéshez
               </Link>
             </div>
           </div>

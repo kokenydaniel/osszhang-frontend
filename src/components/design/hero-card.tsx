@@ -53,17 +53,17 @@ export function HeroCard({
       <p className="flex flex-wrap items-center gap-1.5 text-xs font-bold uppercase tracking-[0.06em] text-[#DCD6FF]">
         <Icon size={18} aria-hidden /> {label}
       </p>
-      <p className="mb-0.5 mt-1.5 text-[44px] font-extrabold leading-none tracking-[-0.02em] break-words [overflow-wrap:anywhere] tabular-nums max-sm:text-[32px]">
+      <p className="mb-0.5 mt-1.5 text-[44px] font-extrabold leading-[1.05] tracking-[-0.02em] break-words [overflow-wrap:anywhere] tabular-nums max-sm:text-[32px]">
         {value}
       </p>
-      {hint ? <p className="text-sm text-[#E4E0FF]">{hint}</p> : null}
+      {hint ? <p className="mt-1.5 text-sm leading-relaxed text-[#E4E0FF]">{hint}</p> : null}
       {note ? <div className="mt-1 text-sm text-[#E4E0FF]">{note}</div> : null}
       {stats && stats.length > 0 ? (
-        <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-white/35 pt-3 sm:flex sm:flex-wrap sm:gap-x-8">
+        <dl className="mt-4 grid grid-cols-1 min-[400px]:grid-cols-2 gap-x-4 gap-y-3 border-t border-white/35 pt-3 sm:flex sm:flex-wrap sm:gap-x-8">
           {stats.map((stat) => (
             <div key={stat.label} className="min-w-0">
               <dt className="break-words text-xs font-bold uppercase tracking-[0.06em] text-[#DCD6FF]">{stat.label}</dt>
-              <dd className="mt-0.5 break-words text-[19px] font-extrabold tabular-nums">{stat.value}</dd>
+              <dd className="mt-1 break-words text-[19px] font-extrabold leading-tight tabular-nums">{stat.value}</dd>
               {stat.hint ? <dd className="text-[13px] text-[#E4E0FF]">{stat.hint}</dd> : null}
             </div>
           ))}

@@ -18,7 +18,7 @@ interface CustomTooltipProps {
 export const CustomTooltip = ({ active, payload, label }: CustomTooltipProps) => {
   if (active && payload && payload.length) {
     return (
-      <div className="max-w-[calc(100vw-2rem)] rounded-md bg-popover border border-border px-3 py-2 shadow-md">
+      <div className="max-w-[calc(100vw-4rem)] rounded-[10px] border border-[#E6E3F2] bg-white p-4">
         <p className="text-[0.65rem] font-medium text-muted-foreground uppercase tracking-wider mb-1">{label}</p>
         <div className="flex flex-col gap-1">
           {payload.map((entry, i) => {

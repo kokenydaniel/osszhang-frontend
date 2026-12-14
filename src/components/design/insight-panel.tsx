@@ -54,18 +54,18 @@ export function InsightPanel({
       <div className="flex flex-col gap-4">
         {children}
         {rows && rows.length > 0 ? (
-          <dl className="flex flex-col divide-y divide-border">
+          <dl className="flex flex-col divide-y divide-[#E6E3F2]">
             {rows.map((row, i) => (
-              <div key={i} className="flex items-baseline justify-between gap-3 py-2 first:pt-0 last:pb-0">
-                <dt className="min-w-0 text-xs text-muted-foreground">
+              <div key={i} className="flex items-baseline justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+                <dt className="min-w-0 text-[13px] leading-snug text-[#6E6A82]">
                   {row.label}
-                  {row.hint ? <span className="block text-[0.65rem]">{row.hint}</span> : null}
+                  {row.hint ? <span className="mt-0.5 block text-xs leading-snug">{row.hint}</span> : null}
                 </dt>
                 <dd
                   className={
                     row.emphasis
-                      ? 'min-w-0 max-w-[55%] break-words text-right text-sm font-bold tabular-nums text-foreground'
-                      : 'min-w-0 max-w-[55%] break-words text-right text-sm font-semibold tabular-nums text-foreground'
+                      ? 'min-w-0 max-w-[55%] break-words text-right text-sm font-bold leading-snug tabular-nums text-[#211D33]'
+                      : 'min-w-0 max-w-[55%] break-words text-right text-sm font-semibold leading-snug tabular-nums text-[#211D33]'
                   }
                 >
                   {row.value}
@@ -74,7 +74,7 @@ export function InsightPanel({
             ))}
           </dl>
         ) : null}
-        {footer ? <div className="text-xs text-muted-foreground">{footer}</div> : null}
+        {footer ? <div className="text-[13px] leading-relaxed text-[#6E6A82]">{footer}</div> : null}
       </div>
     </SectionPanel>
   );

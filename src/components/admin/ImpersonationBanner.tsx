@@ -64,14 +64,14 @@ export function ImpersonationBanner() {
   return (
     <div
       className={classNames(
-        'sticky top-0 z-[70] w-full border-b px-4 py-3 shadow-sm',
+        'sticky top-0 z-[70] w-full border-b px-4 py-3',
         'border-amber-400/80 bg-amber-100 text-amber-950',
         'dark:border-amber-500/50 dark:bg-amber-950 dark:text-amber-50',
       )}
       role="status"
       aria-live="polite"
     >
-      <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-3">
+      <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-200/80 text-amber-900 dark:bg-amber-900/80 dark:text-amber-100">
             <AlertTriangle size={18} />
@@ -80,7 +80,7 @@ export function ImpersonationBanner() {
             <p className="text-xs font-bold uppercase tracking-wide text-amber-800 dark:text-amber-200">
               Megszemélyesítés
             </p>
-            <p className="truncate text-sm font-semibold leading-snug text-amber-950 dark:text-amber-50">
+            <p className="break-words text-sm font-semibold leading-snug text-amber-950 dark:text-amber-50">
               {targetLabel ? `${targetLabel} fiókjában vagy` : 'Admin nézet aktív'}
             </p>
           </div>
@@ -89,7 +89,7 @@ export function ImpersonationBanner() {
           size="sm"
           variant="outline"
           className={classNames(
-            'shrink-0 border-amber-500/60 bg-white font-semibold text-amber-950 hover:bg-amber-50',
+            'min-h-11 flex-1 border-amber-500/60 bg-white font-semibold text-amber-950 hover:bg-amber-50 sm:flex-none',
             'dark:border-amber-400/50 dark:bg-amber-900 dark:text-amber-50 dark:hover:bg-amber-800',
           )}
           onClick={() => void handleEndImpersonation()}

@@ -92,7 +92,7 @@ export function DebtsTable({
     if (d.payoff.isUnderwater) {
       if (inline) {
         return (
-          <span className="inline-flex items-center gap-1 text-xs font-medium text-rose-600 tabular-nums">
+          <span className="inline-flex items-center gap-1 text-xs font-medium text-[#B42332] tabular-nums">
             <AlertTriangle size={11} strokeWidth={2.2} aria-hidden />
             Nincs vége · kell: {formatHUF(d.payoff.minimumViablePayment)}/hó
           </span>
@@ -100,7 +100,7 @@ export function DebtsTable({
       }
       return (
         <div className={classNames('flex flex-col', alignRight && 'items-end')}>
-          <span className="inline-flex items-center gap-1 text-xs font-medium text-rose-600">
+          <span className="inline-flex items-center gap-1 text-xs font-medium text-[#B42332]">
             <AlertTriangle size={11} strokeWidth={2.2} aria-hidden />
             Nincs vége
           </span>
@@ -175,7 +175,7 @@ export function DebtsTable({
         return (
           <div className="flex flex-col gap-1.5 w-full">
             <div className="flex justify-between items-center">
-              <span className="text-[0.7rem] text-muted-foreground tabular-nums truncate mr-2">
+              <span className="mr-2 whitespace-nowrap text-[0.7rem] text-muted-foreground tabular-nums">
                 {formatHUF(d.paidAmount)}
               </span>
               <span className="text-[0.7rem] font-semibold text-foreground tabular-nums">
@@ -249,11 +249,13 @@ export function DebtsTable({
       align: 'center',
       width: '9%',
       cell: (d) => (
+        <span className="inline-flex [&_button]:min-h-11 [&_button]:min-w-11 [&_button]:items-center [&_button]:justify-center">
         <AttachmentDocumentsCell
           count={d.attachmentCount ?? 0}
           enabled={attachmentsEnabled}
           onOpen={() => onViewDocuments(d)}
         />
+        </span>
       ),
     },
     {
@@ -275,7 +277,7 @@ export function DebtsTable({
               <Button
                 variant="outline"
                 size="xs"
-                className="text-emerald-700 border-emerald-200 bg-emerald-50/40 hover:bg-emerald-50 hover:border-emerald-300"
+                className="text-[#177A4C] border-[#BFE6D2] bg-[#E7F6EE] hover:bg-[#E7F6EE] hover:border-[#BFE6D2]"
                 onClick={() => onPay(d)}
                 aria-label={`${d.name}: befizetés rögzítése`}
               >
@@ -349,8 +351,8 @@ export function DebtsTable({
               const paidOffAt = isCompleted ? resolveLastInstallmentPaidAt(d) : null;
               const paymentCount = resolveInstallmentPayments(d).length;
               return (
-                <li key={d.id} className="rounded-[10px] border border-[#E6E3F2] bg-white px-3.5 py-3">
-                  <div className="flex items-start justify-between gap-3">
+                <li key={d.id} className="rounded-[10px] border border-[#E6E3F2] bg-white p-4">
+                  <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
                     <EntityCell
                       icon={debtPresentation(d.name).icon}
                       tone={d.payoff.isUnderwater ? 'danger' : debtPresentation(d.name).tone}
@@ -369,7 +371,7 @@ export function DebtsTable({
                     <div className="shrink-0 text-right">
                       <p
                         className={classNames(
-                          'text-base font-semibold tabular-nums leading-tight',
+                          'whitespace-nowrap text-base font-semibold tabular-nums leading-tight',
                           d.remaining <= 0 ? 'text-[#177A4C]' : 'text-[#211D33]',
                         )}
                       >
@@ -380,9 +382,9 @@ export function DebtsTable({
                   </div>
 
                   <div className="mt-2">
-                    <div className="mb-1 flex items-baseline justify-between gap-2 text-xs">
+                    <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 text-xs">
                       <span className="text-muted-foreground">Visszafizetve</span>
-                      <span className="font-semibold text-foreground tabular-nums">
+                      <span className="whitespace-nowrap font-semibold text-foreground tabular-nums">
                         {formatHUF(d.paidAmount)}
                         <span className="ml-1.5 font-normal text-muted-foreground">
                           {Math.round(progress)}%
@@ -398,9 +400,9 @@ export function DebtsTable({
                   </div>
 
                   <dl className="mt-1.5 space-y-0.5 text-sm">
-                    <div className="flex items-baseline justify-between gap-3">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
                       <dt className="text-xs text-muted-foreground">Havi részlet</dt>
-                      <dd className="font-medium tabular-nums text-foreground">
+                      <dd className="whitespace-nowrap font-medium tabular-nums text-foreground">
                         {d.minimumPayment ? formatHUF(d.minimumPayment) : '—'}
                         {d.annualInterestRate ? (
                           <span className="ml-1.5 text-xs font-normal text-muted-foreground">
@@ -409,7 +411,7 @@ export function DebtsTable({
                         ) : null}
                       </dd>
                     </div>
-                    <div className="flex items-baseline justify-between gap-3">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
                       <dt className="text-xs text-muted-foreground">Lejár</dt>
                       <dd>{payoffCell(d, true, true)}</dd>
                     </div>
@@ -418,13 +420,13 @@ export function DebtsTable({
                   {/* Egysoros műveletsáv: Befizetés szöveggel, a többi művelet
                       ikonnal (+darabszámmal), mindegyik 44px érintőfelülettel
                       és teljes aria-label/title felirattal. */}
-                  <div className="mt-1 flex items-center gap-1">
+                  <div className="mt-2 flex flex-wrap items-center gap-1">
                     {!isReader && !isCompleted ? (
                       <Button
                         type="button"
                         variant="outline"
                         size="sm"
-                        className="min-h-11 px-2.5 text-emerald-700 border-emerald-200 bg-emerald-50/40 hover:bg-emerald-50 hover:border-emerald-300"
+                        className="min-h-11 flex-1 px-2.5 text-[#177A4C] border-[#BFE6D2] bg-[#E7F6EE] hover:bg-[#E7F6EE] hover:border-[#BFE6D2]"
                         onClick={() => onPay(d)}
                         aria-label={`${d.name}: befizetés rögzítése`}
                       >

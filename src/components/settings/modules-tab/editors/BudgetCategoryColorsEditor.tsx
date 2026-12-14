@@ -75,7 +75,7 @@ export function BudgetCategoryColorsEditor({
                   type="color"
                   value={color}
                   onChange={(e) => onChange(setCategoryColor(value, cat, e.target.value))}
-                  className="h-9 w-11 cursor-pointer rounded-md border border-[#E6E3F2] bg-background p-0.5"
+                  className="h-11 w-11 cursor-pointer rounded-[10px] border border-[#E6E3F2] bg-white p-0.5"
                   aria-label={`${cat} színe`}
                 />
               </div>

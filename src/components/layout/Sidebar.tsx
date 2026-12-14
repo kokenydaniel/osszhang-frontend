@@ -214,7 +214,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
 
       <aside
         className={classNames(
-          'fixed lg:sticky top-0 left-0 z-50 flex h-dvh flex-col pb-[env(safe-area-inset-bottom)] lg:pb-0',
+          'fixed lg:sticky top-0 left-0 z-50 flex h-dvh flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] lg:pt-0 lg:pb-0',
           'border-r border-border bg-sidebar transition-[width,transform] duration-200 ease-out',
           collapsed ? 'lg:w-[68px]' : 'w-[224px]',
           mobileOpen
@@ -228,11 +228,11 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
             !showLabels && 'justify-center px-0',
           )}
         >
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary">
-            <Command size={14} className="text-primary-foreground" strokeWidth={2.5} />
+          <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-primary">
+            <Command size={18} className="text-primary-foreground" strokeWidth={2.5} />
           </div>
           {showLabels && (
-            <span className="ml-[9px] truncate text-[19px] font-extrabold text-[#211D33]">
+            <span className="ml-2.5 min-w-0 truncate text-[19px] font-extrabold leading-none text-[#211D33]">
               {appName}
             </span>
           )}
@@ -255,7 +255,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
             return (
               <div key={gi} className="flex flex-col gap-0.5">
                 {group.section && showLabels && (
-                  <p className="px-2 pb-1.5 text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
+                  <p className="px-3 pb-2 pt-1 text-[11px] font-bold uppercase tracking-[0.06em] leading-none text-[#6E6A82]">
                     {group.section}
                   </p>
                 )}
@@ -294,7 +294,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
                         <span className="min-w-0 flex-1 truncate">{item.label}</span>
                       )}
                       {showLabels && item.id === 'admin-feedback-reports' && feedbackAttentionCount > 0 ? (
-                        <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-700 px-1.5 text-[0.65rem] font-semibold text-white">
+                        <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-[#9A5F04] px-[7px] text-[11px] font-bold leading-none text-white">
                           {feedbackAttentionCount > 99 ? '99+' : feedbackAttentionCount}
                         </span>
                       ) : null}
@@ -319,7 +319,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
             title={!showLabels ? 'Súgó asszisztens' : undefined}
             className={classNames('nav-item w-full text-left', !showLabels && 'justify-center px-2')}
           >
-            <MessageCircleQuestion size={16} strokeWidth={2} className="nav-icon shrink-0" />
+            <MessageCircleQuestion size={18} strokeWidth={2} className="nav-icon shrink-0" />
             {showLabels && <span className="min-w-0 flex-1 truncate">Súgó asszisztens</span>}
           </button>
         </div>
@@ -337,10 +337,10 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
                 !showLabels && 'justify-center px-2',
               )}
             >
-              <MessageSquareWarning size={16} strokeWidth={2} className="nav-icon shrink-0" />
+              <MessageSquareWarning size={18} strokeWidth={2} className="nav-icon shrink-0" />
               {showLabels && <span className="min-w-0 flex-1 truncate">Visszajelzés</span>}
               {showLabels && feedbackUnreadCount > 0 ? (
-                <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[0.65rem] font-semibold text-primary-foreground">
+                <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-[7px] text-[11px] font-bold leading-none text-primary-foreground">
                   {feedbackUnreadCount > 9 ? '9+' : feedbackUnreadCount}
                 </span>
               ) : null}
@@ -352,15 +352,15 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
           <button
             onClick={onToggle}
             className={classNames(
-              'hidden lg:flex w-full items-center justify-center gap-2 rounded-md py-2 px-2',
-              'text-xs font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground',
+              'hidden lg:flex min-h-11 w-full items-center justify-center gap-2 rounded-[8px] px-3',
+              'text-[13px] font-bold leading-none text-[#6E6A82] transition-colors hover:bg-sidebar-accent hover:text-foreground',
             )}
           >
             {collapsed ? (
-              <PanelLeftOpen size={15} />
+              <PanelLeftOpen size={16} />
             ) : (
               <>
-                <PanelLeftClose size={15} />
+                <PanelLeftClose size={16} />
                 <span>Összecsukás</span>
               </>
             )}

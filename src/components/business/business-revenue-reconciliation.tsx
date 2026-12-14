@@ -20,8 +20,8 @@ function Row({ label, value, detail, bold, muted, indent }: RowProps) {
         indent ? 'pl-3 border-l-2 border-[#E6E3F2]' : ''
       }`}
     >
-      <span className={muted ? 'text-muted-foreground' : 'text-foreground'}>{label}</span>
-      <span className={`tabular-nums ${bold ? 'font-semibold text-foreground' : 'font-medium text-foreground'}`}>
+      <span className={`min-w-0 break-words ${muted ? 'text-[#6E6A82]' : 'text-[#211D33]'}`}>{label}</span>
+      <span className={`ml-auto shrink-0 whitespace-nowrap tabular-nums ${bold ? 'font-bold text-[#211D33]' : 'font-medium text-[#211D33]'}`}>
         {value}
       </span>
       {detail ? <span className="w-full text-xs text-muted-foreground">{detail}</span> : null}
@@ -39,7 +39,7 @@ export function BusinessRevenueReconciliation({ revenue, selectedYear }: Props) 
   const sumsMatch = Math.abs(sumCheck - revenue.totalAllOrdersNet) < 1;
 
   return (
-    <div className="space-y-2.5 rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD]/50 px-3.5 py-3">
+    <div className="space-y-2.5 rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD]/50 p-4">
       <p className="text-xs font-medium text-foreground">Összesítés · {selectedYear} (rendelés dátuma szerint)</p>
 
       <Row label="Összes rögzített rendelés" value={formatHUF(revenue.totalAllOrdersNet)} detail={`${revenue.allOrdersCount} tétel`} bold />

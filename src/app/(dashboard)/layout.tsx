@@ -29,7 +29,7 @@ import classNames from 'classnames';
 
 function SkeletonCard({ className }: { className?: string }) {
   return (
-    <div className={`rounded-lg bg-card border border-border shadow-sm animate-pulse ${className ?? ''}`}>
+    <div className={`rounded-lg bg-card border border-border animate-pulse ${className ?? ''}`}>
       <div className="p-5 flex flex-col gap-3">
         <div className="flex items-center gap-2">
           <div className="h-8 w-8 rounded-md bg-muted" />
@@ -55,7 +55,7 @@ function DashboardSkeleton() {
         <div className="h-4 w-32 animate-pulse rounded bg-muted" />
         <div className="h-8 w-36 animate-pulse rounded-md bg-muted" />
       </div>
-      <div aria-hidden className="rounded-lg bg-card border border-border shadow-sm animate-pulse p-4 sm:p-6">
+      <div aria-hidden className="rounded-lg bg-card border border-border animate-pulse p-4 sm:p-6">
         <div className="flex items-center gap-4">
           <div className="h-10 w-10 rounded-lg bg-muted" />
           <div className="flex flex-col gap-2">
@@ -71,8 +71,8 @@ function DashboardSkeleton() {
         {[...Array(4)].map((_, i) => <SkeletonCard key={i} />)}
       </div>
       <div aria-hidden className="grid grid-cols-1 lg:grid-cols-5 gap-4">
-        <div className="lg:col-span-3 rounded-lg bg-card border border-border shadow-sm animate-pulse h-72" />
-        <div className="lg:col-span-2 rounded-lg bg-card border border-border shadow-sm animate-pulse h-72" />
+        <div className="lg:col-span-3 rounded-lg bg-card border border-border animate-pulse h-72" />
+        <div className="lg:col-span-2 rounded-lg bg-card border border-border animate-pulse h-72" />
       </div>
     </div>
   );

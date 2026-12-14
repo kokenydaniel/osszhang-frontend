@@ -4,7 +4,6 @@ import React from 'react';
 import { useNotificationStore } from '@/stores/useNotificationStore';
 import { CheckCircle2, XCircle, Info, X, AlertTriangle } from 'lucide-react';
 import classNames from 'classnames';
-import { Button } from '@/components/ui/button';
 
 export const Toaster: React.FC = () => {
   const { notifications, removeNotification } = useNotificationStore();
@@ -18,7 +17,7 @@ export const Toaster: React.FC = () => {
   };
 
   return (
-    <div className="fixed top-5 left-4 right-4 sm:left-auto sm:right-6 z-[20000] flex flex-col gap-2 sm:w-full sm:max-w-sm">
+    <div className="fixed top-[max(1rem,env(safe-area-inset-top))] left-4 right-4 sm:left-auto sm:right-6 z-[20000] flex flex-col gap-2 sm:w-full sm:max-w-sm">
       {notifications.map(n => {
         const c = config[n.type as keyof typeof config] || config.info;
         const Icon = c.icon;
@@ -26,7 +25,7 @@ export const Toaster: React.FC = () => {
           <div
             key={n.id}
             className={classNames(
-              "flex items-center gap-3 p-3.5 rounded-[10px] border shadow-lg animate-in slide-in-from-right-8 duration-200",
+              "flex items-center gap-3 p-4 rounded-[10px] border shadow-lg animate-in slide-in-from-right-8 duration-200",
               c.className
             )}
           >
@@ -34,9 +33,9 @@ export const Toaster: React.FC = () => {
             <p className="flex-1 min-w-0 break-words text-sm font-semibold leading-snug">{n.message}</p>
             <button
               onClick={() => removeNotification(n.id)}
-              className="shrink-0 -my-1.5 -mr-1.5 flex h-11 w-11 items-center justify-center rounded-[8px] text-[#6E6A82] hover:bg-white/60 hover:text-[#211D33] transition-colors"
+              className="shrink-0 -my-2 -mr-2 flex h-11 w-11 items-center justify-center rounded-[8px] text-[#6E6A82] hover:bg-white/60 hover:text-[#211D33] transition-colors"
             >
-              <X size={14} />
+              <X size={16} />
             </button>
           </div>
         );

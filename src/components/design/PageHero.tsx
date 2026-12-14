@@ -22,15 +22,15 @@ export function PageHero({ eyebrow, title, subtitle, icon: Icon, action, meta, c
       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
       className={classNames('flex scroll-mt-20 flex-col gap-3 pb-2 sm:gap-4 lg:flex-row lg:items-end lg:justify-between', className)}
     >
-      <div className="flex items-start gap-3 min-w-0">
+      <div className="flex items-center gap-3 min-w-0">
         {Icon && (
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground">
+          <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#EFEDFD] text-[#5748D6]">
             <Icon size={18} strokeWidth={2} />
           </div>
         )}
         <div className="min-w-0">
           {eyebrow && (
-            <p className="mb-1 text-xs font-medium text-foreground/70">{eyebrow}</p>
+            <p className="mb-1 text-xs font-bold uppercase tracking-[0.06em] leading-snug text-[#6E6A82]">{eyebrow}</p>
           )}
           <h1 className="break-words text-[1.375rem] font-semibold leading-tight tracking-tight text-foreground sm:text-2xl md:text-[28px]">
             {title}

@@ -124,7 +124,7 @@ export function PasskeysBlock() {
             {passkeys.map((passkey) => (
               <li
                 key={passkey.id}
-                className="flex items-center gap-3 rounded-lg border border-[#E6E3F2] px-3 py-2.5"
+                className="flex flex-wrap items-center gap-3 rounded-[10px] border border-[#E6E3F2] bg-white p-4"
               >
                 <Fingerprint size={16} className="shrink-0 text-[#6E6A82]" />
                 <div className="min-w-0 flex-1">

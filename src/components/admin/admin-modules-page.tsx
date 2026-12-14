@@ -47,7 +47,7 @@ export function AdminModulesPage() {
   }, [data.refreshFeatureFlags]);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
       <PageHeader
         breadcrumbs={[
           { label: 'Platform admin', href: '/admin/households' },
@@ -89,12 +89,12 @@ export function AdminModulesPage() {
         </span>
       </InsightBanner>
 
-      <div className="rounded-xl border border-border bg-muted/20 p-4">
+      <div className="rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4">
         <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Más kapcsoló típusok</p>
-        <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+        <ul className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
           {otherPages.map((page) => (
             <li key={page.route}>
-              <Link href={page.route} className="group block rounded-lg border border-border bg-card px-3 py-2.5 hover:border-primary/30">
+              <Link href={page.route} className="group block min-h-11 rounded-[10px] border border-[#E6E3F2] bg-white px-4 py-3 hover:border-[#6D5DF6]/50">
                 <span className="text-sm font-medium text-foreground group-hover:text-primary">{page.title}</span>
                 <span className="mt-0.5 block text-xs text-muted-foreground leading-relaxed">{page.summary}</span>
               </Link>
@@ -104,7 +104,7 @@ export function AdminModulesPage() {
       </div>
 
       {data.isFeatureFlagsLoading ? (
-        <div className="rounded-lg border border-border bg-card p-12 flex items-center justify-center">
+        <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-4 sm:p-12 flex items-center justify-center">
           <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
         </div>
       ) : (

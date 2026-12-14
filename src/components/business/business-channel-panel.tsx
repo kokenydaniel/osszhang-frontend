@@ -53,7 +53,7 @@ export function BusinessChannelPanel({
             const share = denominator > 0 ? (channel.value / denominator) * 100 : 0;
             return (
               <li key={channel.name} className="border-b border-[#E6E3F2] py-2.5 last:border-0">
-                <div className="flex items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
                   <IconPod icon={visual.icon} tone={visual.tone} />
                   <span className="min-w-0 flex-1 truncate text-sm font-bold text-[#211D33]">
                     {channel.name}
@@ -61,11 +61,11 @@ export function BusinessChannelPanel({
                   <StatusPill status="neutral">
                     {share.toLocaleString('hu-HU', { maximumFractionDigits: 0 })}%
                   </StatusPill>
-                  <span className="shrink-0 text-sm font-extrabold tabular-nums text-[#211D33]">
+                  <span className="ml-auto shrink-0 whitespace-nowrap text-sm font-extrabold tabular-nums text-[#211D33]">
                     {formatHUF(channel.value)}
                   </span>
                 </div>
-                <ProgressBar value={channel.value} max={denominator} size="md" tone="gradient" className="mt-2" />
+                <ProgressBar value={channel.value} max={denominator} size="md" tone="primary" className="mt-2" />
               </li>
             );
           })}

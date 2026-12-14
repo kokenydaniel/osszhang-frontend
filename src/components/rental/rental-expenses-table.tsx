@@ -59,7 +59,7 @@ export function RentalExpensesTable({
               </p>
             </div>
             <StatusPill status="warning">{rentalCalculations.expenseTypeLabel(e.expenseType)}</StatusPill>
-            <span className="shrink-0 text-[15px] font-extrabold tabular-nums text-[#211D33]">
+            <span className="shrink-0 whitespace-nowrap text-[15px] font-extrabold tabular-nums text-[#211D33]">
               −{rentalCalculations.formatMoney(e.amount, e.currency)}
             </span>
             {!isReader ? (
@@ -89,7 +89,7 @@ export function RentalExpensesTable({
       </ul>
       <p className="flex flex-wrap justify-between gap-2 border-t border-[#E6E3F2] pt-3 text-sm">
         <span className="font-semibold text-[#6E6A82]">Összesen a tárgyévben</span>
-        <span className="font-extrabold tabular-nums text-[#211D33]">
+        <span className="whitespace-nowrap font-extrabold tabular-nums text-[#211D33]">
           {[...totalByCurrency.entries()]
             .map(([currency, total]) => rentalCalculations.formatMoney(total, currency))
             .join(' + ')}

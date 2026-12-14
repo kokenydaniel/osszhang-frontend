@@ -735,7 +735,7 @@ export function PushNotificationsBlock() {
                 return (
                   <div
                     key={category.key}
-                    className="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-[#EFEDFD]/60"
+                    className="flex min-h-11 flex-wrap items-center gap-3 rounded-[10px] px-2 py-2 hover:bg-[#EFEDFD]/60"
                   >
                     <category.icon size={17} aria-hidden className="shrink-0 text-[#6E6A82]" />
                     <div className="min-w-0 flex-1">

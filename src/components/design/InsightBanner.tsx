@@ -51,18 +51,18 @@ export function InsightBanner({ tone = 'info', icon: Icon, title, children, acti
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
       className={classNames(
-        'flex items-start gap-3 rounded-[10px] border px-4 py-3',
+        'flex items-start gap-3 rounded-[10px] border p-4',
         styles.container,
         className,
       )}
     >
       {Icon && (
-        <div className={classNames('flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] mt-0.5', styles.icon)}>
+        <div className={classNames('flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px]', styles.icon)}>
           <Icon size={14} strokeWidth={2.2} />
         </div>
       )}
-      <div className="flex-1 min-w-0 text-sm">
-        {title && <div className={classNames('font-bold leading-tight', styles.title)}>{title}</div>}
+      <div className="min-w-0 flex-1 pt-[3px] text-sm">
+        {title && <div className={classNames('font-bold leading-snug', styles.title)}>{title}</div>}
         {children && <div className={classNames('text-[#6E6A82] mt-1 text-[13px]', title ? 'leading-relaxed' : undefined)}>{children}</div>}
       </div>
       {action && <div className="min-w-0 max-w-full [&_a]:max-w-full [&_button]:max-w-full">{action}</div>}

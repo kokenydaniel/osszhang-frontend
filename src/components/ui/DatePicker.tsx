@@ -89,7 +89,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   })();
 
   const renderHeader = () => (
-    <div className="flex justify-between items-center mb-3 px-1">
+    <div className="mb-2 flex items-center justify-between gap-2">
       <Button
         type="button"
         variant="ghost"
@@ -97,9 +97,9 @@ export const DatePicker: React.FC<DatePickerProps> = ({
         onClick={() => setCurrentMonth((m) => m.subtract(1, 'month'))}
         className="text-muted-foreground hover:text-foreground"
       >
-        <ChevronLeft size={15} />
+        <ChevronLeft size={16} />
       </Button>
-      <div className="text-sm font-bold capitalize text-[#211D33]">
+      <div className="min-w-0 truncate text-sm font-bold leading-snug capitalize text-[#211D33]">
         {currentMonth.format('YYYY. MMMM')}
       </div>
       <Button
@@ -109,7 +109,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
         onClick={() => setCurrentMonth((m) => m.add(1, 'month'))}
         className="text-muted-foreground hover:text-foreground"
       >
-        <ChevronRight size={15} />
+        <ChevronRight size={16} />
       </Button>
     </div>
   );
@@ -121,7 +121,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
         {days.map((day) => (
           <div
             key={day}
-            className="text-center text-[0.65rem] font-medium text-muted-foreground uppercase tracking-wider"
+            className="py-1 text-center text-[11px] font-bold leading-none text-[#6E6A82] uppercase tracking-wider"
           >
             {day}
           </div>
@@ -152,7 +152,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                 setIsOpen(false);
               }}
               className={classNames(
-                'h-11 lg:h-9 flex items-center justify-center text-xs rounded-[8px] transition-colors touch-manipulation',
+                'h-11 lg:h-9 flex items-center justify-center text-[13px] leading-none tabular-nums rounded-[8px] transition-colors touch-manipulation',
                 isSelected && 'bg-[#6D5DF6] text-white font-bold',
                 !isSelected && isToday && 'border border-[#6D5DF6] text-[#5748D6] font-bold',
                 !isSelected && !isToday && 'hover:bg-[#F4F2FE] text-[#211D33] active:bg-[#EFEDFD]',
@@ -192,7 +192,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
               }}
               className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center text-[#6E6A82] transition-colors hover:text-[#211D33] lg:-ml-0.5 lg:h-auto lg:w-auto"
             >
-              <CalendarIcon size={15} />
+              <CalendarIcon size={16} />
             </button>
           </PopoverTrigger>
           <input
@@ -232,7 +232,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                 setIsOpen(true);
               }
             }}
-            className="flex-1 min-w-0 bg-transparent outline-none text-[#211D33] placeholder:text-muted-foreground"
+            className="flex-1 min-w-0 bg-transparent outline-none text-[#211D33] max-lg:text-base leading-normal placeholder:text-muted-foreground"
           />
           {value && (
             <button
@@ -248,7 +248,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                 setIsOpen(false);
               }}
             >
-              <X size={14} />
+              <X size={16} />
             </button>
           )}
         </div>
@@ -257,7 +257,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
       <PopoverContent
         elevated
         align="start"
-        className="w-[min(288px,calc(100vw-2rem))] max-lg:w-[min(344px,calc(100vw-1rem))] p-2 sm:p-3"
+        className="w-[min(288px,calc(100vw-2rem))] max-lg:w-[min(344px,calc(100vw-1rem))] p-3"
         onOpenAutoFocus={(e) => e.preventDefault()}
         onInteractOutside={(e) => {
           if (inputRef.current?.contains(e.target as Node)) {

@@ -32,18 +32,18 @@ export function AdminHouseholdAccessCard({
   return (
     <div
       className={classNames(
-        'rounded-xl border border-border bg-gradient-to-br from-card via-card to-primary/[0.03] overflow-hidden',
+        'overflow-hidden rounded-[10px] border border-[#E6E3F2] bg-white',
         className,
       )}
     >
-      <div className="border-b border-border/80 px-5 py-4 sm:px-6">
+      <div className="border-b border-[#E6E3F2] px-4 py-4 sm:px-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0 flex-1">
             <p className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
               Mit használnak most
             </p>
             <div className="mt-1 flex flex-wrap items-center gap-2">
-              <h2 className="text-2xl font-semibold tracking-tight text-foreground">{access.headline}</h2>
+              <h2 className="min-w-0 break-words text-2xl font-semibold tracking-tight text-[#211D33]">{access.headline}</h2>
               <StatusPill status={tierTone(access.effectiveTier)} size="xs">
                 {formatTierLabel(access.effectiveTier)}
               </StatusPill>
@@ -53,7 +53,7 @@ export function AdminHouseholdAccessCard({
           {onEditGrant ? (
             <Button
               size="sm"
-              className="shrink-0"
+              className="w-full shrink-0 sm:w-auto"
               disabled={grantBlocked}
               onClick={onEditGrant}
             >
@@ -64,9 +64,9 @@ export function AdminHouseholdAccessCard({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-border/80">
-        <div className="px-5 py-4 sm:px-6 flex gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-300">
+      <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#E6E3F2]">
+        <div className="px-4 py-4 sm:px-6 flex gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#E3F0FB] text-[#1D5F9E]">
             <CreditCard size={16} strokeWidth={2.2} />
           </div>
           <div className="min-w-0">
@@ -78,13 +78,13 @@ export function AdminHouseholdAccessCard({
           </div>
         </div>
 
-        <div className="px-5 py-4 sm:px-6 flex gap-3">
+        <div className="px-4 py-4 sm:px-6 flex gap-3">
           <div
             className={classNames(
               'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg',
               access.grantActive
-                ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                : 'bg-muted text-muted-foreground',
+                ? 'bg-[#E7F6EE] text-[#177A4C]'
+                : 'bg-[#EFEDFD] text-[#6E6A82]',
             )}
           >
             {access.grantActive ? <Gift size={16} strokeWidth={2.2} /> : <Crown size={16} strokeWidth={2.2} />}
@@ -114,7 +114,7 @@ export function AdminHouseholdAccessCard({
       </div>
 
       {grantBlockedReason ? (
-        <div className="border-t border-border/80 px-5 py-3 sm:px-6">
+        <div className="border-t border-[#E6E3F2] px-4 py-3 sm:px-6">
           <InsightBanner tone="warning" title="Grant nem elérhető">
             {grantBlockedReason}
           </InsightBanner>

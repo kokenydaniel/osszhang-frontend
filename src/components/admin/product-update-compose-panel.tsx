@@ -78,8 +78,8 @@ export function ProductUpdateComposePanel({ creating = false, onPublish }: Produ
   };
 
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-[1fr_420px] gap-6">
-      <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 flex flex-col gap-5">
+    <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
+      <div className="flex min-w-0 flex-col gap-4 rounded-[10px] border border-[#E6E3F2] bg-white p-4 sm:p-6">
         <div>
           <h2 className="text-base font-semibold text-foreground">Mit jelentünk be?</h2>
           <p className="text-sm text-muted-foreground mt-1">
@@ -87,7 +87,7 @@ export function ProductUpdateComposePanel({ creating = false, onPublish }: Produ
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex gap-2 overflow-x-auto overscroll-x-contain pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {CATEGORY_ORDER.map((cat) => (
             <button
               key={cat}
@@ -98,10 +98,10 @@ export function ProductUpdateComposePanel({ creating = false, onPublish }: Produ
                 if (first) setSelectedId(first.id);
               }}
               className={classNames(
-                'rounded-full px-3 py-1.5 text-xs font-medium border whitespace-nowrap shrink-0 transition-colors',
+                'inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-bold transition-colors',
                 category === cat
-                  ? 'border-primary bg-primary/10 text-primary'
-                  : 'border-border text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                  ? 'border-[#6D5DF6] bg-[#EFEDFD] text-[#5748D6]'
+                  : 'border-[#E6E3F2] bg-white text-[#6E6A82] hover:bg-[#F4F2FE] hover:text-[#211D33]',
               )}
             >
               {PRODUCT_UPDATE_CATEGORY_LABELS[cat]}
@@ -119,10 +119,10 @@ export function ProductUpdateComposePanel({ creating = false, onPublish }: Produ
                 type="button"
                 onClick={() => selectTemplate(template)}
                 className={classNames(
-                  'flex items-start gap-3 rounded-xl border p-3 text-left transition-all',
+                  'flex min-h-11 min-w-0 items-start gap-3 rounded-[10px] border p-4 text-left transition-colors',
                   active
-                    ? 'border-primary bg-primary/[0.07] ring-2 ring-primary/20 shadow-sm'
-                    : 'border-border bg-muted/10 hover:bg-muted/25 hover:border-border/90',
+                    ? 'border-[#6D5DF6] bg-[#EFEDFD] ring-1 ring-[#6D5DF6]'
+                    : 'border-[#E6E3F2] bg-white hover:bg-[#F4F2FE]',
                 )}
               >
                 <span
@@ -144,7 +144,7 @@ export function ProductUpdateComposePanel({ creating = false, onPublish }: Produ
           })}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-border/80">
+        <div className="flex flex-wrap items-center gap-3 border-t border-[#E6E3F2] pt-3 [&>button]:w-full sm:[&>button]:w-auto">
           <Button
             size="lg"
             loading={creating}
@@ -159,7 +159,7 @@ export function ProductUpdateComposePanel({ creating = false, onPublish }: Produ
         </div>
       </div>
 
-      <div className="xl:sticky xl:top-6 h-fit space-y-3">
+      <div className="h-fit min-w-0 space-y-3 xl:sticky xl:top-6">
         <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-1">
           Előnézet — így látja a user
         </p>

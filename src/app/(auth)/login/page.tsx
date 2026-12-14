@@ -76,11 +76,11 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen grid lg:grid-cols-[minmax(0,1.15fr)_460px] xl:grid-cols-[minmax(0,1.2fr)_480px] 2xl:grid-cols-[minmax(0,1.25fr)_500px] bg-background">
+    <div className="min-h-dvh grid lg:grid-cols-[minmax(0,1.15fr)_460px] xl:grid-cols-[minmax(0,1.2fr)_480px] 2xl:grid-cols-[minmax(0,1.25fr)_500px] bg-background">
       <AuthMarketingPanel />
 
-      <div className="relative flex flex-col justify-center px-6 py-12 sm:px-12 lg:px-12 border-l border-[#E6E3F2] bg-white">
-        <div className="lg:hidden mb-10">
+      <div className="relative flex flex-col justify-center px-4 py-10 pt-[max(2.5rem,env(safe-area-inset-top))] pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:px-12 lg:border-l border-[#E6E3F2] bg-white">
+        <div className="lg:hidden mb-8">
           <AppLogo size="md" />
         </div>
 
@@ -90,8 +90,8 @@ export default function LoginPage() {
           transition={{ duration: 0.4 }}
           className="w-full max-w-sm mx-auto"
         >
-          <h1 className="text-3xl font-bold tracking-tight text-[#211D33]">Üdv újra</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Lépj be a fiókodba a folytatáshoz.</p>
+          <h1 className="text-[28px] font-extrabold leading-tight tracking-tight text-[#211D33]">Üdv újra</h1>
+          <p className="mt-2 text-sm leading-relaxed text-[#6E6A82]">Lépj be a fiókodba a folytatáshoz.</p>
 
           {error && (
             <motion.div
@@ -103,14 +103,14 @@ export default function LoginPage() {
             </motion.div>
           )}
 
-          <form onSubmit={handleSubmit} className="mt-7 space-y-5">
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div className="space-y-1.5">
               <FieldLabel info={HELP.auth.username}>
                 Felhasználónév
               </FieldLabel>
               <div className="relative">
                 <Mail
-                  size={15}
+                  size={16}
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
                 />
                 <Input
@@ -132,7 +132,7 @@ export default function LoginPage() {
               </FieldLabel>
               <div className="relative">
                 <Lock
-                  size={15}
+                  size={16}
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
                 />
                 <Input
@@ -153,7 +153,7 @@ export default function LoginPage() {
               ) : (
                 <>
                   Bejelentkezés
-                  <ArrowRight size={15} />
+                  <ArrowRight size={16} />
                 </>
               )}
             </Button>
@@ -179,7 +179,7 @@ export default function LoginPage() {
             </Button>
           )}
 
-          <div className="relative my-7">
+          <div className="relative my-6">
             <div className="absolute inset-0 flex items-center">
               <span className="w-full border-t border-[#E6E3F2]" />
             </div>
@@ -195,25 +195,25 @@ export default function LoginPage() {
             className="group block rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4 hover:bg-[#F4F2FE] transition-colors"
           >
             <div className="flex items-start gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#EFEDFD] text-[#5748D6]">
-                <Users size={15} strokeWidth={2.2} />
+              <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#EFEDFD] text-[#5748D6]">
+                <Users size={18} strokeWidth={2} />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-bold text-[#211D33] inline-flex items-center gap-1.5">
+                <p className="text-sm font-bold leading-snug text-[#211D33] inline-flex items-center gap-1.5">
                   Új háztartás létrehozása
                   <ArrowRight
-                    size={13}
+                    size={14}
                     className="text-[#6D5DF6] transition-transform group-hover:translate-x-0.5"
                   />
                 </p>
-                <p className="text-[0.78rem] text-muted-foreground mt-0.5 leading-snug">
+                <p className="text-[13px] text-[#6E6A82] mt-1 leading-relaxed">
                   Indítsd el a saját családi pénzügyi rendszered néhány perc alatt.
                 </p>
               </div>
             </div>
           </Link>
 
-          <p className="mt-6 text-center text-[0.7rem] text-muted-foreground">
+          <p className="mt-6 text-center text-xs leading-relaxed text-[#6E6A82]">
             Új tagokat az adminisztrátor a beállításokban vehet fel.
           </p>
         </motion.div>

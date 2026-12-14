@@ -95,7 +95,7 @@ export function DashboardBusinessChart({ businessEnabled, chartData }: Props) {
         </Link>
       }
     >
-      <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-3 sm:p-4">
+      <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-4">
         <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-[#6E6A82]">
           <span className="inline-flex items-center gap-1.5 font-bold text-[#211D33]">
             <span className="h-2 w-2 rounded-full" style={{ backgroundColor: '#6D5DF6' }} aria-hidden />
@@ -104,7 +104,7 @@ export function DashboardBusinessChart({ businessEnabled, chartData }: Props) {
           <span>Érintésre / kattintásra a pontos havi összeg jelenik meg.</span>
           {hasGap ? <span>Hiányzó hónapnál a vonal megszakad — arra a hónapra nincs adat.</span> : null}
         </div>
-        <ResponsiveContainer width="100%" height={220}>
+        <ResponsiveContainer width="100%" height={240}>
           <AreaChart data={points} margin={{ top: 4, right: 8, bottom: isNarrow ? 8 : 0, left: 0 }}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E6E3F2" />
             <XAxis
@@ -116,7 +116,7 @@ export function DashboardBusinessChart({ businessEnabled, chartData }: Props) {
               angle={isNarrow ? -35 : 0}
               textAnchor={isNarrow ? 'end' : 'middle'}
               height={isNarrow ? 44 : 30}
-              tick={{ fontSize: isNarrow ? 10 : 11, fill: '#6E6A82' }}
+              tick={{ fontSize: 11, fill: '#6E6A82' }}
             />
             <YAxis
               axisLine={false}
@@ -126,6 +126,7 @@ export function DashboardBusinessChart({ businessEnabled, chartData }: Props) {
               tickFormatter={formatAxisHuf}
             />
             <Tooltip
+              wrapperStyle={{ maxWidth: 'calc(100vw - 4rem)', outline: 'none' }}
               contentStyle={{
                 background: '#FFFFFF',
                 border: '1px solid #E6E3F2',

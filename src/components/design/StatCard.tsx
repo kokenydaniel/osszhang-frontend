@@ -41,24 +41,22 @@ export function StatCard({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay: delay / 1000, ease: [0.22, 1, 0.36, 1] }}
-      whileHover={{ y: -2 }}
       className={classNames(
-        'relative rounded-lg border border-border bg-card p-[22px] max-sm:p-4 shadow-sm transition-colors',
-        'hover:border-foreground/15',
+        'relative rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4 transition-colors',
         className,
       )}
     >
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex items-center justify-between gap-3">
         <IconPod icon={icon} tone={tone} size="sm" />
         <span className={metricLabelClassName('inline-flex', 'min-w-0', 'items-center', 'gap-1', 'text-right')}>
           <span className="min-w-0 break-words">{label}</span>
           {info && <InfoTooltip content={info} label={`${label} – további információ`} />}
         </span>
       </div>
-      <p className={classNames('mt-2.5 break-words text-xl font-semibold tabular-nums tracking-tight leading-tight sm:mt-3 sm:text-2xl sm:leading-none', variantValueClass[variant])}>
+      <p className={classNames('mt-3 break-words text-xl font-extrabold tabular-nums tracking-tight leading-tight sm:text-2xl', variantValueClass[variant])}>
         {value}
       </p>
-      {hint && <p className="mt-2 text-xs leading-snug text-foreground/70">{hint}</p>}
+      {hint && <p className="mt-2 text-[13px] leading-snug text-[#6E6A82]">{hint}</p>}
     </motion.article>
   );
 }

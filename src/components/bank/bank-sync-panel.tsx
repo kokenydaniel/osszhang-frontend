@@ -236,10 +236,10 @@ export function BankSyncPanel({
       >
         Melyik banknál van a számlád?
       </label>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
         <NativeSelect
           id={compact ? 'bank-aspsp-compact' : 'bank-aspsp'}
-          wrapperClassName="min-w-[200px] flex-1"
+          wrapperClassName="min-w-0 w-full flex-1"
           value={selectedAspsp || aspspOptions[0]?.name || ''}
           disabled={aspspSelectDisabled}
           onChange={(event) => setSelectedAspsp(event.target.value)}
@@ -257,7 +257,7 @@ export function BankSyncPanel({
         <Button
           type="button"
           size="sm"
-          className="min-h-11 gap-[7px]"
+          className="min-h-11 w-full gap-[7px] sm:w-auto"
           disabled={readOnly || !configured || aspsps === null || !selectedAspsp || busy !== null}
           onClick={() => void handleConnect()}
         >
@@ -282,11 +282,11 @@ export function BankSyncPanel({
         A banki szinkron még nincs beállítva a szerveren, ezért az egyenleg kézzel megadott.
         A beállítás egyszeri, utána itt tudod összekapcsolni a számlát.
       </p>
-      <div className="rounded-[8px] border border-[#E6E3F2] bg-[#F4F2FE] px-3 py-2.5">
+      <div className="rounded-[10px] border border-[#E6E3F2] bg-[#F4F2FE] p-4">
         <div className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
           Redirect URL az Enable Banking appban
         </div>
-        <div className="mt-1 flex flex-wrap items-center gap-2">
+        <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
           <code className="min-w-0 break-all text-[13px] font-bold text-[#211D33]">
             {redirectUrl}
           </code>
@@ -294,7 +294,7 @@ export function BankSyncPanel({
             type="button"
             size="sm"
             variant="outline"
-            className="gap-[7px]"
+            className="min-h-11 w-full gap-[7px] sm:w-auto"
             onClick={() => void copyRedirectUrl()}
             aria-label="Redirect URL másolása"
           >
@@ -325,11 +325,11 @@ export function BankSyncPanel({
       <dl className="grid grid-cols-1 gap-x-4 gap-y-2 text-[13px] sm:grid-cols-2">
         <div>
           <dt className="font-bold text-[#6E6A82]">Bank</dt>
-          <dd className="font-bold text-[#211D33]">{connection.aspspName}</dd>
+          <dd className="break-words font-bold text-[#211D33]">{connection.aspspName}</dd>
         </div>
         <div>
           <dt className="font-bold text-[#6E6A82]">Banki egyenleg</dt>
-          <dd className="font-bold tabular-nums text-[#211D33]">
+          <dd className="whitespace-nowrap font-bold tabular-nums text-[#211D33]">
             {connection.bankBalance !== null
               ? formatCurrency(connection.bankBalance, connection.currency)
               : 'Még nincs lekérdezve'}
@@ -337,7 +337,7 @@ export function BankSyncPanel({
         </div>
         <div>
           <dt className="font-bold text-[#6E6A82]">Kézi egyenleg</dt>
-          <dd className="font-bold tabular-nums text-[#211D33]">
+          <dd className="whitespace-nowrap font-bold tabular-nums text-[#211D33]">
             {formatCurrency(effectiveManualBalance, connection.currency)}
           </dd>
         </div>
@@ -345,7 +345,7 @@ export function BankSyncPanel({
           <dt className="font-bold text-[#6E6A82]">Különbség (banki − kézi)</dt>
           <dd
             className={classNames(
-              'font-bold tabular-nums',
+              'whitespace-nowrap font-bold tabular-nums',
               difference === null || difference === 0
                 ? 'text-[#211D33]'
                 : difference > 0
@@ -362,11 +362,11 @@ export function BankSyncPanel({
         </div>
         <div>
           <dt className="font-bold text-[#6E6A82]">Utolsó szinkron</dt>
-          <dd className="text-[#211D33]">{formatDateTime(connection.lastSyncedAt)}</dd>
+          <dd className="whitespace-nowrap text-[#211D33]">{formatDateTime(connection.lastSyncedAt)}</dd>
         </div>
         <div>
           <dt className="font-bold text-[#6E6A82]">Hozzájárulás érvényes</dt>
-          <dd className="text-[#211D33]">
+          <dd className="whitespace-nowrap text-[#211D33]">
             {connection.consentValidUntil
               ? `${formatDate(connection.consentValidUntil)}-ig`
               : '—'}
@@ -391,11 +391,11 @@ export function BankSyncPanel({
           : '.'}
       </p>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
         <Button
           type="button"
           size="sm"
-          className="min-h-11 gap-[7px]"
+          className="min-h-11 w-full gap-[7px] sm:w-auto"
           disabled={readOnly || busy !== null}
           onClick={() =>
             void runStatusAction('sync', () => bankClient.syncNow(), 'Szinkron kész, az egyenleg frissült.')
@@ -427,7 +427,7 @@ export function BankSyncPanel({
           type="button"
           size="sm"
           variant="ghost"
-          className="min-h-11 gap-[7px] text-[#B42332] hover:bg-[#FDEBEC]"
+          className="min-h-11 w-full gap-[7px] text-[#B42332] hover:bg-[#FDEBEC] sm:w-auto"
           disabled={readOnly || busy !== null}
           onClick={() => setDisconnectOpen(true)}
         >
@@ -452,8 +452,8 @@ export function BankSyncPanel({
           Banki szinkron állapotának betöltése…
         </p>
       ) : loadError ? (
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="inline-flex items-start gap-1.5 text-[13px] font-bold leading-snug text-[#B42332]">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+          <p className="inline-flex min-w-0 items-start gap-1.5 text-[13px] font-bold leading-snug text-[#B42332]">
             <AlertTriangle size={15} className="mt-px shrink-0" aria-hidden />
             {loadError} Az egyenleg addig kézzel megadott marad.
           </p>
@@ -461,7 +461,7 @@ export function BankSyncPanel({
             type="button"
             size="sm"
             variant="outline"
-            className="min-h-11 gap-[7px]"
+            className="min-h-11 w-full gap-[7px] sm:w-auto"
             onClick={() => void load()}
           >
             <RefreshCw size={14} aria-hidden /> Újrapróbálás
@@ -508,12 +508,12 @@ export function BankSyncPanel({
             <AlertTriangle size={15} className="mt-px shrink-0" aria-hidden />
             A banki szinkron hibába ütközött. Az egyenleg addig kézzel megadott marad.
           </p>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
             <Button
               type="button"
               size="sm"
               variant="outline"
-              className="min-h-11 gap-[7px]"
+              className="min-h-11 w-full gap-[7px] sm:w-auto"
               disabled={readOnly || busy !== null}
               onClick={() =>
                 void runStatusAction('sync', () => bankClient.syncNow(), 'Szinkron kész, az egyenleg frissült.')

@@ -414,7 +414,7 @@ export function BillingSettings({ user }: BillingSettingsProps) {
               <li
                 key={feature.id}
                 className={classNames(
-                  'flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5',
+                  'flex flex-wrap items-center justify-between gap-3 rounded-[10px] border px-4 py-3',
                   unlocked ? 'border-[#E6E3F2] bg-white' : 'border-[#E6E3F2]',
                 )}
               >
@@ -472,7 +472,7 @@ export function BillingSettings({ user }: BillingSettingsProps) {
           ) : billing?.payment_method ? (
             <div
               className={classNames(
-                'relative mx-auto flex aspect-[1.586/1] w-full max-w-[320px] flex-col justify-between overflow-hidden rounded-[10px] bg-[#6D5DF6] p-5 text-white sm:mx-0',
+                'relative mx-auto flex aspect-[1.586/1] w-full max-w-[320px] flex-col justify-between overflow-hidden rounded-[10px] bg-[#6D5DF6] p-4 text-white sm:mx-0 sm:p-5',
               )}
             >
               <div className="relative flex items-start justify-between gap-3">
@@ -531,7 +531,7 @@ export function BillingSettings({ user }: BillingSettingsProps) {
                         {formatBillingDate(invoice.date)}
                       </td>
                       <td className="py-3 pr-4 text-[#211D33]">{invoice.plan_label}</td>
-                      <td className="py-3 pr-4 text-[#211D33] font-medium tabular-nums">{maskBillingAmount(invoice.amount)}</td>
+                      <td className="whitespace-nowrap py-3 pr-4 font-medium tabular-nums text-[#211D33]">{maskBillingAmount(invoice.amount)}</td>
                       <td className="py-3 pr-4">
                         <InvoiceStatusBadge invoice={invoice} />
                       </td>

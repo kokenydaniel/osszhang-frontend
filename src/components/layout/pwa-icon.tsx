@@ -13,7 +13,7 @@ export function createPwaIcon({ size, maskable = false }: PwaIconOptions) {
       <div
         style={{
           alignItems: 'center',
-          background: 'linear-gradient(135deg, #6d5df6 0%, #8b5cf6 100%)',
+          background: '#6d5df6',
           display: 'flex',
           height: '100%',
           justifyContent: 'center',

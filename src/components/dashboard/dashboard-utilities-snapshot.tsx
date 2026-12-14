@@ -50,13 +50,13 @@ export function DashboardUtilitiesSnapshot({ monthBills, todayStr, utilitySplitE
               <li key={b.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
                 <IconPod icon={billIcon(b.type)} tone={tone} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-bold text-[#211D33]">{b.type}</span>
-                  <span className="block text-[13px] tabular-nums text-[#6E6A82]">
+                  <span className="block break-words text-sm font-bold text-[#211D33]">{b.type}</span>
+                  <span className="block whitespace-nowrap text-[13px] tabular-nums text-[#6E6A82]">
                     {b.dueDate.replace(/-/g, '.')}
                   </span>
                 </span>
                 <span className="flex shrink-0 flex-col items-end gap-1">
-                  <span className="text-sm font-bold tabular-nums text-[#211D33]">{formatHUF(b.total)}</span>
+                  <span className="whitespace-nowrap text-sm font-bold tabular-nums text-[#211D33]">{formatHUF(b.total)}</span>
                   <StatusPill status={settled ? 'success' : overdue ? 'danger' : 'warning'} dot>
                     {settled ? 'Kifizetve' : overdue ? 'Lejárt' : 'Függőben'}
                   </StatusPill>

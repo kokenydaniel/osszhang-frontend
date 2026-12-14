@@ -191,6 +191,7 @@ export function TravelResult({
       <MetricStrip
         columns={4}
         variant="separated"
+        gridClassName="grid-cols-1 sm:grid-cols-2 md:grid-cols-4"
         items={[
           {
             label: 'Költségkeret',
@@ -278,7 +279,7 @@ export function TravelResult({
                     : 0;
                 return (
                   <li key={key} className="border-b border-[#E6E3F2] py-2.5 last:border-0">
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
                       <IconPod icon={visual.icon} tone={visual.tone} />
                       <span className="min-w-0 flex-1 truncate text-sm font-bold text-[#211D33]">
                         {COST_LABELS[key] ?? key}
@@ -286,7 +287,7 @@ export function TravelResult({
                       <StatusPill status="neutral">
                         {share.toLocaleString('hu-HU', { maximumFractionDigits: 1 })}%
                       </StatusPill>
-                      <span className="shrink-0 text-sm font-extrabold tabular-nums text-[#211D33]">
+                      <span className="ml-auto shrink-0 whitespace-nowrap text-sm font-extrabold tabular-nums text-[#211D33]">
                         {formatHUF(amount)}
                       </span>
                     </div>
@@ -294,7 +295,7 @@ export function TravelResult({
                       value={amount}
                       max={adjustedPlan.total_estimated_cost}
                       size="md"
-                      tone="gradient"
+                      tone="primary"
                       className="mt-2"
                     />
                   </li>

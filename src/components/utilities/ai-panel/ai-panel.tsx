@@ -47,7 +47,7 @@ export function UtilitiesAiPanel({ selectedMonth, selectedYear }: AiPanelProps) 
         titleInfo={HELP.utilities.aiAnomaly}
         description="A modell szokatlan rezsiértékeket keres a havi adatokban"
         action={
-          <TierGatedButton feature="ai" featureLabel="AI anomáliafigyelés" variant="ghost" size="xs" showBadge={false} className="max-md:min-h-11">
+          <TierGatedButton feature="ai" featureLabel="AI anomáliafigyelés" variant="ghost" size="xs" showBadge={false} className="min-h-11 w-full sm:w-auto">
             Premium csomag
           </TierGatedButton>
         }
@@ -71,7 +71,7 @@ export function UtilitiesAiPanel({ selectedMonth, selectedYear }: AiPanelProps) 
           size="xs"
           loading={loading}
           onClick={() => void refresh()}
-          className="max-md:min-h-11 max-md:px-3"
+          className="min-h-11 w-full px-3 sm:w-auto"
           aria-label="AI anomáliák frissítése"
         >
           <RefreshCw size={11} aria-hidden /> Frissítés
@@ -86,7 +86,7 @@ export function UtilitiesAiPanel({ selectedMonth, selectedYear }: AiPanelProps) 
               className="flex items-start gap-2.5 border-b border-[#E6E3F2] py-2.5 text-sm last:border-0"
             >
               <IconPod icon={Sparkles} tone="warning" />
-              <span>
+              <span className="min-w-0 break-words">
                 <b className="font-medium text-foreground">{an.meter_name}</b>: {an.reason}{' '}
                 <span className="text-muted-foreground">
                   (tény: {formatNumber(an.actual)}, várható: {formatNumber(Math.round(an.expected))})

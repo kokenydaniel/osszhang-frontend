@@ -357,7 +357,7 @@ export function HouseholdOnboardingWizard() {
         aria-hidden
       />
 
-      <div className="relative z-10 w-full max-w-2xl flex flex-col max-h-[min(92dvh,880px)] rounded-t-[10px] sm:rounded-[10px] border border-[#E6E3F2] bg-white text-[#211D33] shadow-xl overflow-hidden">
+      <div className="relative z-10 flex max-h-[min(92dvh,880px)] w-full min-w-0 max-w-2xl flex-col overflow-hidden rounded-t-[10px] border border-[#E6E3F2] bg-white text-[#211D33] sm:rounded-[10px]">
         <div className="shrink-0 border-b border-[#E6E3F2] bg-white px-[22px] py-4 max-sm:px-4 relative">
           <Button
             type="button"
@@ -405,7 +405,7 @@ export function HouseholdOnboardingWizard() {
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-[22px] max-sm:p-4 min-h-0">
+        <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain p-[22px] max-sm:p-4">
           <AnimatePresence mode="wait">
             <motion.div
               key={step}
@@ -554,7 +554,7 @@ export function HouseholdOnboardingWizard() {
                             locked && 'cursor-default opacity-95',
                           )}
                         >
-                          <div className="flex items-start justify-between gap-2">
+                          <div className="flex flex-wrap items-start justify-between gap-2">
                             <div
                               className={classNames(
                                 'flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px]',
@@ -642,7 +642,7 @@ export function HouseholdOnboardingWizard() {
 
                   {modules.utilities && (
                     <Card variant="muted" className="p-0">
-                      <CardContent className="px-4 py-3 flex items-center justify-between gap-3">
+                      <CardContent className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 [&>*:first-child]:min-w-0 [&>*:first-child]:flex-1">
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
                             <p className="text-sm font-medium text-foreground">Rezsi megosztás</p>
@@ -660,8 +660,8 @@ export function HouseholdOnboardingWizard() {
                   {modules.savings && (
                     <Card variant="muted" className="p-0">
                       <CardContent className="p-4 space-y-3">
-                        <div className="flex items-center justify-between gap-3">
-                          <div>
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div className="min-w-0 flex-1">
                             <p className="text-sm font-medium text-foreground">Külön megtakarítási csoport</p>
                             <p className="text-xs text-muted-foreground mt-0.5">
                               Pl. utazás vagy egy személy külön szekcióban jelenik meg.

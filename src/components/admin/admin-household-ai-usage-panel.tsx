@@ -155,6 +155,7 @@ export function AdminHouseholdAiUsagePanel({
         ]}
         columns={3}
         variant="separated"
+        gridClassName="grid-cols-1 sm:grid-cols-2 md:grid-cols-3"
       />
 
       <p className="mt-3 text-xs text-muted-foreground leading-relaxed">
@@ -173,7 +174,7 @@ export function AdminHouseholdAiUsagePanel({
             </p>
           </div>
 
-          <div className="flex items-center justify-between gap-4 rounded-lg border border-border/80 bg-card px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#E6E3F2] bg-white px-4 py-3">
             <div>
               <Label htmlFor="ai-usage-blocked" className="text-sm font-medium">
                 AI teljes tiltása

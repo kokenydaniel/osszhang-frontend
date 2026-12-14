@@ -129,7 +129,7 @@ export function SavingsLedgerModal({
         {!isReader ? (
           <>
             <SegmentedControl
-              variant="choice"
+              nowrap
               value={ledgerType}
               onChange={(v) => setValue('ledgerType', v as 'deposit' | 'withdraw')}
               options={[
@@ -150,6 +150,9 @@ export function SavingsLedgerModal({
               ]}
               animated={false}
             />
+            <p className="-mt-2 text-[13px] text-[#6E6A82]">
+              {ledgerType === 'deposit' ? 'Növeli az egyenleget' : 'Csökkenti az egyenleget'}
+            </p>
             <div className="space-y-1.5">
               <FieldLabel info={HELP.savings.historyAmount}>Összeg</FieldLabel>
               <Input type="number" placeholder="0" step="any" {...register('ledgerAmount', { required: true })} />
