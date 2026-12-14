@@ -39,7 +39,7 @@ const NAME_RULES: Array<{ hints: string[]; icon: LucideIcon; tone: IconPodTone }
   { hints: ['nyugdij', 'nyesz', 'penztar', 'tbsz'], icon: Landmark, tone: 'primary' },
   { hints: ['revolut', 'wise', 'paypal'], icon: Smartphone, tone: 'info' },
   { hints: ['keszpenz', 'cash', 'penztarca'], icon: Banknote, tone: 'success' },
-  { hints: ['bank', 'mbh', 'otp', 'erste', 'k&h', 'raiffeisen', 'cib', 'unicredit'], icon: Landmark, tone: 'primary' },
+  { hints: ['bank', 'otp', 'erste', 'k&h', 'raiffeisen', 'cib', 'unicredit'], icon: Landmark, tone: 'primary' },
   { hints: ['deviza', 'eur', 'usd', 'dollar', 'euro'], icon: Globe, tone: 'info' },
 ];
 

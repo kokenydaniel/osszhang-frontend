@@ -162,7 +162,7 @@ export function DashboardDecisionPanel({ data }: { data: DashboardDecisionData }
         {
           label: 'Egyenleg forrása',
           value: formatHUF(stillSpendable.balance),
-          hint: 'kézi rögzítés · MBH nincs összekötve, banki egyeztetés nincs',
+          hint: 'kézi rögzítés · bank nincs összekötve, banki egyeztetés nincs',
           tone: 'warning',
         },
       ]}
@@ -210,7 +210,7 @@ export function DashboardDecisionPanel({ data }: { data: DashboardDecisionData }
             </p>
           ) : null}
           <p>
-            Mindhárom a kézi egyenlegből indul. Az MBH nincs összekötve, banki egyeztetés
+            Mindhárom a kézi egyenlegből indul. Bank nincs összekötve, banki egyeztetés
             nincs: ha a kézi egyenleg elavult, mindhárom szám ugyanannyit téved. A Költségvetés
             oldalon írható át.
           </p>

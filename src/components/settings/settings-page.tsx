@@ -10,11 +10,13 @@ import { SettingsHouseholdTab } from '@/components/settings/household/household-
 import { SettingsModulesTab } from '@/components/settings/modules-tab/modules-tab';
 import { SettingsDeleteHouseholdModal } from '@/components/settings/household/delete-household-modal';
 import { BillingSettings } from '@/components/settings/billing/billing-settings';
+import { BankSyncPanel } from '@/components/bank/bank-sync-panel';
+import { isHouseholdReader } from '@/utils/household-role';
 import { useAuthStore } from '@/stores/useAuthStore';
-import { CreditCard, Home, LayoutGrid, ShieldCheck, User, Users } from 'lucide-react';
+import { CreditCard, Home, Landmark, LayoutGrid, ShieldCheck, User, Users } from 'lucide-react';
 
-export type SettingsTabId = 'profile' | 'household' | 'modules' | 'billing';
-const VALID_TABS: SettingsTabId[] = ['profile', 'household', 'modules', 'billing'];
+export type SettingsTabId = 'profile' | 'household' | 'modules' | 'bank' | 'billing';
+const VALID_TABS: SettingsTabId[] = ['profile', 'household', 'modules', 'bank', 'billing'];
 
 export default function SettingsPage() {
   const searchParams = useSearchParams();
@@ -86,6 +88,7 @@ export default function SettingsPage() {
     { id: 'profile' as const, label: 'Profilom', icon: User, hint: 'Személyes adatok, jelszó, fiók törlése' },
     { id: 'household' as const, label: 'Háztartás', icon: Home, hint: 'Név, családtagok, jogosultságok' },
     { id: 'modules' as const, label: 'Modulok', icon: LayoutGrid, hint: 'Bekapcsolható funkciók és beállításaik' },
+    { id: 'bank' as const, label: 'Banki szinkron', icon: Landmark, hint: 'Banki egyenleg összekapcsolása' },
     { id: 'billing' as const, label: 'Előfizetés', icon: CreditCard, hint: 'Csomag, fizetés, számlák' },
   ];
 
@@ -115,6 +118,7 @@ export default function SettingsPage() {
           {activeTab === 'profile' && <SettingsProfileTab openDeleteModal={() => setIsDeleteModalOpen(true)} />}
           {activeTab === 'household' && <SettingsHouseholdTab />}
           {activeTab === 'modules' && <SettingsModulesTab />}
+          {activeTab === 'bank' && <BankSyncPanel readOnly={isHouseholdReader(user)} />}
           {activeTab === 'billing' && <BillingSettings user={user} />}
         </motion.div>
       </AnimatePresence>
