@@ -1,7 +1,7 @@
 export const help = {
   auth: {
     username: 'Egyedi belépési név (kisbetű, szám, aláhúzás). Ezzel lépsz be — nincs e-mail.',
-    password: 'A fiókod jelszava. Minimum 8 karakter a regisztrációnál.',
+    password: 'A fiókod jelszava. Minimum 12 karakter a regisztrációnál.',
     passwordConfirm: 'Ismételd meg a jelszót — egyeznie kell az előző mezővel.',
     firstName: 'Megjelenik az üdvözlésben és a háztartás taglistájában.',
     lastName: 'Családnév a profilodban.',
@@ -245,7 +245,7 @@ export const help = {
     firstName: 'Megjelenik a háztartás tagjai előtt és az üdvözlésben.',
     lastName: 'Családnév — profil és meghívások.',
     username: 'Belépési név — csak az admin módosíthatja új fiók létrehozásával.',
-    password: 'Legalább 8 karakter. A mentés után azonnal érvényes.',
+    password: 'Legalább 12 karakter, a jelenlegi jelszó megadásával. A mentés után azonnal érvényes.',
     passwordConfirm: 'Ismételd meg az új jelszót — egyeznie kell.',
     householdName: 'A háztartás neve a felületen és meghívásoknál.',
     businessName: 'Vállalkozás megjelenő neve (pl. Little Loom).',

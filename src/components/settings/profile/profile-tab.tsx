@@ -7,12 +7,17 @@ import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/ui/FormField';
 import { DangerZonePanel } from '@/components/settings/blocks/danger-zone-panel';
 import { PushNotificationsBlock } from '@/components/settings/profile/push-notifications-block';
+import { PasskeysBlock } from '@/components/settings/profile/passkeys-block';
 import { SettingsBlock } from '@/components/settings/blocks/settings-block';
 import { SettingsSectionHeading } from '@/components/settings/blocks/settings-section-heading';
 import { authClient } from '@/lib/api-client';
+import config from '@/config/config';
+import { getPasswordChangeErrorMessage } from '@/helpers/api-error-message';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useNotificationStore } from '@/stores/useNotificationStore';
 import { StatusCodes } from '@/types/api';
+
+const MIN_PASSWORD_LENGTH = config.security.minPasswordLength;
 
 interface SettingsProfileTabProps {
   openDeleteModal: () => void;
@@ -24,8 +29,10 @@ export function SettingsProfileTab({ openDeleteModal }: SettingsProfileTabProps)
   const isAdmin = user?.role === 'admin';
 
   const [localProfile, setLocalProfile] = useState({ firstName: '', lastName: '' });
+  const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [passwordError, setPasswordError] = useState('');
   const [isPasswordSaving, setIsPasswordSaving] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -53,27 +60,45 @@ export function SettingsProfileTab({ openDeleteModal }: SettingsProfileTabProps)
 
   const handlePasswordSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (newPassword.length < 8) {
-      addNotification('A jelszónak legalább 8 karakterből kell állnia!', 'error');
+    setPasswordError('');
+    if (!currentPassword) {
+      setPasswordError('Add meg a jelenlegi jelszavadat.');
+      return;
+    }
+    if (newPassword.length < MIN_PASSWORD_LENGTH) {
+      setPasswordError(
+        `Az új jelszónak legalább ${MIN_PASSWORD_LENGTH} karakter hosszúnak kell lennie.`,
+      );
       return;
     }
     if (newPassword !== confirmPassword) {
-      addNotification('A két jelszó nem egyezik meg!', 'error');
+      setPasswordError('A két új jelszó nem egyezik meg.');
       return;
     }
     setIsPasswordSaving(true);
     try {
       const res = await authClient.changePassword({
+        current_password: currentPassword,
         password: newPassword,
         password_confirmation: confirmPassword,
       });
-      if (!res || res[0] !== StatusCodes.Http200) throw new Error();
+      if (res[0] !== StatusCodes.Http200) {
+        setPasswordError(
+          getPasswordChangeErrorMessage(
+            res[0],
+            res[1] && typeof res[1] === 'object' ? res[1] : null,
+            MIN_PASSWORD_LENGTH,
+          ),
+        );
+        return;
+      }
       await fetchMe({ force: true });
+      setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
       addNotification('Jelszó sikeresen megváltoztatva!', 'success');
     } catch {
-      addNotification('Nem sikerült megváltoztatni a jelszót.', 'error');
+      setPasswordError('Nem sikerült megváltoztatni a jelszót. Ellenőrizd a kapcsolatot, majd próbáld újra.');
     } finally {
       setIsPasswordSaving(false);
     }
@@ -137,7 +162,7 @@ export function SettingsProfileTab({ openDeleteModal }: SettingsProfileTabProps)
 
       <SettingsBlock
         title="Biztonság"
-        description="Frissítsd a jelszavadat. Minimum 8 karakter."
+        description={`Frissítsd a jelszavadat. Az új jelszó legalább ${MIN_PASSWORD_LENGTH} karakter legyen.`}
         icon={Key}
         toneClassName="bg-amber-500/15 text-amber-800 dark:text-amber-300"
         footer={
@@ -148,13 +173,33 @@ export function SettingsProfileTab({ openDeleteModal }: SettingsProfileTabProps)
         }
       >
         <form id="password-form" onSubmit={handlePasswordSave} className="flex flex-col gap-4">
+          {passwordError && (
+            <p
+              role="alert"
+              className="text-sm text-destructive rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2"
+            >
+              {passwordError}
+            </p>
+          )}
+          <FormField label="Jelenlegi jelszó">
+            <Input
+              type="password"
+              placeholder="••••••••"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              autoComplete="current-password"
+              required
+            />
+          </FormField>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <FormField label="Új jelszó">
+            <FormField label={`Új jelszó (legalább ${MIN_PASSWORD_LENGTH} karakter)`}>
               <Input
                 type="password"
                 placeholder="••••••••"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
+                autoComplete="new-password"
+                minLength={MIN_PASSWORD_LENGTH}
                 required
               />
             </FormField>
@@ -164,12 +209,16 @@ export function SettingsProfileTab({ openDeleteModal }: SettingsProfileTabProps)
                 placeholder="••••••••"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
+                autoComplete="new-password"
+                minLength={MIN_PASSWORD_LENGTH}
                 required
               />
             </FormField>
           </div>
         </form>
       </SettingsBlock>
+
+      <PasskeysBlock />
 
       <PushNotificationsBlock />
 

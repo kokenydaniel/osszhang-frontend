@@ -10,6 +10,11 @@ const config = {
     legacyAppNames: ['Aura', 'PénzPilot', 'PenzPilot'] as const,
   },
 
+  security: {
+    // Must match the backend password policy (registration + password change).
+    minPasswordLength: 12,
+  },
+
   dates: {
     api: 'YYYY-MM-DD',
     display: 'YYYY.MM.DD',
