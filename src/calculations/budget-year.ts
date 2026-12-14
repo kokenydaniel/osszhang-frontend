@@ -287,6 +287,7 @@ export const budgetYearCalculations = {
       debtCategoryPattern,
       includeDebts,
       includeSavings,
+      exchangeRates: rates,
     });
 
     return {

@@ -4,7 +4,9 @@ import { budgetIncomeCalculations } from '@/calculations/budget-income';
 import { debtsCalculations } from '@/calculations/debts';
 import { hasSettlementDate, shortMonthName } from '@/utils';
 import { today, toDayjs } from '@/utils/dates';
-import { buildDebtBudgetExpenses } from '@/helpers/debt-budget';
+import { resolveInstallmentPayments } from '@/helpers/debt-installment-payments';
+import config from '@/config/config';
+import { toHuf } from '@/utils/money';
 
 export type BudgetYearIncomeCategoryRow = {
   name: string;
@@ -43,7 +45,6 @@ export type BudgetYearSavingsSummary = {
   totalDepositsInYear: number;
   totalWithdrawalsInYear: number;
   netInYear: number;
-  balanceAtYearEnd: number;
   monthlyChart: BudgetYearMonthlySavingsPoint[];
   accountCount: number;
 };
@@ -141,20 +142,31 @@ function buildMissedIncomeYear(transactions: CashTransaction[], year: number): B
 function buildDebtsSummary(
   debts: Debt[],
   year: number,
-  categories: string[],
-  categoryPattern: string,
 ): BudgetYearDebtsSummary | null {
   if (debts.length === 0) return null;
 
-  const monthlyChart: BudgetYearMonthlyDebtPoint[] = Array.from({ length: 12 }, (_, index) => {
-    const month = index + 1;
-    const rows = buildDebtBudgetExpenses(debts, year, month, categories, categoryPattern);
-    const paid = rows
-      .filter((row) => hasSettlementDate(row.paidDate))
-      .reduce((sum, row) => sum + row.amount, 0);
-    const planned = rows.reduce((sum, row) => sum + row.amount, 0);
-    return { name: shortMonthName(month), paid, planned };
-  });
+  const monthlyChart: BudgetYearMonthlyDebtPoint[] = Array.from({ length: 12 }, (_, index) => ({
+    name: shortMonthName(index + 1),
+    paid: 0,
+    planned: 0,
+  }));
+
+  // Count recorded installment payments only. A payment belongs to the month
+  // it was actually paid (paidAt); legacy records without paidAt belong to
+  // their installment period. Planned/future installments never count, and
+  // fully repaid debts stay included for the year they were paid in.
+  for (const debt of debts) {
+    for (const payment of resolveInstallmentPayments(debt)) {
+      const date = payment.paidAt?.slice(0, 10) || `${payment.period}-01`;
+      if (!inYear(date, year)) continue;
+      const month = Number(date.slice(5, 7));
+      if (month < 1 || month > 12) continue;
+      const amount = Number(payment.amount) || 0;
+      if (amount <= 0) continue;
+      monthlyChart[month - 1].paid += amount;
+    }
+  }
+  for (const point of monthlyChart) point.paid = Math.round(point.paid);
 
   const totalPaidInYear = monthlyChart.reduce((sum, point) => sum + point.paid, 0);
   const activeDebts = debts.filter((debt) => debtsCalculations.remaining(debt) > 0);
@@ -166,69 +178,100 @@ function buildDebtsSummary(
 
   return {
     totalPaidInYear,
-    totalRemainingNow,
+    totalRemainingNow: Math.round(totalRemainingNow),
     activeDebtsCount: activeDebts.length,
     monthlyChart,
   };
 }
 
-function filterSavingsForWallet(savings: SavingsAccount[], walletId: number | null): SavingsAccount[] {
-  if (walletId === null) return savings;
-  return savings.filter((account) => account.walletId === null || account.walletId === walletId);
-}
+type SavingsMovement = {
+  accountId: number;
+  date: string;
+  month: number;
+  amountHuf: number;
+  reason: string;
+};
 
-function ledgerBalanceAtYearEnd(account: SavingsAccount, year: number): number {
-  const yearEnd = toDayjs(`${year}-12-31`);
-  return account.ledger
-    .filter((entry) => {
-      const d = toDayjs(entry.date);
-      return d.isValid() && !d.isAfter(yearEnd, 'day');
-    })
-    .reduce((sum, entry) => sum + entry.amount, 0);
-}
+const INTERNAL_TRANSFER_HINT =
+  /átvezet|átutal|transfer|számlák között|saját számla|másik számla/i;
 
-function buildSavingsSummary(savings: SavingsAccount[], year: number): BudgetYearSavingsSummary | null {
+function buildSavingsSummary(
+  savings: SavingsAccount[],
+  year: number,
+  exchangeRates?: Record<string, number>,
+): BudgetYearSavingsSummary | null {
+  // Only accounts the user marked as counting into savings. Business /
+  // Little Loom money is excluded by switching that off on the account card.
   const accounts = savings.filter((account) => account.count_in_savings !== false);
   if (accounts.length === 0) return null;
 
-  const monthlyChart: BudgetYearMonthlySavingsPoint[] = Array.from({ length: 12 }, (_, index) => {
-    const month = index + 1;
-    const prefix = `${year}-${String(month).padStart(2, '0')}`;
-    let deposits = 0;
-    let withdrawals = 0;
-
-    for (const account of accounts) {
-      for (const entry of account.ledger) {
-        if (!entry.date.startsWith(prefix)) continue;
-        if (entry.amount >= 0) deposits += entry.amount;
-        else withdrawals += Math.abs(entry.amount);
-      }
+  const rates = { ...config.exchangeRates.fallback, ...(exchangeRates ?? {}) };
+  const movements: SavingsMovement[] = [];
+  for (const account of accounts) {
+    for (const entry of account.ledger) {
+      const date = entry.date.slice(0, 10);
+      if (!inYear(date, year)) continue;
+      const month = Number(date.slice(5, 7));
+      if (month < 1 || month > 12) continue;
+      movements.push({
+        accountId: account.id,
+        date,
+        month,
+        amountHuf: toHuf(entry.amount, account.currency, rates),
+        reason: entry.reason ?? '',
+      });
     }
+  }
 
-    return {
-      name: shortMonthName(month),
-      deposits: Math.round(deposits),
-      withdrawals: Math.round(withdrawals),
-      net: Math.round(deposits - withdrawals),
-    };
+  // Moving money between two included accounts is neither putting aside nor
+  // taking out. Ledger entries have no transfer marker, so only pair exact
+  // opposite same-day entries on different accounts when the note says it
+  // was a transfer; anything else stays a real deposit/withdrawal.
+  const excluded = new Set<number>();
+  movements.forEach((movement, index) => {
+    if (excluded.has(index) || movement.amountHuf === 0) return;
+    const pairIndex = movements.findIndex(
+      (other, otherIndex) =>
+        otherIndex !== index &&
+        !excluded.has(otherIndex) &&
+        other.accountId !== movement.accountId &&
+        other.date === movement.date &&
+        Math.abs(other.amountHuf + movement.amountHuf) <= 1 &&
+        (INTERNAL_TRANSFER_HINT.test(movement.reason) ||
+          INTERNAL_TRANSFER_HINT.test(other.reason)),
+    );
+    if (pairIndex >= 0) {
+      excluded.add(index);
+      excluded.add(pairIndex);
+    }
   });
+
+  const monthlyChart: BudgetYearMonthlySavingsPoint[] = Array.from({ length: 12 }, (_, index) => ({
+    name: shortMonthName(index + 1),
+    deposits: 0,
+    withdrawals: 0,
+    net: 0,
+  }));
+
+  movements.forEach((movement, index) => {
+    if (excluded.has(index)) return;
+    const point = monthlyChart[movement.month - 1];
+    if (movement.amountHuf >= 0) point.deposits += movement.amountHuf;
+    else point.withdrawals += Math.abs(movement.amountHuf);
+  });
+  for (const point of monthlyChart) {
+    point.deposits = Math.round(point.deposits);
+    point.withdrawals = Math.round(point.withdrawals);
+    point.net = point.deposits - point.withdrawals;
+  }
 
   const totalDepositsInYear = monthlyChart.reduce((sum, point) => sum + point.deposits, 0);
   const totalWithdrawalsInYear = monthlyChart.reduce((sum, point) => sum + point.withdrawals, 0);
-  const balanceAtYearEnd = accounts.reduce(
-    (sum, account) => sum + Math.max(0, ledgerBalanceAtYearEnd(account, year)),
-    0,
-  );
-
-  if (totalDepositsInYear <= 0 && totalWithdrawalsInYear <= 0 && balanceAtYearEnd <= 0) {
-    return null;
-  }
 
   return {
     totalDepositsInYear,
     totalWithdrawalsInYear,
     netInYear: totalDepositsInYear - totalWithdrawalsInYear,
-    balanceAtYearEnd: Math.round(balanceAtYearEnd),
     monthlyChart,
     accountCount: accounts.length,
   };
@@ -318,16 +361,16 @@ export const budgetYearExtendedCalculations = {
     debtCategoryPattern: string;
     includeDebts: boolean;
     includeSavings: boolean;
+    exchangeRates?: Record<string, number>;
   }): BudgetYearExtended {
     const {
       transactions,
       year,
       debts,
       savings,
-      categories,
-      debtCategoryPattern,
       includeDebts,
       includeSavings,
+      exchangeRates,
     } = params;
 
     const yearTx = transactions.filter((tx) => inYear(tx.dueDate, year));
@@ -335,10 +378,8 @@ export const budgetYearExtendedCalculations = {
     return {
       incomeCategoryRows: sumIncomeByCategory(yearTx),
       missedIncome: buildMissedIncomeYear(transactions, year),
-      debts: includeDebts
-        ? buildDebtsSummary(debts, year, categories, debtCategoryPattern)
-        : null,
-      savings: includeSavings ? buildSavingsSummary(savings, year) : null,
+      debts: includeDebts ? buildDebtsSummary(debts, year) : null,
+      savings: includeSavings ? buildSavingsSummary(savings, year, exchangeRates) : null,
       ledgerGroups: buildLedgerGroups(yearTx, year),
     };
   },

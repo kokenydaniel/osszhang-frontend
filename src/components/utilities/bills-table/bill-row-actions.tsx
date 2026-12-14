@@ -55,18 +55,17 @@ export function BillRowActions({
           type="button"
           variant="outline"
           size="sm"
-          className="min-h-11 px-3"
+          className="min-h-11 px-2.5"
           aria-label={`${bill.type} szerkesztése`}
           onClick={() => onEdit(bill)}
         >
           <Edit3 size={13} aria-hidden /> Szerkesztés
         </Button>
-        {/* A törlés szándékosan elkülönül a többi művelettől. */}
         <Button
           type="button"
           variant="ghost"
           size="sm"
-          className="ml-2 min-h-11 px-3 text-destructive hover:bg-destructive/10 hover:text-destructive"
+          className="min-h-11 px-2.5 text-destructive hover:bg-destructive/10 hover:text-destructive"
           aria-label={`${bill.type} törlése`}
           onClick={handleDelete}
         >

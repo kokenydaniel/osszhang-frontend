@@ -79,8 +79,8 @@ export const help = {
     yearAi: 'AI éves összefoglaló a kifizetett tételek és kategóriák alapján — konkrét tanácsokkal.',
     yearIncomeSources: 'Befolyt bevételek kategóriánként — pl. Fizetés, Rezsi elszámolás.',
     yearMissedIncome: 'Lejárt, még nem befolyt bevételek összesítve az év hónapjaira bontva.',
-    yearDebts: 'A költségvetésbe szinkronizált havi törlesztések — mi lett kifizetve az évben vs. aktuális hátralék.',
-    yearSavings: 'Megtakarítási számlák ledger mozgásai: befizetés, kivét, és becsült egyenleg az év végén.',
+    yearDebts: 'A rögzített részletfizetések alapján mutatja, havonta mennyit fizettetek ki tartozásra az adott évben. A tervezett, még ki nem fizetett részletek nem számítanak bele. A hátralévő tartozás a jelenlegi állapot, nem év végi érték.',
+    yearSavings: 'Csak a „Számít a megtakarításba” kapcsolóval megjelölt számlák mozgása számít bele; a vállalkozás (Little Loom) számláján kapcsold ki ezt a kapcsolót. Havonta az elrakott és kivett összeg különbségét, a nettó félretett összeget látod: zöld, ha félretettetek, piros, ha többet vettetek ki. A beszámító számlák közötti átvezetés nem számít elrakásnak vagy kivétnek. A devizás mozgások forintra váltva szerepelnek.',
     yearLedger:
       'Saját keretes kiadások (ledger) bontása: a keret neve alatt hol költöttél (pl. Lidl, Kifli.hu) az év ledger tételei alapján.',
     description: 'Rövid megnevezés a tételről (pl. „Lidl”, „Netflix”).',

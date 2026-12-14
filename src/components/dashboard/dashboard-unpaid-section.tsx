@@ -45,7 +45,7 @@ export function DashboardUnpaidSection({ unpaidItemsList, todayStr, exchangeRate
         ) : (
           <>
           {/* Mobile: stacked cards. Desktop table below; display:none keeps hidden controls unusable. */}
-          <ul className="flex flex-col gap-2 md:hidden">
+          <ul className="flex flex-col gap-1.5 md:hidden">
             {unpaidItemsList.map((item) => {
               const overdue = isDueOverdue(item, todayStr);
               const Icon = item.type === 'bill' ? ReceiptText : Wallet;
@@ -53,7 +53,7 @@ export function DashboardUnpaidSection({ unpaidItemsList, todayStr, exchangeRate
               return (
                 <li
                   key={`${item.type}-${item.id}`}
-                  className="rounded-lg border border-border bg-card p-3 shadow-soft"
+                  className="rounded-lg border border-border bg-card px-3 py-2.5 shadow-soft"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
@@ -69,7 +69,7 @@ export function DashboardUnpaidSection({ unpaidItemsList, todayStr, exchangeRate
                       {formatTransactionAmount(item.amount, item.currency, exchangeRates)}
                     </span>
                   </div>
-                  <div className="mt-2 flex items-center justify-between gap-2">
+                  <div className="mt-0.5 flex items-center justify-between gap-2">
                     <span
                       className={classNames(
                         'inline-flex items-center gap-1.5 text-xs tabular-nums',
@@ -85,7 +85,7 @@ export function DashboardUnpaidSection({ unpaidItemsList, todayStr, exchangeRate
                     {isReader ? null : (
                       <Button
                         variant="outline"
-                        className="min-h-11 min-w-11 gap-1.5 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-700"
+                        className="min-h-11 min-w-11 gap-1.5 px-2.5 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-700"
                         onClick={() => handlePayItem(item)}
                         aria-label={`Kifizetve jelölés: ${item.description}`}
                         title="Kifizetve"
