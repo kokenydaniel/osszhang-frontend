@@ -19,10 +19,22 @@ import { resetSessionData } from '@/helpers/reset-session-data';
 import { syncBudgetCategories } from '@/helpers/session-bootstrap';
 import { useNotificationStore } from './useNotificationStore';
 import { unwrapApiData } from '@/utils/unwrap-api-data';
+import { loginWithPasskey as runPasskeyLogin } from '@/helpers/passkeys';
 
 import { useWalletStore } from './useWalletStore';
 
 let fetchUserPromise: Promise<UserProfile | null> | null = null;
+// Bumped on every fetchMe run so a superseded (forced) run can no longer
+// overwrite state — or clear a newer token — when it eventually settles.
+let fetchUserGeneration = 0;
+
+// Backoff between /me attempts on transient failures (network error, 5xx,
+// 429, ...). Covers e.g. a Fly.io cold start during a Safari page refresh.
+const FETCH_ME_RETRY_DELAYS_MS = [1000, 2000, 4000] as const;
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 interface AuthState {
   status: LoadableStatus;
@@ -38,6 +50,7 @@ interface AuthState {
   fetchMe: (options?: { force?: boolean }) => Promise<UserProfile | null> | null;
   refreshSessionQuiet: () => Promise<void>;
   login: (credentials: { username: string; password?: string }) => Promise<UserProfile | null>;
+  loginWithPasskey: () => Promise<UserProfile | null>;
   register: (data: {
     username: string;
     password?: string;
@@ -73,15 +86,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   setStatus: (status) => set({ status }),
 
   fetchMe: (options) => {
-    if (options?.force) {
-      fetchUserPromise = null;
-    } else if (fetchUserPromise) {
+    if (!options?.force && fetchUserPromise) {
       return fetchUserPromise;
-    }
-
-    const hadUser = !!get().user;
-    if (!hadUser) {
-      set({ status: LoadableStatus.Loading });
     }
 
     const token = get().authToken ?? getAuthToken();
@@ -90,33 +96,78 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       return null;
     }
 
-    fetchUserPromise = authClient
-      .me()
-      .then((res) => {
-        if (res && isMaintenanceModeResponse(res[0], res[1])) {
-          set({ status: LoadableStatus.Loaded });
-          redirectToMaintenanceIfNeeded(res[0], res[1]);
-          return get().user;
+    // Keep showing the loading state (never the login page) until the auth
+    // check definitively resolves. If a user is already loaded, keep them
+    // on screen during a background refresh.
+    if (!get().user) {
+      set({ status: LoadableStatus.Loading });
+    }
+
+    const generation = ++fetchUserGeneration;
+    // A run may only touch state while it is the latest one and the stored
+    // token is still the one it started with (no logout/login/impersonation
+    // happened in between).
+    const isCurrent = () => generation === fetchUserGeneration && getAuthToken() === token;
+
+    fetchUserPromise = (async (): Promise<UserProfile | null> => {
+      for (let attempt = 0; ; attempt++) {
+        try {
+          const res = await authClient.me();
+          if (!isCurrent()) return get().user;
+
+          if (isMaintenanceModeResponse(res[0], res[1])) {
+            set({ status: LoadableStatus.Loaded });
+            redirectToMaintenanceIfNeeded(res[0], res[1]);
+            return get().user;
+          }
+
+          if (res[0] === StatusCodes.Http200) {
+            const user = res[1] as UserProfile;
+            set({ user, authToken: token, status: LoadableStatus.Loaded });
+            useWalletStore.getState().syncFromUser(user.wallets, user.household?.id);
+            return user;
+          }
+
+          if (res[0] === StatusCodes.Http401) {
+            // The only definitive "this token is no longer valid" answer:
+            // clear it and let the route guards send the user to /login.
+            removeAuthToken();
+            set({ user: null, authToken: null, status: LoadableStatus.Loaded });
+            return null;
+          }
+
+          // Any other HTTP status (5xx, 429, 403, ...) is treated as
+          // transient: keep the token and retry below.
+          console.warn(`[useAuthStore] fetchMe got HTTP ${res[0]}, will retry`);
+        } catch (error: unknown) {
+          if (!isCurrent()) return get().user;
+          if (error instanceof ApiClientError && isMaintenanceModeResponse(error.status as number, error.data)) {
+            set({ status: LoadableStatus.Loaded });
+            redirectToMaintenanceIfNeeded(error.status as number, error.data);
+            return get().user;
+          }
+          // Network error / timeout / aborted request: transient, retry.
+          console.warn('[useAuthStore] fetchMe network failure, will retry', error);
         }
-        if (!res || res[0] !== StatusCodes.Http200) throw new Error('API Error');
-        const user = res[1] as UserProfile;
-        set({ user, authToken: token, status: LoadableStatus.Loaded });
-        useWalletStore.getState().syncFromUser(user.wallets, user.household?.id);
-        return user;
-      })
-      .catch((error: unknown) => {
-        if (error instanceof ApiClientError && isMaintenanceModeResponse(error.status as number, error.data)) {
-          set({ status: LoadableStatus.Loaded });
-          redirectToMaintenanceIfNeeded(error.status as number, error.data);
-          return get().user;
-        }
-        removeAuthToken();
-        set({ user: null, authToken: null, status: LoadableStatus.Error });
-        return null;
-      })
-      .finally(() => {
+
+        if (attempt >= FETCH_ME_RETRY_DELAYS_MS.length) break;
+        await sleep(FETCH_ME_RETRY_DELAYS_MS[attempt]);
+        if (!isCurrent()) return get().user;
+      }
+
+      // Retries exhausted on transient failures. The token is KEPT: the
+      // user is still logged in, the backend is just unreachable right now.
+      // AuthProvider shows a retry screen in this state instead of /login;
+      // a mid-session refresh simply keeps the already-loaded user.
+      if (isCurrent()) {
+        set({ status: get().user ? LoadableStatus.Loaded : LoadableStatus.Error });
+      }
+      return get().user;
+    })().finally(() => {
+      if (generation === fetchUserGeneration) {
         fetchUserPromise = null;
-      });
+      }
+    });
 
     return fetchUserPromise;
   },
@@ -129,11 +180,21 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
     try {
       const res = await authClient.me();
-      if (res && isMaintenanceModeResponse(res[0], res[1])) {
+      if (isMaintenanceModeResponse(res[0], res[1])) {
         redirectToMaintenanceIfNeeded(res[0], res[1]);
         return;
       }
-      if (!res || res[0] !== StatusCodes.Http200) return;
+      if (res[0] === StatusCodes.Http401) {
+        // Definitive: the token is no longer valid. Clear it; the route
+        // guards will redirect to /login. Transient failures below must
+        // never do this.
+        if (getAuthToken() === token) {
+          removeAuthToken();
+          set({ user: null, authToken: null, status: LoadableStatus.Loaded });
+        }
+        return;
+      }
+      if (res[0] !== StatusCodes.Http200) return;
       const user = res[1] as UserProfile;
       const prev = get().user;
 
@@ -207,6 +268,41 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       return user;
     } catch (e) {
       console.error('Login failed', e);
+      removeAuthToken();
+      set({
+        loginStatus: LoadableStatus.Error,
+        user: null,
+        authToken: null,
+        status: LoadableStatus.Loaded,
+      });
+      throw e;
+    }
+  },
+
+  // Face ID / passkey login. Same session handling as password login;
+  // on any failure the password form stays usable (never lock-out).
+  loginWithPasskey: async () => {
+    fetchUserPromise = null;
+    resetSessionData();
+    set({
+      loginStatus: LoadableStatus.Loading,
+      user: null,
+      authToken: null,
+      status: LoadableStatus.Loading,
+    });
+
+    try {
+      const res = await runPasskeyLogin();
+      get().setAuthToken(res.access_token);
+      const user = res.user as UserProfile;
+      set({ user, loginStatus: LoadableStatus.Loaded, status: LoadableStatus.Loaded });
+      if (!isMaintenanceBlockedForUser(user)) {
+        syncBudgetCategories(user);
+        useWalletStore.getState().syncFromUser(user.wallets, user.household?.id);
+      }
+      return user;
+    } catch (e) {
+      console.error('Passkey login failed', e);
       removeAuthToken();
       set({
         loginStatus: LoadableStatus.Error,

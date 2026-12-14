@@ -6,23 +6,29 @@ import { useRouter } from 'next/navigation';
 import { isMaintenanceBlockedForUser } from '@/config/platform-feature-flags';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { getApiErrorMessage } from '@/lib/api-client';
-import { Mail, Lock, Loader2, ArrowRight, Users } from 'lucide-react';
+import { Mail, Lock, Loader2, ArrowRight, Users, ScanFace } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FieldLabel } from '@/components/ui/FieldLabel';
 import { AuthMarketingPanel } from '@/components/auth/AuthMarketingPanel';
 import { AppLogo } from '@/components/layout/app-logo';
 import { HELP } from '@/config/help';
+import { passkeyErrorMessage, usePasskeysSupported } from '@/helpers/passkeys';
 import { motion } from 'motion/react';
 
 export default function LoginPage() {
   const router = useRouter();
-  const { user, login } = useAuthStore();
+  const { user, login, loginWithPasskey } = useAuthStore();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [passkeyLoading, setPasskeyLoading] = useState(false);
+  const passkeySupported = usePasskeysSupported();
   const [error, setError] = useState('');
 
+  // The Face ID button only appears where WebAuthn actually exists
+  // (older iOS PWAs may not expose PublicKeyCredential). The password
+  // form below is always visible as fallback.
   useEffect(() => {
     if (!user) return;
     router.replace(isMaintenanceBlockedForUser(user) ? '/maintenance' : '/');
@@ -42,6 +48,26 @@ export default function LoginPage() {
       setError(getApiErrorMessage(err, 'Hiba történt a bejelentkezés során.'));
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handlePasskeyLogin = async () => {
+    setError('');
+    setPasskeyLoading(true);
+    try {
+      const loggedIn = await loginWithPasskey();
+      router.replace(isMaintenanceBlockedForUser(loggedIn) ? '/maintenance' : '/');
+    } catch (err) {
+      // Cancelled Face ID sheet / no passkey yet / server error: calm
+      // message, password form stays right there.
+      setError(
+        passkeyErrorMessage(
+          err,
+          'A Face ID-s bejelentkezés nem sikerült. Próbáld újra, vagy lépj be jelszóval.',
+        ),
+      );
+    } finally {
+      setPasskeyLoading(false);
     }
   };
 
@@ -132,6 +158,26 @@ export default function LoginPage() {
               )}
             </Button>
           </form>
+
+          {passkeySupported && (
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              className="w-full mt-3"
+              disabled={passkeyLoading || loading}
+              onClick={() => void handlePasskeyLogin()}
+            >
+              {passkeyLoading ? (
+                <Loader2 size={16} className="animate-spin" />
+              ) : (
+                <>
+                  <ScanFace size={16} />
+                  Bejelentkezés Face ID-val
+                </>
+              )}
+            </Button>
+          )}
 
           <div className="relative my-7">
             <div className="absolute inset-0 flex items-center">

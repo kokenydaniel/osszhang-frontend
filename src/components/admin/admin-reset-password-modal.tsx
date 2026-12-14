@@ -7,6 +7,9 @@ import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/input';
 import { formatDisplayName } from '@/utils/person-name';
 import type { AdminHouseholdMember } from '@/types/admin';
+import config from '@/config/config';
+
+const MIN_PASSWORD_LENGTH = config.security.minPasswordLength;
 
 type AdminResetPasswordModalProps = {
   target: AdminHouseholdMember | null;
@@ -27,7 +30,7 @@ export function AdminResetPasswordModal({
   if (!target) return null;
 
   const label = formatDisplayName(target.first_name, target.last_name) || target.username;
-  const canSubmit = password.length >= 8 && password === passwordConfirmation && !loading;
+  const canSubmit = password.length >= MIN_PASSWORD_LENGTH && password === passwordConfirmation && !loading;
 
   const handleClose = () => {
     if (loading) return;
@@ -58,13 +61,13 @@ export function AdminResetPasswordModal({
           Add meg az új ideiglenes jelszót. A felhasználó ezzel tud bejelentkezni; belépés után a rendszer
           automatikusan kéri, hogy állítson be saját jelszót (ugyanaz a folyamat, mint új tag hozzáadásakor).
         </p>
-        <FormField label="Ideiglenes jelszó">
+        <FormField label={`Ideiglenes jelszó (legalább ${MIN_PASSWORD_LENGTH} karakter)`}>
           <Input
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             autoComplete="new-password"
-            minLength={8}
+            minLength={MIN_PASSWORD_LENGTH}
           />
         </FormField>
         <FormField label="Jelszó megerősítése">
@@ -73,7 +76,7 @@ export function AdminResetPasswordModal({
             value={passwordConfirmation}
             onChange={(e) => setPasswordConfirmation(e.target.value)}
             autoComplete="new-password"
-            minLength={8}
+            minLength={MIN_PASSWORD_LENGTH}
           />
         </FormField>
       </div>

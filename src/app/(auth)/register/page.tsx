@@ -19,6 +19,9 @@ import { Input } from '@/components/ui/input';
 import { FieldLabel } from '@/components/ui/FieldLabel';
 import { AppLogo } from '@/components/layout/app-logo';
 import { HELP } from '@/config/help';
+import config from '@/config/config';
+
+const MIN_PASSWORD_LENGTH = config.security.minPasswordLength;
 import { motion } from 'motion/react';
 
 export default function RegisterPage() {
@@ -44,6 +47,11 @@ export default function RegisterPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+
+    if (formData.password.length < MIN_PASSWORD_LENGTH) {
+      setError(`A jelszónak legalább ${MIN_PASSWORD_LENGTH} karakter hosszúnak kell lennie.`);
+      return;
+    }
 
     if (formData.password !== formData.password_confirmation) {
       setError('A két jelszó nem egyezik.');

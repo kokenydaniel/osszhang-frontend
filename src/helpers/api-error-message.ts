@@ -13,6 +13,26 @@ export function getValidationFieldError(
   return first ?? null;
 }
 
+/*
+ * Hungarian message for a failed password change. Backend validation errors
+ * (Laravel, English) are mapped by field so e.g. a wrong current password
+ * does not surface as a raw English string; anything unrecognised falls back
+ * to the generic API error message.
+ */
+export function getPasswordChangeErrorMessage(
+  status: string | number,
+  response: object | null,
+  minPasswordLength: number,
+): string {
+  if (getValidationFieldError(response, 'current_password')) {
+    return 'A jelenlegi jelszó nem megfelelő.';
+  }
+  if (getValidationFieldError(response, 'password')) {
+    return `Az új jelszónak legalább ${minPasswordLength} karakter hosszúnak kell lennie, és egyeznie kell a megerősítéssel.`;
+  }
+  return getApiErrorMessage(status, response, 'Nem sikerült megváltoztatni a jelszót.');
+}
+
 export function formatUsernameValidationMessage(message: string): string {
   if (/already been taken/i.test(message)) {
     return 'Ez a felhasználónév már foglalt.';

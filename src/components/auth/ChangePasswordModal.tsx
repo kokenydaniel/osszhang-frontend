@@ -2,6 +2,11 @@
 
 import { useState } from 'react';
 import { authClient } from '@/lib/api-client';
+import config from '@/config/config';
+import { getPasswordChangeErrorMessage } from '@/helpers/api-error-message';
+import { StatusCodes } from '@/types/api';
+
+const MIN_PASSWORD_LENGTH = config.security.minPasswordLength;
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useNotificationStore } from '@/stores/useNotificationStore';
 import { Modal } from '@/components/ui/Modal';
@@ -15,6 +20,7 @@ export function ChangePasswordModal() {
   const fetchMe = useAuthStore((s) => s.fetchMe);
   const { addNotification } = useNotificationStore();
 
+  const [currentPassword, setCurrentPassword] = useState('');
   const [password, setPassword] = useState('');
   const [passwordConfirmation, setPasswordConfirmation] = useState('');
   const [loading, setLoading] = useState(false);
@@ -26,27 +32,43 @@ export function ChangePasswordModal() {
     e.preventDefault();
     setError('');
 
-    if (password.length < 8) {
-      setError('A jelszónak legalább 8 karakter hosszúnak kell lennie.');
+    if (!currentPassword) {
+      setError('Add meg az ideiglenes jelszót, amivel beléptél.');
+      return;
+    }
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      setError(`Az új jelszónak legalább ${MIN_PASSWORD_LENGTH} karakter hosszúnak kell lennie.`);
       return;
     }
     if (password !== passwordConfirmation) {
-      setError('A két jelszó nem egyezik.');
+      setError('A két új jelszó nem egyezik.');
       return;
     }
 
     setLoading(true);
     try {
-      await authClient.changePassword({
+      const res = await authClient.changePassword({
+        current_password: currentPassword,
         password,
         password_confirmation: passwordConfirmation,
       });
-      await fetchMe();
+      if (res[0] !== StatusCodes.Http200) {
+        setError(
+          getPasswordChangeErrorMessage(
+            res[0],
+            res[1] && typeof res[1] === 'object' ? res[1] : null,
+            MIN_PASSWORD_LENGTH,
+          ),
+        );
+        return;
+      }
+      await fetchMe({ force: true });
+      setCurrentPassword('');
       setPassword('');
       setPasswordConfirmation('');
       addNotification('Jelszó frissítve — mostantól csak te férsz hozzá a fiókodhoz.', 'success');
     } catch {
-      setError('Nem sikerült menteni a jelszót. Próbáld újra.');
+      setError('Nem sikerült menteni a jelszót. Ellenőrizd a kapcsolatot, majd próbáld újra.');
     } finally {
       setLoading(false);
     }
@@ -75,7 +97,22 @@ export function ChangePasswordModal() {
         )}
 
         <div className="space-y-1.5">
-          <FieldLabel>Új jelszó</FieldLabel>
+          <FieldLabel>Ideiglenes jelszó (amivel beléptél)</FieldLabel>
+          <div className="relative">
+            <Lock size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              type="password"
+              className="pl-8"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              required
+              autoComplete="current-password"
+            />
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <FieldLabel>{`Új jelszó (legalább ${MIN_PASSWORD_LENGTH} karakter)`}</FieldLabel>
           <div className="relative">
             <Lock size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -84,7 +121,7 @@ export function ChangePasswordModal() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              minLength={8}
+              minLength={MIN_PASSWORD_LENGTH}
               autoComplete="new-password"
             />
           </div>
@@ -100,7 +137,7 @@ export function ChangePasswordModal() {
               value={passwordConfirmation}
               onChange={(e) => setPasswordConfirmation(e.target.value)}
               required
-              minLength={8}
+              minLength={MIN_PASSWORD_LENGTH}
               autoComplete="new-password"
             />
           </div>
