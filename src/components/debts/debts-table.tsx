@@ -63,7 +63,17 @@ export function DebtsTable({
     isPlatformFeatureEnabled(user, 'enable_attachments') && canUseFeature(user, 'attachments');
 
   const isCompleted = variant === 'completed';
-  const sortedDebts = debtsWithPayoff.slice().sort((a, b) => b.remaining - a.remaining);
+  const badgeOf = (d: DebtWithPayoff) =>
+    debtStatusBadge(
+      d,
+      today(),
+      resolveInstallmentPayments(d).map((p) => p.period),
+    );
+  const sortedDebts = debtsWithPayoff.slice().sort((a, b) => {
+    const rank = (d: DebtWithPayoff) =>
+      d.payoff.isUnderwater ? 0 : badgeOf(d).kind === 'overdue' ? 1 : 2;
+    return rank(a) - rank(b) || b.remaining - a.remaining;
+  });
   // Debts start collapsed (compact summary row); explicit opens are
   // remembered for the session, separately for active/completed.
   const storageKey = `debts-open-v1:${variant}`;
@@ -98,13 +108,6 @@ export function DebtsTable({
       message: `Biztosan törlöd a „${d.name}" tartozást? Ez a művelet nem vonható vissza.`,
       onConfirm: () => onDelete(d.id),
     });
-
-  const badgeOf = (d: DebtWithPayoff) =>
-    debtStatusBadge(
-      d,
-      today(),
-      resolveInstallmentPayments(d).map((p) => p.period),
-    );
 
   const progressOf = (d: DebtWithPayoff) =>
     d.targetAmount > 0 ? Math.min(100, (d.paidAmount / d.targetAmount) * 100) : 0;
@@ -167,16 +170,18 @@ export function DebtsTable({
   return (
     <section
       aria-label={title}
-      className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4"
+      className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-3"
     >
       <div className="flex min-w-0 flex-col gap-y-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3">
         <h2 className="min-w-0 break-normal text-[17px] font-bold leading-tight text-[#211D33] [overflow-wrap:normal] hyphens-none sm:flex-1">
           {title}
         </h2>
         <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 sm:contents">
-          <StatusPill status={isCompleted ? 'success' : debtsWithPayoff.length > 0 ? 'warning' : 'success'}>
-            {isCompleted ? 'rendezve' : debtsWithPayoff.length > 0 ? 'fizetendő' : 'nincs tartozás'}
-          </StatusPill>
+          <span className="max-sm:hidden">
+            <StatusPill status={isCompleted ? 'success' : debtsWithPayoff.length > 0 ? 'warning' : 'success'}>
+              {isCompleted ? 'rendezve' : debtsWithPayoff.length > 0 ? 'fizetendő' : 'nincs tartozás'}
+            </StatusPill>
+          </span>
           {!isCompleted && debtsWithPayoff.length > 0 ? (
             <b className="ml-auto shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#211D33] sm:ml-0">
               {formatHUF(totalDebt)}
@@ -210,12 +215,12 @@ export function DebtsTable({
       ) : (
         <>
           {!isCompleted ? (
-            <p className="mb-1 text-[13px] text-[#6E6A82]">
+            <p className="mb-1 text-[13px] text-[#6E6A82] max-sm:hidden">
               Összesen {formatHUF(totalDebt)} van hátra · havi {formatHUF(monthlyMinimum)}{' '}
               törlesztés. Koppints egy tartozásra a részletekért és a műveletekért.
             </p>
           ) : (
-            <p className="mb-1 text-[13px] text-[#6E6A82]">
+            <p className="mb-1 text-[13px] text-[#6E6A82] max-sm:hidden">
               Teljesen kifizetett hitelek és kölcsönök — előzmények és dokumentumok továbbra is
               elérhetők a tartozás kinyitásával.
             </p>
@@ -244,8 +249,24 @@ export function DebtsTable({
                         </span>
                       }
                       title={d.name}
-                      titleClassName="text-base text-[#211D33]"
-                      pills={<StatusBadge kind={badge.kind} label={badge.label} />}
+                      titleClassName="text-base text-[#211D33] max-sm:text-[15px]"
+                      className="max-sm:flex-row max-sm:items-center max-sm:gap-x-2 max-sm:[&>span:nth-child(2)]:shrink-0 max-sm:[&>span:nth-child(2)]:pl-0"
+                      subtitle={
+                        <span className="hidden text-xs tabular-nums text-[#6E6A82] max-sm:block">
+                          {[
+                            d.dueDay ? `hó ${d.dueDay}.` : null,
+                            d.minimumPayment ? `${formatHUF(d.minimumPayment)}/hó` : null,
+                            isCompleted ? null : `${Math.round(progress)}% visszafizetve`,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </span>
+                      }
+                      pills={
+                        <span className={badge.kind === 'overdue' ? undefined : 'max-sm:hidden'}>
+                          <StatusBadge kind={badge.kind} label={badge.label} />
+                        </span>
+                      }
                       amount={
                         <b className={d.remaining <= 0 ? 'text-[#177A4C]' : 'text-[#211D33]'}>
                           {formatHUF(d.remaining)}
@@ -255,13 +276,22 @@ export function DebtsTable({
                       chevronSize={16}
                     />
                   </button>
+                  {!open && !isCompleted ? (
+                    <div className="hidden pb-2 pl-[46px] max-sm:block" aria-hidden>
+                      <ProgressBar
+                        value={d.paidAmount}
+                        max={d.targetAmount}
+                        size="sm"
+                        barClassName={progressBarClassName(progress)}
+                      />
+                    </div>
+                  ) : null}
                   {open ? (
                     <div className="pb-3 pl-[44px] max-sm:pl-0">
                       <p className="text-[13px] text-[#6E6A82]">
                         {paidOffAt ? <>Kifizetve: {formatDate(paidOffAt)}{' · '}</> : null}
                         {d.dueDay ? `Minden hó ${d.dueDay}. · ` : ''}
-                        Eredeti: {formatHUF(d.targetAmount)} · hátralévő:{' '}
-                        {formatHUF(d.remaining)}
+                        Eredeti: {formatHUF(d.targetAmount)}
                       </p>
                       <div className="mt-2">
                         <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 text-xs">

@@ -47,7 +47,7 @@ export function SavingsCollapsibleSection({
   };
 
   return (
-    <section aria-label={title} className="flex flex-col gap-4">
+    <section aria-label={title} className="flex flex-col gap-4 max-sm:gap-2.5">
       <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <button
           type="button"
@@ -58,10 +58,11 @@ export function SavingsCollapsibleSection({
           <SummaryHeader
             icon={<IconPod icon={icon} tone={tone} />}
             title={title}
-            pills={<StatusPill status="primary">{description}</StatusPill>}
+            pills={<span className="max-sm:hidden"><StatusPill status="primary">{description}</StatusPill></span>}
             amount={
-              totalLabel ? <b className="text-[#211D33]">{totalLabel}</b> : undefined
+              totalLabel ? <b className="whitespace-nowrap tabular-nums text-[#211D33]">{totalLabel}</b> : undefined
             }
+            className="max-sm:flex-row max-sm:items-center max-sm:gap-x-2 max-sm:[&>span:nth-child(2)]:shrink-0 max-sm:[&>span:nth-child(2)]:pl-0"
             open={open}
           />
         </button>

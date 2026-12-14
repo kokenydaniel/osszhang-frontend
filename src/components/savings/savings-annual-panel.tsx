@@ -134,7 +134,7 @@ export function SavingsAnnualPanel({
                 return (
                   <div
                     key={group.accountId}
-                    className="rounded-[10px] border border-[#E6E3F2] bg-[#FCFBFF] p-4"
+                    className="rounded-[10px] border border-[#E6E3F2] bg-[#FCFBFF] p-4 max-sm:rounded-none max-sm:border-0 max-sm:border-b max-sm:bg-transparent max-sm:px-1 max-sm:py-2.5"
                   >
                     <button
                       type="button"

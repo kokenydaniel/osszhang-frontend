@@ -249,7 +249,7 @@ export function PocketMoneyPage() {
     pocketMoneyCalculations.formatAmount(amount, settings.default_currency);
 
   return (
-    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4 max-sm:gap-3">
       <PageHeader
         breadcrumbs={[{ label: 'Család' }, { label: 'Zsebpénz' }]}
         title="Zsebpénz"
@@ -274,14 +274,15 @@ export function PocketMoneyPage() {
         }
       />
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="grid gap-4 max-sm:gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <HeroCard
+          className="max-sm:p-3.5 max-sm:[&>p:nth-of-type(2)]:text-[28px] max-sm:[&>p:nth-of-type(3)]:hidden max-sm:[&_dl]:mt-2.5 max-sm:[&_dl]:grid-cols-2 max-sm:[&_dl]:gap-x-3 max-sm:[&_dl]:pt-2.5 max-sm:[&_dl_dd]:text-base max-sm:[&_dl_dd:nth-of-type(2)]:text-[11px] max-sm:[&_dl_dd:nth-of-type(2)]:leading-tight max-sm:[&_dl>div:nth-child(n+3)]:hidden [&_dl_dd:first-of-type]:whitespace-nowrap"
           label="Zsebpénz egyenleg összesen"
           icon={PiggyBank}
           value={fmt(summary.balance)}
           hint={`${periodLabel} · az egyenleg hónapról hónapra halmozódik, különböző pénznemű tételek forintra váltva, élő árfolyamon.`}
           stats={[
-            ...insights.perChild.slice(0, 3).map((child) => ({
+            ...[...insights.perChild].sort((a, b) => Number(a.balance < 0 ? 0 : 1) - Number(b.balance < 0 ? 0 : 1)).slice(0, 3).map((child) => ({
               label: child.memberLabel,
               value: fmt(child.balance),
               hint: `a teljes egyenleg ${Math.round(child.share)}%-a`,
@@ -296,10 +297,10 @@ export function PocketMoneyPage() {
             },
           ]}
         >
-          <div className="mb-1.5 mt-3 h-2.5 overflow-hidden rounded-full bg-white/30">
+          <div className="mb-1.5 mt-3 h-2.5 overflow-hidden rounded-full bg-white/30 max-sm:mt-2 max-sm:h-1.5">
             <i className="block h-full rounded-full bg-white" style={{ width: `${insights.spendingShare}%` }} />
           </div>
-          <div className="flex flex-wrap justify-between gap-2.5 text-[13px]">
+          <div className="flex flex-wrap justify-between gap-2.5 text-[13px] max-sm:text-xs">
             <span>Ebben a hónapban elköltve: {fmt(summary.expense)}</span>
             <span>
               {Math.round(insights.spendingShare)}% · kiosztva {fmt(summary.allowance)}
@@ -345,7 +346,7 @@ export function PocketMoneyPage() {
         </DisclosureSection>
       </div>
 
-      <DisclosureSection id="types-explained" title="Típusok és összegek" icon={Info} statusLabel="Magyarázat" statusTone="info">
+      <DisclosureSection id="types-explained" title="Típusok és összegek" icon={Info} statusLabel="Magyarázat" statusTone="info" className="max-sm:hidden">
         <p className="mb-2 text-sm text-[#6E6A82]">
           Különböző pénznemű tételek (pl. HUF + EUR) együttes egyenlege forintra váltva jelenik meg, a költségvetéshez
           hasonló élő árfolyamon.
@@ -367,7 +368,7 @@ export function PocketMoneyPage() {
         </p>
       </DisclosureSection>
 
-      <MetricStrip items={metrics} columns={4} variant="separated" gridClassName="grid-cols-1 sm:grid-cols-2 md:grid-cols-4" />
+      <div className="max-sm:hidden"><MetricStrip items={metrics} columns={4} variant="separated" gridClassName="grid-cols-2 md:grid-cols-4" /></div>
 
       <PocketMoneyMembersPanel
         members={displayMembers}
@@ -402,6 +403,7 @@ export function PocketMoneyPage() {
       />
 
       <SectionPanel
+        className="max-sm:p-3"
         title="Mozgások"
         description={`${periodLabel} · ${filteredEntries.length} tétel${selectedMemberKey ? ' (szűrve)' : ''} · dátum szerint, legújabb elöl`}
         icon={ArrowLeftRight}

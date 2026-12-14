@@ -57,18 +57,25 @@ export function ReceivableContactPanel({
     <article className="overflow-hidden rounded-[10px] border border-[#E6E3F2] bg-white">
       <button
         type="button"
-        className="flex min-h-11 w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 p-4 text-left hover:bg-[#F4F2FE] sm:px-[22px]"
+        className="flex min-h-11 w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 p-4 text-left hover:bg-[#F4F2FE] max-sm:min-h-[64px] max-sm:flex-nowrap max-sm:px-3 max-sm:py-2.5 sm:px-[22px]"
         onClick={toggleExpanded}
         aria-expanded={expanded}
         aria-label={`${contact.name} részleteinek ${expanded ? 'összecsukása' : 'megnyitása'}`}
       >
         <IconPod icon={contact.isSettled ? HandCoins : UserRound} tone={contact.isSettled ? 'success' : 'primary'} />
-        <span className="min-w-0 flex-1 truncate text-[15px] font-bold text-[#211D33]">
-          {contact.name}
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[15px] font-bold text-[#211D33]">{contact.name}</span>
+          <span className="hidden text-xs tabular-nums text-[#6E6A82] max-sm:block">
+            {contact.isSettled
+              ? 'Rendezve'
+              : `visszakapva ${Math.round(repaidShare)}% · ${contact.entries.length} tétel`}
+          </span>
         </span>
-        <StatusPill status={contact.isSettled ? 'success' : 'warning'} dot>
-          {contact.isSettled ? 'Rendezve' : 'Nyitott'}
-        </StatusPill>
+        <span className="max-sm:hidden">
+          <StatusPill status={contact.isSettled ? 'success' : 'warning'} dot>
+            {contact.isSettled ? 'Rendezve' : 'Nyitott'}
+          </StatusPill>
+        </span>
         <b className="shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#211D33]">
           {receivablesCalculations.formatMoney(contact.outstanding, 'HUF')}
         </b>
@@ -78,6 +85,11 @@ export function ReceivableContactPanel({
           className={classNames('shrink-0 text-[#6E6A82] transition-transform', expanded && 'rotate-180')}
         />
       </button>
+      {!expanded && !contact.isSettled ? (
+        <div className="hidden px-3 pb-2.5 pl-[58px] max-sm:block" aria-hidden>
+          <ProgressBar value={repaidShare} max={100} size="sm" tone="primary" />
+        </div>
+      ) : null}
 
       {expanded ? (
         <div className="space-y-4 border-t border-[#E6E3F2] px-[22px] pb-[22px] pt-4 max-sm:px-4 max-sm:pb-4">
@@ -107,7 +119,7 @@ export function ReceivableContactPanel({
               </Button>
             </div>
           ) : null}
-          <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <dl className="grid grid-cols-3 gap-3 max-sm:gap-2">
             {(
               [
                 ['Összesen kiadva', contact.totalLent],
@@ -115,9 +127,9 @@ export function ReceivableContactPanel({
                 ['Hátralék', contact.outstanding],
               ] as const
             ).map(([label, amount]) => (
-              <div key={label} className="rounded-[10px] bg-[#EFEDFD] px-3.5 py-3">
+              <div key={label} className="rounded-[10px] bg-[#EFEDFD] px-3.5 py-3 max-sm:rounded-none max-sm:bg-transparent max-sm:p-0">
                 <dt className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">{label}</dt>
-                <dd className="mt-0.5 text-[17px] font-extrabold tabular-nums text-[#211D33]">
+                <dd className="mt-0.5 text-[17px] font-extrabold tabular-nums text-[#211D33] max-sm:text-sm">
                   {receivablesCalculations.formatMoney(amount, 'HUF')}
                 </dd>
               </div>
@@ -143,9 +155,11 @@ export function ReceivableContactPanel({
                       <span className="whitespace-nowrap tabular-nums">{formatDate(entry.entryDate)}</span> · {RECEIVABLE_SOURCE_LABELS[entry.source]}
                     </span>
                   </span>
-                  <StatusPill status={entry.entryType === 'lent' ? 'warning' : 'success'}>
-                    {entry.entryType === 'lent' ? 'Kiadva' : 'Visszakapva'}
-                  </StatusPill>
+                  <span className="max-sm:hidden">
+                    <StatusPill status={entry.entryType === 'lent' ? 'warning' : 'success'}>
+                      {entry.entryType === 'lent' ? 'Kiadva' : 'Visszakapva'}
+                    </StatusPill>
+                  </span>
                   <span
                     className={classNames(
                       'shrink-0 whitespace-nowrap font-extrabold tabular-nums',

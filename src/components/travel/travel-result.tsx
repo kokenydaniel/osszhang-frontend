@@ -159,6 +159,7 @@ export function TravelResult({
       </div>
 
       <HeroCard
+        className="max-sm:p-3.5 max-sm:[&>p:nth-of-type(2)]:text-[28px] max-sm:[&>p:nth-of-type(3)]:hidden max-sm:[&_dl]:mt-2.5 max-sm:[&_dl]:grid-cols-2 max-sm:[&_dl]:gap-x-3 max-sm:[&_dl]:pt-2.5 max-sm:[&_dl_dd]:text-base max-sm:[&_dl_dd:nth-of-type(2)]:text-[11px] max-sm:[&_dl_dd:nth-of-type(2)]:leading-tight max-sm:[&_dl>div:nth-child(n+3)]:hidden [&_dl_dd:first-of-type]:whitespace-nowrap"
         label="A mi költségünk"
         value={formatHUF(adjustedPlan.total_estimated_cost)}
         icon={Wallet}
@@ -178,19 +179,20 @@ export function TravelResult({
           { label: 'Hátralévő', value: formatHUF(remaining), hint: `${adjustedPlan.duration_days} napra` },
         ]}
       >
-        <div className="mb-1.5 mt-2.5 h-2.5 overflow-hidden rounded-full bg-white/30" aria-hidden>
+        <div className="mb-1.5 mt-2.5 h-2.5 overflow-hidden rounded-full bg-white/30 max-sm:mt-2 max-sm:h-1.5" aria-hidden>
           <i className="block h-full rounded-full bg-white" style={{ width: `${paidShare}%` }} />
         </div>
-        <div className="flex flex-wrap justify-between gap-2.5 text-[13px]">
+        <div className="flex flex-wrap justify-between gap-2.5 text-[13px] max-sm:text-xs">
           <span>Kifizetve eddig: {formatHUF(paid)}</span>
           <span>A mi költségünk: {formatHUF(adjustedPlan.total_estimated_cost)}</span>
         </div>
       </HeroCard>
 
+      <div className="max-sm:hidden">
       <MetricStrip
         columns={4}
         variant="separated"
-        gridClassName="grid-cols-1 sm:grid-cols-2 md:grid-cols-4"
+        gridClassName="grid-cols-2 md:grid-cols-4"
         items={[
           {
             label: 'Költségkeret',
@@ -222,6 +224,7 @@ export function TravelResult({
           },
         ]}
       />
+      </div>
 
       <div
         className={

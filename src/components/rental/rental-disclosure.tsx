@@ -132,7 +132,7 @@ export function DisclosureSection({
         onClick={toggle}
         aria-expanded={open}
         aria-controls={contentId}
-        className="flex min-h-11 w-full min-w-0 items-center px-4 py-3 text-left hover:bg-[#F4F2FE] sm:px-[22px]"
+        className="flex min-h-11 w-full min-w-0 items-center px-4 py-3 text-left hover:bg-[#F4F2FE] max-sm:min-h-[56px] max-sm:px-3 max-sm:py-2.5 sm:px-[22px]"
       >
         <SummaryHeader
           icon={icon ? <IconPod icon={icon} tone={tone} size="sm" /> : undefined}
@@ -147,7 +147,7 @@ export function DisclosureSection({
         />
       </button>
       {open ? (
-        <div id={contentId} className="min-w-0 border-t border-[#E6E3F2] p-4 sm:p-[22px]">
+        <div id={contentId} className="min-w-0 border-t border-[#E6E3F2] p-4 max-sm:p-3 sm:p-[22px]">
           {description ? (
             <p className="mb-3 text-[13px] leading-relaxed text-[#6E6A82]">{description}</p>
           ) : null}

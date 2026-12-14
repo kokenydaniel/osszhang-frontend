@@ -1,7 +1,8 @@
 'use client';
 
+import { useState } from 'react';
 import classNames from 'classnames';
-import { Info } from 'lucide-react';
+import { ChevronDown, Info } from 'lucide-react';
 import { IconPod } from '@/components/design';
 import { formatHUF } from '@/utils';
 import type {
@@ -28,29 +29,43 @@ export function DashboardMoneyExplanationPanel({
   monthLabel: string;
   balanceSource: DashboardBalanceSource;
 }) {
+  // Mobile preamble is one compact row (title + balance); the
+  // narrative that repeats the hero figures opens on tap. sm+ always
+  // shows it, exactly as before.
+  const [open, setOpen] = useState(false);
   return (
     <section
       aria-label="Miért ennyi a pénzünk?"
-      className="min-w-0 rounded-[10px] border border-[#E6E3F2] bg-white p-4 sm:p-[22px]"
+      className="min-w-0 rounded-[10px] border border-[#E6E3F2] bg-white p-3.5 sm:p-[22px]"
     >
-      <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between sm:gap-x-4">
-        <div className="flex min-w-0 items-center gap-3">
+      <div className="flex flex-row items-center justify-between gap-x-3 sm:items-start sm:gap-x-4">
+        <div className="flex min-w-0 flex-1 items-center gap-3 max-sm:gap-2.5">
           <IconPod icon={Info} tone="primary" size="sm" />
           <div className="min-w-0">
-            <h2 className="break-normal text-[17px] font-bold leading-tight text-[#211D33] [overflow-wrap:normal] hyphens-none">
+            <h2 className="truncate text-[17px] font-bold leading-tight text-[#211D33] sm:whitespace-normal">
               Miért ennyi a pénzünk?
             </h2>
-            <p className="mt-0.5 break-normal text-[13px] text-[#6E6A82] [overflow-wrap:normal] hyphens-none">
+            <p className="mt-0.5 truncate text-[13px] text-[#6E6A82] sm:whitespace-normal">
               {monthLabel} · {balanceSource.hint}
             </p>
           </div>
         </div>
         {data ? (
-          <p className="whitespace-nowrap pl-[46px] text-[26px] font-extrabold leading-tight tabular-nums text-[#211D33] sm:pl-0 sm:text-right">
+          <p className="shrink-0 whitespace-nowrap text-[26px] font-extrabold leading-tight tabular-nums text-[#211D33] max-sm:text-xl sm:text-right">
             {formatHUF(data.currentBalance)}
           </p>
         ) : null}
       </div>
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="flex min-h-11 w-full items-center justify-between text-left text-[13px] font-bold text-[#5748D6] sm:hidden"
+      >
+        {open ? 'Magyarázat becsukása' : 'Miért? A magyarázat megnyitása'}
+        <ChevronDown size={16} aria-hidden className={classNames('shrink-0 transition-transform', open && 'rotate-180')} />
+      </button>
+      <div className={classNames(!open && 'max-sm:hidden')}>
 
       {data ? (
         <>
@@ -105,6 +120,7 @@ export function DashboardMoneyExplanationPanel({
           számai lent láthatók.
         </p>
       )}
+      </div>
     </section>
   );
 }
@@ -199,11 +215,11 @@ function WaterfallRows({ data }: { data: DashboardMoneyWaterfall }) {
       {rows.map((row, index) => (
         <div
           key={`${row.label}-${index}`}
-          className="flex flex-col gap-y-0.5 py-1.5 sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between sm:gap-x-3"
+          className="flex flex-row items-center justify-between gap-x-3 py-1.5 sm:items-baseline"
         >
           <span
             className={classNames(
-              'min-w-0 flex-1 break-normal [overflow-wrap:normal] hyphens-none',
+              'min-w-0 flex-1 truncate sm:whitespace-normal',
               row.emphasis ? 'font-bold text-foreground' : 'text-muted-foreground',
             )}
           >
@@ -214,7 +230,7 @@ function WaterfallRows({ data }: { data: DashboardMoneyWaterfall }) {
           </span>
           <span
             className={classNames(
-              'shrink-0 whitespace-nowrap tabular-nums text-foreground max-sm:self-start sm:text-right',
+              'shrink-0 whitespace-nowrap tabular-nums text-foreground sm:text-right',
               row.emphasis ? 'text-base font-extrabold' : 'text-sm font-semibold',
             )}
           >

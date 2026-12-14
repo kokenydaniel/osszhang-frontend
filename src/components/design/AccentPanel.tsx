@@ -46,7 +46,7 @@ export function AccentPanel({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
       className={classNames(
-        'relative overflow-hidden rounded-[10px] border p-[22px] max-sm:p-4',
+        'relative overflow-hidden rounded-[10px] border p-[22px] max-sm:p-3.5',
         s.surface,
         className,
       )}
@@ -67,12 +67,12 @@ export function AccentPanel({
                       {titleInfo && <InfoTooltip content={titleInfo} />}
                     </h3>
                   )}
-                  {description && <p className="text-[13px] leading-relaxed text-[#6E6A82] mt-1">{description}</p>}
+                  {description && <p className="text-[13px] leading-relaxed text-[#6E6A82] mt-1 max-sm:line-clamp-2 max-sm:leading-snug">{description}</p>}
                 </div>
               </div>
               {action && <div className="min-w-0 max-w-full [&_a]:max-w-full [&_button]:max-w-full">{action}</div>}
             </div>
-            {children && <div className="mt-3 text-sm leading-relaxed text-[#211D33]">{children}</div>}
+            {children && <div className="mt-3 text-sm leading-relaxed text-[#211D33] max-sm:mt-2">{children}</div>}
           </div>
       </div>
     </motion.section>

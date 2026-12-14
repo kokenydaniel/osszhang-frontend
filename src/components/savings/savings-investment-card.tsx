@@ -116,7 +116,7 @@ export function SavingsInvestmentCard({
   ];
 
   return (
-    <article className="flex flex-col gap-4 rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4">
+    <article className="flex flex-col gap-4 rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:gap-2.5 max-sm:p-3">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-3 min-w-0">
           <IconPod icon={itemIcon.icon} tone={itemIcon.tone} />
@@ -204,14 +204,18 @@ export function SavingsInvestmentCard({
             >
               {formatHUF(totalValue)}
             </p>
-            {inv.currentValue ? (
-              <StatusPill status="success">MÁK valós</StatusPill>
-            ) : (
-              <StatusPill status="neutral">Becsült</StatusPill>
-            )}
-            <StatusPill status={counted ? 'success' : 'neutral'} dot>
-              {counted ? 'Számít a megtakarításba' : 'Nem számít bele'}
-            </StatusPill>
+            <span className="max-sm:hidden">
+              {inv.currentValue ? (
+                <StatusPill status="success">MÁK valós</StatusPill>
+              ) : (
+                <StatusPill status="neutral">Becsült</StatusPill>
+              )}
+            </span>
+            <span className={counted ? 'max-sm:hidden' : undefined}>
+              <StatusPill status={counted ? 'success' : 'neutral'} dot>
+                {counted ? 'Számít a megtakarításba' : 'Nem számít bele'}
+              </StatusPill>
+            </span>
           </div>
         )}
       </div>
@@ -258,7 +262,7 @@ export function SavingsInvestmentCard({
         </div>
       ) : null}
 
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-[#E6E3F2] pt-3">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-[#E6E3F2] pt-3 max-sm:pt-2">
         <MiniSwitch
           checked={counted}
           onChange={(checked) => void updateInvestment(inv.id, { countInSavings: checked })}

@@ -43,7 +43,7 @@ export function PocketMoneyMemberCard({
         onClick={toggleOpen}
         aria-expanded={open}
         aria-label={`${m.memberLabel} részleteinek ${open ? 'összecsukása' : 'megnyitása'}`}
-        className="flex min-h-11 w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 p-4 text-left hover:bg-[#F4F2FE] sm:px-[22px]"
+        className="flex min-h-11 w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 p-4 text-left hover:bg-[#F4F2FE] max-sm:min-h-[64px] max-sm:flex-nowrap max-sm:px-3 max-sm:py-2.5 sm:px-[22px]"
       >
         <PocketMoneyAvatar
           iconId={m.icon}
@@ -52,12 +52,23 @@ export function PocketMoneyMemberCard({
           stickerColor={m.stickerColor}
           iconColor={m.iconColor}
         />
-        <span className="min-w-0 flex-1 truncate text-[15px] font-bold text-[#211D33]">
-          {m.memberLabel}
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[15px] font-bold text-[#211D33]">{m.memberLabel}</span>
+          <span className="hidden text-xs tabular-nums text-[#6E6A82] max-sm:block">
+            {[
+              m.allowanceTotal > 0 ? `kiosztva ${fmt(m.allowanceTotal)}` : null,
+              m.expenseTotal > 0 ? `elköltve ${fmt(m.expenseTotal)}` : null,
+              active ? 'kiválasztva' : null,
+            ]
+              .filter(Boolean)
+              .join(' · ') || 'nincs mozgás ebben a hónapban'}
+          </span>
         </span>
-        <StatusPill status={m.balance < 0 ? 'danger' : active ? 'primary' : 'success'} dot>
-          {m.balance < 0 ? 'Mínuszban' : active ? 'Kiválasztva' : 'Rendben'}
-        </StatusPill>
+        <span className={m.balance < 0 ? undefined : 'max-sm:hidden'}>
+          <StatusPill status={m.balance < 0 ? 'danger' : active ? 'primary' : 'success'} dot>
+            {m.balance < 0 ? 'Mínuszban' : active ? 'Kiválasztva' : 'Rendben'}
+          </StatusPill>
+        </span>
         <b
           className={classNames(
             'shrink-0 whitespace-nowrap text-[15px] tabular-nums',
@@ -72,17 +83,22 @@ export function PocketMoneyMemberCard({
           className={classNames('shrink-0 text-[#6E6A82] transition-transform', open && 'rotate-180')}
         />
       </button>
+      {!open && spendingShare !== null ? (
+        <div className="hidden px-3 pb-2.5 pl-[58px] max-sm:block" aria-hidden>
+          <ProgressBar value={spendingShare} max={100} size="sm" tone="thresholds" />
+        </div>
+      ) : null}
 
       {open ? (
         <div className="border-t border-[#E6E3F2] p-4 sm:px-[22px]">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
+          <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82] max-sm:hidden">
             Egyenleg (összesen)
           </p>
           <p
             className={classNames(
-              'break-words text-[28px] font-extrabold leading-tight tabular-nums max-sm:text-2xl',
+              'break-words text-[28px] font-extrabold leading-tight tabular-nums max-sm:hidden',
               m.balance >= 0 ? 'text-[#211D33]' : 'text-[#DE3B4B]',
             )}
           >

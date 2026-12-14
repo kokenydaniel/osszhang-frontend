@@ -29,7 +29,7 @@ export function DashboardSideColumn({
 }: Props) {
   const totalUpcomingPayouts = investmentPayouts.reduce((sum, payout) => sum + payout.amount, 0);
   return (
-    <div className="flex min-w-0 flex-col gap-4">
+    <div className="flex min-w-0 flex-col gap-4 max-sm:gap-3">
       {showMetersConsumption && canUse('meters') && consumptionData.length > 0 && (
         <DashboardCollapsiblePanel
           id="meters-consumption"
@@ -50,15 +50,15 @@ export function DashboardSideColumn({
               return (
                 <div
                   key={m.id}
-                  className="flex items-center gap-3 py-3 first:pt-0 last:pb-0"
+                  className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0 max-sm:gap-2.5"
                 >
                   <IconPod icon={itemIcon.icon} tone={itemIcon.tone} />
                   <div className="flex-1 min-w-0">
                     <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
-                      <div className="min-w-0 mr-2">
-                        <span className="block break-words text-sm font-bold text-[#211D33]">{m.name}</span>
+                      <div className="min-w-0 flex-1 mr-2">
+                        <span className="block truncate text-sm font-bold text-[#211D33]">{m.name}</span>
                         {(m.location || m.isPartial || m.isEstimated) && (
-                          <span className="block break-words text-xs text-[#6E6A82]">
+                          <span className="block truncate text-xs text-[#6E6A82]">
                             {[
                               m.location,
                               m.isProvisional
@@ -74,7 +74,7 @@ export function DashboardSideColumn({
                           </span>
                         )}
                       </div>
-                      <span className="shrink-0 break-words text-sm font-bold tabular-nums text-[#211D33] [overflow-wrap:anywhere] max-sm:basis-full">
+                      <span className="shrink-0 whitespace-nowrap text-sm font-bold tabular-nums text-[#211D33]">
                         {m.value === null
                           ? '—'
                           : `${m.isPartial || m.isEstimated ? '~' : ''}${formatNumber(m.value)}`}
@@ -118,16 +118,16 @@ export function DashboardSideColumn({
           ) : (
             <ul className="flex flex-col divide-y divide-[#E6E3F2]">
               {investmentPayouts.slice(0, 4).map((p, idx) => (
-                <li key={idx} className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0">
+                <li key={idx} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0 max-sm:gap-2.5">
                   <IconPod icon={Landmark} tone="success" />
                   <span className="min-w-0 flex-1">
-                    <span className="block break-words text-sm font-bold text-[#211D33]">{p.invName}</span>
-                    <span className="block break-words text-[13px] text-[#6E6A82]">
+                    <span className="block truncate text-sm font-bold text-[#211D33]">{p.invName}</span>
+                    <span className="block truncate text-[13px] text-[#6E6A82]">
                       {p.owner} · {p.label}
                     </span>
                   </span>
-                  <span className="flex shrink-0 flex-col items-end gap-1 max-sm:basis-full max-sm:items-start">
-                    <span className="break-words text-sm font-bold tabular-nums text-[#177A4C] [overflow-wrap:anywhere]">+{formatHUF(p.amount)}</span>
+                  <span className="flex shrink-0 flex-col items-end gap-1">
+                    <span className="whitespace-nowrap text-sm font-bold tabular-nums text-[#177A4C]">+{formatHUF(p.amount)}</span>
                     <StatusPill status="success">
                       {p.date ? p.date.replace(/-/g, '.') : 'Lejáratkor'}
                     </StatusPill>

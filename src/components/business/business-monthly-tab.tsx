@@ -48,10 +48,15 @@ export function BusinessMonthlyTab({
       title={`Rendelések · ${selectedYear}. ${String(selectedMonth).padStart(2, '0')}.`}
       description="Rendelések legújabb elöl, státusz szerint szűrhetően — manuális rögzítés vagy opcionális Shopify import"
       icon={List}
-      badge={<StatusPill status="primary">{filteredOrders.length} rendelés</StatusPill>}
+      className="max-sm:p-3.5 max-sm:[&_header_p]:hidden"
+      badge={
+        <StatusPill status="primary" className="max-sm:hidden">
+          {filteredOrders.length} rendelés
+        </StatusPill>
+      }
       action={
         !isReader ? (
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 max-sm:w-full max-sm:[&>span]:flex-1 max-sm:[&_button]:min-h-11 max-sm:[&_button]:w-full">
           <UiTooltip>
             <TooltipTrigger asChild>
               <span className="inline-flex">
@@ -74,7 +79,7 @@ export function BusinessMonthlyTab({
               </TooltipContent>
             )}
           </UiTooltip>
-          <Button size="sm" onClick={() => openForm()}>
+          <Button size="sm" onClick={() => openForm()} className="max-sm:flex-1">
             <Plus size={13} /> Új rendelés
           </Button>
         </div>

@@ -93,7 +93,7 @@ export default function SettingsPage() {
   ];
 
   return (
-    <div className="mx-auto flex w-full min-w-0 max-w-[1320px] flex-col gap-4 pb-28 lg:pb-0">
+    <div className="mx-auto flex w-full min-w-0 max-w-[1320px] flex-col gap-4 pb-28 max-sm:gap-3 lg:pb-0">
       <PageHeader
         breadcrumbs={[{ label: 'Rendszer' }, { label: 'Beállítások' }]}
         title="Beállítások"
@@ -101,7 +101,9 @@ export default function SettingsPage() {
       />
 
       {summaryMetrics.length > 0 ? (
-        <MetricStrip items={summaryMetrics} columns={4} variant="separated" gridClassName="grid-cols-1 sm:grid-cols-2 md:grid-cols-4" />
+        <div className="max-sm:[&_article:nth-child(n+3)]:hidden max-sm:[&_article>div:nth-child(3)]:hidden">
+          <MetricStrip items={summaryMetrics} columns={4} variant="separated" gridClassName="grid-cols-2 md:grid-cols-4" />
+        </div>
       ) : null}
 
       <SettingsTopTabs tabs={settingsTabs} active={activeTab} onChange={setActiveTab} />

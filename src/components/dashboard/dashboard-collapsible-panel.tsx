@@ -84,7 +84,7 @@ export function DashboardCollapsiblePanel({
         onClick={toggle}
         aria-expanded={open}
         aria-controls={contentId}
-        className="flex min-h-11 w-full min-w-0 items-center px-4 py-3 text-left hover:bg-[#F4F2FE] sm:px-[22px]"
+        className="flex min-h-11 w-full min-w-0 items-center px-3.5 py-2.5 text-left hover:bg-[#F4F2FE] sm:px-[22px] sm:py-3"
       >
         <SummaryHeader
           icon={icon ? <IconPod icon={icon} tone={tone} size="sm" /> : undefined}
@@ -101,7 +101,7 @@ export function DashboardCollapsiblePanel({
         />
       </button>
       {open ? (
-        <div id={contentId} className="min-w-0 border-t border-[#E6E3F2] p-4 sm:p-[22px]">
+        <div id={contentId} className="section-panel-body min-w-0 border-t border-[#E6E3F2] p-3.5 sm:p-[22px]">
           {description ? (
             <p className="mb-3 text-[13px] leading-relaxed text-[#6E6A82]">{description}</p>
           ) : null}
@@ -132,7 +132,7 @@ export function DashboardHowItWorks({
   return (
     <div
       className={classNames(
-        'min-w-0 rounded-[10px] border px-4',
+        'min-w-0 rounded-[10px] border px-4 max-sm:px-3',
         onDark ? 'border-white/35 bg-white/10 text-white' : 'border-border bg-card text-foreground',
       )}
     >

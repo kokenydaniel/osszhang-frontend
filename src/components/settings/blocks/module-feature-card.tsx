@@ -46,8 +46,8 @@ function ModuleComingSoonCard({
 }) {
   return (
     <article className="flex flex-col overflow-hidden rounded-[10px] border border-[#E6E3F2] bg-white">
-      <div className="p-[22px] max-sm:p-4">
-        <div className="flex gap-4 sm:gap-5">
+      <div className="p-[22px] max-sm:p-3">
+        <div className="flex gap-4 max-sm:gap-3 sm:gap-5">
           <div
             className={classNames(
               'flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] [&_svg]:h-[18px] [&_svg]:w-[18px] [&_svg]:shrink-0',
@@ -65,15 +65,15 @@ function ModuleComingSoonCard({
                 Hamarosan
               </span>
             </div>
-            <p className="mt-2 text-[13px] leading-relaxed text-[#6E6A82]">{description}</p>
-            <p className="mt-3 text-sm font-semibold text-[#211D33]">
+            <p className="mt-2 text-[13px] leading-relaxed text-[#6E6A82] max-sm:hidden">{description}</p>
+            <p className="mt-3 text-sm font-semibold text-[#211D33] max-sm:mt-1 max-sm:text-[13px]">
               Dolgozunk rajta — hamarosan elérhető lesz.
             </p>
           </div>
         </div>
       </div>
 
-      <div className="border-t border-[#E6E3F2] bg-[#EFEDFD]/60 px-[22px] py-3.5 max-sm:px-4">
+      <div className="border-t border-[#E6E3F2] bg-[#EFEDFD]/60 px-[22px] py-3.5 max-sm:hidden">
         <div className="flex items-center gap-2.5">
           <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-white text-[#5748D6]">
             <Sparkles size={13} strokeWidth={2.3} />
@@ -146,7 +146,7 @@ export function ModuleFeatureCard({
         platformPreview && 'border-[#E8890C]/60 ring-2 ring-[#E8890C]/40',
       )}
     >
-      <div className="flex gap-3 p-[22px] max-sm:p-4 sm:gap-4">
+      <div className="flex gap-3 p-[22px] max-sm:min-h-[64px] max-sm:items-center max-sm:p-3 sm:gap-4">
         <div
           className={classNames(
             'flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] [&_svg]:h-[18px] [&_svg]:w-[18px]',
@@ -180,14 +180,14 @@ export function ModuleFeatureCard({
                 ) : null}
                 {tierBadge ? <TierBadge tier={tierBadge} /> : null}
               </div>
-              <p className="mt-2 max-w-prose text-[13px] leading-relaxed text-[#6E6A82]">{description}</p>
+              <p className="mt-2 max-w-prose text-[13px] leading-relaxed text-[#6E6A82] max-sm:hidden">{description}</p>
               {!enabled && (
-                <p className="mt-2 text-xs italic text-[#6E6A82]">
+                <p className="mt-2 text-xs italic text-[#6E6A82] max-sm:hidden">
                   Ki van kapcsolva — nem jelenik meg a menüben és a kapcsolódó beállítások rejtve maradnak.
                 </p>
               )}
               {enabled && hasSettings && !expanded && (
-                <p className="mt-2 text-xs text-[#6E6A82]">
+                <p className="mt-2 text-xs text-[#6E6A82] max-sm:hidden">
                   A modul beállításai összecsukva — nyisd ki alul, ha szerkeszteni szeretnéd.
                 </p>
               )}
@@ -205,7 +205,7 @@ export function ModuleFeatureCard({
       </div>
 
       {showSettingsPanel ? (
-        <div className="space-y-4 border-t border-[#E6E3F2] bg-[#EFEDFD]/40 px-[22px] pb-4 pt-4 max-sm:px-4 [&_input]:min-h-11 sm:[&_input]:min-h-9 [&_select]:min-h-11 sm:[&_select]:min-h-9">{children}</div>
+        <div className="space-y-4 border-t border-[#E6E3F2] bg-[#EFEDFD]/40 px-[22px] pb-4 pt-4 max-sm:space-y-3 max-sm:px-3 max-sm:py-3 [&_input]:min-h-11 sm:[&_input]:min-h-9 [&_select]:min-h-11 sm:[&_select]:min-h-9">{children}</div>
       ) : null}
 
       {showExpandControl || footer ? (

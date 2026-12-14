@@ -254,7 +254,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           user={currentUser}
           onMobileMenuToggle={() => setMobileOpen((p) => !p)}
         />
-        <main key={impersonationEpoch} className="w-full flex-1 overflow-x-hidden px-3.5 pt-3.5 pb-[calc(5.75rem+env(safe-area-inset-bottom))] lg:px-[26px] lg:pt-[22px] lg:pb-[22px]">
+        <main key={impersonationEpoch} className="w-full flex-1 overflow-x-hidden px-3.5 pt-2.5 pb-[calc(5.75rem+env(safe-area-inset-bottom))] sm:pt-3.5 lg:px-[26px] lg:pt-[22px] lg:pb-[22px]">
           {!isAllowed ? (
             <div className="flex flex-col items-center justify-center min-h-[50vh] text-center p-8 max-w-sm mx-auto mt-12">
               <div className="h-11 w-11 rounded-md bg-destructive/10 border border-destructive/20 flex items-center justify-center text-destructive mb-5">

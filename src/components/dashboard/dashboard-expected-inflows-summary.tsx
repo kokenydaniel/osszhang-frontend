@@ -39,7 +39,7 @@ export function DashboardExpectedInflowsSummary({ summary }: Props) {
       titleInfo={HELP.dashboard.expectedInflows}
       className="col-span-full"
     >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
+      <div className="flex flex-row items-end justify-between gap-3 sm:gap-4">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
             Nettó (kerekítve)

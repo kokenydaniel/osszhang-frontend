@@ -101,7 +101,7 @@ export function SavingsPage() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4 pb-24 max-lg:px-0.5 lg:pb-0">
+    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4 pb-24 max-lg:px-0.5 max-sm:gap-3 lg:pb-0">
       <PageHeader
         breadcrumbs={[{ label: 'Pénzügyek' }, { label: 'Megtakarítások' }, { label: 'Széf' }]}
         title="Megtakarítások"
@@ -121,12 +121,12 @@ export function SavingsPage() {
       ) : (
         <>
           {/* Design: hero grid 1.4fr/1fr, solid purple hero + composition */}
-          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+          <div className="grid items-start gap-4 max-sm:gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
             <HeroCard
               label="Megtakarítás összesen"
               value={formatHUF(heroTotal.totalHuf)}
               icon={PiggyBank}
-              className="max-sm:[&_dl]:grid-cols-1 [&_dd]:whitespace-nowrap"
+              className="max-sm:p-3.5 max-sm:[&>p:nth-of-type(2)]:text-[28px] max-sm:[&>p:nth-of-type(3)]:hidden max-sm:[&_dl]:mt-2.5 max-sm:[&_dl]:grid-cols-2 max-sm:[&_dl]:gap-x-3 max-sm:[&_dl]:pt-2.5 max-sm:[&_dl_dd]:text-base max-sm:[&_dl_dd:nth-of-type(2)]:text-[11px] max-sm:[&_dl_dd:nth-of-type(2)]:leading-tight max-sm:[&_dl>div:nth-child(n+3)]:hidden [&_dl_dd:first-of-type]:whitespace-nowrap"
               hint="Beszámító számlák + beszámító célok + beszámító befektetések, forintra számolva"
               note={
                 heroTotal.excludedCount > 0 || heroTotal.missingFxCurrencies.length > 0 ? (
@@ -159,6 +159,7 @@ export function SavingsPage() {
               ]}
             />
             <SectionPanel
+              className="max-sm:hidden"
               title="Összetétel"
               description="A beszámító tételek megoszlása"
               icon={PieChart}
@@ -193,16 +194,16 @@ export function SavingsPage() {
             </SectionPanel>
           </div>
 
-          <div>
+          <div className="max-sm:[&_article:nth-child(n+3)]:hidden max-sm:[&_article>div:nth-child(3)]:hidden">
             <MetricStrip
               items={data.savingsMetrics}
               columns={4}
               variant="separated"
-              gridClassName="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
+              gridClassName="grid-cols-2 lg:grid-cols-4"
             />
             {data.investments.length > 0 &&
             data.savingsMetrics.some((m) => m.label === 'Befektetési arány' && m.value === '0%') ? (
-              <p className="mt-3 flex items-start gap-3 rounded-[10px] border border-[#F2DCAE] bg-[#FDF0DC] p-4 text-[13px] leading-relaxed text-[#211D33]">
+              <p className="mt-3 flex items-start gap-3 rounded-[10px] border border-[#F2DCAE] bg-[#FDF0DC] p-4 text-[13px] leading-relaxed text-[#211D33] max-sm:mt-2 max-sm:p-3 max-sm:text-xs">
                 A befektetési arány azért 0%, mert csak az összesítőbe számító befektetések
                 számítanak bele. A kártyákon kikapcsolt („nem számít az összesítőbe”) tételek
                 kimaradnak az arányból is — az egyenlegük a kártyán ettől még látható.
@@ -212,7 +213,7 @@ export function SavingsPage() {
 
           {/* Design: grid 1.65fr/1fr, main left, insight sidebar right */}
           <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
-            <div className="flex min-w-0 flex-col gap-6">
+            <div className="flex min-w-0 flex-col gap-6 max-sm:gap-4">
               <SavingsAccountsSection
                 personalAccounts={data.personalAccounts}
                 wifeAccounts={data.wifeAccounts}

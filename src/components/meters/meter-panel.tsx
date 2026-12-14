@@ -14,11 +14,9 @@ import {
   DataTable,
   StatusPill,
   EmptyState,
-  SummaryHeader,
   type DataTableColumn,
 } from '@/components/design';
 import {
-  MapPin,
   Edit3,
   Trash2,
   RefreshCw,
@@ -386,46 +384,54 @@ export function MeterPanel({
             onClick={toggleOpen}
             aria-expanded={open}
             aria-label={`${meter.name} részleteinek ${open ? 'összecsukása' : 'megnyitása'}`}
-            className="flex min-h-11 w-full min-w-0 items-center p-4 text-left hover:bg-[#F4F2FE] sm:px-5"
+            className="flex min-h-[64px] w-full min-w-0 items-center gap-2.5 p-3.5 text-left hover:bg-[#F4F2FE] sm:min-h-11 sm:px-5 sm:py-4"
           >
-            <SummaryHeader
-              icon={
-                <span className={classNames('flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px]', iconBg)}>
-                  <Icon size={18} strokeWidth={2} />
-                </span>
-              }
-              title={meter.name}
-              titleClassName="text-base tracking-tight text-foreground"
-              subtitle={
-                <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
-                  <span className="font-medium">{unit}</span>
-                  <span className="text-border">·</span>
-                  <span className="inline-flex items-center gap-1">
-                    <MapPin size={10} strokeWidth={2.2} /> {meter.location}
-                  </span>
-                </span>
-              }
-              pills={
-                <StatusPill status={recordedThisMonth ? 'success' : 'warning'} dot>
-                  {recordedThisMonth ? 'Tárgyhavi megvan' : 'Leolvasás hiányzik'}
-                </StatusPill>
-              }
-              amount={
-                <b className="text-[15px] text-[#211D33]">
-                  {latestReading ? (
-                    <>
-                      {formatNumber(latestReading.value)}
-                      <span className="ml-1 text-xs font-semibold text-[#6E6A82]">{unit}</span>
-                    </>
-                  ) : (
-                    '—'
-                  )}
-                </b>
-              }
-              open={open}
-              chevronSize={16}
+            <span className={classNames('flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px]', iconBg)}>
+              <Icon size={18} strokeWidth={2} aria-hidden />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[15px] font-bold leading-tight tracking-tight text-foreground sm:text-base">
+                {meter.name}
+              </span>
+              <span className="mt-0.5 block truncate text-xs leading-tight text-muted-foreground">
+                {unit} · {meter.location} ·{' '}
+                {recordedThisMonth ? 'tárgyhavi megvan' : 'leolvasás hiányzik'}
+                {latestReading ? ` · ${formatDate(latestReading.date)}` : ''}
+              </span>
+            </span>
+            <span className={recordedThisMonth ? 'shrink-0 max-sm:hidden' : 'shrink-0'}>
+              <StatusPill status={recordedThisMonth ? 'success' : 'warning'} dot>
+                {recordedThisMonth ? 'Tárgyhavi megvan' : 'Hiányzik'}
+              </StatusPill>
+            </span>
+            <b className="shrink-0 whitespace-nowrap tabular-nums text-[15px] text-[#211D33]">
+              {latestReading ? (
+                <>
+                  {formatNumber(latestReading.value)}
+                  <span className="ml-1 text-xs font-semibold text-[#6E6A82]">{unit}</span>
+                </>
+              ) : (
+                '—'
+              )}
+            </b>
+            <ChevronDown
+              size={16}
+              aria-hidden
+              className={classNames('shrink-0 text-[#6E6A82] transition-transform', open && 'rotate-180')}
             />
           </button>
+          {!open && !recordedThisMonth && !isReader ? (
+            <div className="px-3.5 pb-3 sm:hidden">
+              <Button
+                size="sm"
+                onClick={() => onAddReading(meter)}
+                className="min-h-11 w-full"
+                aria-label={`${meter.name}: tárgyhavi leolvasás rögzítése`}
+              >
+                <PlusCircle size={13} aria-hidden /> Tárgyhavi leolvasás rögzítése
+              </Button>
+            </div>
+          ) : null}
           {open && !isReader ? (
             <div className="flex flex-wrap items-center gap-1.5 border-t border-[#E6E3F2] px-4 py-3 sm:px-5">
               <Button
@@ -468,11 +474,11 @@ export function MeterPanel({
 
         <div
           className={classNames(
-            'grid grid-cols-1 gap-px border-b border-border bg-border sm:grid-cols-2',
+            'grid grid-cols-2 gap-px border-b border-border bg-border',
             officialComparison ? 'lg:grid-cols-4' : 'lg:grid-cols-3',
           )}
         >
-          <div className="min-w-0 bg-card p-4 sm:px-5">
+          <div className="min-w-0 bg-card p-3 sm:p-4 sm:px-5">
             <p className="text-[0.65rem] font-medium uppercase tracking-wider text-muted-foreground">{selectedYear} összes{isYearComplete ? '' : ' eddig'}</p>
             <p className="mt-1 whitespace-nowrap text-base font-semibold tabular-nums text-foreground sm:text-lg">
               {formatNumber(yearTotal)}
@@ -488,7 +494,7 @@ export function MeterPanel({
               </p>
             )}
           </div>
-          <div className="min-w-0 bg-card p-4 sm:px-5">
+          <div className="min-w-0 bg-card p-3 sm:p-4 sm:px-5">
             <p className="text-[0.65rem] font-medium uppercase tracking-wider text-muted-foreground">{selectedYear - 1} összes{isPrevYearComplete ? '' : ' eddig'}</p>
             <p className="mt-1 whitespace-nowrap text-base font-semibold tabular-nums text-muted-foreground sm:text-lg">
               {formatNumber(prevYearTotal)}
@@ -497,7 +503,7 @@ export function MeterPanel({
             <p className="text-[0.65rem] mt-0.5 text-muted-foreground/70">{isPrevYearComplete ? `${selectedYear - 1} teljes év` : yearTotalSublabel(prevYearPartialMonthNames, prevYearCompleteMonths)}</p>
           </div>
           {officialComparison && (
-            <div className="min-w-0 bg-[#FAF9FF] p-4 sm:px-5">
+            <div className="min-w-0 bg-[#FAF9FF] p-3 sm:p-4 sm:px-5">
               <p className="text-[0.65rem] font-medium uppercase tracking-wider text-primary">
                 {new Date(officialComparison.currentPeriod.end.date).getFullYear()}. évi elszámolás
               </p>
@@ -519,7 +525,7 @@ export function MeterPanel({
               )}
             </div>
           )}
-          <div className="min-w-0 bg-card p-4 sm:px-5">
+          <div className="min-w-0 bg-card p-3 sm:p-4 sm:px-5">
             <p className="text-[0.65rem] font-medium uppercase tracking-wider text-muted-foreground">Leolvasás óta</p>
             {consumptionSinceOfficial !== null && latestOfficialReading ? (
               <>
@@ -548,7 +554,7 @@ export function MeterPanel({
         </div>
 
         {latestReading && !isReader && (
-          <div className="border-b border-[#E6E3F2] bg-[#FAF9FF] p-4 sm:px-5">
+          <div className="border-b border-[#E6E3F2] bg-[#FAF9FF] p-3.5 sm:p-4 sm:px-5">
             <form onSubmit={handleSaveCalc} className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
               <div className="min-w-0 flex-1">
                 <label
@@ -607,11 +613,11 @@ export function MeterPanel({
         )}
 
         <div
-          className="border-b border-[#E6E3F2] p-4"
+          className="border-b border-[#E6E3F2] p-3 sm:p-4"
           role="img"
           aria-label={`${meter.name} havi fogyasztása ${selectedYear - 1} és ${selectedYear} összehasonlításában, ${unit} mértékegységben${partialMonths.length > 0 ? `; részleges vagy becsült hónap: ${partialMonths.map((point) => point.monthName).join(', ')}` : ''}`}
         >
-          <div className="h-[240px] lg:h-[280px]"><ResponsiveContainer width="100%" height="100%">
+          <div className="h-[180px] sm:h-[240px] lg:h-[280px]"><ResponsiveContainer width="100%" height="100%">
             <AreaChart data={chartData} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E6E3F2" />
               <XAxis
@@ -770,11 +776,11 @@ export function MeterPanel({
                   {/* Kompakt kártya: fejléc (állás+dátum / típusjelvény),
                       címke–érték egy sorban, halvány részletsor, egysoros
                       műveletsáv (kijelölés balra, szerkesztés/törlés jobbra). */}
-                  <ul className="flex flex-col gap-2 p-4 lg:hidden">
+                  <ul className="flex flex-col px-3.5 py-1 sm:px-4 lg:hidden">
                     {displayReadings.map((r) => {
                       const periodDetail = readingPeriodDetail(r);
                       return (
-                      <li key={r.id} className="rounded-[10px] border border-[#E6E3F2] bg-white p-4">
+                      <li key={r.id} className="border-b border-[#E6E3F2] bg-white py-3 last:border-0">
                         <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
                           <div className="flex min-w-0 items-center gap-2.5">
                             <div

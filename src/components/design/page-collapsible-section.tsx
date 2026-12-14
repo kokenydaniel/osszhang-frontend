@@ -30,7 +30,7 @@ export function PageCollapsibleSection({
     <section className={classNames('rounded-[10px] border border-[#E6E3F2] bg-white overflow-hidden', className)}>
       <button
         type="button"
-        className="flex min-h-11 w-full min-w-0 items-center px-4 py-3 text-left hover:bg-[#F4F2FE] transition-colors sm:px-[22px]"
+        className="flex min-h-11 w-full min-w-0 items-center px-3.5 py-2.5 text-left hover:bg-[#F4F2FE] transition-colors sm:px-[22px] sm:py-3"
         onClick={() => {
           if (onOpenChange) {
             onOpenChange(!open);
@@ -55,7 +55,7 @@ export function PageCollapsibleSection({
           chevronClassName="text-muted-foreground"
         />
       </button>
-      {open ? <div className="border-t border-[#E6E3F2] p-4 space-y-3 sm:p-[22px]">{children}</div> : null}
+      {open ? <div className="section-panel-body border-t border-[#E6E3F2] p-3.5 space-y-3 max-sm:space-y-2.5 sm:p-[22px]">{children}</div> : null}
     </section>
   );
 }

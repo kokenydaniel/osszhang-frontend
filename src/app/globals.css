@@ -461,3 +461,27 @@ button:disabled {
     }
     .panel-header { padding: 0.75rem 1rem; }
 }
+
+/* Mobile clarity: no card-in-card. Inside a SectionPanel / collapsible
+   panel body, inner cards lose their border and padding below sm so
+   content uses the panel's own padding once. Marked inner cards
+   (DataList, sub-envelope accordion) flatten wherever they nest. */
+@media (max-width: 639px) {
+    .section-panel-body :where(section, article, div, ul)[class*='rounded-'][class*='border'][class*='bg-white'][class*='p-3'],
+    .section-panel-body :where(section, article, div, ul)[class*='rounded-'][class*='border'][class*='bg-white'][class*='p-4'],
+    .section-panel-body :where(section, article, div, ul)[class*='rounded-'][class*='border'][class*='bg-white'][class*='p-5'],
+    .section-panel-body :where(section, article, div, ul)[class*='rounded-'][class*='border'][class*='bg-white'][class*='p-6'],
+    .section-panel-body :where(section, article, div, ul)[class*='rounded-'][class*='border'][class*='bg-white'][class*='p-[22px]'] {
+        border-width: 0;
+        padding: 0;
+    }
+    [data-inner-card] {
+        border-width: 0;
+        border-radius: 0;
+        background: transparent;
+    }
+    [data-inner-card][class*='p-3'],
+    [data-inner-card][class*='p-4'] {
+        padding: 0;
+    }
+}

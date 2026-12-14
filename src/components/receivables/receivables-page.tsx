@@ -129,7 +129,7 @@ export function ReceivablesPage() {
   const fmt = (amount: number) => receivablesCalculations.formatMoney(amount, 'HUF');
 
   return (
-    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4 max-sm:gap-3">
       <PageHeader
         breadcrumbs={[{ label: 'Pénzügyek' }, { label: 'Kintlévőség' }]}
         title="Kintlévőség"
@@ -144,8 +144,9 @@ export function ReceivablesPage() {
         }
       />
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="grid gap-4 max-sm:gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <HeroCard
+          className="max-sm:p-3.5 max-sm:[&>p:nth-of-type(2)]:text-[28px] max-sm:[&>p:nth-of-type(3)]:hidden max-sm:[&_dl]:mt-2.5 max-sm:[&_dl]:grid-cols-2 max-sm:[&_dl]:gap-x-3 max-sm:[&_dl]:pt-2.5 max-sm:[&_dl_dd]:text-base max-sm:[&_dl_dd:nth-of-type(2)]:text-[11px] max-sm:[&_dl_dd:nth-of-type(2)]:leading-tight max-sm:[&_dl>div:nth-child(n+3)]:hidden [&_dl_dd:first-of-type]:whitespace-nowrap"
           label="Összes kintlévőség"
           icon={HandCoins}
           value={fmt(summary.totalOutstanding)}
@@ -160,13 +161,13 @@ export function ReceivablesPage() {
             },
           ]}
         >
-          <div className="mb-1.5 mt-3 h-2.5 overflow-hidden rounded-full bg-white/30">
+          <div className="mb-1.5 mt-3 h-2.5 overflow-hidden rounded-full bg-white/30 max-sm:mt-2 max-sm:h-1.5">
             <i
               className="block h-full rounded-full bg-white"
               style={{ width: `${insights.collectedShare}%` }}
             />
           </div>
-          <div className="flex flex-wrap justify-between gap-2.5 text-[13px]">
+          <div className="flex flex-wrap justify-between gap-2.5 text-[13px] max-sm:text-xs">
             <span>Visszakapva eddig: {fmt(summary.totalRepaid)}</span>
             <span>Összesen kiadva: {fmt(summary.totalLent)}</span>
           </div>
@@ -212,7 +213,7 @@ export function ReceivablesPage() {
         </DisclosureSection>
       </div>
 
-      <MetricStrip items={metrics} columns={4} variant="separated" gridClassName="grid-cols-1 sm:grid-cols-2 md:grid-cols-4" />
+      <div className="max-sm:hidden"><MetricStrip items={metrics} columns={4} variant="separated" gridClassName="grid-cols-2 md:grid-cols-4" /></div>
 
       {sortedContacts.length === 0 ? (
         <EmptyState
@@ -233,7 +234,7 @@ export function ReceivablesPage() {
           }
         />
       ) : (
-        <div className="flex flex-col gap-3.5">
+        <div className="flex flex-col gap-3.5 max-sm:gap-2.5">
           <h2 className="inline-flex items-center gap-2 text-[17px] font-bold text-[#211D33]">
             <UserRound size={18} aria-hidden className="text-[#5748D6]" />
             Személyek

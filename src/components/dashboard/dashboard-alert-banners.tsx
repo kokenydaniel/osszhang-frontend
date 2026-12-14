@@ -116,30 +116,35 @@ export function DashboardAlertBanners({
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 max-sm:gap-3">
       {showFinancialRow ? (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 max-sm:gap-3 md:grid-cols-2 xl:grid-cols-3">
           {expectedInflows && expectedInflows.lines.length >= 2 ? (
             <DashboardExpectedInflowsSummary summary={expectedInflows} />
           ) : null}
-          {showMissedIncome ? <DashboardMissedIncomeBanner summary={missedIncomeSummary} /> : null}
-          {showUtilitiesRezsiDebt ? (
-            <DashboardUtilitiesRezsiDebtBanner
-              rezsiBalance={rezsiBalance}
-              counterpartyLabel={counterpartyLabel}
-            />
-          ) : null}
-          {showReceivables ? (
-            <DashboardReceivablesBanner
-              totalOutstanding={receivablesOutstanding}
-              openContactCount={receivablesOpenContactCount}
-            />
-          ) : null}
+          {/* When the summary above already lists these amounts, the
+              individual banners are duplicates on mobile (their links
+              are the summary lines); sm+ keeps every banner. */}
+          <div className={expectedInflows && expectedInflows.lines.length >= 2 ? 'max-sm:hidden sm:contents' : 'contents'}>
+            {showMissedIncome ? <DashboardMissedIncomeBanner summary={missedIncomeSummary} /> : null}
+            {showUtilitiesRezsiDebt ? (
+              <DashboardUtilitiesRezsiDebtBanner
+                rezsiBalance={rezsiBalance}
+                counterpartyLabel={counterpartyLabel}
+              />
+            ) : null}
+            {showReceivables ? (
+              <DashboardReceivablesBanner
+                totalOutstanding={receivablesOutstanding}
+                openContactCount={receivablesOpenContactCount}
+              />
+            ) : null}
+          </div>
         </div>
       ) : null}
 
       {hasSecondary ? (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 max-sm:gap-3 lg:grid-cols-2">
           {showMissingMeters && (
             <AccentPanel
               tone="danger"

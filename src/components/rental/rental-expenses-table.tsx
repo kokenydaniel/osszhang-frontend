@@ -59,11 +59,18 @@ export function RentalExpensesTable({
               onClick={() => toggleOpen(e.id)}
               aria-expanded={open}
               aria-label={`${propertyName} költség részleteinek ${open ? 'összecsukása' : 'megnyitása'}`}
-              className="flex min-h-11 w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-2 text-left"
+              className="flex min-h-11 w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-2 text-left max-sm:min-h-[64px] max-sm:flex-nowrap max-sm:py-2.5"
             >
               <IconPod icon={index % 2 === 0 ? Wrench : Hammer} tone={TONES[index % TONES.length]} />
-              <span className="min-w-0 flex-1 truncate text-sm font-bold text-[#211D33]">{propertyName}</span>
-              <StatusPill status="warning">{rentalCalculations.expenseTypeLabel(e.expenseType)}</StatusPill>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-bold text-[#211D33]">{propertyName}</span>
+                <span className="hidden text-xs tabular-nums text-[#6E6A82] max-sm:block">
+                  {rentalCalculations.expenseTypeLabel(e.expenseType)} · {formatDate(e.expenseDate)}
+                </span>
+              </span>
+              <span className="max-sm:hidden">
+                <StatusPill status="warning">{rentalCalculations.expenseTypeLabel(e.expenseType)}</StatusPill>
+              </span>
               <b className="shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#211D33]">
                 −{rentalCalculations.formatMoney(e.amount, e.currency)}
               </b>

@@ -26,6 +26,12 @@ import { WalletSwitcherContainer as WalletSwitcher } from '@/components/layout/w
 import { useAuthStore } from '@/stores/useAuthStore';
 import { aiFeatureLabel } from '@/config/ai-features';
 
+function isZeroMetricValue(value: unknown): boolean {
+  if (typeof value !== 'string') return false;
+  const digits = value.replace(/[^\d]/g, '');
+  return digits.length > 0 && /^0+$/.test(digits);
+}
+
 export function DashboardPage() {
   const state = useDashboardPageData();
   const user = useAuthStore((s) => s.user);
@@ -80,6 +86,13 @@ export function DashboardPage() {
             key="secondary_metrics"
             id="secondary-metrics"
             title="További mutatók"
+            // Zero stats say nothing on mobile: demote them (and the
+            // whole panel when every stat is zero); sm+ keeps all.
+            className={
+              state.secondaryMetrics.every((m) => isZeroMetricValue(m.value))
+                ? 'max-sm:hidden'
+                : undefined
+            }
             summary={
               state.secondaryMetrics[0]
                 ? `${state.secondaryMetrics[0].label}: ${String(state.secondaryMetrics[0].value)}`
@@ -88,7 +101,9 @@ export function DashboardPage() {
             description="Vállalkozás és rezsi — ami a döntési számokban nincs benne"
           >
             <MetricStrip
-              items={state.secondaryMetrics}
+              items={state.secondaryMetrics.map((m) =>
+                isZeroMetricValue(m.value) ? { ...m, className: 'max-sm:hidden' } : m,
+              )}
               columns={Math.min(4, Math.max(2, state.secondaryMetrics.length)) as 2 | 3 | 4}
               variant="separated"
               gridClassName="grid-cols-2 lg:grid-cols-4"
@@ -99,7 +114,7 @@ export function DashboardPage() {
         <div
           key="main_grid"
           className={classNames(
-            'grid grid-cols-1 items-start gap-4',
+            'grid grid-cols-1 items-start gap-4 max-sm:gap-3',
             state.canUse('budget') || state.canUse('utilities')
               ? 'lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]'
               : '',
@@ -156,6 +171,12 @@ export function DashboardPage() {
       .map((id) => ({ id, node: widgets[id] }))
       .filter((entry): entry is { id: DashboardWidgetId; node: ReactNode } => entry.node != null);
 
+    // Exceptions first: overdue/missed/expired banners outrank the
+    // decision figures; everything else keeps the saved widget order
+    // below them. (The alerts node renders null when nothing is wrong.)
+    const alerts = widgets.alerts;
+    const rest = ordered.filter((entry) => entry.id !== 'alerts');
+
     // Decision section first: még elkölthető/forecast/liquidity,
     // fizetendők, net worth, emergency + set-aside, goal order. The
     // saved widget order only governs the existing widgets below it,
@@ -171,7 +192,7 @@ export function DashboardPage() {
         bankState={bankState}
       />
     );
-    return [netWorthSection, ...ordered.map((entry) => entry.node)];
+    return [alerts, netWorthSection, ...rest.map((entry) => entry.node)];
   }, [state, showAiBriefing, showAiCfo, bankState]);
 
   const contentReady = isDashboardContentReady({
@@ -181,7 +202,7 @@ export function DashboardPage() {
   });
 
   return (
-    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4 max-lg:px-0.5">
+    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4 max-lg:px-0.5 max-sm:gap-3">
       <PageHeader
         breadcrumbs={[
           { label: 'Háztartás' },
@@ -203,11 +224,11 @@ export function DashboardPage() {
           </span>
         }
         meta={
-          <div className="flex flex-col gap-2 w-full sm:w-auto sm:items-end">
-            <WalletSwitcher className="w-full sm:w-auto" />
+          <div className="flex w-full flex-row flex-wrap items-center gap-2 sm:w-auto sm:flex-col sm:items-end">
+            <WalletSwitcher className="min-w-0 flex-1 sm:w-auto sm:flex-none" />
             {state.householdMembers.length > 0 ? (
-              <div className="flex items-center gap-2 self-start sm:self-end">
-                <span className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">Család</span>
+              <div className="flex shrink-0 items-center gap-2 sm:self-end">
+                <span className="hidden text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82] sm:inline">Család</span>
                 <div className="flex -space-x-1.5 py-0.5 pr-0.5">
                   {state.householdMembers.slice(0, 5).map((member) => {
                     const mi = formatDisplayInitials(member.first_name, member.last_name);
