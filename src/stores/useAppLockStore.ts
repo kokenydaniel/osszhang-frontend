@@ -1,15 +1,16 @@
 import { create } from 'zustand';
 import {
-  appLockEnabled,
+  appLockMode,
   appLockSuppressed,
   passkeyOnDevice,
   shouldAppLock,
 } from '@/helpers/app-lock';
+import { pinIsSet } from '@/helpers/pin-lock';
 import { getAuthToken } from '@/helpers/auth-token';
 
 /*
  * App-lock state. Starts locked on cold start when a session token
- * exists and a passkey is registered on this device (the gate only
+ * exists and the chosen lock mode (PIN / Face ID) requires it (the gate only
  * renders the lock screen once the signed-in user is known, so a
  * dead token still lands on /login). `lockEpisode` increments on
  * every lock so the lock screen can auto-prompt exactly once per
@@ -27,7 +28,8 @@ interface AppLockState {
 function initialLocked(): boolean {
   if (typeof window === 'undefined') return false;
   return shouldAppLock({
-    enabled: appLockEnabled(),
+    mode: appLockMode(),
+    pinSet: pinIsSet(),
     passkeyOnDevice: passkeyOnDevice(),
     signedIn: Boolean(getAuthToken()),
     pathname: window.location.pathname,
@@ -51,7 +53,8 @@ export const useAppLockStore = create<AppLockState>((set, get) => ({
 
   lockIfNeeded: (pathname, signedIn) => {
     const needed = shouldAppLock({
-      enabled: appLockEnabled(),
+      mode: appLockMode(),
+      pinSet: pinIsSet(),
       passkeyOnDevice: passkeyOnDevice(),
       signedIn,
       pathname,

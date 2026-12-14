@@ -4,12 +4,8 @@ import { Fingerprint, Loader2, ScanFace, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Switch } from '@/components/ui/switch';
-import {
-  appLockEnabled,
-  setAppLockEnabled,
-  setPasskeyOnDevice,
-} from '@/helpers/app-lock';
+import { setPasskeyOnDevice } from '@/helpers/app-lock';
+import { AppLockBlock } from '@/components/settings/profile/app-lock-block';
 import { SettingsBlock } from '@/components/settings/blocks/settings-block';
 import {
   deletePasskey,
@@ -44,11 +40,6 @@ export function PasskeysBlock() {
   const name = nameOverride ?? suggestedPasskeyName();
   const [registering, setRegistering] = useState(false);
   const [deletingId, setDeletingId] = useState<number | null>(null);
-  const [lockEnabled, setLockEnabled] = useState(true);
-
-  useEffect(() => {
-    setLockEnabled(appLockEnabled());
-  }, []);
 
   const load = useCallback(async () => {
     try {
@@ -172,32 +163,7 @@ export function PasskeysBlock() {
           </ul>
         )}
 
-        <div className="flex items-start justify-between gap-4 rounded-[10px] border border-[#E6E3F2] bg-white p-4">
-          <div className="min-w-0">
-            <p className="text-sm font-medium text-[#211D33]">App-zár Face ID-val</p>
-            <p className="mt-1 text-xs leading-relaxed text-[#6E6A82]">
-              {passkeys.length === 0
-                ? 'Regisztrálj passkey-t ezen az eszközön, és az app minden megnyitáskor és háttérből visszatéréskor Face ID-t kér, mielőtt bármit megmutatna.'
-                : 'Minden megnyitáskor és háttérből visszatéréskor Face ID-t kérünk, mielőtt a pénzügyi adatok látszanának. Így az sem nézhet bele, akinél épp a telefonod van. Jelszóval is feloldható.'}
-            </p>
-          </div>
-          <Switch
-            id="app-lock-toggle"
-            aria-label="App-zár Face ID-val"
-            checked={lockEnabled && passkeys.length > 0}
-            disabled={passkeys.length === 0}
-            onCheckedChange={(checked) => {
-              setLockEnabled(checked);
-              setAppLockEnabled(checked);
-              addNotification(
-                checked
-                  ? 'App-zár bekapcsolva: mostantól Face ID kell minden megnyitáshoz.'
-                  : 'App-zár kikapcsolva.',
-                'success',
-              );
-            }}
-          />
-        </div>
+        <AppLockBlock hasPasskey={passkeys.length > 0} />
 
         {supported === false ? (
           <p className="text-sm text-[#6E6A82]">

@@ -27,7 +27,7 @@ import { HelpAssistantWidget } from '@/components/help/help-assistant-widget';
 import { MobileBottomNav } from '@/components/layout/mobile-bottom-nav';
 import { AppLockScreen } from '@/components/auth/app-lock-gate';
 import { useAppLockStore } from '@/stores/useAppLockStore';
-import { appLockEnabled, isAppLockExemptPath, passkeyOnDevice, setPasskeyOnDevice } from '@/helpers/app-lock';
+import { appLockMode, isAppLockExemptPath, passkeyOnDevice, setPasskeyOnDevice } from '@/helpers/app-lock';
 import { listPasskeys } from '@/helpers/passkeys';
 import classNames from 'classnames';
 
@@ -141,8 +141,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   // Passkey registered before this feature existed: discover it once
   // after sign-in, remember it on this device and lock right away.
+  // In PIN mode this also enables the Face ID corner on the keypad.
   useEffect(() => {
-    if (!user || appLocked || passkeyOnDevice() || !appLockEnabled()) return;
+    if (!user || appLocked || passkeyOnDevice() || appLockMode() === 'off') return;
     if (isAppLockExemptPath(pathname)) return;
     let cancelled = false;
     void listPasskeys()
@@ -160,7 +161,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   // App lock: hide finances whenever the app leaves the foreground
   // (home screen, app switcher, screen off). Unlock happens on the
-  // lock screen with Face ID / password; exempt flows (bank consent
+  // lock screen with PIN / Face ID / password; exempt flows (bank consent
   // callback) and in-flight ceremonies are handled in helpers/app-lock.
   useEffect(() => {
     const onHidden = () => {
