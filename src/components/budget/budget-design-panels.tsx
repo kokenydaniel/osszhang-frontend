@@ -29,12 +29,12 @@ export function BudgetPlannedPaidStrip({ totals }: { totals: PlannedPaidExpected
   const steps = [
     { label: 'Tervezett kiadás', value: totals.planned },
     { label: 'Kifizetve', value: totals.paid },
-    { label: 'Még várható', value: totals.stillExpected },
+    { label: 'Még fizetendő', value: totals.stillExpected },
   ];
   return (
     <section
-      aria-label="Tervezett, kifizetett és még várható kiadás"
-      className="rounded-xl border border-border bg-card p-4 shadow-soft sm:p-5"
+      aria-label="Tervezett, kifizetett és még fizetendő kiadás"
+      className="rounded-xl border border-border bg-card p-4 shadow-soft"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         {steps.map((step, i) => (
@@ -48,7 +48,7 @@ export function BudgetPlannedPaidStrip({ totals }: { totals: PlannedPaidExpected
               </p>
               <p
                 className={classNames(
-                  'text-lg font-bold tabular-nums',
+                  'whitespace-nowrap text-base font-bold tabular-nums sm:text-lg',
                   i === 2 && step.value > 0 ? 'text-amber-600' : 'text-foreground',
                 )}
               >
@@ -60,7 +60,7 @@ export function BudgetPlannedPaidStrip({ totals }: { totals: PlannedPaidExpected
       </div>
       <p className="mt-3 text-xs text-muted-foreground">
         {totals.committedOverPlanned > 0
-          ? `A kifizetett és még várható együtt ${formatHUF(totals.committedOverPlanned)} összeggel haladja meg a tervezettet (kerettúllépés). `
+          ? `A kifizetett és még fizetendő együtt ${formatHUF(totals.committedOverPlanned)} összeggel haladja meg a tervezettet (kerettúllépés). `
           : ''}
         {totals.income
           ? `Bevételből még várható: ${formatHUF(totals.income.stillExpected)} (tervezett ${formatHUF(totals.income.planned)}, befolyt ${formatHUF(totals.income.received)}).`

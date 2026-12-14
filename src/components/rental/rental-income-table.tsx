@@ -2,9 +2,9 @@
 
 import { Pencil, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { DataTable, EmptyState, type DataTableColumn } from '@/components/design';
+import { DataTable, EmptyState, StatusBadge, type DataTableColumn } from '@/components/design';
 import { rentalCalculations } from '@/calculations/rental';
-import { formatDate, sortByEntryDateDesc } from '@/utils/dates';
+import { formatDate, sortByEntryDateDesc, today } from '@/utils/dates';
 import type { RentalIncomeEntry, RentalProperty } from '@/types/rental';
 import type { useConfirmDelete } from '@/hooks/useConfirmDelete';
 
@@ -51,16 +51,15 @@ export function RentalIncomeTable({
           (property?.monthlyRent ?? 0) + (property?.monthlyCommonCost ?? 0);
         const isPartial = !!e.paidDate && expected > 0 && e.amount + 0.005 < expected;
         if (isPartial) {
-          return (
-            <span className="text-amber-700">
-              Részben ({formatDate(e.paidDate!)})
-            </span>
-          );
+          return <StatusBadge kind="pending" label={`Részben (${formatDate(e.paidDate!)})`} />;
         }
-        return e.paidDate ? (
-          <span className="text-emerald-700">{formatDate(e.paidDate)}</span>
+        if (e.paidDate) {
+          return <StatusBadge kind="paid" label={`Befizetve: ${formatDate(e.paidDate)}`} />;
+        }
+        return e.dueDate && e.dueDate < today() ? (
+          <StatusBadge kind="overdue" />
         ) : (
-          <span className="text-amber-700">Várakozik</span>
+          <StatusBadge kind="pending" label="Várakozik" />
         );
       },
     },

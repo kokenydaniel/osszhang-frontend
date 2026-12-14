@@ -14,6 +14,7 @@ import {
   EmptyState,
   EntityCell,
   ProgressBar,
+  StatusBadge,
   type DataTableColumn,
 } from '@/components/design';
 import {
@@ -27,6 +28,8 @@ import {
   FileText,
 } from 'lucide-react';
 import { resolveInstallmentPayments, resolveLastInstallmentPaidAt } from '@/helpers/debt-installment-payments';
+import { debtStatusBadge } from '@/calculations/debt-cost';
+import { today } from '@/utils/dates';
 import type { DebtWithPayoff } from '@/calculations/debts';
 
 export type DebtsTableProps = {
@@ -69,6 +72,13 @@ export function DebtsTable({
       message: `Biztosan törlöd a „${d.name}" tartozást? Ez a művelet nem vonható vissza.`,
       onConfirm: () => onDelete(d.id),
     });
+
+  const badgeOf = (d: DebtWithPayoff) =>
+    debtStatusBadge(
+      d,
+      today(),
+      resolveInstallmentPayments(d).map((p) => p.period),
+    );
 
   const progressOf = (d: DebtWithPayoff) =>
     d.targetAmount > 0 ? Math.min(100, (d.paidAmount / d.targetAmount) * 100) : 0;
@@ -152,7 +162,8 @@ export function DebtsTable({
                 </>
               ) : null}
               {d.dueDay ? `Minden hó ${d.dueDay}. · ` : ''}
-              Eredeti: {formatHUF(d.targetAmount)}
+              Eredeti: {formatHUF(d.targetAmount)}{' '}
+              <StatusBadge kind={badgeOf(d).kind} label={badgeOf(d).label} />
             </>
           }
         />
@@ -353,7 +364,8 @@ export function DebtsTable({
                         <>
                           {paidOffAt ? <>Kifizetve: {formatDate(paidOffAt)}{' · '}</> : null}
                           {d.dueDay ? `Minden hó ${d.dueDay}. · ` : ''}
-                          Eredeti: {formatHUF(d.targetAmount)}
+                          Eredeti: {formatHUF(d.targetAmount)}{' '}
+                          <StatusBadge kind={badgeOf(d).kind} label={badgeOf(d).label} />
                         </>
                       }
                     />

@@ -73,6 +73,14 @@ export type BudgetTransactionFeedProps = {
   exchangeRates?: Record<string, number>;
 };
 
+const SHORT_MONTHS = ['jan.', 'febr.', 'márc.', 'ápr.', 'máj.', 'jún.', 'júl.', 'aug.', 'szept.', 'okt.', 'nov.', 'dec.'];
+
+/** "2026-12-03" -> "dec. 3." for single-line status badges. */
+function shortDate(dateStr: string): string {
+  const [, month, day] = dateStr.slice(0, 10).split('-').map(Number);
+  return month >= 1 && month <= 12 && day >= 1 ? `${SHORT_MONTHS[month - 1]} ${day}.` : formatDate(dateStr);
+}
+
 function yesterdayDate(): string {
   const [y, m, d] = todayDate().split('-').map(Number);
   return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
@@ -160,16 +168,11 @@ export function BudgetTransactionFeed({
   const timingBadge = (t: BudgetTableItem) => {
     const badge = paymentTimingBadge(t.dueDate, t.paidDate);
     if (!badge || !t.paidDate) return null;
-    const settledLabel = type === 'income' ? 'Beérkezett' : 'Kifizetve';
     return (
       <StatusBadge
-        className="whitespace-normal text-center leading-tight"
+        className="whitespace-nowrap px-1.5 py-0.5 text-[0.6rem] leading-none"
         kind={badge.kind}
-        label={
-          badge.kind === 'on-time'
-            ? badge.label
-            : `${settledLabel}: ${formatDate(t.paidDate)} · ${badge.label}`
-        }
+        label={badge.label}
       />
     );
   };
@@ -178,7 +181,7 @@ export function BudgetTransactionFeed({
     {
       key: 'description',
       header: 'Megnevezés',
-      width: '30%',
+      width: '26%',
       cell: (t) => {
         const settled = hasSettlementDate(t.paidDate);
         const isOverdue = isDueOverdue(t, today);
@@ -200,11 +203,11 @@ export function BudgetTransactionFeed({
             wrap
             badge={
               t.isBill ? (
-                <StatusPill status="info" size="xs">
+                <StatusPill status="primary" size="xs" className="whitespace-nowrap">
                   <Building2 size={9} /> rezsi
                 </StatusPill>
               ) : t.isSavingsGoal ? (
-                <StatusPill status="info" size="xs">
+                <StatusPill status="primary" size="xs" className="whitespace-nowrap">
                   <PiggyBank size={9} /> cél
                 </StatusPill>
               ) : undefined
@@ -216,7 +219,7 @@ export function BudgetTransactionFeed({
     {
       key: 'date',
       header: 'Határidő',
-      width: '14%',
+      width: '21%',
       cell: (t) => {
         if (t.isSavingsGoal) {
           const actual = savingsGoalActual(t.subItems);
@@ -243,7 +246,7 @@ export function BudgetTransactionFeed({
     {
       key: 'budget',
       header: 'Felhasználva',
-      width: '22%',
+      width: '19%',
       cell: (t) => {
         if (!t.isBudget) return <span className="text-xs text-muted-foreground/60">—</span>;
         const spent = budgetCalculations.ledgerSpentAmount(t, exchangeRates ?? {}, t.currency);
@@ -350,17 +353,21 @@ export function BudgetTransactionFeed({
 
           if (status === 'paid') {
             return (
-              <StatusPill status="success" size="xs" dot>
-                <CheckCircle size={9} /> {formatHUF(actual)} befizetve
-              </StatusPill>
+              <span className="inline-flex min-h-6 items-center justify-center lg:min-h-11">
+                <StatusPill status="success" size="xs" dot className="whitespace-nowrap">
+                  <CheckCircle size={9} /> {formatHUF(actual)} befizetve
+                </StatusPill>
+              </span>
             );
           }
 
           if (isReader) {
             return (
-              <StatusPill status={status === 'overdue' ? 'danger' : 'warning'} size="xs" dot>
-                {status === 'overdue' ? 'Lejárt' : 'Nincs befizetés'}
-              </StatusPill>
+              <span className="inline-flex min-h-6 items-center justify-center lg:min-h-11">
+                <StatusPill status={status === 'overdue' ? 'danger' : 'warning'} size="xs" dot className="whitespace-nowrap">
+                  {status === 'overdue' ? 'Lejárt' : 'Nincs befizetés'}
+                </StatusPill>
+              </span>
             );
           }
 
@@ -397,11 +404,19 @@ export function BudgetTransactionFeed({
         if (t.isBill) {
           const settled = hasSettlementDate(t.paidDate);
           return (
-            <span className="inline-flex flex-col items-center gap-1">
-              <StatusPill status={settled ? 'success' : 'warning'} size="xs" dot>
-                {settled ? 'kész' : 'függőben'}
-              </StatusPill>
-              {timingBadge(t)}
+            <span className="inline-flex min-h-6 flex-col items-center justify-center gap-1 lg:min-h-11">
+              {settled ? (
+                <>
+                  <StatusPill status="success" size="xs" dot className="whitespace-nowrap">
+                    kész · {shortDate(t.paidDate!)}
+                  </StatusPill>
+                  {timingBadge(t)}
+                </>
+              ) : (
+                <StatusPill status="warning" size="xs" dot className="whitespace-nowrap">
+                  függőben
+                </StatusPill>
+              )}
             </span>
           );
         }
@@ -413,7 +428,7 @@ export function BudgetTransactionFeed({
             ? 'Lejárt — kattints kifizetettként jelöléshez'
             : 'Függőben — kattints kifizetettként jelöléshez';
         return (
-          <span className="inline-flex flex-col items-center gap-1">
+          <span className="inline-flex min-h-6 flex-col items-center justify-center gap-1 lg:min-h-11">
           <StatusToggleButton
             status={settled ? 'success' : isOverdue ? 'danger' : 'warning'}
             title={statusLabel}

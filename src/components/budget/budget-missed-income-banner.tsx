@@ -24,24 +24,22 @@ export function BudgetMissedIncomeBanner({ summary }: BudgetMissedIncomeBannerPr
       description={summary.headlineDescription}
       titleInfo={HELP.budget.missedIncome}
     >
-      <div className="flex flex-col gap-2">
-        <p className="text-[0.7rem] text-muted-foreground">
-          Lejárt, még nem befolyt bevételek összesítve ({summary.periodLabel}):
-        </p>
-        <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap">
-          {summary.items.map((item) => (
-            <span
-              key={`${item.transactionId}-${item.dueDate}`}
-              className="inline-flex min-w-0 flex-col gap-0.5 rounded-md bg-card border border-border px-2 py-1.5 text-[0.7rem] shadow-sm sm:min-w-[8rem]"
-            >
-              <span className="font-medium text-foreground">{item.monthLabel}</span>
-              <span className="text-muted-foreground truncate max-w-[12rem]" title={item.description}>
-                {item.description || item.category}
-              </span>
-              <span className="font-semibold tabular-nums text-destructive">{formatHUF(item.amount)}</span>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="text-[0.7rem] text-muted-foreground">
+          Lejárt, még nem befolyt bevételek ({summary.periodLabel}):
+        </span>
+        {summary.items.map((item) => (
+          <span
+            key={`${item.transactionId}-${item.dueDate}`}
+            className="inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-md border border-border bg-card px-2 py-1 text-[0.7rem] shadow-sm"
+          >
+            <span className="font-medium text-foreground">{item.monthLabel}</span>
+            <span className="max-w-[10rem] truncate text-muted-foreground" title={item.description}>
+              {item.description || item.category}
             </span>
-          ))}
-        </div>
+            <span className="font-semibold tabular-nums text-destructive">{formatHUF(item.amount)}</span>
+          </span>
+        ))}
       </div>
     </AccentPanel>
   );

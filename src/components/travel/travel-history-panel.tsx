@@ -3,7 +3,7 @@
 import { AccentPanel } from '@/components/design';
 import { SkeletonTableSection } from '@/components/design/skeleton-primitives';
 import { Button } from '@/components/ui/button';
-import { formatHUF } from '@/utils';
+import { formatDate, formatHUF, sortByEntryDateDesc } from '@/utils';
 import type { SavedTravelPlanRecord } from '@/types/travel';
 import { transportModeLabel } from '@/calculations/travel';
 import { History, Trash2 } from 'lucide-react';
@@ -27,13 +27,14 @@ export function TravelHistoryPanel({ plans, loading, onLoad, onDelete }: TravelH
   return (
     <AccentPanel tone="info" icon={History} title="Korábbi tervek" description="Az utolsó generált utazási tervek">
       <div className="divide-y divide-border">
-        {plans.map((plan) => (
+        {sortByEntryDateDesc(plans, (plan) => plan.created_at ?? plan.target_date, (plan) => plan.id).map((plan) => (
           <div key={plan.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
             <div className="min-w-0">
               <p className="font-medium break-words">{plan.destination}</p>
               <p className="text-xs text-muted-foreground mt-0.5">
                 {plan.duration_days} nap · {plan.travelers_count} fő · {transportModeLabel(plan.transport_mode)} ·{' '}
                 {formatHUF(plan.total_estimated_cost)}
+                {plan.created_at ? ` · ${formatDate(plan.created_at)}` : ''}
               </p>
             </div>
             <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">

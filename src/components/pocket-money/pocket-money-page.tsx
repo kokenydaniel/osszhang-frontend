@@ -30,6 +30,7 @@ import { LoadableStatus } from '@/utils/loadable-status';
 import { formatMonthYear } from '@/utils';
 import type { PocketMoneyDisplayMember, PocketMoneyEntry, PocketMoneyRosterMember } from '@/types/pocket-money';
 import { PocketMoneyMembersPanel } from './pocket-money-members-panel';
+import { PocketMoneySpendingAccordion } from './pocket-money-spending-accordion';
 import { PocketMoneyInterestPanel } from './pocket-money-interest-panel';
 import { PocketMoneyTable } from './pocket-money-table';
 import { PocketMoneyEntryModal } from './pocket-money-entry-modal';
@@ -290,6 +291,17 @@ export function PocketMoneyPage() {
         onEditMember={canEdit ? openEditMember : undefined}
         onDeleteMember={canEdit ? confirmDeleteMember : undefined}
       />
+
+      {selectedMemberKey ? (
+        <PocketMoneySpendingAccordion
+          memberLabel={
+            displayMembers.find((m) => m.memberKey === selectedMemberKey)?.memberLabel ?? 'Kiválasztott gyerek'
+          }
+          entries={filteredEntries}
+          exchangeRates={exchangeRates}
+          onAdd={canEdit ? () => setEntryModal('create') : undefined}
+        />
+      ) : null}
 
       <PocketMoneyInterestPanel
         periodLabel={periodLabel}

@@ -23,6 +23,7 @@ import { InsurancePolicyCard } from './insurance-policy-card';
 import { InsurancePoliciesTable } from './insurance-policies-table';
 import { InsurancePolicyModal } from './insurance-policy-modal';
 import { InsuranceDocumentsModal } from './insurance-documents-modal';
+import { InsuranceCoveragePanel } from './insurance-coverage-panel';
 
 type StatusFilter = 'all' | 'active' | 'inactive';
 
@@ -117,6 +118,16 @@ export function InsurancePage() {
       <MetricStrip
         items={metrics}
         columns={Math.min(5, Math.max(2, metrics.length)) as 2 | 3 | 4 | 5}
+      />
+
+      <InsuranceCoveragePanel
+        policies={policies}
+        exchangeRates={exchangeRates}
+        canEdit={canEdit}
+        onSaved={(saved) => {
+          useInsuranceStore.getState().upsertPolicy(saved);
+          addNotification('Fedezeti adatok mentve.', 'success');
+        }}
       />
 
       <SectionPanel title="Szerződések" className="shadow-soft">

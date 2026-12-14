@@ -12,7 +12,9 @@ type TravelDayItineraryProps = {
   days: AiTravelDayPlan[];
 };
 
-export function TravelDayItinerary({ days }: TravelDayItineraryProps) {
+export function TravelDayItinerary({ days: unsortedDays }: TravelDayItineraryProps) {
+  // Napsorrend garantáltan időrendi, a terv sorrendjétől függetlenül.
+  const days = [...unsortedDays].sort((a, b) => a.day - b.day);
   const [openDays, setOpenDays] = useState<Record<number, boolean>>(() =>
     Object.fromEntries(days.slice(0, 3).map((d) => [d.day, true])),
   );

@@ -27,6 +27,8 @@ interface MetricStripProps {
   columns?: 2 | 3 | 4 | 5;
   className?: string;
   variant?: 'unified' | 'separated';
+  /** Replaces the default responsive column classes (e.g. in a narrow column). */
+  gridClassName?: string;
 }
 
 const toneClass: Record<NonNullable<MetricItem['tone']>, { value: string; icon: string; bg: string; bar: string; sparkStroke: string; sparkFill: string }> = {
@@ -88,7 +90,7 @@ const columnGridClass: Record<number, string> = {
 };
 
 const separatedCardClass =
-  'group relative isolate min-w-0 overflow-hidden rounded-lg border border-border bg-card p-3.5 shadow-soft sm:p-4 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-lift transition-shadow';
+  'group relative isolate flex h-full min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card p-3.5 shadow-soft [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-lift transition-shadow';
 
 const unifiedCellClass =
   'relative flex min-w-0 flex-col gap-1.5 bg-card px-3 py-3 group sm:gap-2 sm:px-4 sm:py-4 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted/30 transition-colors';
@@ -167,7 +169,7 @@ function metricMotionProps(reduceMotion: boolean | null, index: number, y: numbe
   };
 }
 
-export function MetricStrip({ items, columns = 4, className, variant = 'unified' }: MetricStripProps) {
+export function MetricStrip({ items, columns = 4, className, variant = 'unified', gridClassName }: MetricStripProps) {
   const reduceMotion = useReducedMotion();
 
   if (!items.length) return null;
@@ -178,7 +180,7 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
       <div
         className={classNames(
           'grid gap-2 sm:gap-3',
-          columnGridClass[cols] ?? 'grid-cols-1',
+          gridClassName ?? columnGridClass[cols] ?? 'grid-cols-1',
           className,
         )}
       >
@@ -194,7 +196,7 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
             >
               <div className={classNames('pointer-events-none absolute inset-0', t.bg)} aria-hidden />
               <span className={classNames('absolute inset-x-0 top-0 z-[1] h-[2px]', t.bar)} />
-              <div className="relative z-[1] mb-2.5 flex min-w-0 flex-wrap items-start justify-between gap-2 sm:mb-3 sm:gap-3">
+              <div className="relative z-[1] mb-2 flex min-w-0 flex-wrap items-start justify-between gap-2">
                 <MetricLabelRow icon={Icon} iconClass={t.icon} label={m.label} info={m.info} />
                 {m.action ? <div className="shrink-0 max-sm:w-full">{m.action}</div> : null}
               </div>
@@ -207,7 +209,7 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
                 )}
               </div>
               {(m.hint || m.trend) && (
-                <div className="relative z-[1] flex flex-wrap items-start gap-x-1.5 gap-y-1 text-xs text-foreground/70 mt-2 min-w-0">
+                <div className="relative z-[1] mt-auto flex flex-wrap items-start gap-x-1.5 gap-y-1 pt-2 text-xs text-foreground/70 min-w-0">
                   {TrendIcon && (
                     <span className={classNames('inline-flex shrink-0 items-center gap-0.5 font-medium px-1.5 py-0.5 rounded text-[0.65rem] lg:text-xs', trendToneMap[m.trend!])}>
                       <TrendIcon size={10} strokeWidth={2.5} />
@@ -228,7 +230,7 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
     <div
       className={classNames(
         'grid gap-px overflow-hidden rounded-lg border border-border bg-border shadow-soft',
-        columnGridClass[cols] ?? 'grid-cols-1',
+        gridClassName ?? columnGridClass[cols] ?? 'grid-cols-1',
         className,
       )}
     >

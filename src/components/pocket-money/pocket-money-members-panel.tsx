@@ -1,8 +1,8 @@
 'use client';
 
-import { UserPlus } from 'lucide-react';
+import { UserPlus, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { SectionPanel } from '@/components/design';
+import { InsightPanel } from '@/components/design';
 import type { PocketMoneyDisplayMember } from '@/types/pocket-money';
 import { PocketMoneyMemberCard } from './pocket-money-member-card';
 
@@ -28,8 +28,9 @@ export function PocketMoneyMembersPanel({
   const hasMembers = members.length > 0;
 
   return (
-    <SectionPanel
+    <InsightPanel
       title="Családtagok egyenlege"
+      icon={Users}
       className="shadow-soft"
       action={
         canEdit && onAddMember ? (
@@ -76,7 +77,7 @@ export function PocketMoneyMembersPanel({
           </p>
         )}
       </div>
-    </SectionPanel>
+    </InsightPanel>
   );
 }
 

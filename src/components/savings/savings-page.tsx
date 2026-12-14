@@ -18,11 +18,16 @@ import { SavingsGoalsSection } from './savings-goals-section';
 import { SavingsInvestmentsSection } from './savings-investments-section';
 import { SavingsLedgerModal } from './savings-ledger-modal';
 import { SavingsPageSkeleton } from './savings-page-skeleton';
+import { SavingsTaxPanel } from './savings-tax-panel';
+import { SavingsRealReturnPanel } from './savings-real-return-panel';
+import { SavingsAnnualPanel } from './savings-annual-panel';
+import { useExchangeRatesStore } from '@/stores/useExchangeRatesStore';
 
 type AssetKind = 'account' | 'goal' | 'investment';
 
 export function SavingsPage() {
   const data = useSavingsPageData();
+  const exchangeRates = useExchangeRatesStore((s) => s.rates);
   const { addNotification } = useNotificationStore();
   const { requestDelete, ConfirmDeleteModal } = useConfirmDelete();
   const { pending: assetSaving, run: runAssetSave } = useAsyncAction();
@@ -130,6 +135,18 @@ export function SavingsPage() {
             sumDisplayGoals={data.sumDisplayGoals}
             onAddGoal={data.isReader ? undefined : () => openNewAsset('goal')}
             {...goalCardProps}
+          />
+          <SavingsTaxPanel
+            accounts={data.savings}
+            exchangeRates={exchangeRates}
+            isReader={data.isReader}
+            onChanged={data.refresh}
+          />
+          <SavingsRealReturnPanel investments={data.investments} />
+          <SavingsAnnualPanel
+            accounts={data.savings}
+            exchangeRates={exchangeRates}
+            year={data.selectedYear}
           />
           <SavingsInvestmentsSection
             investments={data.investments}

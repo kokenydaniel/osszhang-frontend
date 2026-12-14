@@ -25,6 +25,7 @@ import { DebtFormModal } from './debt-form-modal';
 import { DebtPayModal } from './debt-pay-modal';
 import { DebtDocumentsModal } from './debt-documents-modal';
 import { DebtPaymentHistoryModal } from './debt-payment-history-modal';
+import { DebtTrueCostPanel } from './debt-true-cost-panel';
 
 export function DebtsPage() {
   const activeWalletId = useWalletStore((s) => s.activeWalletId);
@@ -186,6 +187,8 @@ export function DebtsPage() {
               totalInterestRemaining={summary.totalInterestRemaining}
             />
           ) : null}
+
+          <DebtTrueCostPanel debts={debts} />
 
           <DebtsTable
             debtsWithPayoff={activeDebtsWithPayoff}

@@ -4,7 +4,7 @@ import classNames from 'classnames';
 import { formatCompactThousands, formatHUF } from '@/utils';
 import { Button } from '@/components/ui/button';
 import { HELP } from '@/config/help';
-import { AccentPanel, SectionPanel, ProgressBar } from '@/components/design';
+import { AccentPanel, InsightPanel, SectionPanel, SegmentedBar } from '@/components/design';
 import { TierGatedAiPanel } from '@/components/subscription/TierGatedAiPanel';
 import { TierGatedButton } from '@/components/subscription/TierGatedButton';
 import { ResponsiveContainer, BarChart, CartesianGrid, XAxis, YAxis, Tooltip, Bar, Legend } from 'recharts';
@@ -28,8 +28,6 @@ export type BusinessSummaryTabProps = {
   bizSettings: BusinessSettings;
   channelTotal?: number;
 };
-
-const channelColors = ['oklch(0.55 0.22 275)', 'oklch(0.62 0.22 25)', 'oklch(0.72 0.16 60)', 'oklch(0.65 0.18 150)'];
 
 function cashflowBarKey(dataKey: unknown, name: unknown): string {
   if (typeof dataKey === 'string' || typeof dataKey === 'number') return String(dataKey);
@@ -167,7 +165,7 @@ export function BusinessSummaryTab({
         </div>
 
         <div className="lg:col-span-2">
-          <SectionPanel
+          <InsightPanel
             title="Csatorna megoszlás"
             description={`${selectedYear} év · súlyozva`}
             icon={PieChart}
@@ -177,30 +175,19 @@ export function BusinessSummaryTab({
             {channelData.length === 0 ? (
               <p className="text-sm text-muted-foreground text-center py-6">Még nincs rendelési adat.</p>
             ) : (
-              <div className="flex flex-col gap-3.5">
-                {channelData
+              <SegmentedBar
+                ariaLabel="Csatorna megoszlás"
+                segments={[...channelData]
                   .sort((a, b) => b.value - a.value)
-                  .map((c, i) => {
-                    const percentage = totalYTD > 0 ? Math.round((c.value / totalYTD) * 100) : 0;
-                    const color = channelColors[i % channelColors.length];
-                    return (
-                      <div key={c.name} className="flex flex-col gap-1.5">
-                        <div className="flex justify-between items-center gap-3 text-xs">
-                          <span className="inline-flex items-center gap-1.5 font-medium text-foreground min-w-0 truncate">
-                            <span className="h-2 w-2 rounded-sm shrink-0" style={{ background: color }} />
-                            <span className="truncate">{c.name}</span>
-                          </span>
-                          <span className="font-semibold text-foreground tabular-nums shrink-0">
-                            {percentage}% · {formatHUF(c.value)}
-                          </span>
-                        </div>
-                        <ProgressBar value={c.value} max={pieTotal} size="md" barStyle={{ backgroundColor: color }} />
-                      </div>
-                    );
-                  })}
-              </div>
+                  .map((c) => ({
+                    label: c.name,
+                    value: c.value,
+                    valueLabel: formatHUF(c.value),
+                    hint: `${pieTotal > 0 ? Math.round((c.value / pieTotal) * 100) : 0}%`,
+                  }))}
+              />
             )}
-          </SectionPanel>
+          </InsightPanel>
         </div>
       </div>
     </div>

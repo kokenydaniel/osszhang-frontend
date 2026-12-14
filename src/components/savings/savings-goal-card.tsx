@@ -4,7 +4,7 @@ import classNames from 'classnames';
 import { History, Lock, MapPinned, Users } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { MiniSwitch, metricLabelClassName } from '@/components/design';
+import { MiniSwitch, ProgressBar, metricLabelClassName } from '@/components/design';
 import { formatHUF } from '@/utils';
 import { savingsCalculations } from '@/calculations/savings';
 import { SAVINGS_INCLUDE_IN_SUMMARY_SWITCH } from './savings-ui';
@@ -113,17 +113,14 @@ export function SavingsGoalCard({
           </p>
         </div>
         <div
-          className="h-2.5 w-full overflow-hidden rounded-full bg-muted mt-3"
+          className="mt-3"
           role="progressbar"
           aria-label={`${goal.institution} haladása`}
           aria-valuenow={Math.round(progress)}
           aria-valuemin={0}
           aria-valuemax={100}
         >
-          <div
-            className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-primary transition-all duration-500"
-            style={{ width: `${progress}%` }}
-          />
+          <ProgressBar value={saved} max={goal.goalAmount} size="md" tone="thresholds" />
         </div>
       </div>
 

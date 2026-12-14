@@ -8,6 +8,7 @@ import {
   Section,
   AccentPanel,
   EmptyState,
+  HeroCard,
   ModulePageSkeleton,
 } from '@/components/design';
 import { MapPin, Sparkles, PlusCircle, Gauge } from 'lucide-react';
@@ -31,6 +32,16 @@ export function MetersPage() {
   const [newMeterOpen, setNewMeterOpen] = useState(false);
   const [readingModal, setReadingModal] = useState<MetersReadingModalTarget>(null);
   const [aiMeterId, setAiMeterId] = useState<number | null>(null);
+
+  // Tárgyhavi rögzítettség a valódi leolvasásokból (a missingMeters csak az
+  // emlékeztető nap után esedékes órákat tartalmazza, ezért nem ez az alap).
+  const now = new Date();
+  const recordedThisMonth = data.meters.filter((meter) =>
+    meter.readings.some(
+      (reading) => reading.year === now.getFullYear() && reading.month === now.getMonth() + 1,
+    ),
+  ).length;
+  const awaitingReading = data.meters.length - recordedThisMonth;
 
   const openNewMeter = () => {
     if (!canEditHousehold(data.user)) return;
@@ -66,6 +77,37 @@ export function MetersPage() {
         </div>
       ) : (
         <>
+          {data.meters.length > 0 ? (
+            <HeroCard
+              label="Tárgyhavi leolvasás hiányzik"
+              value={`${awaitingReading} közműóra`}
+              icon={Gauge}
+              negative={awaitingReading > 0}
+              hint={
+                awaitingReading > 0
+                  ? 'A tárgyhavi állás még nincs rögzítve ezekhez az órákhoz.'
+                  : undefined
+              }
+              note={
+                awaitingReading === 0
+                  ? 'Minden közműórához megvan a tárgyhavi leolvasás.'
+                  : undefined
+              }
+              stats={[
+                { label: 'Összes közműóra', value: String(data.meters.length) },
+                {
+                  label: 'Tárgyhavi leolvasás megvan',
+                  value: `${recordedThisMonth} / ${data.meters.length}`,
+                  tone: awaitingReading === 0 ? 'success' : 'warning',
+                },
+                {
+                  label: 'Helyszínek',
+                  value: String(Object.keys(data.locationGroups).length),
+                },
+              ]}
+            />
+          ) : null}
+
           {data.missingMeters.length > 0 && (
             <AccentPanel
               tone="danger"
