@@ -20,6 +20,7 @@ import { AttachmentFileRow } from '@/components/attachments/attachment-file-row'
 import { BusinessSumupDocumentSection } from './business-sumup-document-section';
 import { BusinessDocumentDropzone } from './business-document-dropzone';
 import type { ConfirmDeleteOptions } from '@/hooks/useConfirmDelete';
+import { NativeSelect } from '@/components/ui/native-select';
 
 type BusinessDocumentsTabProps = {
   selectedYear: number;
@@ -228,8 +229,8 @@ export function BusinessDocumentsTab({
             {isMarket && canEdit && filteredOrders.length > 0 ? (
               <div className="mb-3 max-w-md space-y-1">
                 <FieldLabel>Kapcsolódó rendelés (opcionális)</FieldLabel>
-                <select
-                  className="h-9 w-full rounded-[10px] border border-[#E6E3F2] bg-white px-2 text-sm text-[#211D33]"
+                <NativeSelect
+                  
                   value={linkOrderId}
                   onChange={(e) => setLinkOrderId(e.target.value)}
                 >
@@ -239,7 +240,7 @@ export function BusinessDocumentsTab({
                       {o.customerName} — {formatHUF(o.amount)}
                     </option>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
             ) : null}
 

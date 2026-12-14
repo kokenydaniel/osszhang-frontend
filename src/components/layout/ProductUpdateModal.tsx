@@ -100,8 +100,8 @@ export function ProductUpdateModal() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-[460] flex items-end sm:items-center justify-center p-0 sm:p-6"
-          style={{ background: 'oklch(0.18 0.02 260 / 55%)' }}
+          className="fixed inset-0 z-[460] flex items-end sm:items-center justify-center p-0 sm:p-4"
+          style={{ background: 'oklch(0.22 0.015 260 / 40%)' }}
           role="presentation"
           onClick={() => void handleDismiss()}
         >
@@ -116,11 +116,11 @@ export function ProductUpdateModal() {
             aria-modal="true"
             aria-labelledby="product-update-title"
           >
-            <div className="relative flex flex-col min-h-0 max-h-full overflow-hidden rounded-t-[10px] sm:rounded-[10px] bg-white text-[#211D33] border border-[#E6E3F2] shadow-2xl">
+            <div className="relative flex flex-col min-h-0 max-h-full overflow-hidden rounded-t-[10px] sm:rounded-[10px] bg-white text-[#211D33] border border-[#E6E3F2] shadow-xl">
               <Button
                 variant="ghost"
                 size="icon-sm"
-                className="absolute top-3 right-3 z-10 rounded-[10px] bg-white/80 backdrop-blur-sm text-[#6E6A82] hover:text-[#211D33]"
+                className="absolute top-3 right-3 z-10 rounded-[10px] text-[#6E6A82] hover:bg-[#EFEDFD] hover:text-[#211D33]"
                 onClick={() => void handleDismiss()}
                 aria-label="Bezárás"
               >
@@ -131,25 +131,25 @@ export function ProductUpdateModal() {
                 <ProductUpdatePreview update={update} embedded />
               </div>
 
-              <div className="shrink-0 border-t border-[#E6E3F2] bg-[#EFEDFD]/60 px-[22px] py-3.5 max-sm:px-4 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div className="shrink-0 border-t border-[#E6E3F2] bg-white px-[22px] py-3.5 max-sm:px-4 max-sm:pb-[max(0.875rem,env(safe-area-inset-bottom))] flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
                 <Button variant="ghost" onClick={() => void handleDismiss()} loading={dismissing}>
                   Később emlékeztess
                 </Button>
                 <div className="flex flex-col sm:flex-row gap-2 sm:justify-end">
                   {cta?.type === 'link' ? (
-                    <Button size="lg" className="shadow-md" asChild onClick={() => void handleDismiss()}>
+                    <Button asChild onClick={() => void handleDismiss()}>
                       <Link href={cta.href}>
                         {cta.label}
                         <ArrowRight size={16} />
                       </Link>
                     </Button>
                   ) : cta?.type === 'upgrade' ? (
-                    <Button size="lg" className="shadow-md" onClick={handleCta}>
+                    <Button onClick={handleCta}>
                       <Star size={16} className="fill-current" />
                       {cta.label}
                     </Button>
                   ) : (
-                    <Button size="lg" className="shadow-md" onClick={() => void handleDismiss()}>
+                    <Button onClick={() => void handleDismiss()}>
                       Rendben, értem
                       <ArrowRight size={16} />
                     </Button>

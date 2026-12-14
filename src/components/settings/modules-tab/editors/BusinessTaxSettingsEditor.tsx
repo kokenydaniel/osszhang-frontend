@@ -14,9 +14,7 @@ import {
   type TaxRegime,
 } from '@/config/business-tax';
 import type { BusinessSettings } from '@/settings/business';
-
-const selectClass =
-  'h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none';
+import { NativeSelect } from '@/components/ui/native-select';
 
 export function BusinessTaxSettingsEditor({
   value,
@@ -49,13 +47,13 @@ export function BusinessTaxSettingsEditor({
         label="Adózási forma"
         info="Meghatározza, hogy az ÁFA kimutatás és a bevétel összesítés hogyan értelmezze a számokat."
       >
-        <select className={selectClass} value={value.tax_regime} onChange={(e) => setRegime(e.target.value as TaxRegime)}>
+        <NativeSelect value={value.tax_regime} onChange={(e) => setRegime(e.target.value as TaxRegime)}>
           {(Object.keys(TAX_REGIME_LABELS) as TaxRegime[]).map((key) => (
             <option key={key} value={key}>
               {TAX_REGIME_LABELS[key]}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
 
       <p className="text-xs text-[#6E6A82] leading-relaxed rounded-lg border border-[#E6E3F2] bg-[#EFEDFD]/60 px-3 py-2.5">
@@ -74,8 +72,8 @@ export function BusinessTaxSettingsEditor({
           label="Jövedelemadó számítás (EV)"
           info="AAM és áfa-köteles egyéni vállalkozóknál: költséghányad vagy tételes költség — a kimutatás ezt használja az „adóköteles jövedelem” becsléséhez."
         >
-          <select
-            className={selectClass}
+          <NativeSelect
+           
             value={value.income_tax_method}
             onChange={(e) =>
               onChange({
@@ -91,7 +89,7 @@ export function BusinessTaxSettingsEditor({
                   {INCOME_TAX_METHOD_LABELS[key]}
                 </option>
               ))}
-          </select>
+          </NativeSelect>
         </FormField>
       ) : null}
 
@@ -120,8 +118,8 @@ export function BusinessTaxSettingsEditor({
         label="Bevétel számítás alapja"
         info="Magyar adózásnál a bevétel általában számla vagy pénztárgép bizonylat alapján keletkezik. Jelöld a rendelésnél a számlát / nyugtát, vagy add meg a számlasorszámot."
       >
-        <select
-          className={selectClass}
+        <NativeSelect
+         
           value={value.revenue_basis}
           onChange={(e) => onChange({ ...value, revenue_basis: e.target.value as RevenueBasis })}
         >
@@ -130,7 +128,7 @@ export function BusinessTaxSettingsEditor({
               {REVENUE_BASIS_LABELS[key]}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
 
       {value.tax_regime === 'vat' ? (
@@ -151,8 +149,8 @@ export function BusinessTaxSettingsEditor({
             />
           </FormField>
           <FormField label="Ár megadása">
-            <select
-              className={selectClass}
+            <NativeSelect
+             
               value={value.price_input_mode}
               onChange={(e) =>
                 onChange({ ...value, price_input_mode: e.target.value as BusinessSettings['price_input_mode'] })
@@ -160,7 +158,7 @@ export function BusinessTaxSettingsEditor({
             >
               <option value="gross">Bruttó</option>
               <option value="net">Nettó</option>
-            </select>
+            </NativeSelect>
           </FormField>
         </div>
       ) : null}

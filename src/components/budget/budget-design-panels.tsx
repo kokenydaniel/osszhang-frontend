@@ -173,8 +173,8 @@ export function BudgetFixedVariablePanel({ split }: { split: FixedVariableSplit 
 export function BudgetLiquidityPanel({ calendar, monthLabel }: { calendar: LiquidityCalendarData; monthLabel?: string }) {
   return (
     <InsightPanel
-      title={monthLabel ? `Likviditási naptár – ${monthLabel}` : 'Likviditási naptár'}
-      description="Napi várható egyenleg. Zöld: bevétel, rózsaszín: nagy kiadás, narancs: a hónap mélypontja."
+      title={monthLabel ? `Mikor mennyi pénz lesz a számlán? – ${monthLabel}` : 'Mikor mennyi pénz lesz a számlán?'}
+      description="A mai egyenlegből indulunk: minden nap hozzáadjuk a várható bevételt és levonjuk a fizetendőket. Koppints egy napra a részletekért."
       icon={CalendarRange}
       className="shadow-soft"
     >

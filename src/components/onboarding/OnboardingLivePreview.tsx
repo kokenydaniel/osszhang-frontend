@@ -31,28 +31,28 @@ export function OnboardingLivePreview({
   return (
     <div
       className={classNames(
-        'rounded-xl border border-primary/20 bg-gradient-to-br from-primary/[0.06] via-card to-card p-4 space-y-3',
+        'rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4 space-y-3',
         className,
       )}
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[#EFEDFD] text-[#5748D6]">
             <Sparkles size={15} />
           </div>
           <div className="min-w-0">
-            <p className="text-[0.65rem] font-bold uppercase tracking-wider text-primary">Épül a háztartás</p>
+            <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#5748D6]">Épül a háztartás</p>
             <p className="text-xs font-semibold text-foreground truncate">
               {householdName.trim() || 'A ti nevetek…'}
             </p>
           </div>
         </div>
-        <span className="text-[0.65rem] font-bold tabular-nums text-primary shrink-0">{progress}%</span>
+        <span className="text-xs font-bold tabular-nums text-[#5748D6] shrink-0">{progress}%</span>
       </div>
 
-      <div className="h-1.5 rounded-full bg-muted overflow-hidden">
+      <div className="h-1.5 rounded-full bg-[#E6E3F2] overflow-hidden">
         <motion.div
-          className="h-full rounded-full bg-primary"
+          className="h-full rounded-full bg-[#6D5DF6]"
           initial={false}
           animate={{ width: `${progress}%` }}
           transition={{ type: 'spring', stiffness: 120, damping: 20 }}
@@ -60,7 +60,7 @@ export function OnboardingLivePreview({
       </div>
 
       <div className="space-y-2">
-        <div className="flex items-center gap-1.5 text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
+        <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
           <Tag size={11} />
           Kategóriák
         </div>
@@ -90,10 +90,10 @@ export function OnboardingLivePreview({
                     exit={{ opacity: 0, scale: 0.8 }}
                     transition={{ type: 'spring', stiffness: 400, damping: 25 }}
                     className={classNames(
-                      'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[0.65rem] font-medium',
+                      'inline-flex items-center gap-1 rounded-full border px-[9px] py-[2px] text-xs font-bold',
                       isPersonalized
-                        ? 'border-primary/40 bg-primary/15 text-primary shadow-sm shadow-primary/10'
-                        : 'border-border bg-card text-muted-foreground',
+                        ? 'border-[#E6E3F2] bg-[#EFEDFD] text-[#5748D6]'
+                        : 'border-[#E6E3F2] bg-white text-[#6E6A82]',
                     )}
                   >
                     {isPersonalized && <Sparkles size={10} className="shrink-0" />}
@@ -114,7 +114,7 @@ export function OnboardingLivePreview({
             exit={{ opacity: 0, height: 0 }}
             className="space-y-1.5 overflow-hidden"
           >
-            <p className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
+            <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
               Ajánlott modulok
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -124,7 +124,7 @@ export function OnboardingLivePreview({
                   layout
                   initial={{ opacity: 0, x: -8 }}
                   animate={{ opacity: 1, x: 0 }}
-                  className="inline-flex items-center gap-1 rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[0.65rem] font-medium text-amber-700 dark:text-amber-400"
+                  className="inline-flex items-center gap-1 rounded-full border border-[#F2DCAE] bg-[#FDF0DC] px-[9px] py-[2px] text-xs font-bold text-[#9A5F04]"
                 >
                   <Star size={10} className="shrink-0 fill-current" />
                   {mod.label}

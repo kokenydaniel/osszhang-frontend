@@ -1,15 +1,15 @@
 'use client';
 
+import { useState } from 'react';
 import classNames from 'classnames';
+import { ArrowDownRight, ArrowUpRight, TrendingDown } from 'lucide-react';
 import { formatDate, formatHUF } from '@/utils';
 import type { LiquidityCalendar as LiquidityCalendarData } from '@/calculations/budget-insights';
 
 /**
- * Shared liquidity calendar: projected end-of-day balance bars plus the
- * chronological list of days that actually move money. Data comes from
- * `computeLiquidityCalendar`; dashboard/debts can feed the same shape.
- * Envelope remainders arrive pre-spread per day — those micro-events are
- * summarised in the bar tooltip instead of flooding the event list.
+ * Plain-language daily balance projection: "how much money will be on the
+ * account, day by day?" Bars are tappable; the selected day (lowest by
+ * default) shows its income/expense detail below the chart.
  */
 export function LiquidityCalendar({
   calendar,
@@ -20,125 +20,237 @@ export function LiquidityCalendar({
   formatAmount?: (amount: number) => string;
   className?: string;
 }) {
+  const [selectedDate, setSelectedDate] = useState<string>(calendar.lowestPoint.date);
+  const selected =
+    calendar.days.find((d) => d.date === selectedDate) ??
+    calendar.days.find((d) => d.date === calendar.lowestPoint.date) ??
+    calendar.days[0];
   const maxBalance = Math.max(0, ...calendar.days.map((d) => d.projectedBalance));
   const minBalance = Math.min(0, ...calendar.days.map((d) => d.projectedBalance));
   const range = maxBalance - minBalance || 1;
-  const eventDays = calendar.days.filter((d) =>
-    d.events.some((e) => e.kind !== 'envelope'),
-  );
+  const eventDays = calendar.days.filter((d) => d.events.some((e) => e.kind !== 'envelope'));
+  const selectedEvents = selected?.events.filter((e) => e.kind !== 'envelope') ?? [];
+  const selectedEnvelope = selected?.events.filter((e) => e.kind === 'envelope') ?? [];
+
+  const summary = [
+    { label: 'Most a számlán', value: calendar.startingBalance },
+    { label: `Legkevesebb: ${formatDate(calendar.lowestPoint.date)}`, value: calendar.lowestPoint.balance, highlight: true },
+    { label: 'Hónap végén várható', value: calendar.endingBalance },
+  ];
 
   return (
     <div className={className}>
-      <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs">
-        <span className="text-muted-foreground">
-          Induló egyenleg{' '}
-          <span className="font-semibold tabular-nums text-foreground">
-            {formatAmount(calendar.startingBalance)}
-          </span>
-        </span>
-        <span className="text-muted-foreground">
-          Legalacsonyabb pont{' '}
-          <span
+      <div className="grid grid-cols-3 gap-2 max-sm:grid-cols-1">
+        {summary.map((s) => (
+          <div
+            key={s.label}
             className={classNames(
-              'font-semibold tabular-nums',
-              calendar.goesNegative ? 'text-rose-600' : 'text-foreground',
+              'rounded-[10px] border px-3 py-2.5',
+              s.highlight
+                ? calendar.goesNegative
+                  ? 'border-[#F3B7BE] bg-[#FDEBEC]'
+                  : 'border-[#F2DCAE] bg-[#FDF0DC]'
+                : 'border-[#E6E3F2] bg-[#FAF9FF]',
             )}
           >
-            {formatAmount(calendar.lowestPoint.balance)} · {formatDate(calendar.lowestPoint.date)}
-          </span>
-        </span>
-        <span className="text-muted-foreground">
-          Hónap vége{' '}
-          <span className="font-semibold tabular-nums text-foreground">
-            {formatAmount(calendar.endingBalance)}
-          </span>
-        </span>
+            <div className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-[#6E6A82]">
+              {s.highlight ? <TrendingDown size={13} aria-hidden /> : null}
+              {s.label}
+            </div>
+            <div className={classNames('mt-0.5 text-[15px] font-bold tabular-nums', s.value < 0 ? 'text-[#DE3B4B]' : 'text-[#211D33]')}>
+              {formatAmount(s.value)}
+            </div>
+          </div>
+        ))}
       </div>
-      {calendar.goesNegative ? (
-        <p className="mt-2 text-xs font-medium text-rose-600">
-          A vetítés szerint az egyenleg {formatDate(calendar.lowestPoint.date)} körül mínuszba megy —
-          egy fizetést érdemes későbbre időzíteni vagy előbbre hozni egy bevételt.
-        </p>
-      ) : null}
 
+      {calendar.goesNegative ? (
+        <p className="mt-2.5 text-[13px] font-semibold text-[#DE3B4B]">
+          Figyelem: {formatDate(calendar.lowestPoint.date)} körül mínuszba mehet az egyenleg. Egy fizetést érdemes
+          későbbre időzíteni, vagy előbbre hozni egy bevételt.
+        </p>
+      ) : (
+        <p className="mt-2.5 text-[13px] text-[#6E6A82]">
+          A vetítés szerint az egyenleg végig pluszban marad, a legkevesebb {formatDate(calendar.lowestPoint.date)} napján lesz.
+        </p>
+      )}
+
+      {/* Day bars: height = projected end-of-day balance */}
       <div
-        className="mt-3 grid h-[92px] items-end gap-[3px] max-sm:h-16"
+        className="mt-3 grid h-[104px] items-end gap-[3px] max-sm:h-20"
         style={{ gridTemplateColumns: `repeat(${calendar.days.length}, 1fr)` }}
-        role="img"
-        aria-label={`Napi vetített egyenleg ${formatDate(calendar.startDate)} és ${formatDate(calendar.endDate)} között, legalacsonyabb pont ${formatAmount(calendar.lowestPoint.balance)}`}
+        role="group"
+        aria-label="Napi várható egyenleg, koppints egy napra a részletekért"
       >
         {calendar.days.map((day) => {
-          const heightPct = Math.max(4, ((day.projectedBalance - minBalance) / range) * 100);
+          const heightPct = Math.max(6, ((day.projectedBalance - minBalance) / range) * 100);
           const isLowest = day.date === calendar.lowestPoint.date;
+          const isSelected = selected?.date === day.date;
+          const hasIncome = day.events.some((e) => e.amount > 0 && e.kind !== 'envelope');
+          const hasExpense = day.events.some((e) => e.amount < 0 && e.kind !== 'envelope');
           return (
-            <span
+            <button
               key={day.date}
-              title={`${formatDate(day.date)} · vetített egyenleg ${formatAmount(day.projectedBalance)}`}
-              className={classNames(
-                'rounded-t-[3px]',
-                day.projectedBalance < 0 ? 'bg-[#DE3B4B]' : isLowest ? 'bg-[#E8890C] outline outline-2 outline-[#9A5F04]' : day.events.some(e=>e.amount>0 && e.kind!=='envelope') ? 'bg-[#1E9E6A]' : day.events.some(e=>e.amount<0 && e.kind!=='envelope') ? 'bg-[#F3B7BE]' : 'bg-[#DCD6FF]',
-              )}
-              style={{ height: `${Math.max(8,heightPct*0.92)}px` }}
-            />
+              type="button"
+              onClick={() => setSelectedDate(day.date)}
+              aria-pressed={isSelected}
+              aria-label={`${formatDate(day.date)}: várható egyenleg ${formatAmount(day.projectedBalance)}${isLowest ? ', ez a hónap mélypontja' : ''}`}
+              title={`${formatDate(day.date)} · várható egyenleg ${formatAmount(day.projectedBalance)}`}
+              className="flex h-full min-w-0 flex-col items-center justify-end gap-0.5 rounded-t-[3px] focus-visible:outline-2 focus-visible:outline-[#6D5DF6]"
+            >
+              <span className="flex h-3 items-center text-[9px] leading-none" aria-hidden>
+                {hasIncome ? <span className="text-[#1E9E6A]">▲</span> : null}
+                {hasExpense ? <span className="text-[#DE3B4B]">▼</span> : null}
+              </span>
+              <span
+                className={classNames(
+                  'w-full rounded-t-[3px]',
+                  day.projectedBalance < 0
+                    ? 'bg-[#DE3B4B]'
+                    : isLowest
+                      ? 'bg-[#E8890C]'
+                      : hasIncome
+                        ? 'bg-[#1E9E6A]'
+                        : hasExpense
+                          ? 'bg-[#F3B7BE]'
+                          : 'bg-[#DCD6FF]',
+                  isSelected && 'outline outline-2 outline-[#5748D6]',
+                )}
+                style={{ height: `${heightPct * 0.82}px`, minHeight: 6 }}
+              />
+            </button>
           );
         })}
       </div>
-      <div className="grid gap-[3px] text-center text-[9px] text-[#6E6A82]" style={{ gridTemplateColumns: `repeat(${calendar.days.length}, 1fr)` }}>
-        {calendar.days.map((d,i)=><span key={d.date}>{i%5===0?Number(d.date.slice(8,10)):''}</span>)}
+      <div
+        className="grid gap-[3px] text-center text-[10px] text-[#6E6A82]"
+        style={{ gridTemplateColumns: `repeat(${calendar.days.length}, 1fr)` }}
+        aria-hidden
+      >
+        {calendar.days.map((d, i) => (
+          <span key={d.date} className={d.date === calendar.lowestPoint.date ? 'font-bold text-[#9A5F04]' : undefined}>
+            {i % 5 === 0 || i === calendar.days.length - 1 || d.date === calendar.lowestPoint.date
+              ? Number(d.date.slice(8, 10))
+              : ''}
+          </span>
+        ))}
+      </div>
+      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[#6E6A82]">
+        <span><span className="text-[#1E9E6A]">▲</span> bevétel érkezik</span>
+        <span><span className="text-[#DE3B4B]">▼</span> fizetendő van</span>
+        <span><i className="mr-1 inline-block h-2.5 w-2.5 rounded-[3px] bg-[#E8890C] align-middle" />mélypont</span>
+        <span>Az oszlop magassága = aznapi várható egyenleg</span>
       </div>
 
-      {eventDays.length > 0 ? (
-        <ul className="mt-4 flex flex-col divide-y divide-border">
-          {eventDays.map((day) => (
-            <li key={day.date} className="py-2 first:pt-0 last:pb-0">
-              <div className="flex items-baseline justify-between gap-3 text-xs">
-                <span className="font-semibold text-foreground">{formatDate(day.date)}</span>
-                <span className="tabular-nums text-muted-foreground">
-                  vetített egyenleg{' '}
-                  <span
-                    className={classNames(
-                      'font-semibold',
-                      day.projectedBalance < 0 ? 'text-rose-600' : 'text-foreground',
+      {/* Selected day detail */}
+      {selected ? (
+        <div className="mt-3 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] px-3.5 py-3" aria-live="polite">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <b className="text-sm text-[#211D33]">
+              {formatDate(selected.date)}
+              {selected.date === calendar.lowestPoint.date ? ' · mélypont' : ''}
+            </b>
+            <span className="text-[13px] text-[#6E6A82]">
+              nap végén várható:{' '}
+              <b className={classNames('tabular-nums', selected.projectedBalance < 0 ? 'text-[#DE3B4B]' : 'text-[#211D33]')}>
+                {formatAmount(selected.projectedBalance)}
+              </b>
+            </span>
+          </div>
+          {selectedEvents.length > 0 || selectedEnvelope.length > 0 ? (
+            <ul className="mt-2 flex flex-col gap-1">
+              {selectedEvents.map((event, i) => (
+                <li key={`${event.kind}-${event.id}-${i}`} className="flex items-baseline justify-between gap-3 text-[13px]">
+                  <span className="flex min-w-0 items-center gap-1.5 text-[#211D33]">
+                    {event.amount > 0 ? (
+                      <ArrowUpRight size={14} className="shrink-0 text-[#1E9E6A]" aria-hidden />
+                    ) : (
+                      <ArrowDownRight size={14} className="shrink-0 text-[#DE3B4B]" aria-hidden />
                     )}
-                  >
-                    {formatAmount(day.projectedBalance)}
+                    <span className="truncate">
+                      {event.label}
+                      {event.kind === 'reserve' ? ' · tartalék' : event.kind === 'bill' ? ' · rezsi' : ''}
+                    </span>
                   </span>
-                </span>
-              </div>
-              <ul className="mt-1 flex flex-col gap-0.5">
-                {day.events
-                  .filter((e) => e.kind !== 'envelope')
-                  .map((event, i) => (
-                    <li
-                      key={`${event.kind}-${event.id}-${i}`}
-                      className="flex items-baseline justify-between gap-3 text-xs text-muted-foreground"
-                    >
-                      <span className="min-w-0 truncate">
-                        {event.label}
-                        {event.kind === 'reserve' ? ' · tartalék' : event.kind === 'bill' ? ' · rezsi' : ''}
-                      </span>
-                      <span
-                        className={classNames(
-                          'shrink-0 tabular-nums font-medium',
-                          event.amount > 0 ? 'text-emerald-600' : 'text-foreground',
-                        )}
+                  <span className={classNames('shrink-0 font-semibold tabular-nums', event.amount > 0 ? 'text-[#1E9E6A]' : 'text-[#211D33]')}>
+                    {event.amount > 0 ? '+' : '−'}
+                    {formatAmount(Math.abs(event.amount))}
+                  </span>
+                </li>
+              ))}
+              {selectedEnvelope.length > 0 ? (
+                <li className="flex items-baseline justify-between gap-3 text-[13px] text-[#6E6A82]">
+                  <span>Keretekből erre a napra jutó rész</span>
+                  <span className="shrink-0 tabular-nums">
+                    −{formatAmount(Math.abs(selectedEnvelope.reduce((s, e) => s + e.amount, 0)))}
+                  </span>
+                </li>
+              ) : null}
+            </ul>
+          ) : (
+            <p className="mt-1.5 text-[13px] text-[#6E6A82]">Ezen a napon nincs ütemezett bevétel vagy fizetendő.</p>
+          )}
+        </div>
+      ) : null}
+
+      {eventDays.length > 0 ? (
+        <details className="mt-3">
+          <summary className="cursor-pointer text-[13px] font-bold text-[#5748D6]">
+            Minden ütemezett mozgás naponként ({eventDays.length} nap)
+          </summary>
+          <ul className="mt-2 flex flex-col divide-y divide-border">
+            {eventDays.map((day) => (
+              <li key={day.date} className="py-2 first:pt-0 last:pb-0">
+                <button
+                  type="button"
+                  onClick={() => setSelectedDate(day.date)}
+                  className="flex w-full items-baseline justify-between gap-3 text-left text-xs"
+                >
+                  <span className="font-semibold text-foreground">{formatDate(day.date)}</span>
+                  <span className="tabular-nums text-muted-foreground">
+                    nap végén{' '}
+                    <span className={classNames('font-semibold', day.projectedBalance < 0 ? 'text-rose-600' : 'text-foreground')}>
+                      {formatAmount(day.projectedBalance)}
+                    </span>
+                  </span>
+                </button>
+                <ul className="mt-1 flex flex-col gap-0.5">
+                  {day.events
+                    .filter((e) => e.kind !== 'envelope')
+                    .map((event, i) => (
+                      <li
+                        key={`${event.kind}-${event.id}-${i}`}
+                        className="flex items-baseline justify-between gap-3 text-xs text-muted-foreground"
                       >
-                        {event.amount > 0 ? '+' : '−'}
-                        {formatAmount(Math.abs(event.amount))}
-                      </span>
-                    </li>
-                  ))}
-              </ul>
-            </li>
-          ))}
-        </ul>
+                        <span className="min-w-0 truncate">
+                          {event.label}
+                          {event.kind === 'reserve' ? ' · tartalék' : event.kind === 'bill' ? ' · rezsi' : ''}
+                        </span>
+                        <span
+                          className={classNames(
+                            'shrink-0 tabular-nums font-medium',
+                            event.amount > 0 ? 'text-emerald-600' : 'text-foreground',
+                          )}
+                        >
+                          {event.amount > 0 ? '+' : '−'}
+                          {formatAmount(Math.abs(event.amount))}
+                        </span>
+                      </li>
+                    ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </details>
       ) : (
         <p className="mt-3 text-xs text-muted-foreground">
           Nincs további ütemezett bevétel vagy fizetendő tétel ebben az időszakban.
         </p>
       )}
       <p className="mt-3 text-[0.65rem] text-muted-foreground">
-        A keretek (alkeretek) hátralévő része napokra elosztva szerepel a vetítésben, nem egy összegben.
+        Így számol: mai egyenleg + várható bevételek − fizetendők, napról napra. A keretek (alkeretek) hátralévő része
+        napokra elosztva szerepel, nem egy összegben. A már kifizetett tételek benne vannak a mai egyenlegben, ezért nem
+        vonjuk le újra.
       </p>
     </div>
   );

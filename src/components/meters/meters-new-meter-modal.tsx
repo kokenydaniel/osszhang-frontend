@@ -9,6 +9,8 @@ import { FieldLabel } from '@/components/ui/FieldLabel';
 import { HELP } from '@/config/help';
 import { metersCalculations } from '@/calculations/meters';
 import type { MetersSettings, MeterTemplate } from '@/settings/meters';
+import { NativeSelect } from '@/components/ui/native-select';
+import { ModalFormFooter } from '@/components/design/ModalFormFooter';
 
 type NewMeterFormValues = {
   name: string;
@@ -104,9 +106,8 @@ export function MetersNewMeterModal({ open, metersSettings, onClose, onCreate }:
         <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <FieldLabel info={HELP.meters.newMeterUnit}>Mértékegység</FieldLabel>
-            <select
+            <NativeSelect
               aria-label="Mértékegység"
-              className="h-11 sm:h-9 w-full rounded-md border border-border bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
               {...register('unit')}
             >
               {metersSettings.units.map((unit) => (
@@ -114,14 +115,13 @@ export function MetersNewMeterModal({ open, metersSettings, onClose, onCreate }:
                   {unit.trim().toLowerCase() === 'm3' ? 'm³' : unit}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </div>
           <div className="space-y-1.5">
             <FieldLabel info={HELP.meters.newMeterLocation}>Helyszín</FieldLabel>
             {locationOptions.length > 1 ? (
-              <select
+              <NativeSelect
                 aria-label="Helyszín"
-                className="h-11 sm:h-9 w-full rounded-md border border-border bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
                 {...register('location', { required: true })}
               >
                 {locationOptions.map((loc) => (
@@ -129,16 +129,18 @@ export function MetersNewMeterModal({ open, metersSettings, onClose, onCreate }:
                     {loc}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             ) : (
               <Input aria-label="Helyszín" className="max-md:h-11" {...register('location', { required: true })} />
             )}
           </div>
         </div>
 
-        <Button type="submit" className="mt-1 min-h-11 w-full sm:min-h-0" loading={formState.isSubmitting}>
-          Közműóra létrehozása
-        </Button>
+        <ModalFormFooter
+          onCancel={onClose}
+          submitLabel="Közműóra létrehozása"
+          loading={formState.isSubmitting}
+        />
       </form>
     </Modal>
   );

@@ -19,6 +19,8 @@ interface ModalProps {
   animateContent?: boolean;
   dismissible?: boolean;
   overlayZIndex?: number;
+  /** Danger tone for destructive confirms (red icon pod). */
+  tone?: 'default' | 'danger';
 }
 
 export function Modal({
@@ -33,6 +35,7 @@ export function Modal({
   animateContent = true,
   dismissible = true,
   overlayZIndex = 400,
+  tone = 'default',
 }: ModalProps) {
   const [mounted, setMounted] = useState(false);
 
@@ -87,7 +90,12 @@ export function Modal({
         <div className="relative shrink-0 overflow-hidden rounded-t-[10px] border-b border-[#E6E3F2] bg-white">
           <div className="flex items-start gap-3 px-[22px] py-4 pr-14 max-sm:px-4 max-sm:pr-14">
             {icon && (
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#EFEDFD] text-[#6D5DF6] border border-[#E6E3F2]">
+              <div
+                className={classNames(
+                  'flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-[#E6E3F2]',
+                  tone === 'danger' ? 'bg-[#FDEBEC] text-[#B42332]' : 'bg-[#EFEDFD] text-[#6D5DF6]',
+                )}
+              >
                 {icon}
               </div>
             )}
@@ -96,7 +104,7 @@ export function Modal({
                 {title}
               </h2>
               {description && (
-                <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed max-w-prose">{description}</p>
+                <p className="text-xs text-[#6E6A82] mt-1.5 leading-relaxed max-w-prose">{description}</p>
               )}
             </div>
           </div>
@@ -112,7 +120,7 @@ export function Modal({
             </Button>
           )}
         </div>
-        <div className="p-[22px] max-sm:p-4 overflow-y-auto overflow-x-hidden overscroll-contain min-h-0 flex-1">
+        <div className="p-[22px] max-sm:px-4 max-sm:pt-4 max-sm:pb-[max(1rem,env(safe-area-inset-bottom))] overflow-y-auto overflow-x-hidden overscroll-contain min-h-0 flex-1">
           {animateContent ? (
             <AnimatedHeight contentKey={contentKey}>{children}</AnimatedHeight>
           ) : (

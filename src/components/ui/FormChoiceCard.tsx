@@ -33,10 +33,10 @@ export function FormChoiceCard({
       aria-checked={selected}
       onClick={onSelect}
       className={classNames(
-        'w-full cursor-pointer rounded-lg border p-3.5 text-left transition-all active:scale-[0.99]',
+        'w-full cursor-pointer rounded-[10px] border p-3.5 text-left transition-colors',
         selected
-          ? 'border-primary/50 bg-primary/[0.06] ring-1 ring-primary/20 shadow-sm'
-          : 'border-border bg-card hover:border-foreground/20 hover:bg-muted/30',
+          ? 'border-[#6D5DF6] bg-[#EFEDFD]/60 ring-1 ring-[#6D5DF6]/20'
+          : 'border-[#E6E3F2] bg-white hover:bg-[#F4F2FE]',
         className,
       )}
     >
@@ -44,37 +44,37 @@ export function FormChoiceCard({
         <span
           className={classNames(
             'mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 transition-colors',
-            selected ? 'border-primary bg-primary' : 'border-muted-foreground/40 bg-transparent',
+            selected ? 'border-[#6D5DF6] bg-[#6D5DF6]' : 'border-[#CFC9EC] bg-white',
           )}
           aria-hidden
         >
-          {selected && <span className="h-1.5 w-1.5 rounded-full bg-primary-foreground" />}
+          {selected && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
         </span>
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             {Icon && (
               <span
                 className={classNames(
-                  'inline-flex h-6 w-6 items-center justify-center rounded-md',
-                  selected ? 'bg-primary/15 text-primary' : 'bg-muted text-muted-foreground',
+                  'inline-flex h-6 w-6 items-center justify-center rounded-[8px]',
+                  selected ? 'bg-[#EFEDFD] text-[#5748D6]' : 'bg-[#F4F2FE] text-[#6E6A82]',
                 )}
               >
                 <Icon size={13} strokeWidth={2.2} />
               </span>
             )}
-            <span className="text-sm font-semibold text-foreground">{title}</span>
+            <span className="text-sm font-bold text-[#211D33]">{title}</span>
             {badge && (
-              <span className="text-[0.65rem] font-medium uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">
+              <span className="rounded-full bg-[#FDF0DC] px-[9px] py-[2px] text-xs font-bold text-[#9A5F04]">
                 {badge}
               </span>
             )}
           </div>
-          <p className="mt-1.5 text-[0.78rem] text-muted-foreground leading-relaxed">{description}</p>
+          <p className="mt-1.5 text-[13px] text-[#6E6A82] leading-relaxed">{description}</p>
           {example && (
             <p className="mt-1 text-[0.7rem] text-muted-foreground/80 italic">Példa: {example}</p>
           )}
           {selected && warning && (
-            <p className="mt-2 text-[0.72rem] text-amber-800 bg-amber-50 border border-amber-200/80 rounded-md px-2.5 py-1.5 leading-snug">
+            <p className="mt-2 text-xs text-[#9A5F04] bg-[#FDF0DC] border border-[#F2DCAE] rounded-[8px] px-2.5 py-1.5 leading-snug">
               {warning}
             </p>
           )}

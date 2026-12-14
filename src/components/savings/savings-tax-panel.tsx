@@ -12,6 +12,7 @@ import {
 import { TAX_ADVANTAGE_RULES } from '@/config/finance-insights';
 import { savingsClient } from '@/lib/api-client';
 import { formatHUF } from '@/utils';
+import { NativeSelect } from '@/components/ui/native-select';
 
 type SavingsTaxPanelProps = {
   accounts: SavingsAccountWithTaxTag[];
@@ -183,8 +184,9 @@ export function SavingsTaxPanel({
                       </span>
                     ) : null}
                   </span>
-                  <select
-                    className="min-h-11 rounded-[8px] border border-[#E6E3F2] bg-white px-2 text-xs text-[#211D33] sm:min-h-9"
+                  <NativeSelect
+                    wrapperClassName="w-auto min-w-44"
+                    className="text-xs"
                     value={tagged}
                     disabled={savingId === account.id}
                     onChange={(e) => void tagAccount(account.id, e.target.value)}
@@ -196,7 +198,7 @@ export function SavingsTaxPanel({
                         {rule.label}
                       </option>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </label>
               );
             })}

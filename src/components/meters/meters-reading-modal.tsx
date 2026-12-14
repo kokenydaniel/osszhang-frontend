@@ -4,7 +4,6 @@ import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { Modal } from '@/components/ui/Modal';
 import { DatePicker } from '@/components/ui/DatePicker';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ToggleOptionCard } from '@/components/ui/toggle-option-card';
 import { FieldLabel } from '@/components/ui/FieldLabel';
@@ -12,6 +11,8 @@ import { HELP } from '@/config/help';
 import { today } from '@/utils/dates';
 import { Replace, ClipboardCheck } from 'lucide-react';
 import type { Meter, MeterReading } from '@/types';
+import { NativeSelect } from '@/components/ui/native-select';
+import { ModalFormFooter } from '@/components/design/ModalFormFooter';
 
 type ReadingFormValues = {
   meterId: number;
@@ -108,9 +109,8 @@ export function MetersReadingModal({ open, target, meters, onClose, onSave }: Me
 
         <div className="space-y-1.5">
           <FieldLabel info={HELP.meters.meterSelect}>Melyik közműóra?</FieldLabel>
-          <select
+          <NativeSelect
             aria-label="Közműóra kiválasztása"
-            className="h-11 sm:h-9 w-full rounded-md border border-border bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none disabled:opacity-70"
             {...register('meterId', { valueAsNumber: true, required: true })}
             disabled={isEdit}
           >
@@ -122,7 +122,7 @@ export function MetersReadingModal({ open, target, meters, onClose, onSave }: Me
                 {m.name} ({m.location})
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
 
         <div className="space-y-1.5">
@@ -148,8 +148,8 @@ export function MetersReadingModal({ open, target, meters, onClose, onSave }: Me
             icon={Replace}
             title="Óracsere történt"
             description="Új mérő került felszerelésre; a fogyasztás ettől a ponttól újraszámolódik."
-            iconClassName="bg-rose-500/15 text-rose-600 dark:text-rose-400"
-            activeClassName="border-rose-500/25 ring-rose-500/10"
+            iconClassName="bg-[#FDEBEC] text-[#B42332]"
+            activeClassName="border-[#B42332] bg-[#FDEBEC]/60 ring-[#B42332]/20"
           />
           <ToggleOptionCard
             checked={isOfficial}
@@ -157,14 +157,12 @@ export function MetersReadingModal({ open, target, meters, onClose, onSave }: Me
             icon={ClipboardCheck}
             title="Szolgáltató leolvasta"
             description="A szolgáltató kint járt és helyszínen leolvasta az órát — nem saját rögzítés."
-            iconClassName="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-            activeClassName="border-emerald-500/25 ring-emerald-500/10"
+            iconClassName="bg-[#E7F6EE] text-[#177A4C]"
+            activeClassName="border-[#177A4C] bg-[#E7F6EE]/60 ring-[#177A4C]/20"
           />
         </div>
 
-        <Button type="submit" className="mt-1 min-h-11 w-full sm:min-h-0" loading={formState.isSubmitting}>
-          Mentés
-        </Button>
+        <ModalFormFooter onCancel={onClose} loading={formState.isSubmitting} />
       </form>
     </Modal>
   );

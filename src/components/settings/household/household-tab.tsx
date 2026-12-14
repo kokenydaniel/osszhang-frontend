@@ -41,6 +41,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { NativeSelect } from '@/components/ui/native-select';
 
 const HOUSEHOLD_MODULE_UI: Record<
   ModuleId,
@@ -306,7 +307,7 @@ export function SettingsHouseholdTab() {
                 actions={
                   isAdmin && member.id !== user?.id ? (
                     <>
-                      <select
+                      <NativeSelect
                         value={member.role || 'editor'}
                         onChange={(e) => {
                           const role = e.target.value as 'admin' | 'editor' | 'reader';
@@ -323,13 +324,13 @@ export function SettingsHouseholdTab() {
                           };
                           void updateRole();
                         }}
-                        className="h-11 w-full max-w-full rounded-lg border border-[#E6E3F2] bg-input px-2.5 text-sm font-medium appearance-none focus:border-ring outline-none sm:h-9 sm:text-xs"
+                        className="font-medium"
                         aria-label={`${formatDisplayName(member.first_name, member.last_name)} szerepköre`}
                       >
                         <option value="admin">Admin</option>
                         <option value="editor">Szerkesztő</option>
                         <option value="reader">Olvasó</option>
-                      </select>
+                      </NativeSelect>
                       <Button
                         variant="ghost"
                         size="icon-sm"
@@ -446,8 +447,7 @@ export function SettingsHouseholdTab() {
               </FormField>
               <div className="sm:col-span-2">
                 <FormField label="Szerepkör" info={HELP.settings.inviteRole}>
-                  <select
-                    className="h-11 w-full rounded-md border border-[#E6E3F2] bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none sm:h-9"
+                  <NativeSelect
                     value={newMemberData.role}
                     onChange={(e) =>
                       setNewMemberData({ ...newMemberData, role: e.target.value as 'admin' | 'editor' | 'reader' })
@@ -456,7 +456,7 @@ export function SettingsHouseholdTab() {
                     <option value="reader">Olvasó (csak megtekintés)</option>
                     <option value="editor">Szerkesztő (kezelheti a pénzügyeket)</option>
                     <option value="admin">Adminisztrátor (teljes hozzáférés)</option>
-                  </select>
+                  </NativeSelect>
                 </FormField>
               </div>
             </div>

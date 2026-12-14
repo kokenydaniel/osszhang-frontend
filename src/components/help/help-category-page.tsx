@@ -10,6 +10,7 @@ import { getHelpSectionBySlug } from '@/config/help-sections';
 import { isHelpTopicVisible, searchHelpTopics } from '@/helpers/help-assistant';
 import { getTopicFaqs } from '@/helpers/help-page-faqs';
 import { HelpTopicPanel } from '@/components/help/help-topic-panel';
+import { Input } from '@/components/ui/input';
 
 export function HelpCategoryPage({ categorySlug }: { categorySlug: string }) {
   const { user } = useAuthStore();
@@ -83,12 +84,12 @@ export function HelpCategoryPage({ categorySlug }: { categorySlug: string }) {
 
       <div className="relative">
         <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-        <input
+        <Input
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={`Keresés a „${section.title}” témakörben…`}
-          className="w-full rounded-xl border border-input bg-card pl-10 pr-4 py-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="pl-10"
         />
       </div>
 

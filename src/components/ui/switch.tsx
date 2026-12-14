@@ -44,14 +44,14 @@ export function Switch({
         aria-hidden
         className={classNames(
           'pointer-events-none absolute inset-0 rounded-full transition-colors duration-200',
-          'bg-muted-foreground/35 peer-checked:bg-primary',
-          'peer-focus-visible:ring-2 peer-focus-visible:ring-primary/30',
+          'bg-[#CFC9EC] peer-checked:bg-[#6D5DF6]',
+          'peer-focus-visible:ring-2 peer-focus-visible:ring-[#6D5DF6]/30',
         )}
       />
       <span
         aria-hidden
         className={classNames(
-          'pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-card shadow-sm',
+          'pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow-sm',
           'transition-transform duration-200 ease-in-out',
           'peer-checked:translate-x-5',
         )}

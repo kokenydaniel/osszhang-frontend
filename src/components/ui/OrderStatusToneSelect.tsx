@@ -1,6 +1,6 @@
 'use client';
 
-import classNames from 'classnames';
+import { NativeSelect } from '@/components/ui/native-select';
 import type { OrderStatusTone } from '@/settings/business';
 import { ORDER_STATUS_TONE_LABELS, ORDER_STATUS_TONES } from '@/settings/business';
 import { orderStatusToneStyles } from './OptionsSelect';
@@ -10,19 +10,22 @@ export function OrderStatusToneSelect({
   onChange,
   className,
   disabled = false,
+  size,
+  wrapperClassName,
 }: {
   value: OrderStatusTone;
   onChange: (tone: OrderStatusTone) => void;
   className?: string;
   disabled?: boolean;
+  size?: 'sm' | 'default';
+  wrapperClassName?: string;
 }) {
   return (
-    <select
-      className={classNames(
-        'h-9 w-full rounded-md border px-3 text-sm font-medium appearance-none focus:ring-2 outline-none',
-        orderStatusToneStyles[value],
-        className,
-      )}
+    <NativeSelect
+      size={size}
+      wrapperClassName={wrapperClassName}
+      surfaceClassName={orderStatusToneStyles[value]}
+      className={className ? `font-medium ${className}` : 'font-medium'}
       value={value}
       onChange={(e) => onChange(e.target.value as OrderStatusTone)}
       disabled={disabled}
@@ -32,6 +35,6 @@ export function OrderStatusToneSelect({
           {ORDER_STATUS_TONE_LABELS[tone]}
         </option>
       ))}
-    </select>
+    </NativeSelect>
   );
 }

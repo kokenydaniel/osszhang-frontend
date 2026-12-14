@@ -6,6 +6,7 @@ import { DatePicker } from '@/components/ui/DatePicker';
 import { RENTAL_EXPENSE_TYPE_IDS } from '@/config/rental-expense-types';
 import { rentalCalculations, type RentalExpenseFormValues } from '@/calculations/rental';
 import type { RentalProperty } from '@/types/rental';
+import { NativeSelect } from '@/components/ui/native-select';
 
 type Props = {
   values: RentalExpenseFormValues;
@@ -19,8 +20,7 @@ export function RentalExpenseForm({ values, properties, currencies, isEdit, onCh
   return (
     <div className="space-y-4">
       <FormField label="Ingatlan" required>
-        <select
-          className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-3 text-sm"
+        <NativeSelect
           value={values.rentalPropertyId}
           onChange={(e) => onChange({ rentalPropertyId: e.target.value })}
           disabled={isEdit}
@@ -31,11 +31,10 @@ export function RentalExpenseForm({ values, properties, currencies, isEdit, onCh
               {p.name}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <FormField label="Költség típusa" hint="Tulajdonosi kiadás — nem a bérlő fizeti.">
-        <select
-          className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-3 text-sm"
+        <NativeSelect
           value={values.expenseType}
           onChange={(e) => onChange({ expenseType: e.target.value })}
         >
@@ -44,7 +43,7 @@ export function RentalExpenseForm({ values, properties, currencies, isEdit, onCh
               {rentalCalculations.expenseTypeLabel(id)}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <FormField label="Összeg">
@@ -56,8 +55,7 @@ export function RentalExpenseForm({ values, properties, currencies, isEdit, onCh
           />
         </FormField>
         <FormField label="Pénznem">
-          <select
-            className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-3 text-sm"
+          <NativeSelect
             value={values.currency}
             onChange={(e) => onChange({ currency: e.target.value })}
           >
@@ -66,7 +64,7 @@ export function RentalExpenseForm({ values, properties, currencies, isEdit, onCh
                 {c}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </FormField>
       </div>
       <FormField label="Dátum">

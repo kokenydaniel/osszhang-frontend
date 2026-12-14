@@ -19,6 +19,8 @@ import type {
   ProductUpdatePayload,
   ProductUpdateRequiredTier,
 } from '@/types/admin';
+import { NativeSelect } from '@/components/ui/native-select';
+import { Textarea } from '@/components/ui/textarea';
 
 type ProductUpdateEditModalProps = {
   update: ProductUpdate | null;
@@ -130,9 +132,8 @@ export function ProductUpdateEditModal({ update, saving = false, onClose, onSave
         <div className="space-y-4">
           <div className="space-y-1.5">
             <FieldLabel htmlFor="pu-template">Sablon újraalkalmazása</FieldLabel>
-            <select
+            <NativeSelect
               id="pu-template"
-              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
               defaultValue=""
               onChange={(e) => {
                 if (e.target.value) applyTemplate(e.target.value);
@@ -145,7 +146,7 @@ export function ProductUpdateEditModal({ update, saving = false, onClose, onSave
                   {t.label}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </div>
 
           <ProductUpdatePreview update={preview} compact />
@@ -155,19 +156,17 @@ export function ProductUpdateEditModal({ update, saving = false, onClose, onSave
           </Button>
 
           {showAdvanced ? (
-            <div className="grid grid-cols-1 gap-3 rounded-lg border border-border p-4 bg-muted/10">
+            <div className="grid grid-cols-1 gap-3 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4">
               <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Cím" />
               <Input value={subtitle} onChange={(e) => setSubtitle(e.target.value)} placeholder="Alcím" />
-              <textarea
+              <Textarea
                 rows={3}
-                className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
               />
               <Input value={locationHint} onChange={(e) => setLocationHint(e.target.value)} placeholder="Hol találod" />
               <div className="grid grid-cols-2 gap-2">
-                <select
-                  className="rounded-md border border-border bg-background px-2 py-2 text-sm"
+                <NativeSelect
                   value={requiredTier}
                   onChange={(e) => setRequiredTier(e.target.value as ProductUpdateRequiredTier)}
                 >
@@ -176,9 +175,8 @@ export function ProductUpdateEditModal({ update, saving = false, onClose, onSave
                       {opt.label}
                     </option>
                   ))}
-                </select>
-                <select
-                  className="rounded-md border border-border bg-background px-2 py-2 text-sm"
+                </NativeSelect>
+                <NativeSelect
                   value={audienceRole}
                   onChange={(e) => setAudienceRole(e.target.value as ProductUpdateAudienceRole)}
                 >
@@ -187,7 +185,7 @@ export function ProductUpdateEditModal({ update, saving = false, onClose, onSave
                       {opt.label}
                     </option>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
               <Input
                 type="number"
@@ -200,7 +198,7 @@ export function ProductUpdateEditModal({ update, saving = false, onClose, onSave
         </div>
 
         <div className="hidden lg:block">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
+          <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82] mb-3">
             Nagy képernyőn
           </p>
           <ProductUpdatePreview update={preview} />

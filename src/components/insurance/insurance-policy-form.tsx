@@ -10,6 +10,8 @@ import { MiniSwitch } from '@/components/design';
 import { paymentFrequencyLabel } from '@/helpers/insurance-budget';
 import { periodsPerYear } from '@/calculations/insurance';
 import type { InsurancePolicyFormValues, InsurancePaymentFrequency } from '@/types/insurance';
+import { NativeSelect } from '@/components/ui/native-select';
+import { Textarea } from '@/components/ui/textarea';
 
 const FREQUENCIES: InsurancePaymentFrequency[] = ['monthly', 'quarterly', 'semiannual', 'annual'];
 
@@ -63,8 +65,7 @@ export function InsurancePolicyForm({ values, currencies, onChange }: InsuranceP
       </FormField>
 
       <FormField label="Típus">
-        <select
-          className="h-9 w-full rounded-md border border-border bg-input px-3 text-sm"
+        <NativeSelect
           value={values.policyKind}
           onChange={(e) =>
             onChange({
@@ -74,7 +75,7 @@ export function InsurancePolicyForm({ values, currencies, onChange }: InsuranceP
         >
           <option value="general">Általános (KGFB, CASCO, lakás…)</option>
           <option value="life_investment">Élet / unit-linked (alapérték)</option>
-        </select>
+        </NativeSelect>
       </FormField>
 
       <FormField label="Biztosító">
@@ -101,7 +102,7 @@ export function InsurancePolicyForm({ values, currencies, onChange }: InsuranceP
         </FormField>
       ) : null}
 
-      <div className="rounded-lg border border-border bg-muted/20 px-4 py-3">
+      <div className="rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] px-4 py-3">
         <MiniSwitch
           checked={values.premiumFree}
           onChange={(premiumFree) =>
@@ -121,8 +122,7 @@ export function InsurancePolicyForm({ values, currencies, onChange }: InsuranceP
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <FormField label="Fizetési gyakoriság">
-              <select
-                className="h-9 w-full rounded-md border border-border bg-input px-3 text-sm"
+              <NativeSelect
                 value={values.paymentFrequency}
                 onChange={(e) =>
                   onChange({ paymentFrequency: e.target.value as InsurancePaymentFrequency })
@@ -133,7 +133,7 @@ export function InsurancePolicyForm({ values, currencies, onChange }: InsuranceP
                     {paymentFrequencyLabel(f).charAt(0).toUpperCase() + paymentFrequencyLabel(f).slice(1)}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             </FormField>
             <FormField
               label={`Díj összege (${paymentFrequencyLabel(values.paymentFrequency)})`}
@@ -171,8 +171,7 @@ export function InsurancePolicyForm({ values, currencies, onChange }: InsuranceP
           </FormField>
 
           <FormField label="Pénznem">
-            <select
-              className="h-9 w-full rounded-md border border-border bg-input px-3 text-sm"
+            <NativeSelect
               value={values.currency}
               onChange={(e) => onChange({ currency: e.target.value })}
             >
@@ -181,13 +180,12 @@ export function InsurancePolicyForm({ values, currencies, onChange }: InsuranceP
                   {c}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </FormField>
         </>
       ) : (
         <FormField label="Pénznem (érték megjelenítéshez)">
-          <select
-            className="h-9 w-full rounded-md border border-border bg-input px-3 text-sm"
+          <NativeSelect
             value={values.currency}
             onChange={(e) => onChange({ currency: e.target.value })}
           >
@@ -196,7 +194,7 @@ export function InsurancePolicyForm({ values, currencies, onChange }: InsuranceP
                 {c}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </FormField>
       )}
 
@@ -227,8 +225,8 @@ export function InsurancePolicyForm({ values, currencies, onChange }: InsuranceP
       </div>
 
       <FormField label="Megjegyzés" hint="Kötvényszám, fedezet részletei">
-        <textarea
-          className="flex min-h-[80px] w-full rounded-md border border-border bg-input px-3 py-2 text-sm"
+        <Textarea
+          className="min-h-[80px]"
           value={values.notes}
           onChange={(e) => onChange({ notes: e.target.value })}
           placeholder="Pl. kötvényszám, önrész…"
@@ -236,7 +234,7 @@ export function InsurancePolicyForm({ values, currencies, onChange }: InsuranceP
       </FormField>
 
       {paying && paymentNum > 0 ? (
-        <div className="rounded-xl border border-border p-4 space-y-3 bg-muted/20">
+        <div className="rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4 space-y-3">
           <MiniSwitch
             checked={values.budgetSyncEnabled}
             onChange={(budgetSyncEnabled) => onChange({ budgetSyncEnabled })}
@@ -259,8 +257,7 @@ export function InsurancePolicyForm({ values, currencies, onChange }: InsuranceP
                 label={`Esedékesség napja (1–${dueDayMax})`}
                 hint="Csak a kiválasztott induló hónap érvényes napjai közül választhatsz."
               >
-                <select
-                  className="h-9 w-full rounded-md border border-border bg-input px-3 text-sm"
+                <NativeSelect
                   value={
                     startYear && startMonth
                       ? String(
@@ -280,14 +277,14 @@ export function InsurancePolicyForm({ values, currencies, onChange }: InsuranceP
                       {day}.
                     </option>
                   ))}
-                </select>
+                </NativeSelect>
               </FormField>
             </div>
           ) : null}
         </div>
       ) : null}
 
-      <div className="rounded-lg border border-border bg-muted/20 px-4 py-3">
+      <div className="rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] px-4 py-3">
         <MiniSwitch
           checked={values.isActive}
           onChange={(isActive) => onChange({ isActive })}
@@ -295,7 +292,7 @@ export function InsurancePolicyForm({ values, currencies, onChange }: InsuranceP
           title="Kézi állapot — a múltbeli fedezet vége mentéskor automatikusan megszűntre áll"
         />
         {values.coveredUntil && values.coveredUntil < todayIso() ? (
-          <p className="text-xs text-amber-700 dark:text-amber-400 mt-2">
+          <p className="text-xs text-[#9A5F04] mt-2">
             A fedezet vége múltbeli — mentéskor megszűntnek jelölődik.
           </p>
         ) : null}

@@ -12,6 +12,7 @@ import { today } from '@/utils/dates';
 import { SegmentedControl, LedgerHistoryPanel } from '@/components/design';
 import { Plus, Trash2, Pencil, Edit3, ArrowUpRight, ArrowDownRight } from 'lucide-react';
 import type { LedgerEntry, SavingsAccount } from '@/types';
+import { ModalFormFooter } from '@/components/design/ModalFormFooter';
 
 type LedgerFormValues = {
   ledgerType: 'deposit' | 'withdraw';
@@ -161,34 +162,16 @@ export function SavingsLedgerModal({
               <FieldLabel>Dátum</FieldLabel>
               <DatePicker value={watch('ledgerDate')} onChange={(v) => setValue('ledgerDate', v)} />
             </div>
-            <div className="flex gap-2">
-              {editingLedgerId ? (
-                <Button type="button" variant="outline" className="flex-1" onClick={clearForm}>
-                  Mégse
-                </Button>
-              ) : null}
-              <Button
-                type="button"
-                className="flex-1"
-                disabled={
-                  !ledgerAmount.trim() ||
-                  !ledgerReason.trim() ||
-                  formState.isSubmitting
-                }
-                loading={formState.isSubmitting}
-                onClick={() => void submit()}
-              >
-                {editingLedgerId ? (
-                  <>
-                    <Pencil size={13} /> Mentés
-                  </>
-                ) : (
-                  <>
-                    <Plus size={13} /> Rögzítés
-                  </>
-                )}
-              </Button>
-            </div>
+            <ModalFormFooter
+              onCancel={editingLedgerId ? clearForm : onClose}
+              cancelLabel={editingLedgerId ? 'Mégse' : 'Bezárás'}
+              submitLabel={editingLedgerId ? 'Mentés' : 'Rögzítés'}
+              submitIcon={editingLedgerId ? <Pencil size={13} /> : <Plus size={13} />}
+              submitType="button"
+              loading={formState.isSubmitting}
+              submitDisabled={!ledgerAmount.trim() || !ledgerReason.trim()}
+              onSubmit={() => void submit()}
+            />
           </>
         ) : null}
 

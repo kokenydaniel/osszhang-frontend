@@ -14,9 +14,9 @@ const buttonVariants = cva(
         outline:
           "border-[#E6E3F2] bg-white text-[#211D33] hover:bg-[#F4F2FE]",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80 aria-expanded:bg-secondary",
+          "bg-[#EFEDFD] text-[#5748D6] hover:bg-[#E3DEFC] aria-expanded:bg-[#E3DEFC]",
         ghost:
-          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted",
+          "text-[#211D33] hover:bg-[#F4F2FE] hover:text-[#211D33] aria-expanded:bg-[#F4F2FE]",
         destructive:
           "bg-destructive text-primary-foreground hover:bg-destructive/90",
         link: "text-primary underline-offset-4 hover:underline",
@@ -25,7 +25,7 @@ const buttonVariants = cva(
         default: "min-h-[42px] gap-[7px] px-4 py-2.5",
         xs: "h-7 gap-1 px-2 text-xs [&_svg:not([class*='size-'])]:size-3",
         sm: "min-h-[38px] gap-[7px] px-3.5 py-[9px] text-sm [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-10 gap-2 px-4",
+        lg: "min-h-11 gap-2 px-5 py-3",
         icon: "size-9",
         "icon-xs": "size-7 [&_svg:not([class*='size-'])]:size-3",
         "icon-sm": "size-8",

@@ -5,6 +5,8 @@ import { FormField } from '@/components/ui/FormField';
 import { DatePicker } from '@/components/ui/DatePicker';
 import { MiniSwitch } from '@/components/design';
 import type { RentalPropertyFormValues } from '@/calculations/rental';
+import { NativeSelect } from '@/components/ui/native-select';
+import { Textarea } from '@/components/ui/textarea';
 
 type Props = {
   values: RentalPropertyFormValues;
@@ -44,8 +46,7 @@ export function RentalPropertyForm({ values, currencies, onChange }: Props) {
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <FormField label="Pénznem">
-          <select
-            className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-3 text-sm"
+          <NativeSelect
             value={values.currency}
             onChange={(e) => onChange({ currency: e.target.value })}
           >
@@ -54,7 +55,7 @@ export function RentalPropertyForm({ values, currencies, onChange }: Props) {
                 {c}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </FormField>
         <FormField label="Esedékesség napja (minden hónapban)" hint="1–28">
           <Input
@@ -80,8 +81,8 @@ export function RentalPropertyForm({ values, currencies, onChange }: Props) {
         <Input value={values.notes} onChange={(e) => onChange({ notes: e.target.value })} />
       </FormField>
       <FormField label="Megállapodások, egyedi feltételek">
-        <textarea
-          className="min-h-[72px] w-full rounded-md border border-[#E6E3F2] bg-input px-3 py-2 text-sm"
+        <Textarea
+          className="min-h-[72px]"
           value={values.agreementNotes}
           onChange={(e) => onChange({ agreementNotes: e.target.value })}
           placeholder="Pl. kaució, felújítási egyezmény, rezsi elszámolás módja…"

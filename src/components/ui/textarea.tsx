@@ -1,0 +1,18 @@
+import * as React from 'react';
+import classNames from 'classnames';
+
+/** Shared <textarea> matching Input/NativeSelect tokens. */
+function Textarea({ className, ...props }: React.ComponentProps<'textarea'>) {
+  return (
+    <textarea
+      data-slot="textarea"
+      className={classNames(
+        'w-full min-w-0 rounded-[8px] border border-[#E6E3F2] bg-white px-3 py-2 text-sm text-[#211D33] transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20',
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export { Textarea };

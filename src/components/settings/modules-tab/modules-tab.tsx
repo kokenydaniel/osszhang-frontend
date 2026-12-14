@@ -70,6 +70,7 @@ import { PocketMoneyInterestSettingsEditor } from '@/components/settings/modules
 import { insuranceSettingsForApi, resolveInsuranceSettings } from '@/settings/insurance';
 import { rentalSettingsForApi, resolveRentalSettings } from '@/settings/rental';
 import { RentalSettingsEditor } from '@/components/settings/modules-tab/editors/RentalSettingsEditor';
+import { NativeSelect } from '@/components/ui/native-select';
 import { InsuranceSettingsEditor } from '@/components/settings/modules-tab/editors/InsuranceSettingsEditor';
 import { metersSettingsForApi, resolveMetersSettings } from '@/settings/meters';
 import { resolveUtilitiesSettings } from '@/settings/utilities';
@@ -628,7 +629,7 @@ export function SettingsModulesTab() {
                 </>
               )}
             </p>
-            <label className="inline-flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg border border-[#E6E3F2] bg-white px-3 py-2 text-sm font-medium cursor-pointer">
+            <label className="inline-flex min-h-11 shrink-0 items-center gap-2.5 rounded-[8px] border border-[#E6E3F2] bg-white px-3 py-2 text-sm font-medium cursor-pointer">
               <Switch
                 checked={previewAsRegularUser}
                 onCheckedChange={setPreviewAsRegularUser}
@@ -664,7 +665,7 @@ export function SettingsModulesTab() {
             enabled={budgetEnabled}
             onToggle={(next) => setBudgetEnabled(next)}
             icon={<Wallet size={22} strokeWidth={2} />}
-            iconClassName="bg-emerald-500/12 text-emerald-600 border border-emerald-500/20"
+            iconClassName="bg-[#E7F6EE] text-[#177A4C] border border-[#E6E3F2]"
             footer={
               <Button type="button" onClick={() => void handleBudgetSave()} loading={isBudgetSaving} disabled={isBudgetSaving}>
                 <Save size={13} />
@@ -743,7 +744,7 @@ export function SettingsModulesTab() {
             platformPreview={savingsProps.platformPreview}
             onToggle={savingsProps.onToggle}
             icon={<PiggyBank size={22} strokeWidth={2} />}
-            iconClassName="bg-violet-500/12 text-violet-600 border border-violet-500/20"
+            iconClassName="bg-[#EFEDFD] text-[#5748D6] border border-[#E6E3F2]"
             footer={
               <Button type="button" onClick={() => void handleSavingsSave()} loading={isSavingsSaving} disabled={isSavingsSaving}>
                 <Save size={13} />
@@ -770,7 +771,7 @@ export function SettingsModulesTab() {
             platformPreview={debtsProps.platformPreview}
             onToggle={debtsProps.onToggle}
             icon={<TrendingDown size={22} strokeWidth={2} />}
-            iconClassName="bg-rose-500/12 text-rose-600 border border-rose-500/20"
+            iconClassName="bg-[#FDEBEC] text-[#B42332] border border-[#E6E3F2]"
             footer={
               <Button type="button" onClick={() => void handleDebtsSave()} loading={isDebtsSaving} disabled={isDebtsSaving}>
                 <Save size={13} />
@@ -797,7 +798,7 @@ export function SettingsModulesTab() {
             platformPreview={utilitiesProps.platformPreview}
             onToggle={utilitiesProps.onToggle}
             icon={<Droplets size={22} strokeWidth={2} />}
-            iconClassName="bg-sky-500/12 text-sky-600 border border-sky-500/20"
+            iconClassName="bg-[#E8F1FC] text-[#1F5FA8] border border-[#E6E3F2]"
             footer={
               <Button type="button" onClick={() => void handleUtilitiesSave()} loading={isUtilitiesSaving} disabled={isUtilitiesSaving}>
                 <Save size={13} />
@@ -829,8 +830,7 @@ export function SettingsModulesTab() {
                         Nincs más tag. Először hozz létre egy családtagot a Háztartás fülön.
                       </p>
                     ) : (
-                      <select
-                        className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
+                      <NativeSelect
                         value={utilitySplitPartnerId || ''}
                         onChange={(e) => setUtilitySplitPartnerId(e.target.value ? Number(e.target.value) : null)}
                       >
@@ -840,7 +840,7 @@ export function SettingsModulesTab() {
                             {formatDisplayName(p.first_name, p.last_name)}
                           </option>
                         ))}
-                      </select>
+                      </NativeSelect>
                     )}
                   </FormField>
                 ) : null}
@@ -876,7 +876,7 @@ export function SettingsModulesTab() {
             platformPreview={metersProps.platformPreview}
             onToggle={metersProps.onToggle}
             icon={<Gauge size={22} strokeWidth={2} />}
-            iconClassName="bg-[#FDF0DC] text-[#9A5F04] border border-amber-500/30"
+            iconClassName="bg-[#FDF0DC] text-[#9A5F04] border border-[#F2DCAE]"
             footer={
               <Button type="button" onClick={() => void handleMetersSave()} loading={isMetersSaving} disabled={isMetersSaving}>
                 <Save size={13} />
@@ -915,7 +915,7 @@ export function SettingsModulesTab() {
             platformPreview={businessProps.platformPreview}
             onToggle={businessProps.onToggle}
             icon={<TrendingUp size={22} strokeWidth={2} />}
-            iconClassName="bg-emerald-500/12 text-emerald-600 border border-emerald-500/20"
+            iconClassName="bg-[#E7F6EE] text-[#177A4C] border border-[#E6E3F2]"
             footer={
               <Button type="button" onClick={() => void handleBusinessSave()} loading={isBusinessSaving} disabled={isBusinessSaving}>
                 <Save size={13} />
@@ -1004,8 +1004,7 @@ export function SettingsModulesTab() {
                           : undefined
                       }
                     >
-                      <select
-                        className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-3 text-sm appearance-none focus:border-ring outline-none"
+                      <NativeSelect
                         value={businessSettings.shopify_sync_schedule}
                         onChange={(e) =>
                           setBusinessSettings({
@@ -1018,7 +1017,7 @@ export function SettingsModulesTab() {
                         <option value="hourly">Óránként</option>
                         <option value="every_6_hours">6 óránként</option>
                         <option value="daily">Naponta</option>
-                      </select>
+                      </NativeSelect>
                     </FormField>
                   </div>
                 ) : null}
@@ -1180,7 +1179,7 @@ export function SettingsModulesTab() {
             platformPreview={pocketMoneyProps.platformPreview}
             onToggle={pocketMoneyProps.onToggle}
             icon={<Coins size={22} strokeWidth={2} />}
-            iconClassName="bg-[#FDF0DC] text-[#9A5F04] border border-amber-500/30"
+            iconClassName="bg-[#FDF0DC] text-[#9A5F04] border border-[#F2DCAE]"
             footer={
               <Button
                 type="button"
@@ -1224,7 +1223,7 @@ export function SettingsModulesTab() {
             platformPreview={insuranceProps.platformPreview}
             onToggle={insuranceProps.onToggle}
             icon={<Shield size={22} strokeWidth={2} />}
-            iconClassName="bg-sky-500/12 text-sky-600 border border-sky-500/20"
+            iconClassName="bg-[#E8F1FC] text-[#1F5FA8] border border-[#E6E3F2]"
             footer={
               <Button
                 type="button"
@@ -1259,7 +1258,7 @@ export function SettingsModulesTab() {
             platformPreview={rentalProps.platformPreview}
             onToggle={rentalProps.onToggle}
             icon={<Home size={22} strokeWidth={2} />}
-            iconClassName="bg-violet-500/12 text-violet-600 border border-violet-500/20"
+            iconClassName="bg-[#EFEDFD] text-[#5748D6] border border-[#E6E3F2]"
             footer={
               <Button
                 type="button"
@@ -1332,7 +1331,7 @@ export function SettingsModulesTab() {
             platformPreview={travelPlannerProps.platformPreview}
             onToggle={travelPlannerProps.onToggle}
             icon={<MapPinned size={22} strokeWidth={2} />}
-            iconClassName="bg-violet-500/12 text-violet-600 border border-violet-500/20"
+            iconClassName="bg-[#EFEDFD] text-[#5748D6] border border-[#E6E3F2]"
             footer={
               <Button
                 type="button"
@@ -1366,7 +1365,7 @@ export function SettingsModulesTab() {
       )}
 
       {isAdmin && (
-        <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-6 space-y-4">
+        <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4 space-y-4">
           <div>
             <h3 className="text-base font-semibold text-[#211D33]">Vezérlőpult</h3>
             <p className="text-sm text-[#6E6A82] mt-1">Widget sorrend és megjelenés — egész háztartásra érvényes.</p>

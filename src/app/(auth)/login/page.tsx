@@ -79,7 +79,7 @@ export default function LoginPage() {
     <div className="min-h-screen grid lg:grid-cols-[minmax(0,1.15fr)_460px] xl:grid-cols-[minmax(0,1.2fr)_480px] 2xl:grid-cols-[minmax(0,1.25fr)_500px] bg-background">
       <AuthMarketingPanel />
 
-      <div className="relative flex flex-col justify-center px-6 py-12 sm:px-12 lg:px-12 border-l border-border bg-card">
+      <div className="relative flex flex-col justify-center px-6 py-12 sm:px-12 lg:px-12 border-l border-[#E6E3F2] bg-white">
         <div className="lg:hidden mb-10">
           <AppLogo size="md" />
         </div>
@@ -90,14 +90,14 @@ export default function LoginPage() {
           transition={{ duration: 0.4 }}
           className="w-full max-w-sm mx-auto"
         >
-          <h1 className="text-3xl font-semibold tracking-tight text-foreground">Üdv újra</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-[#211D33]">Üdv újra</h1>
           <p className="mt-2 text-sm text-muted-foreground">Lépj be a fiókodba a folytatáshoz.</p>
 
           {error && (
             <motion.div
               initial={{ opacity: 0, y: -4 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mt-6 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-sm text-destructive flex items-center gap-2"
+              className="mt-6 rounded-[8px] border border-destructive/30 bg-[#FDEBEC]/60 px-3 py-2.5 text-sm text-destructive flex items-center gap-2"
             >
               {error}
             </motion.div>
@@ -105,7 +105,7 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="mt-7 space-y-5">
             <div className="space-y-1.5">
-              <FieldLabel className="text-xs font-medium text-foreground" info={HELP.auth.username}>
+              <FieldLabel info={HELP.auth.username}>
                 Felhasználónév
               </FieldLabel>
               <div className="relative">
@@ -115,7 +115,7 @@ export default function LoginPage() {
                 />
                 <Input
                   type="text"
-                  className="pl-9 h-10"
+                  className="pl-9"
                   placeholder="pl. dani"
                   value={username}
                   onChange={(e) => setUsername(e.target.value.toLowerCase())}
@@ -127,7 +127,7 @@ export default function LoginPage() {
             </div>
 
             <div className="space-y-1.5">
-              <FieldLabel className="text-xs font-medium text-foreground" info={HELP.auth.password}>
+              <FieldLabel info={HELP.auth.password}>
                 Jelszó
               </FieldLabel>
               <div className="relative">
@@ -137,7 +137,7 @@ export default function LoginPage() {
                 />
                 <Input
                   type="password"
-                  className="pl-9 h-10"
+                  className="pl-9"
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -147,7 +147,7 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <Button type="submit" disabled={loading} size="lg" className="w-full mt-2 shadow-glow">
+            <Button type="submit" disabled={loading} size="lg" className="w-full mt-2">
               {loading ? (
                 <Loader2 size={16} className="animate-spin" />
               ) : (
@@ -181,10 +181,10 @@ export default function LoginPage() {
 
           <div className="relative my-7">
             <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t border-border" />
+              <span className="w-full border-t border-[#E6E3F2]" />
             </div>
             <div className="relative flex justify-center">
-              <span className="bg-card px-3 text-[0.7rem] uppercase tracking-wider font-medium text-muted-foreground">
+              <span className="bg-white px-3 text-xs uppercase tracking-[0.06em] font-bold text-[#6E6A82]">
                 Még nem vagy fent
               </span>
             </div>
@@ -192,18 +192,18 @@ export default function LoginPage() {
 
           <Link
             href="/register"
-            className="group block rounded-lg border border-border bg-gradient-to-br from-primary/[0.04] via-card to-card p-4 hover:border-primary/30 hover:shadow-soft transition-all"
+            className="group block rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4 hover:bg-[#F4F2FE] transition-colors"
           >
             <div className="flex items-start gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-gradient-to-br from-primary to-violet-500 text-primary-foreground shadow-sm">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#EFEDFD] text-[#5748D6]">
                 <Users size={15} strokeWidth={2.2} />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-foreground inline-flex items-center gap-1.5">
+                <p className="text-sm font-bold text-[#211D33] inline-flex items-center gap-1.5">
                   Új háztartás létrehozása
                   <ArrowRight
                     size={13}
-                    className="text-primary transition-transform group-hover:translate-x-0.5"
+                    className="text-[#6D5DF6] transition-transform group-hover:translate-x-0.5"
                   />
                 </p>
                 <p className="text-[0.78rem] text-muted-foreground mt-0.5 leading-snug">

@@ -9,6 +9,7 @@ import { FormField } from '@/components/ui/FormField';
 import { Card, CardContent } from '@/components/ui/card';
 import { HELP } from '@/config/help';
 import type { SavingsSettings } from '@/settings/savings';
+import { NativeSelect } from '@/components/ui/native-select';
 
 function StringListEditor({
   title,
@@ -88,8 +89,7 @@ export function SavingsSettingsEditor({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <FormField label="Alapértelmezett tulajdonos" info={HELP.savings.owner}>
-          <select
-            className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
+          <NativeSelect
             value={value.default_owner}
             onChange={(e) => onChange({ ...value, default_owner: e.target.value })}
             disabled={value.owners.length === 0}
@@ -100,7 +100,7 @@ export function SavingsSettingsEditor({
                 {owner}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </FormField>
         <FormField label="Külön csoport neve" info="Opcionális — ha megadod, a megtakarítás oldalon külön szekcióban jelenik meg.">
           <Input

@@ -12,6 +12,7 @@ import type { UserProfile } from '@/types';
 import { PocketMoneyIconPicker } from './pocket-money-icon-picker';
 import { PocketMoneyStickerColorPicker } from './pocket-money-sticker-color-picker';
 import { PocketMoneyAvatar } from './pocket-money-avatar';
+import { NativeSelect } from '@/components/ui/native-select';
 
 export type PocketMoneyMemberModalMode =
   | { mode: 'create' }
@@ -143,8 +144,7 @@ export function PocketMoneyMemberModal({
         />
 
         <FormField label="Háztartás tag (opcionális)" hint="Ha van fiókja, összekötheted.">
-          <select
-            className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-2 text-sm"
+          <NativeSelect
             value={memberUserId}
             onChange={(e) => onUserLink(e.target.value)}
           >
@@ -154,7 +154,7 @@ export function PocketMoneyMemberModal({
                 {formatDisplayName(u.first_name, u.last_name) || u.username}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </FormField>
 
         <ModalFormFooter

@@ -9,6 +9,7 @@ import { FieldLabel } from '@/components/ui/FieldLabel';
 import { HELP } from '@/config/help';
 import { InsightBanner } from '@/components/design';
 import { Sparkles, RefreshCw } from 'lucide-react';
+import { NativeSelect } from '@/components/ui/native-select';
 
 type AiFormValues = {
   aiYear: number;
@@ -88,9 +89,8 @@ export function MetersAiModal({
           </div>
           <div className="space-y-1.5">
             <FieldLabel info={HELP.meters.estimateMonth}>Hónap</FieldLabel>
-            <select
+            <NativeSelect
               aria-label="Becslés hónapja"
-              className="h-11 sm:h-9 w-full rounded-md border border-border bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
               {...register('aiMonth', { valueAsNumber: true })}
             >
               {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((m) => (
@@ -98,11 +98,11 @@ export function MetersAiModal({
                   {m}. hónap
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </div>
         </div>
 
-        <div className="flex flex-col gap-2 mt-1">
+        <div className="flex flex-col gap-2 border-t border-[#E6E3F2] pt-3.5">
           <Button type="submit" disabled={loading} className="min-h-11 disabled:opacity-70" aria-label="Egy hónap fogyasztásának AI-becslése">
             {loading ? <RefreshCw size={14} className="animate-spin" aria-hidden /> : null}
             {loading ? 'Becslés…' : 'Egy hónap becslése'}

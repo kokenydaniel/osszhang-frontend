@@ -123,7 +123,7 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
               className="fixed inset-0 z-40 cursor-default"
               onClick={() => setPickerOpen(false)}
             />
-            <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-64 rounded-xl border border-border bg-card p-3 shadow-lg">
+            <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-64 rounded-[10px] border border-[#E6E3F2] bg-white p-3 shadow-lg">
               <div className="flex items-center justify-between">
                 <Button
                   variant="ghost"

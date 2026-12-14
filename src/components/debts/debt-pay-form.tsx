@@ -17,6 +17,7 @@ import {
   findInstallmentPaymentsForPeriod,
   resolveLastInstallmentPaidAt,
 } from '@/helpers/debt-installment-payments';
+import { NativeSelect } from '@/components/ui/native-select';
 
 export type DebtPayFormValues = {
   payAmount: string;
@@ -161,7 +162,7 @@ export function DebtPayForm({
       </div>
       <div className="rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD] p-3.5 space-y-3">
         <p className="text-[0.72rem] text-muted-foreground leading-snug">{HELP.debts.payBudget}</p>
-        <label className="flex min-h-11 items-center gap-2.5 text-sm text-foreground cursor-pointer">
+        <label className="flex min-h-11 items-center gap-2.5 text-sm text-[#211D33] cursor-pointer">
           <input type="checkbox" className="h-5 w-5 shrink-0 accent-primary" {...register('payAddToBudget')} />
           <span className="inline-flex items-center gap-1.5">
             <IconPod icon={Wallet} tone="primary" />
@@ -175,13 +176,12 @@ export function DebtPayForm({
               Kategória
             </FieldLabel>
             {categories.length === 0 ? (
-              <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-2.5 py-1.5">
+              <p className="text-xs text-[#9A5F04] bg-[#FDF0DC] border border-[#F2DCAE] rounded-[8px] px-2.5 py-1.5">
                 Még nincs kategória. Hozz létre egyet a Beállításokban.
               </p>
             ) : (
-              <select
+              <NativeSelect
                 aria-label="Költségvetési kategória"
-                className="h-11 sm:h-9 w-full rounded-md border border-border bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
                 {...register('payCategory', { required: payAddToBudget ? 'Válassz kategóriát' : false })}
               >
                 {categories.map((c) => (
@@ -189,7 +189,7 @@ export function DebtPayForm({
                     {c}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             )}
             <p className="text-[0.7rem] text-muted-foreground">
               Egy „kifizetve” státuszú kiadás-tételt rögzít a {selectedYear}.{' '}

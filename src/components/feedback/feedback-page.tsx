@@ -20,6 +20,8 @@ import {
   type FeedbackCategory,
 } from '@/config/feedback';
 import type { FeedbackReport, FeedbackReportAttachment } from '@/types/feedback';
+import { NativeSelect } from '@/components/ui/native-select';
+import { Textarea } from '@/components/ui/textarea';
 
 function userAttachmentPath(_reportId: number, file: FeedbackReportAttachment): string {
   if (file.legacy || file.id <= 0) {
@@ -146,10 +148,9 @@ export function FeedbackPage() {
         a „Korábbi bejelentéseim” alatt látod — pontosítást is küldhetsz.
       </InsightBanner>
 
-      <form onSubmit={(e) => void submit(e)} className="rounded-xl border border-border bg-card p-5 space-y-4 shadow-soft">
+      <form onSubmit={(e) => void submit(e)} className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4 space-y-4">
         <FormField label="Mi a helyzet?">
-          <select
-            className="h-9 w-full rounded-md border border-border bg-input px-2 text-sm"
+          <NativeSelect
             value={category}
             onChange={(e) => setCategory(e.target.value as FeedbackCategory)}
           >
@@ -158,7 +159,7 @@ export function FeedbackPage() {
                 {FEEDBACK_CATEGORY_LABELS[id]}
               </option>
             ))}
-          </select>
+          </NativeSelect>
           <p className="text-xs text-muted-foreground mt-1.5">{FEEDBACK_CATEGORY_HINTS[category]}</p>
         </FormField>
 
@@ -172,8 +173,8 @@ export function FeedbackPage() {
         </FormField>
 
         <FormField label="Részletes leírás" hint="Min. 10 karakter.">
-          <textarea
-            className="min-h-[140px] w-full rounded-md border border-border bg-input px-3 py-2 text-sm"
+          <Textarea
+            className="min-h-[140px]"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Írd le pontosan mit csináltál, mit vártál, mit látsz…"
@@ -183,7 +184,7 @@ export function FeedbackPage() {
         </FormField>
 
         <div className="space-y-2">
-          <div className="flex items-center gap-1.5 text-[0.65rem] font-medium text-muted-foreground uppercase tracking-wider">
+          <div className="flex items-center gap-1.5 text-xs font-bold text-[#211D33]">
             <Paperclip size={12} />
             Csatolmányok (opcionális, max. {FEEDBACK_MAX_FILES} fájl)
           </div>
@@ -193,7 +194,7 @@ export function FeedbackPage() {
               {files.map((file, index) => (
                 <li
                   key={`${file.name}-${index}`}
-                  className="flex items-center justify-between gap-2 rounded-md border border-border/80 bg-muted/30 px-2.5 py-1.5 text-xs"
+                  className="flex items-center justify-between gap-2 rounded-[8px] border border-[#E6E3F2] bg-[#FAF9FF] px-2.5 py-1.5 text-xs"
                 >
                   <span className="truncate font-medium">{file.name}</span>
                   <Button
@@ -211,10 +212,10 @@ export function FeedbackPage() {
             </ul>
           ) : null}
           <label
-            className={`inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium transition-colors ${
+            className={`inline-flex min-h-11 items-center gap-1.5 rounded-[8px] border border-[#E6E3F2] bg-white px-3 py-1.5 text-xs font-bold text-[#211D33] transition-colors sm:min-h-0 ${
               files.length >= FEEDBACK_MAX_FILES
                 ? 'cursor-not-allowed opacity-50'
-                : 'cursor-pointer hover:bg-muted'
+                : 'cursor-pointer hover:bg-[#F4F2FE]'
             }`}
           >
             <Upload size={12} />
@@ -238,20 +239,20 @@ export function FeedbackPage() {
       </form>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-foreground">Korábbi bejelentéseim</h2>
+        <h2 className="text-sm font-bold text-[#211D33]">Korábbi bejelentéseim</h2>
         {mineLoading ? (
-          <div className="rounded-lg border border-border bg-card p-8 flex justify-center">
+          <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-8 flex justify-center">
             <div className="h-6 w-6 rounded-full border-2 border-primary border-t-transparent animate-spin" />
           </div>
         ) : mine.length === 0 ? (
           <p className="text-sm text-muted-foreground">Még nincs korábbi bejelentésed.</p>
         ) : (
-          <ul className="rounded-xl border border-border bg-card divide-y divide-border">
+          <ul className="rounded-[10px] border border-[#E6E3F2] bg-white divide-y divide-[#E6E3F2]">
             {mine.map((row) => (
               <li key={row.id}>
                 <button
                   type="button"
-                  className="w-full text-left px-4 py-3 hover:bg-muted/30 transition-colors"
+                  className="w-full text-left px-4 py-3 hover:bg-[#F4F2FE] transition-colors"
                   onClick={() => void openReport(row)}
                 >
                   <div className="flex flex-wrap items-center gap-2 mb-1">

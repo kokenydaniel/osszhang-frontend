@@ -8,6 +8,7 @@ import type {
   PocketMoneyInterestBasis,
   PocketMoneyInterestOn,
 } from '@/settings/pocket-money';
+import { NativeSelect } from '@/components/ui/native-select';
 
 export function PocketMoneyInterestSettingsEditor({
   value,
@@ -55,8 +56,7 @@ export function PocketMoneyInterestSettingsEditor({
             label="Kamat melyik összegre?"
             hint="Az eddigi egyenleg a hónap végén; a havi kiosztás csak az adott hónapban befizetett zsebpénz."
           >
-            <select
-              className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-3 text-sm"
+            <NativeSelect
               value={value.interest_on}
               onChange={(e) =>
                 onChange({ ...value, interest_on: e.target.value as PocketMoneyInterestOn })
@@ -64,15 +64,14 @@ export function PocketMoneyInterestSettingsEditor({
             >
               <option value="balance">Teljes egyenleg (eddigi összeg, hónap végén)</option>
               <option value="month_allowance">Csak a hónapban kiosztott zsebpénz</option>
-            </select>
+            </NativeSelect>
           </FormField>
 
           <FormField
             label="Mikor jár kamat?"
             hint="Költés esetén a „bent maradt” szabály az előző mező alapján számol."
           >
-            <select
-              className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-3 text-sm"
+            <NativeSelect
               value={value.interest_basis}
               onChange={(e) =>
                 onChange({ ...value, interest_basis: e.target.value as PocketMoneyInterestBasis })
@@ -80,7 +79,7 @@ export function PocketMoneyInterestSettingsEditor({
             >
               <option value="no_expense">Csak ha nem költött a hónapban</option>
               <option value="remaining">Költés után is — a bent maradt részre</option>
-            </select>
+            </NativeSelect>
           </FormField>
         </>
       ) : null}

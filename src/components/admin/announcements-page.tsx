@@ -62,7 +62,7 @@ export function AnnouncementsPage() {
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-lg border border-border bg-card p-5 flex flex-col gap-4"
+        className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4 flex flex-col gap-4"
       >
         <div className="space-y-1.5">
           <FieldLabel>Üzenet szövege</FieldLabel>
@@ -97,8 +97,8 @@ export function AnnouncementsPage() {
       </form>
 
       {data.isAnnouncementsLoading ? (
-        <div className="rounded-lg border border-border bg-card p-12 flex items-center justify-center">
-          <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+        <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-12 flex items-center justify-center">
+          <div className="h-8 w-8 rounded-full border-2 border-[#6D5DF6] border-t-transparent animate-spin" />
         </div>
       ) : (
         <AnnouncementTable

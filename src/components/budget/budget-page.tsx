@@ -668,7 +668,7 @@ export function BudgetPage() {
                 type="expense" includeBills />
               <BudgetMovementsPanel items={movements} />
             </div>
-            <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-[72px] lg:max-h-[calc(100vh-88px)] lg:overflow-y-auto lg:pb-1 lg:pr-1">
+            <aside className="flex min-w-0 flex-col gap-4">
               <BudgetCategorySummary categoryData={data.categoryData} totalProjectedExpense={data.totalProjectedExpense} categoryColor={data.categoryColor} />
               <BudgetUpcomingDuesPanel items={insights.upcoming} today={todayDate()} />
               <BudgetPaymentPriorityDesignPanel items={insights.upcoming} />

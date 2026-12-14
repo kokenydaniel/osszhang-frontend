@@ -5,6 +5,7 @@ import { FormField } from '@/components/ui/FormField';
 import { formatDisplayName } from '@/utils/person-name';
 import type { UtilitiesSettings } from '@/settings/utilities';
 import type { UserProfile } from '@/types';
+import { NativeSelect } from '@/components/ui/native-select';
 
 export function UtilitiesSettingsEditor({
   value,
@@ -40,8 +41,7 @@ export function UtilitiesSettingsEditor({
       </div>
 
       <FormField label="Alap fizető" info="Új rezsi tételnél előre kiválasztott háztartási tag.">
-        <select
-          className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
+        <NativeSelect
           value={value.default_payer_user_id ?? ''}
           onChange={(e) =>
             onChange({
@@ -56,7 +56,7 @@ export function UtilitiesSettingsEditor({
               {formatDisplayName(m.first_name, m.last_name)}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
     </div>
   );

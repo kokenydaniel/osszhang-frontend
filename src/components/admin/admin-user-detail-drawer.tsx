@@ -37,7 +37,7 @@ export function AdminUserDetailDrawer({
           <SheetDescription>Platform szintű felhasználói adatok és műveletek.</SheetDescription>
         </SheetHeader>
         {user ? (
-          <div className="px-4 pb-6">
+          <div className="px-[22px] pb-[22px] max-sm:px-4 max-sm:pb-4">
             <AdminUserDetailPanel
               user={user}
               canManage={canManageUser(user)}

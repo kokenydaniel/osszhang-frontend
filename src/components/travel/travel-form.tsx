@@ -9,7 +9,6 @@ import { Input } from '@/components/ui/input';
 import { FieldLabel } from '@/components/ui/FieldLabel';
 import { DatePicker } from '@/components/ui/DatePicker';
 import { MiniSwitch } from '@/components/design';
-import classNames from 'classnames';
 import { HELP } from '@/config/help';
 import type { TravelFormInput } from '@/hooks/useTravelPageData';
 import {
@@ -18,17 +17,13 @@ import {
   TRAVEL_TRANSPORT_OPTIONS,
 } from '@/calculations/travel';
 import { Loader2, MapPinned, Sparkles } from 'lucide-react';
+import { NativeSelect } from '@/components/ui/native-select';
 
 type TravelFormProps = {
   form: UseFormReturn<TravelFormInput>;
   isGenerating: boolean;
   onSubmit: ReturnType<UseFormReturn<TravelFormInput>['handleSubmit']>;
 };
-
-const selectClassName = classNames(
-  'flex h-11 w-full rounded-[10px] border border-[#E6E3F2] bg-white px-3 py-2 text-sm text-[#211D33] sm:h-10',
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D5DF6]/40',
-);
 
 function FormFieldPair({ left, right }: { left: ReactNode; right: ReactNode }) {
   return <div className="col-span-2 md:col-span-4 grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 items-start">{left}{right}</div>;
@@ -117,13 +112,13 @@ export function TravelForm({ form, isGenerating, onSubmit }: TravelFormProps) {
                 name="transportMode"
                 control={control}
                 render={({ field }) => (
-                  <select {...field} disabled={isGenerating} className={selectClassName}>
+                  <NativeSelect {...field} disabled={isGenerating}>
                     {TRAVEL_TRANSPORT_OPTIONS.map((o) => (
                       <option key={o.value} value={o.value}>
                         {o.label}
                       </option>
                     ))}
-                  </select>
+                  </NativeSelect>
                 )}
               />
               <p className="text-[13px] leading-relaxed text-[#6E6A82] md:min-h-[2.5rem]">
@@ -178,13 +173,13 @@ export function TravelForm({ form, isGenerating, onSubmit }: TravelFormProps) {
             name="tripStyle"
             control={control}
             render={({ field }) => (
-              <select {...field} disabled={isGenerating} className={selectClassName}>
+              <NativeSelect {...field} disabled={isGenerating}>
                 {TRAVEL_STYLE_OPTIONS.map((o) => (
                   <option key={o.value} value={o.value}>
                     {o.label}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             )}
           />
         </div>
@@ -197,13 +192,13 @@ export function TravelForm({ form, isGenerating, onSubmit }: TravelFormProps) {
                 name="accommodationPreference"
                 control={control}
                 render={({ field }) => (
-                  <select {...field} disabled={isGenerating} className={selectClassName}>
+                  <NativeSelect {...field} disabled={isGenerating}>
                     {TRAVEL_ACCOMMODATION_OPTIONS.map((o) => (
                       <option key={o.value} value={o.value}>
                         {o.label}
                       </option>
                     ))}
-                  </select>
+                  </NativeSelect>
                 )}
               />
               <p className="text-[13px] leading-relaxed text-[#6E6A82] md:min-h-[2.5rem]">

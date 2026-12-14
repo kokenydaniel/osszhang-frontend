@@ -548,7 +548,7 @@ export function UtilitiesBillsTable({
               )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E6E3F2] pt-3.5">
               <div className="flex flex-wrap items-center gap-2">
                 <Button
                   type="button"
@@ -655,7 +655,7 @@ function BillStatusCell({
               : `${bill.type}: fizetési dátum megadása`
           }
           className={classNames(
-            'inline-flex items-center gap-1 rounded-lg border border-[#E6E3F2] bg-white px-2 text-xs font-semibold text-[#5748D6] transition-colors hover:bg-[#F4F2FE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 disabled:cursor-not-allowed disabled:opacity-60',
+            'inline-flex items-center gap-1 rounded-[8px] border border-[#E6E3F2] bg-white px-2 text-xs font-bold text-[#5748D6] transition-colors hover:bg-[#F4F2FE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 disabled:cursor-not-allowed disabled:opacity-60',
             touchTarget ? 'min-h-11' : 'min-h-7',
           )}
         >

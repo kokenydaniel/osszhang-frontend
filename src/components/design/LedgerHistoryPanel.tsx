@@ -31,8 +31,8 @@ export function LedgerHistoryPanel({
   rowFooter,
 }: LedgerHistoryPanelProps) {
   return (
-    <div className="border-t border-border pt-4">
-      <p className="text-[0.7rem] font-semibold uppercase tracking-wider text-muted-foreground mb-3">
+    <div className="border-t border-[#E6E3F2] pt-4">
+      <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82] mb-3">
         {heading}
       </p>
       <div className="flex flex-col gap-1.5 max-h-[280px] overflow-y-auto">
@@ -44,20 +44,20 @@ export function LedgerHistoryPanel({
               <div
                 key={item.id}
                 className={classNames(
-                  'bg-muted/40 border border-border rounded-md px-3 py-2',
-                  editingId === item.id && 'ring-1 ring-primary/30 bg-primary/[0.04]',
+                  'bg-white border border-[#E6E3F2] rounded-[10px] px-3 py-2',
+                  editingId === item.id && 'ring-1 ring-[#6D5DF6]/30 bg-[#EFEDFD]/60',
                 )}
               >
                 <div className="flex justify-between items-center gap-2">
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-foreground truncate">{item.reason}</p>
-                    <p className="text-[0.7rem] text-muted-foreground tabular-nums">{formatDate(item.date)}</p>
+                    <p className="text-sm font-bold text-[#211D33] truncate">{item.reason}</p>
+                    <p className="text-xs text-[#6E6A82] tabular-nums">{formatDate(item.date)}</p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <p
                       className={classNames(
-                        'text-sm font-semibold tabular-nums',
-                        item.amount >= 0 ? 'text-emerald-600' : 'text-rose-600',
+                        'text-sm font-bold tabular-nums',
+                        item.amount >= 0 ? 'text-[#177A4C]' : 'text-[#B42332]',
                       )}
                     >
                       {item.amount >= 0 ? '+' : ''}
@@ -66,7 +66,7 @@ export function LedgerHistoryPanel({
                     {actions?.(item)}
                   </div>
                 </div>
-                {rowFooter ? <div className="mt-2 border-t border-border/60 pt-2">{rowFooter(item)}</div> : null}
+                {rowFooter ? <div className="mt-2 border-t border-[#E6E3F2] pt-2">{rowFooter(item)}</div> : null}
               </div>
             ))
         )}

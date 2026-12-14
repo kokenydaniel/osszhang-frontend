@@ -5,6 +5,7 @@ import { FormField } from '@/components/ui/FormField';
 import { DatePicker } from '@/components/ui/DatePicker';
 import type { RentalIncomeFormValues } from '@/calculations/rental';
 import type { RentalProperty } from '@/types/rental';
+import { NativeSelect } from '@/components/ui/native-select';
 
 type Props = {
   values: RentalIncomeFormValues;
@@ -29,8 +30,7 @@ export function RentalIncomeForm({
     <div className="space-y-4">
       <p className="text-sm text-[#6E6A82]">Időszak: <strong>{periodLabel}</strong></p>
       <FormField label="Ingatlan" required>
-        <select
-          className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-3 text-sm"
+        <NativeSelect
           value={values.rentalPropertyId}
           onChange={(e) => onChange({ rentalPropertyId: e.target.value })}
           disabled={isEdit}
@@ -42,7 +42,7 @@ export function RentalIncomeForm({
               {p.tenantName ? ` (${p.tenantName})` : ''}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <FormField label="Esedékesség">
         <DatePicker
@@ -78,8 +78,7 @@ export function RentalIncomeForm({
         </FormField>
       </div>
       <FormField label="Pénznem">
-        <select
-          className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-3 text-sm"
+        <NativeSelect
           value={values.currency}
           onChange={(e) => onChange({ currency: e.target.value })}
         >
@@ -88,7 +87,7 @@ export function RentalIncomeForm({
               {c}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <FormField label="Befizetés napja" hint="Üres = még nem érkezett be — figyelmeztetés esedékesség után.">
         <DatePicker

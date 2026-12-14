@@ -176,7 +176,7 @@ export function SettingsProfileTab({ openDeleteModal }: SettingsProfileTabProps)
           {passwordError && (
             <p
               role="alert"
-              className="text-sm text-destructive rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2"
+              className="text-sm text-destructive rounded-[8px] border border-destructive/30 bg-[#FDEBEC]/60 px-3 py-2"
             >
               {passwordError}
             </p>

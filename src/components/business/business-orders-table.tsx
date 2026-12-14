@@ -333,7 +333,8 @@ export function BusinessOrdersTable({
                         onChange={(status) => void handleStatusChange(order, status)}
                         options={bizOptions.order_statuses}
                         tone={workflowTone}
-                        className="h-11 min-w-0 flex-1 text-xs sm:h-8 sm:w-44 sm:flex-none"
+                        wrapperClassName="min-w-0 flex-1 sm:w-44 sm:flex-none"
+                        className="h-11 text-xs sm:h-8"
                         disabled={updatingId === order.id}
                       />
                     </label>
