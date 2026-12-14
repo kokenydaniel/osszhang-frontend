@@ -143,7 +143,7 @@ export function DashboardPage() {
   });
 
   return (
-    <div className="flex flex-col gap-5 sm:gap-7 w-full max-w-[1500px] mx-auto">
+    <div className="flex flex-col gap-5 sm:gap-7 w-full max-w-[1320px] mx-auto">
       <PageHeader
         breadcrumbs={[{ label: 'Háztartás' }, { label: state.householdName }]}
         title={`${state.greeting}, ${formatGivenName(state.user?.first_name) || 'Gazda'}`}

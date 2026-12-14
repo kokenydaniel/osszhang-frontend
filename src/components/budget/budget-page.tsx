@@ -331,7 +331,7 @@ export function BudgetPage() {
   };
 
   return (
-    <div className="flex flex-col gap-5 sm:gap-7 w-full max-w-[1500px] mx-auto">
+    <div className="flex flex-col gap-5 sm:gap-7 w-full max-w-[1320px] mx-auto">
       <PageHeader
         breadcrumbs={[{ label: 'Pénzügyek' }, { label: 'Költségvetés' }]}
         title="Cashflow"
@@ -383,6 +383,7 @@ export function BudgetPage() {
         <>
           <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-4">
             {!isImpersonating() ? (
+              <div className="lg:sticky lg:top-20 lg:self-start">
               <BudgetBalancePanel
                 manualBalance={manualBalanceInput}
                 onManualBalanceChange={(v) => {
@@ -394,6 +395,7 @@ export function BudgetPage() {
                 onSave={() => void handleManualBalanceSave()}
                 isReader={data.isReader}
               />
+              </div>
             ) : null}
             <MetricStrip
               items={data.cashflowMetrics}
@@ -421,11 +423,13 @@ export function BudgetPage() {
 
           {!data.isLoading ? (
             <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6">
-              <BudgetCategorySummary
-                categoryData={data.categoryData}
-                totalProjectedExpense={data.totalProjectedExpense}
-                categoryColor={data.categoryColor}
-              />
+              <div className="lg:sticky lg:top-20 lg:self-start">
+                <BudgetCategorySummary
+                  categoryData={data.categoryData}
+                  totalProjectedExpense={data.totalProjectedExpense}
+                  categoryColor={data.categoryColor}
+                />
+              </div>
 
               <div className="flex flex-col gap-5 sm:gap-7">
                 <BudgetTransactionFeed

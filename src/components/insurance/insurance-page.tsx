@@ -93,7 +93,7 @@ export function InsurancePage() {
   const modalPolicyEntity = modalPolicy && modalPolicy !== 'create' ? modalPolicy : null;
 
   return (
-    <div className="flex flex-col gap-7 w-full max-w-[1500px] mx-auto">
+    <div className="flex flex-col gap-7 w-full max-w-[1320px] mx-auto">
       <PageHeader
         breadcrumbs={[{ label: 'Család' }, { label: 'Biztosítások' }]}
         title="Biztosítások"

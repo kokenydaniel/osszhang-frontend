@@ -293,11 +293,17 @@
 .data-table tbody tr {
     transition: background-color 0.15s ease;
 }
-.data-table tbody tr:hover { background: oklch(0.965 0.012 275 / 0.5); }
+.data-table tbody tr:hover { background: oklch(0.945 0.018 275 / 0.65); }
 .data-table thead th:first-child,
 .data-table tbody td:first-child { padding-left: 1.25rem; }
 .data-table thead th:last-child,
 .data-table tbody td:last-child { padding-right: 1.25rem; }
+
+@media (min-width: 1024px) {
+    .data-table thead th { font-size: 0.75rem; padding: 0.55rem 0.75rem; }
+    .data-table tbody td { padding: 0.625rem 0.75rem; }
+    .data-table tbody td.text-right { font-variant-numeric: tabular-nums; }
+}
 
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
@@ -347,7 +353,7 @@ button:disabled {
     opacity: 0.65;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
     /* Compact card pattern (shared with the hand-built mobile cards):
        first cell = header (title/value, no label), every other labelled
        cell = label left / value right on the SAME line, unlabelled

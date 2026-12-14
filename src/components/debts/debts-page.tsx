@@ -133,7 +133,7 @@ export function DebtsPage() {
   const pageLoading = activeWalletId !== null && isStoreLoading(status);
 
   return (
-    <div className="flex flex-col gap-5 sm:gap-7 w-full max-w-[1500px] mx-auto">
+    <div className="flex flex-col gap-5 sm:gap-7 w-full max-w-[1320px] mx-auto">
       <PageHeader
         breadcrumbs={[{ label: 'Pénzügyek' }, { label: 'Tartozások' }]}
         title="Tartozások"

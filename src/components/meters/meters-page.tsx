@@ -38,7 +38,7 @@ export function MetersPage() {
   };
 
   return (
-    <div className="flex flex-col gap-5 sm:gap-7 w-full max-w-[1500px] mx-auto">
+    <div className="flex flex-col gap-5 sm:gap-7 w-full max-w-[1320px] mx-auto">
       <PageHeader
         breadcrumbs={[{ label: 'Közmű' }, { label: 'Közműórák' }]}
         title="Közműórák"
@@ -159,7 +159,7 @@ export function MetersPage() {
                 }
                 description={`${data.locationGroups[loc].length} közműóra`}
               >
-                <div className="flex flex-col gap-4">
+                <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
                   {data.locationGroups[loc].map((meter) => (
                     <MeterPanel
                       key={meter.id}

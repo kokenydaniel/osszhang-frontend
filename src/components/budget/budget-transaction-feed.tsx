@@ -388,7 +388,7 @@ export function BudgetTransactionFeed({
     <Section title={`${title} · ${totalCount}`}>
       {/* Mobile: stacked cards (no horizontal scroll). Desktop keeps the table below.
           Only one variant is displayed (display:none), so hidden controls are not focusable/usable. */}
-      <div className="flex flex-col gap-4 md:hidden">
+      <div className="flex flex-col gap-4 lg:hidden">
         {Object.entries(grouped).map(([group, rows]) => {
           const groupTotal = rows.reduce((s, r) => s + toHuf(r.amount, r.currency, exchangeRates), 0);
           const color = categoryColor?.(group);
@@ -472,7 +472,7 @@ export function BudgetTransactionFeed({
           );
         })}
       </div>
-      <div className="hidden md:block">
+      <div className="hidden lg:block">
       <DataTable
         columns={columns}
         data={flatItems}

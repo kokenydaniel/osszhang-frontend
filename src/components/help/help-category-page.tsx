@@ -56,7 +56,7 @@ export function HelpCategoryPage({ categorySlug }: { categorySlug: string }) {
   );
 
   return (
-    <div className="flex flex-col gap-7 w-full max-w-[1500px] mx-auto pb-10">
+    <div className="flex flex-col gap-7 w-full max-w-[1320px] mx-auto pb-10">
       <PageHeader
         breadcrumbs={[
           { label: 'Súgó', href: '/help' },

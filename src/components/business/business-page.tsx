@@ -74,7 +74,7 @@ export function BusinessPage() {
   const modalOrder = orderModal && orderModal !== 'create' ? orderModal : null;
 
   return (
-    <div className="flex flex-col gap-7 w-full max-w-[1500px] mx-auto">
+    <div className="flex flex-col gap-7 w-full max-w-[1320px] mx-auto">
       <PageHeader
         breadcrumbs={[{ label: 'Vállalkozás' }, { label: data.businessName }]}
         title={`${data.businessName} CRM`}

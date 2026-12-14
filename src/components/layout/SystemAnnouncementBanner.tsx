@@ -61,7 +61,7 @@ export function SystemAnnouncementBanner() {
           role="status"
           aria-live="polite"
         >
-          <div className="mx-auto flex max-w-[1500px] items-start gap-3">
+          <div className="mx-auto flex max-w-[1320px] items-start gap-3">
             {(() => {
               const Icon = toneIcons[announcement.type];
               return (

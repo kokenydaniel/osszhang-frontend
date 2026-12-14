@@ -135,7 +135,7 @@ export function TravelPage() {
     const noModuleAccess = user && !canAccessModule(user, 'travel_planner');
 
     return (
-      <div className="flex flex-col gap-5 sm:gap-7 w-full max-w-[1500px] mx-auto pb-24 lg:pb-0">
+      <div className="flex flex-col gap-5 sm:gap-7 w-full max-w-[1320px] mx-auto pb-24 lg:pb-0">
         <PageHeader
           breadcrumbs={[{ label: 'Okos eszközök' }, { label: 'Utazástervező' }]}
           title="AI Utazástervező"
@@ -160,7 +160,7 @@ export function TravelPage() {
   }
 
   return (
-    <div className="flex flex-col gap-5 sm:gap-7 w-full max-w-[1500px] mx-auto pb-24 lg:pb-0">
+    <div className="flex flex-col gap-5 sm:gap-7 w-full max-w-[1320px] mx-auto pb-24 lg:pb-0">
       <PageHeader
         breadcrumbs={[{ label: 'Okos eszközök' }, { label: 'Utazástervező' }]}
         title="AI Utazástervező"

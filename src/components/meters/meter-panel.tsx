@@ -539,7 +539,7 @@ export function MeterPanel({
           role="img"
           aria-label={`${meter.name} havi fogyasztása ${selectedYear - 1} és ${selectedYear} összehasonlításában, ${unit} mértékegységben${partialMonths.length > 0 ? `; részleges vagy becsült hónap: ${partialMonths.map((point) => point.monthName).join(', ')}` : ''}`}
         >
-          <ResponsiveContainer width="100%" height={220}>
+          <div className="h-[220px] lg:h-[280px]"><ResponsiveContainer width="100%" height="100%">
             <AreaChart data={chartData} margin={{ top: 4, right: 20, left: 0, bottom: 0 }}>
               <defs>
                 <linearGradient id={`colorIdei-${meter.id}`} x1="0" y1="0" x2="0" y2="1">
@@ -623,7 +623,7 @@ export function MeterPanel({
                 }}
               />
             </AreaChart>
-          </ResponsiveContainer>
+          </ResponsiveContainer></div>
         </div>
 
         <p className="border-b border-border px-4 py-2 text-[0.65rem] leading-relaxed text-muted-foreground sm:px-5">

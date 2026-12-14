@@ -38,7 +38,7 @@ export default function SettingsPage() {
   ];
 
   return (
-    <div className="flex flex-col gap-5 sm:gap-7 w-full min-w-0 max-w-[1500px] mx-auto pb-28 lg:pb-0">
+    <div className="flex flex-col gap-5 sm:gap-7 w-full min-w-0 max-w-[1100px] mx-auto pb-28 lg:pb-0">
       <PageHeader
         breadcrumbs={[{ label: 'Rendszer' }, { label: 'Beállítások' }]}
         title="Beállítások"

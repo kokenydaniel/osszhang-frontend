@@ -130,7 +130,7 @@ export function RentalPage() {
   const modalExpense = expenseModal && expenseModal !== 'create' ? expenseModal : null;
 
   return (
-    <div className="flex flex-col gap-7 w-full max-w-[1500px] mx-auto">
+    <div className="flex flex-col gap-7 w-full max-w-[1320px] mx-auto">
       <PageHeader
         breadcrumbs={[{ label: 'Család' }, { label: 'Bérbeadás' }]}
         title="Bérbeadás"

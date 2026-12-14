@@ -46,7 +46,7 @@ export function DataTable<T>({
   ariaLabel,
 }: DataTableProps<T>) {
   const alignClass = (a?: 'left' | 'right' | 'center') =>
-    a === 'right' ? 'text-right' : a === 'center' ? 'text-center' : 'text-left';
+    a === 'right' ? 'text-right tabular-nums' : a === 'center' ? 'text-center' : 'text-left';
 
   const stickyClass = (s?: 'left' | 'right') =>
     s === 'left' ? 'sticky left-0 bg-card z-[1]' : s === 'right' ? 'sticky right-0 bg-card z-[1]' : '';
@@ -77,7 +77,7 @@ export function DataTable<T>({
         className,
       )}
     >
-      <div className="custom-scrollbar overflow-x-auto max-md:overflow-x-visible">
+      <div className="custom-scrollbar overflow-x-auto max-lg:overflow-x-visible">
         {/* On phones the table restacks into per-row cards (see globals.css
             .data-table--responsive) instead of scrolling sideways; the same
             DOM is reused, so interactive cells/ids are never duplicated. */}

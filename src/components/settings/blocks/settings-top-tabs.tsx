@@ -58,7 +58,7 @@ export function SettingsTopTabs<T extends string>({
       </nav>
 
       <SegmentedControl
-        className="hidden md:flex w-full max-w-full"
+        className="hidden md:flex w-full max-w-2xl"
         layoutId="settings-main-tabs"
         value={active}
         onChange={onChange}

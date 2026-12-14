@@ -83,8 +83,8 @@ const toneClass: Record<NonNullable<MetricItem['tone']>, { value: string; icon: 
 const columnGridClass: Record<number, string> = {
   2: 'grid-cols-2',
   3: 'grid-cols-2 md:grid-cols-3',
-  4: 'grid-cols-2 lg:grid-cols-4',
-  5: 'grid-cols-2 lg:grid-cols-5',
+  4: 'grid-cols-2 md:grid-cols-4',
+  5: 'grid-cols-2 md:grid-cols-3 xl:grid-cols-5',
 };
 
 const separatedCardClass =
@@ -209,7 +209,7 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
               {(m.hint || m.trend) && (
                 <div className="relative z-[1] flex flex-wrap items-start gap-x-1.5 gap-y-1 text-xs text-foreground/70 mt-2 min-w-0">
                   {TrendIcon && (
-                    <span className={classNames('inline-flex shrink-0 items-center gap-0.5 font-medium px-1.5 py-0.5 rounded text-[0.65rem]', trendToneMap[m.trend!])}>
+                    <span className={classNames('inline-flex shrink-0 items-center gap-0.5 font-medium px-1.5 py-0.5 rounded text-[0.65rem] lg:text-xs', trendToneMap[m.trend!])}>
                       <TrendIcon size={10} strokeWidth={2.5} />
                       {m.trendValue}
                     </span>
@@ -259,7 +259,7 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
             {(m.hint || m.trend) && (
               <div className="relative z-[1] flex flex-wrap items-start gap-x-1.5 gap-y-1 text-xs text-foreground/70 min-h-[1rem] min-w-0">
                 {TrendIcon && (
-                  <span className={classNames('inline-flex shrink-0 items-center gap-0.5 font-medium px-1.5 py-0.5 rounded text-[0.65rem]', trendToneMap[m.trend!])}>
+                  <span className={classNames('inline-flex shrink-0 items-center gap-0.5 font-medium px-1.5 py-0.5 rounded text-[0.65rem] lg:text-xs', trendToneMap[m.trend!])}>
                     <TrendIcon size={10} strokeWidth={2.5} />
                     {m.trendValue}
                   </span>
