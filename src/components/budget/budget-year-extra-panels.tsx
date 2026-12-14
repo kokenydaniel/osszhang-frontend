@@ -311,6 +311,34 @@ export function BudgetYearDebtsSavingsPanel({
               </div>
             </div>
             <SavingsMonthChart data={savings.monthlyChart} />
+            {savings.withdrawalReasons.length > 0 ? (
+              <div className="flex flex-col gap-2">
+                <p className="text-xs font-semibold text-foreground">Mire vettük ki?</p>
+                {savings.withdrawalReasons.slice(0, 8).map((row) => (
+                  <div key={row.reason} className="flex flex-col gap-1">
+                    <div className="flex justify-between gap-2 text-xs">
+                      <span className="font-medium text-foreground truncate" title={row.reason}>
+                        {row.reason}
+                      </span>
+                      <span className="tabular-nums text-muted-foreground shrink-0">
+                        {row.count > 1 ? `${row.count}× · ` : ''}−{formatHUF(row.total)}
+                      </span>
+                    </div>
+                    <ProgressBar
+                      value={row.total}
+                      max={savings.withdrawalReasons[0].total}
+                      size="sm"
+                      tone="thresholds"
+                    />
+                  </div>
+                ))}
+                {savings.withdrawalReasons.length > 8 ? (
+                  <p className="text-[0.65rem] text-muted-foreground">
+                    + további {savings.withdrawalReasons.length - 8} ok
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
             <p className="text-[0.65rem] text-muted-foreground">
               Csak azok a számlák számítanak bele, amelyeken be van kapcsolva a „Számít a
               megtakarításba” kapcsoló. A vállalkozás (Little Loom) számláján kapcsold ki ezt a

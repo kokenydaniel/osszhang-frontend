@@ -47,6 +47,7 @@ export type BudgetYearSavingsSummary = {
   netInYear: number;
   monthlyChart: BudgetYearMonthlySavingsPoint[];
   accountCount: number;
+  withdrawalReasons: { reason: string; total: number; count: number }[];
 };
 
 export type BudgetYearLedgerMerchantRow = {
@@ -268,12 +269,29 @@ function buildSavingsSummary(
   const totalDepositsInYear = monthlyChart.reduce((sum, point) => sum + point.deposits, 0);
   const totalWithdrawalsInYear = monthlyChart.reduce((sum, point) => sum + point.withdrawals, 0);
 
+  // What the money was taken out for, grouped by the note on each ledger
+  // entry (same included accounts and transfer exclusions as the totals).
+  const reasonMap = new Map<string, { reason: string; total: number; count: number }>();
+  movements.forEach((movement, index) => {
+    if (excluded.has(index) || movement.amountHuf >= 0) return;
+    const label = movement.reason.trim() || 'Megjegyzés nélkül';
+    const key = label.toLowerCase();
+    const row = reasonMap.get(key) ?? { reason: label, total: 0, count: 0 };
+    row.total += Math.abs(movement.amountHuf);
+    row.count += 1;
+    reasonMap.set(key, row);
+  });
+  const withdrawalReasons = [...reasonMap.values()]
+    .map((row) => ({ ...row, total: Math.round(row.total) }))
+    .sort((a, b) => b.total - a.total);
+
   return {
     totalDepositsInYear,
     totalWithdrawalsInYear,
     netInYear: totalDepositsInYear - totalWithdrawalsInYear,
     monthlyChart,
     accountCount: accounts.length,
+    withdrawalReasons,
   };
 }
 
