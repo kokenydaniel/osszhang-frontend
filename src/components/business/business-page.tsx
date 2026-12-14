@@ -241,6 +241,7 @@ export function BusinessPage() {
                   channels={monthChannels}
                   total={monthSummary.total}
                   emptyText="Még nincs rendelés ebben a hónapban."
+                  collapsible
                 />
               </aside>
             </div>

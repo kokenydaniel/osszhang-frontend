@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { formatHUF, hasSettlementDate } from '@/utils';
 import { utilitiesCalculations } from '@/calculations/utilities';
-import { EmptyState, IconPod, SectionPanel, StatusPill, type IconPodTone } from '@/components/design';
+import { EmptyState, IconPod, StatusPill, type IconPodTone } from '@/components/design';
+import { DashboardCollapsiblePanel } from './dashboard-collapsible-panel';
 import { ChevronRight, Droplets, Flame, Phone, ReceiptText, Wifi, Zap, type LucideIcon } from 'lucide-react';
 import type { UtilityBill } from '@/types';
 
@@ -27,9 +28,16 @@ export function DashboardUtilitiesSnapshot({ monthBills, todayStr, utilitySplitE
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
     .slice(0, 6);
 
+  const total = monthBills.reduce((sum, bill) => sum + bill.total, 0);
   return (
-    <SectionPanel
+    <DashboardCollapsiblePanel
+      id="utilities-snapshot"
       title="Aktuális rezsi"
+      summary={
+        monthBills.length > 0
+          ? `${monthBills.length} számla · ${formatHUF(total)}`
+          : 'Nincs számla'
+      }
       description={`${monthBills.length} számla ebben a hónapban`}
       icon={ReceiptText}
       action={
@@ -47,7 +55,7 @@ export function DashboardUtilitiesSnapshot({ monthBills, todayStr, utilitySplitE
             const overdue = utilitiesCalculations.isBillOverdue(b, { splitEnabled: utilitySplitEnabled, today: todayStr });
             const tone: IconPodTone = settled ? 'success' : overdue ? 'danger' : 'warning';
             return (
-              <li key={b.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+              <li key={b.id} className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0">
                 <IconPod icon={billIcon(b.type)} tone={tone} />
                 <span className="min-w-0 flex-1">
                   <span className="block break-words text-sm font-bold text-[#211D33]">{b.type}</span>
@@ -55,8 +63,8 @@ export function DashboardUtilitiesSnapshot({ monthBills, todayStr, utilitySplitE
                     {b.dueDate.replace(/-/g, '.')}
                   </span>
                 </span>
-                <span className="flex shrink-0 flex-col items-end gap-1">
-                  <span className="whitespace-nowrap text-sm font-bold tabular-nums text-[#211D33]">{formatHUF(b.total)}</span>
+                <span className="flex shrink-0 flex-col items-end gap-1 max-sm:basis-full max-sm:items-start">
+                  <span className="break-words text-sm font-bold tabular-nums text-[#211D33] [overflow-wrap:anywhere]">{formatHUF(b.total)}</span>
                   <StatusPill status={settled ? 'success' : overdue ? 'danger' : 'warning'} dot>
                     {settled ? 'Kifizetve' : overdue ? 'Lejárt' : 'Függőben'}
                   </StatusPill>
@@ -66,6 +74,6 @@ export function DashboardUtilitiesSnapshot({ monthBills, todayStr, utilitySplitE
           })}
         </ul>
       )}
-    </SectionPanel>
+    </DashboardCollapsiblePanel>
   );
 }

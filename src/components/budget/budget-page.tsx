@@ -55,6 +55,8 @@ import type { BankSyncStatus } from '@/types/bank';
 import { BudgetMissedIncomeBanner } from './budget-missed-income-banner';
 import { BudgetMonthInsightsSection } from './budget-month-insights-section';
 import { BudgetCategorySummary } from './budget-category-summary';
+import { buildMoneyExplanation } from './budget-money-explanation';
+import { BudgetMoneyExplanationPanel } from './budget-money-explanation-panel';
 import { BudgetTransactionFeed } from './budget-transaction-feed';
 import {
   BudgetTransactionModal,
@@ -646,6 +648,20 @@ export function BudgetPage() {
     ...data.monthlyBills.filter((b) => b.paidDate).map((b) => ({ id: `bill-${b.id}`, date: b.paidDate!.slice(0, 10), label: b.type, detail: 'Rezsi · kifizetve', amount: -Math.round(data.getBillPaidPortion(b)) })),
   ].sort((a, b) => b.date.localeCompare(a.date) || compareRecordedIdDesc(a.id, b.id));
   const monthName = ['január','február','március','április','május','június','július','augusztus','szeptember','október','november','december'][data.selectedMonth - 1];
+  const isCurrentMonth =
+    todayDate().slice(0, 7) ===
+    `${data.selectedYear}-${String(data.selectedMonth).padStart(2, '0')}`;
+  const moneyExplanation = buildMoneyExplanation({
+    currentBalance: effectiveBalanceNum,
+    incomes: data.incomes,
+    expenses: data.expenses,
+    reserves: data.reserves,
+    bills: data.monthlyBills,
+    getBillPaidPortion: data.getBillPaidPortion,
+    stillPayable: insights.totals.stillExpected,
+    reservesTotal: insights.reservesTotal,
+    exchangeRates,
+  });
 
   const clonePreviousMonth = () => {
     if (!canEditHousehold(data.user)) return;
@@ -692,13 +708,27 @@ export function BudgetPage() {
           <div className="col-span-2 min-w-0 [&_button]:min-h-11 [&_button]:w-full sm:col-span-1 sm:[&_button]:w-auto">
             <WalletSwitcher />
           </div>
-          <span className="col-span-2 min-w-0 text-[13px] text-[#6E6A82] sm:col-span-1">Külföldi pénznemű tétel eredetiben látszik, az összesítők forintra számolnak élő árfolyamon.</span>
+          <details className="col-span-2 min-w-0 text-[13px] text-[#6E6A82] sm:col-span-1">
+            <summary className="flex min-h-11 cursor-pointer items-center font-bold text-[#5748D6]">Pénznemekről</summary>
+            <p>Külföldi pénznemű tétel eredetiben látszik, az összesítők forintra számolnak élő árfolyamon.</p>
+          </details>
         </div>
       ) : null}
 
       {activeView === 'month' ? (
         data.isLoading ? <BudgetPageGridSkeleton /> : (
         <div className="flex min-w-0 flex-col gap-4">
+          {isCurrentMonth ? (
+            <BudgetMoneyExplanationPanel
+              explanation={moneyExplanation}
+              monthLabel={monthName}
+              balanceSourceLabel={
+                bankStatus?.status === 'connected' && !bankStatus.connection?.manualOverride
+                  ? 'banki egyenleg'
+                  : 'kézzel megadott egyenleg'
+              }
+            />
+          ) : null}
           {/* Design: hero grid 1.4fr/1fr */}
           <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
             <HeroCard

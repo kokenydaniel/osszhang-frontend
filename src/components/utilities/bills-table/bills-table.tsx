@@ -12,24 +12,20 @@ import { StatusCodes } from '@/types/api';
 import { Button } from '@/components/ui/button';
 import { ClickableSelect } from '@/components/ui/clickable-select';
 import { DatePicker } from '@/components/ui/DatePicker';
-import { InfoTooltip } from '@/components/ui/InfoTooltip';
 import { Modal } from '@/components/ui/Modal';
 import { useConfirmDelete } from '@/hooks/useConfirmDelete';
 import { BillRowActions } from './bill-row-actions';
 import {
-  DataTable,
-  SectionPanel,
   StatusBadge,
   StatusPill,
   StatusToggleButton,
   EmptyState,
-  EntityCell,
   DueDateCell,
-  type DataTableColumn,
 } from '@/components/design';
 import {
   CalendarDays,
   CheckCircle,
+  ChevronDown,
   Clock,
   Receipt,
   Users,
@@ -159,7 +155,6 @@ function BillStatusLine({
 
 export function UtilitiesBillsTable({
   sortedBills,
-  filteredBills,
   selectedMonth,
   selectedYear,
   utilitySplitEnabled,
@@ -174,6 +169,30 @@ export function UtilitiesBillsTable({
   const { householdPayerLabel, partnerPayerLabel } = utilityLabels;
   const [pendingId, setPendingId] = React.useState<number | null>(null);
   const [paymentDraft, setPaymentDraft] = React.useState<PaymentDraft | null>(null);
+  // Bills start collapsed (compact summary row); explicit opens are
+  // remembered for the session.
+  const [openIds, setOpenIds] = React.useState<ReadonlySet<number>>(() => {
+    try {
+      const raw = sessionStorage.getItem('utilities-bills-open-v1');
+      return raw ? new Set(JSON.parse(raw) as number[]) : new Set<number>();
+    } catch {
+      return new Set<number>();
+    }
+  });
+  const persistOpen = (next: ReadonlySet<number>) => {
+    setOpenIds(next);
+    try {
+      sessionStorage.setItem('utilities-bills-open-v1', JSON.stringify([...next]));
+    } catch {
+      /* session only */
+    }
+  };
+  const toggleBill = (id: number) => {
+    const next = new Set(openIds);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    persistOpen(next);
+  };
 
   const billOverdue = (row: UtilityBill) =>
     utilitiesCalculations.isBillOverdue(row, { splitEnabled: utilitySplitEnabled, today: todayStr });
@@ -275,94 +294,43 @@ export function UtilitiesBillsTable({
     />
   );
 
-  const columns: DataTableColumn<UtilityBill>[] = [
-    {
-      key: 'type',
-      header: 'Tétel',
-      width: '40%',
-      cell: (row) => {
-        const visual = utilityVisual(row.type);
-        return (
-          <EntityCell
-            icon={visual.icon}
-            tone={visual.tone}
-            title={row.type}
-            wrap
-            subtitle={statusLine(row)}
-          />
-        );
-      },
-    },
-    {
-      key: 'dueDate',
-      header: 'Határidő',
-      width: '14%',
-      cell: (row) => <DueDateCell date={row.dueDate} today={todayStr} overdue={billOverdue(row)} />,
-    },
-    {
-      key: 'amount',
-      header: 'Összeg',
-      align: 'right',
-      width: '14%',
-      cell: (row) => (
-        <span className="whitespace-nowrap font-semibold tabular-nums text-foreground text-[0.95rem]">{formatHUF(row.total)}</span>
-      ),
-    },
-    {
-      key: 'status',
-      header: (
-        <span className="inline-flex items-center justify-center gap-1 w-full">
-          <span>{utilitySplitEnabled ? 'Fizette' : 'Státusz'}</span>
-          <InfoTooltip
-            content={
-              utilitySplitEnabled
-                ? 'Válaszd ki, ki fizette — utána megadhatod a fizetés napját (ma, tegnap vagy másik nap). Függőbenre állítva a felugró ablakban törölheted a kifizetést.'
-                : 'Kattints a státuszra: megadhatod, mikor fizetted be (ma, tegnap vagy másik nap), módosíthatod a dátumot, vagy visszaállíthatod fizetetlenre.'
-            }
-            side="top"
-            label={utilitySplitEnabled ? 'Fizette – kattintható' : 'Státusz – kattintható'}
-          />
-        </span>
-      ),
-      align: 'center',
-      width: '18%',
-      cell: (row) => statusCell(row),
-    },
-    {
-      key: 'actions',
-      header: '',
-      align: 'right',
-      width: '14%',
-      cell: (row) =>
-        !isReader ? (
-          <BillRowActions
-            bill={row}
-            onEdit={onEditBill}
-            onDeleted={onRefresh}
-            requestDelete={requestDelete}
-          />
-        ) : null,
-    },
-  ];
-
   const overdueCount = sortedBills.filter((bill) => billOverdue(bill)).length;
+  const billsTotal = sortedBills.reduce((sum, bill) => sum + bill.total, 0);
+  const allOpen =
+    sortedBills.length > 0 && sortedBills.every((bill) => openIds.has(bill.id));
   const DraftIcon = paymentDraft ? utilityVisual(paymentDraft.bill.type).icon : Receipt;
 
   return (
-    <SectionPanel
-      title={`Számlák · ${selectedYear}. ${String(selectedMonth).padStart(2, '0')}.`}
-      description={`${filteredBills.length} rögzített tétel · határidő szerinti sorrendben`}
-      icon={Receipt}
-      badge={
-        overdueCount > 0 ? (
+    <section
+      aria-label={`Számlák · ${selectedYear}. ${String(selectedMonth).padStart(2, '0')}.`}
+      className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4"
+    >
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+        <h2 className="min-w-0 flex-1 break-words text-[17px] font-bold leading-tight text-[#211D33]">
+          Számlák · {selectedYear}. {String(selectedMonth).padStart(2, '0')}.
+        </h2>
+        {overdueCount > 0 ? (
           <StatusPill status="danger" dot>
             {overdueCount} lejárt
           </StatusPill>
-        ) : filteredBills.length > 0 ? (
-          <StatusPill status="primary">{filteredBills.length} tétel</StatusPill>
-        ) : undefined
-      }
-    >
+        ) : sortedBills.length > 0 ? (
+          <StatusPill status="primary">{sortedBills.length} tétel</StatusPill>
+        ) : null}
+        <b className="shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#211D33]">
+          {formatHUF(billsTotal)}
+        </b>
+      </div>
+      {sortedBills.length > 0 ? (
+        <button
+          type="button"
+          className="inline-flex min-h-11 items-center text-[13px] font-bold text-[#5748D6] hover:underline"
+          onClick={() =>
+            persistOpen(allOpen ? new Set<number>() : new Set(sortedBills.map((b) => b.id)))
+          }
+        >
+          {allOpen ? 'Összes becsukása' : 'Összes kinyitása'}
+        </button>
+      ) : null}
       {sortedBills.length === 0 ? (
         <EmptyState
           icon={Receipt}
@@ -371,58 +339,85 @@ export function UtilitiesBillsTable({
         />
       ) : (
         <>
-          {/* Mobil: egymás alá rendezett kártyák, vízszintes görgetés nélkül.
-              A rejtett változat display:none, így nem fókuszálható és nem
-              érhető el képernyőolvasóval sem; duplikált id nincs bennük. */}
-          <ul className="flex flex-col gap-2 lg:hidden">
+          <ul className="flex flex-col">
             {sortedBills.map((bill) => {
               const visual = utilityVisual(bill.type);
+              const Icon = visual.icon;
+              const open = openIds.has(bill.id);
+              const unsettled = utilitiesCalculations.isBillUnsettled(
+                bill,
+                utilitySplitEnabled,
+              );
+              const overdue = billOverdue(bill);
               return (
-              <li
-                key={bill.id}
-                className="rounded-[10px] border border-[#E6E3F2] bg-white p-4"
-              >
-                <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
-                  <EntityCell
-                    icon={visual.icon}
-                    tone={visual.tone}
-                    title={bill.type}
-                    wrap
-                    className="min-w-0 flex-1"
-                  />
-                  <span className="shrink-0 whitespace-nowrap text-right text-base font-extrabold tabular-nums text-[#211D33]">
-                    {formatHUF(bill.total)}
-                  </span>
-                </div>
-                <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                  <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                    Határidő
-                    <DueDateCell date={bill.dueDate} today={todayStr} overdue={billOverdue(bill)} />
-                  </span>
-                  {statusLine(bill)}
-                </div>
-                {/* Egysoros műveletsáv: státusz balra, szerkesztés/törlés jobbra. */}
-                <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-                  {statusCell(bill, true)}
-                  {!isReader ? (
-                    <div className="sm:ml-auto">
-                      <BillRowActions
-                        bill={bill}
-                        onEdit={onEditBill}
-                        onDeleted={onRefresh}
-                        requestDelete={requestDelete}
-                        variant="labelled"
-                      />
+                <li key={bill.id} className="border-b border-[#E6E3F2] py-1 last:border-0">
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    onClick={() => toggleBill(bill.id)}
+                    className="flex min-h-11 w-full min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 py-1 text-left"
+                  >
+                    <span className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#EFEDFD] text-[#5748D6]">
+                      <Icon size={18} aria-hidden />
+                    </span>
+                    <span className="min-w-0 flex-1 break-words font-bold text-[#211D33]">
+                      {bill.type}
+                    </span>
+                    <StatusPill status={!unsettled ? 'success' : overdue ? 'danger' : 'warning'}>
+                      {!unsettled ? 'Kifizetve' : overdue ? 'Lejárt' : 'Függőben'}
+                    </StatusPill>
+                    <b className="shrink-0 whitespace-nowrap tabular-nums text-[#211D33]">
+                      {formatHUF(bill.total)}
+                    </b>
+                    <ChevronDown
+                      size={16}
+                      aria-hidden
+                      className={classNames(
+                        'shrink-0 text-[#6E6A82] transition-transform',
+                        open && 'rotate-180',
+                      )}
+                    />
+                  </button>
+                  {open ? (
+                    <div className="pb-3 pl-[44px] max-sm:pl-0">
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                        <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                          Határidő
+                          <DueDateCell date={bill.dueDate} today={todayStr} overdue={overdue} />
+                        </span>
+                        {statusLine(bill)}
+                      </div>
+                      <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+                        {statusCell(bill, true)}
+                        {!isReader ? (
+                          <div className="sm:ml-auto">
+                            <BillRowActions
+                              bill={bill}
+                              onEdit={onEditBill}
+                              onDeleted={onRefresh}
+                              requestDelete={requestDelete}
+                              variant="labelled"
+                            />
+                          </div>
+                        ) : null}
+                      </div>
                     </div>
                   ) : null}
-                </div>
-              </li>
+                </li>
               );
             })}
           </ul>
-          <div className="hidden lg:block">
-            <DataTable columns={columns} data={sortedBills} rowKey={(row) => row.id} />
-          </div>
+          <details className="mt-2 text-[13px] text-[#6E6A82]">
+            <summary className="flex min-h-11 cursor-pointer items-center font-bold text-[#5748D6]">
+              Hogyan jelölöm a fizetést?
+            </summary>
+            <p>
+              {utilitySplitEnabled
+                ? 'Nyisd ki a tételt, és válaszd ki, ki fizette — utána megadhatod a fizetés napját (ma, tegnap vagy másik nap). Függőbenre állítva a felugró ablakban törölheted a kifizetést.'
+                : 'Nyisd ki a tételt, és koppints a státuszra: megadhatod, mikor fizetted be (ma, tegnap vagy másik nap), módosíthatod a dátumot, vagy visszaállíthatod fizetetlenre.'}{' '}
+              A tételek határidő szerinti sorrendben vannak.
+            </p>
+          </details>
         </>
       )}
       <ConfirmDeleteModal />
@@ -584,7 +579,7 @@ export function UtilitiesBillsTable({
           </div>
         )}
       </Modal>
-    </SectionPanel>
+    </section>
   );
 }
 

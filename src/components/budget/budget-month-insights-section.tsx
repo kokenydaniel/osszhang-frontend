@@ -30,12 +30,12 @@ export function BudgetMonthInsightsSection({ year, month, walletId, aiOverspend 
   return (
     <PageCollapsibleSection
       title="Elemzések és javaslatok"
-      description="Fizetési sorrend, túlköltés és spórolás."
       badge="Opcionális"
       defaultOpen={false}
       open={open}
       onOpenChange={setOpen}
     >
+      <p className="text-[13px] text-[#6E6A82]">Fizetési sorrend, túlköltés és spórolás.</p>
       <BudgetPaymentPriorityPanel year={year} month={month} walletId={walletId} compact />
       <BudgetAiOverspendBanner aiOverspend={aiOverspend} compact />
       <BudgetCostReductionPanel year={year} month={month} walletId={walletId} compact enabled={open} />

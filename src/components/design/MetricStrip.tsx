@@ -85,10 +85,10 @@ const columnGridClass: Record<number, string> = {
 };
 
 const separatedCardClass =
-  'relative flex h-full min-w-0 flex-col rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4';
+  'relative flex h-full min-w-0 max-w-full flex-col rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4';
 
 const unifiedCellClass =
-  'relative flex min-w-0 flex-col gap-2 bg-white p-4 group lg:p-[22px] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#FAF9FF] transition-colors';
+  'relative flex min-w-0 max-w-full flex-col gap-2 bg-white p-4 group lg:p-[22px] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#FAF9FF] transition-colors';
 
 function MetricLabelRow({
   icon: Icon,
@@ -174,7 +174,7 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
     return (
       <div
         className={classNames(
-          'grid gap-[14px]',
+          'grid min-w-0 max-w-full gap-[14px]',
           gridClassName ?? columnGridClass[cols] ?? 'grid-cols-1',
           className,
         )}
@@ -190,10 +190,10 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
             >
               <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
                 <MetricLabelRow iconClass={t.icon} label={m.label} info={m.info} />
-                {m.action ? <div className="min-w-0 max-w-full shrink-0 max-sm:w-full [&_a]:max-w-full [&_button]:max-w-full">{m.action}</div> : null}
+                {m.action ? <div className="min-w-0 max-w-full shrink-0 max-sm:w-full [&>*]:max-w-full [&_a]:max-w-full [&_button]:max-w-full">{m.action}</div> : null}
               </div>
               <div className="flex items-end justify-between gap-2 min-w-0">
-                <div className={classNames('mt-1 min-w-0 break-words text-[21px] max-sm:text-lg font-extrabold tabular-nums leading-tight', m.tone === 'danger' ? 'text-[#DE3B4B]' : 'text-[#211D33]')}>
+                <div className={classNames('mt-1 min-w-0 max-w-full break-words [overflow-wrap:anywhere] text-[21px] max-sm:text-lg font-extrabold tabular-nums leading-tight [&>*]:max-w-full', m.tone === 'danger' ? 'text-[#DE3B4B]' : 'text-[#211D33]')}>
                   {m.value}
                 </div>
                 {m.sparkline && m.sparkline.length > 1 && (
@@ -203,12 +203,12 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
               {(m.hint || m.trend) && (
                 <div className="mt-1 flex flex-wrap items-start gap-x-1.5 gap-y-1 text-[13px] text-[#6E6A82] min-w-0">
                   {TrendIcon && (
-                    <span className={classNames('inline-flex shrink-0 items-center gap-0.5 font-medium px-[9px] py-[2px] rounded-full text-xs leading-[18px]', trendToneMap[m.trend!])}>
-                      <TrendIcon size={12} strokeWidth={2.5} />
-                      {m.trendValue}
+                    <span className={classNames('inline-flex h-[22px] max-w-full min-w-0 items-center gap-1 overflow-hidden whitespace-nowrap font-medium px-[9px] rounded-full text-xs leading-none [&_svg]:block [&_svg]:shrink-0', trendToneMap[m.trend!])}>
+                      <TrendIcon size={12} strokeWidth={2.5} className="shrink-0" />
+                      <span className="min-w-0 truncate">{m.trendValue}</span>
                     </span>
                   )}
-                  {m.hint && <span className="min-w-0 break-words leading-snug">{m.hint}</span>}
+                  {m.hint && <span className="min-w-0 max-w-full break-words leading-snug [&>*]:max-w-full">{m.hint}</span>}
                 </div>
               )}
             </motion.article>
@@ -221,7 +221,7 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
   return (
     <div
       className={classNames(
-        'grid gap-px overflow-hidden rounded-[10px] border border-[#E6E3F2] bg-[#E6E3F2]',
+        'grid min-w-0 max-w-full gap-px overflow-hidden rounded-[10px] border border-[#E6E3F2] bg-[#E6E3F2]',
         gridClassName ?? columnGridClass[cols] ?? 'grid-cols-1',
         className,
       )}
@@ -239,10 +239,10 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
             <span className={classNames('absolute inset-y-0 left-0 z-[1] w-[2px] opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 transition-opacity', t.bar)} />
             <div className="relative z-[1] flex min-w-0 flex-wrap items-start justify-between gap-2">
               <MetricLabelRowCompact icon={Icon} iconClass={t.icon} label={m.label} info={m.info} />
-              {m.action ? <div className="min-w-0 max-w-full shrink-0 max-sm:w-full [&_a]:max-w-full [&_button]:max-w-full">{m.action}</div> : null}
+              {m.action ? <div className="min-w-0 max-w-full shrink-0 max-sm:w-full [&>*]:max-w-full [&_a]:max-w-full [&_button]:max-w-full">{m.action}</div> : null}
             </div>
             <div className="relative z-[1] flex items-end justify-between gap-2 min-w-0">
-              <div className={classNames('min-w-0 break-words text-base min-[400px]:text-lg sm:text-xl md:text-[1.4rem] font-extrabold tabular-nums tracking-tight leading-tight', t.value)}>
+              <div className={classNames('min-w-0 max-w-full break-words [overflow-wrap:anywhere] text-base min-[400px]:text-lg sm:text-xl md:text-[1.4rem] font-extrabold tabular-nums tracking-tight leading-tight [&>*]:max-w-full', t.value)}>
                 {m.value}
               </div>
               {m.sparkline && m.sparkline.length > 1 && (
@@ -252,12 +252,12 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
             {(m.hint || m.trend) && (
               <div className="relative z-[1] flex flex-wrap items-start gap-x-1.5 gap-y-1 text-xs text-foreground/70 min-h-[1rem] min-w-0">
                 {TrendIcon && (
-                  <span className={classNames('inline-flex shrink-0 items-center gap-0.5 font-medium px-[9px] py-[2px] rounded-full text-xs leading-[18px]', trendToneMap[m.trend!])}>
-                    <TrendIcon size={12} strokeWidth={2.5} />
-                    {m.trendValue}
+                  <span className={classNames('inline-flex h-[22px] max-w-full min-w-0 items-center gap-1 overflow-hidden whitespace-nowrap font-medium px-[9px] rounded-full text-xs leading-none [&_svg]:block [&_svg]:shrink-0', trendToneMap[m.trend!])}>
+                    <TrendIcon size={12} strokeWidth={2.5} className="shrink-0" />
+                    <span className="min-w-0 truncate">{m.trendValue}</span>
                   </span>
                 )}
-                {m.hint && <span className="min-w-0 break-words leading-snug">{m.hint}</span>}
+                {m.hint && <span className="min-w-0 max-w-full break-words leading-snug [&>*]:max-w-full">{m.hint}</span>}
               </div>
             )}
           </motion.div>

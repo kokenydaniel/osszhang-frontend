@@ -1,6 +1,6 @@
 'use client';
 
-import { SectionPanel, StatusPill } from '@/components/design';
+import { DisclosureSection } from './travel-disclosure';
 import { HELP } from '@/config/help';
 import { formatTransportDetail } from '@/calculations/travel';
 import { formatHUF } from '@/utils';
@@ -34,22 +34,17 @@ export function TravelTransportPanel({ detail, plain = false }: TravelTransportP
   if (plain) return content;
 
   return (
-    <SectionPanel
-      tone={visual.tone}
-      icon={visual.icon}
+    <DisclosureSection
+      id="transport-cost"
       title="Közlekedés költsége"
       description={detail.already_booked ? 'Már lefoglalva — nincs extra közlekedési tétel' : HELP.travel.transportMode}
-      badge={
-        detail.already_booked ? (
-          <StatusPill status="success" dot>
-            Lefoglalva
-          </StatusPill>
-        ) : (
-          <StatusPill status="warning">Nincs lefoglalva</StatusPill>
-        )
-      }
+      icon={visual.icon}
+      tone={visual.tone}
+      statusLabel={detail.already_booked ? 'Lefoglalva' : 'Nincs lefoglalva'}
+      statusTone={detail.already_booked ? 'success' : 'warning'}
+      summary={formatHUF(detail.estimated_cost)}
     >
       {content}
-    </SectionPanel>
+    </DisclosureSection>
   );
 }

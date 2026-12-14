@@ -2,7 +2,8 @@
 
 import { Percent } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { InsightBanner, InsightPanel } from '@/components/design';
+import { InsightBanner } from '@/components/design';
+import { DisclosureSection } from './pocket-money-disclosure';
 import { pocketMoneyCalculations } from '@/calculations/pocket-money';
 import type { PocketMoneyDisplayMember } from '@/types/pocket-money';
 import type { PocketMoneySettings } from '@/settings/pocket-money';
@@ -47,8 +48,27 @@ export function PocketMoneyInterestPanel({
     settings.interest_basis,
   );
 
+  const statusLabel =
+    eligible.length > 0 && showInterestReminder
+      ? 'Rögzíthető'
+      : applied.length > 0
+        ? 'Rögzítve'
+        : eligible.length > 0
+          ? 'Hónap végén'
+          : 'Nincs jogosult';
   return (
-    <InsightPanel title="Zsebpénz kamat" icon={Percent}>
+    <DisclosureSection
+      id="interest"
+      title="Zsebpénz kamat"
+      icon={Percent}
+      statusLabel={statusLabel}
+      statusTone={eligible.length > 0 && showInterestReminder ? 'warning' : applied.length > 0 ? 'success' : 'neutral'}
+      summary={
+        eligible.length > 0
+          ? pocketMoneyCalculations.formatAmount(totalPreview, members[0]?.currency ?? 'HUF')
+          : undefined
+      }
+    >
       <div className="space-y-4">
         <InsightBanner tone="info" icon={Percent}>
           <p className="text-sm">
@@ -93,6 +113,6 @@ export function PocketMoneyInterestPanel({
           </p>
         )}
       </div>
-    </InsightPanel>
+    </DisclosureSection>
   );
 }

@@ -1,13 +1,13 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import classNames from 'classnames';
 import { formatHUF, formatDate } from '@/utils';
 import { BusinessOrder } from '@/types';
 import { Button } from '@/components/ui/button';
-import { EmptyState, EntityCell, RowActions } from '@/components/design';
+import { EmptyState, EntityCell, RowActions, StatusPill } from '@/components/design';
 import { OptionsSelect } from '@/components/ui/OptionsSelect';
-import { resolveOrderStatusTone, type OrderStatusTone } from '@/settings/business';
+import { resolveOrderStatusTone } from '@/settings/business';
 import {
   businessCalculations,
   type OrderPaymentFilter,
@@ -16,8 +16,9 @@ import {
   ShoppingBag,
   Plus,
   FileText,
-  Calendar,
   CheckCircle,
+  ChevronDown,
+  ClipboardList,
   Clock,
   CreditCard,
   MapPin,
@@ -43,63 +44,48 @@ const PAYMENT_FILTERS: Array<{ value: OrderPaymentFilter; label: string }> = [
   { value: 'pending', label: 'Fizetésre vár' },
 ];
 
-
-const PILL_TONES: Record<OrderStatusTone, { pill: string; dot: string }> = {
-  success: { pill: 'bg-emerald-50 text-emerald-700', dot: 'bg-emerald-500' },
-  danger: { pill: 'bg-rose-50 text-rose-700', dot: 'bg-rose-500' },
-  warning: { pill: 'bg-amber-50 text-amber-700', dot: 'bg-amber-500' },
-  info: { pill: 'bg-sky-50 text-sky-700', dot: 'bg-sky-500' },
-  primary: { pill: 'bg-primary/10 text-primary', dot: 'bg-primary' },
-  neutral: { pill: 'bg-muted text-muted-foreground', dot: 'bg-muted-foreground' },
-};
-
-/** StatusPill look, but wraps instead of forcing horizontal scroll. */
-function WrappingPill({
-  tone,
-  children,
-}: {
-  tone: OrderStatusTone;
-  children: React.ReactNode;
-}) {
-  const styles = PILL_TONES[tone];
-  return (
-    <span
-      className={classNames(
-        'inline-flex max-w-full items-center gap-1 break-words rounded-full px-[9px] py-[2px] text-xs font-bold',
-        styles.pill,
-      )}
-    >
-      <span className={classNames('h-1.5 w-1.5 shrink-0 rounded-full', styles.dot)} aria-hidden />
-      {children}
-    </span>
-  );
-}
+/** Session key for the orders the user explicitly expanded. */
+const OPEN_ORDERS_KEY = 'osszhang:business-orders-open-v1';
 
 /**
  * Payment pill, separate from the workflow status: paidDate/state say
  * whether the money arrived, orderStatus says where fulfilment stands.
+ * `compact` is the summary-row label; the full form (with the paid
+ * date) shows in the expanded details.
  */
-function PaymentPill({ order }: { order: BusinessOrder }) {
+function PaymentPill({
+  order,
+  compact = false,
+  className,
+}: {
+  order: BusinessOrder;
+  compact?: boolean;
+  className?: string;
+}) {
   const kind = businessCalculations.orderPaymentKind(order);
   if (kind === 'paid') {
     return (
-      <WrappingPill tone="success">
-        <CheckCircle size={10} strokeWidth={2.4} aria-hidden className="shrink-0" />
-        Fizetve{order.paidDate ? ` · ${formatDate(order.paidDate)}` : ' · dátum nélkül'}
-      </WrappingPill>
+      <StatusPill status="success" className={className}>
+        <CheckCircle aria-hidden />
+        {compact
+          ? 'Fizetve'
+          : `Fizetve${order.paidDate ? ` · ${formatDate(order.paidDate)}` : ' · dátum nélkül'}`}
+      </StatusPill>
     );
   }
   if (kind === 'parked') {
     return (
-      <WrappingPill tone="neutral">
-        <Pause size={10} strokeWidth={2.4} aria-hidden className="shrink-0" /> Parkolva · fizetésre vár
-      </WrappingPill>
+      <StatusPill status="neutral" className={className}>
+        <Pause aria-hidden />
+        {compact ? 'Parkolva' : 'Parkolva · fizetésre vár'}
+      </StatusPill>
     );
   }
   return (
-    <WrappingPill tone="warning">
-      <Clock size={10} strokeWidth={2.4} aria-hidden className="shrink-0" /> Fizetésre vár
-    </WrappingPill>
+    <StatusPill status="warning" className={className}>
+      <Clock aria-hidden />
+      Fizetésre vár
+    </StatusPill>
   );
 }
 
@@ -139,6 +125,24 @@ function FilterChip({
   );
 }
 
+/** One labelled field in the expanded order details. */
+function DetailField({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-xs font-bold uppercase tracking-wide text-[#6E6A82]">{label}</dt>
+      <dd className="mt-0.5 min-w-0 break-words text-[13px] font-medium text-[#211D33]">
+        {children}
+      </dd>
+    </div>
+  );
+}
+
 export function BusinessOrdersTable({
   filteredOrders,
   openForm,
@@ -151,6 +155,33 @@ export function BusinessOrdersTable({
   const [updatingId, setUpdatingId] = useState<number | null>(null);
   const [paymentFilter, setPaymentFilter] = useState<OrderPaymentFilter>('all');
   const [workflowFilter, setWorkflowFilter] = useState<string | null>(null);
+  // Orders start collapsed to a compact summary row; explicit opens are
+  // remembered for the browser session.
+  const [openIds, setOpenIds] = useState<ReadonlySet<number>>(new Set());
+
+  useEffect(() => {
+    try {
+      const raw = window.sessionStorage.getItem(OPEN_ORDERS_KEY);
+      if (raw) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setOpenIds(new Set(JSON.parse(raw) as number[]));
+      }
+    } catch {
+      // Session storage unavailable (private mode): stay collapsed.
+    }
+  }, []);
+
+  const toggleOrder = (id: number) => {
+    const next = new Set(openIds);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setOpenIds(next);
+    try {
+      window.sessionStorage.setItem(OPEN_ORDERS_KEY, JSON.stringify([...next]));
+    } catch {
+      // Non-fatal: the row still toggles for this render.
+    }
+  };
 
   const fallbackStatus = bizOptions.order_statuses[0] || 'Függőben';
   const filter = useMemo(
@@ -262,98 +293,155 @@ export function BusinessOrdersTable({
           }
         />
       ) : (
-        <ul className="grid min-w-0 gap-2 2xl:grid-cols-2" aria-label="Rendelések, legújabb elöl">
+        <ul className="flex min-w-0 flex-col gap-2" aria-label="Rendelések, legújabb elöl">
           {visibleOrders.map((order) => {
             const visual = channelVisual(order.channel);
+            const ChannelIcon = visual.icon;
             const workflowLabel = businessCalculations.orderWorkflowStatus(order, fallbackStatus);
             const workflowTone = resolveOrderStatusTone(bizOptions, workflowLabel);
+            const open = openIds.has(order.id);
+            const detailsId = `business-order-details-${order.id}`;
             return (
               <li
                 key={order.id}
-                className="min-w-0 rounded-[10px] border border-[#E6E3F2] bg-white p-4"
+                className="@container min-w-0 overflow-hidden rounded-[10px] border border-[#E6E3F2] bg-white"
               >
-                <div className="flex flex-wrap items-start gap-x-3 gap-y-1">
+                {/* Compact summary row: customer + date, amount, payment
+                    pill, process pill, chevron. The date sits under the
+                    name so the two pills fit one line at 360px; wide
+                    rows collapse to a single line (container query, so
+                    the sidebar/aside layout does not squeeze the name).
+                    Tap expands the details. */}
+                <button
+                  type="button"
+                  onClick={() => toggleOrder(order.id)}
+                  aria-expanded={open}
+                  aria-controls={detailsId}
+                  className="grid min-h-11 w-full min-w-0 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-1.5 px-3 py-2.5 text-left hover:bg-[#F4F2FE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/35 sm:px-4 @[620px]:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto]"
+                >
                   <EntityCell
                     icon={visual.icon}
                     tone={visual.tone}
                     title={order.customerName}
-                    wrap
-                    className="min-w-[min(100%,12rem)] flex-1"
+                    subtitle={formatDate(order.date)}
+                    className="min-w-0 @[620px]:order-1"
                   />
-                  <span className="ml-auto shrink-0 whitespace-nowrap text-base font-extrabold tabular-nums text-[#211D33]">
+                  <span className="shrink-0 whitespace-nowrap text-[15px] font-extrabold tabular-nums text-[#211D33] @[620px]:order-2">
                     {formatHUF(order.amount)}
                   </span>
-                </div>
+                  <ChevronDown
+                    size={18}
+                    aria-hidden
+                    className={classNames(
+                      'shrink-0 justify-self-end text-[#6E6A82] transition-transform @[620px]:order-5',
+                      open && 'rotate-180',
+                    )}
+                  />
+                  <span className="col-span-3 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5 @[620px]:contents">
+                    <PaymentPill order={order} compact className="shrink-0 @[620px]:order-3" />
+                    <StatusPill
+                      status={workflowTone}
+                      className="min-w-0 max-w-[11rem] @[620px]:order-4 @[620px]:max-w-[14rem]"
+                    >
+                      <ClipboardList aria-hidden />
+                      {workflowLabel}
+                    </StatusPill>
+                  </span>
+                </button>
 
-                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-[#6E6A82]">
-                  <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums">
-                    <Calendar size={12} strokeWidth={2.2} aria-hidden /> {formatDate(order.date)}
-                  </span>
-                  {order.shopifyOrderNumber ? (
-                    <span className="min-w-0 break-all font-mono">{order.shopifyOrderNumber}</span>
-                  ) : null}
-                  <span className="inline-flex max-w-full items-center break-words rounded-full bg-[#EFEDFD] px-[9px] py-[2px] text-xs font-bold text-[#5748D6]">
-                    {order.channel}
-                  </span>
-                  <span className="inline-flex min-w-0 items-center gap-1">
-                    <CreditCard size={12} strokeWidth={2.2} aria-hidden className="shrink-0" />
-                    <span className="min-w-0 break-words">
-                      <span className="font-medium text-[#211D33]">{order.paymentMethod}</span>
-                      {order.provider ? <> · {order.provider}</> : null}
-                    </span>
-                  </span>
-                  {order.invoiceId ? (
-                    <span className="inline-flex max-w-full items-center gap-1 break-all rounded-full bg-[#E7F6EE] px-[9px] py-[2px] text-xs font-bold text-[#177A4C]">
-                      <FileText size={10} strokeWidth={2.2} aria-hidden className="shrink-0" />
-                      {order.invoiceId}
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1">
-                      <FileText size={12} strokeWidth={2.2} aria-hidden />
-                      {order.hasInvoice ? 'Van számla' : 'Nincs számla'}
-                    </span>
-                  )}
-                  {order.destination ? (
-                    <span className="inline-flex min-w-0 items-center gap-1">
-                      <MapPin size={12} strokeWidth={2.2} aria-hidden className="shrink-0" />
-                      <span className="min-w-0 break-words">{order.destination}</span>
-                    </span>
-                  ) : null}
-                </div>
+                {open ? (
+                  <div
+                    id={detailsId}
+                    className="min-w-0 border-t border-[#E6E3F2] px-3 py-3 sm:px-4"
+                  >
+                    <dl className="grid min-w-0 grid-cols-1 gap-x-4 gap-y-2.5 min-[420px]:grid-cols-2">
+                      <DetailField label="Vevő">{order.customerName || '—'}</DetailField>
+                      <DetailField label="Dátum">
+                        <span className="tabular-nums">{formatDate(order.date)}</span>
+                      </DetailField>
+                      <DetailField label="Csatorna">
+                        <StatusPill status="primary" className="max-w-full">
+                          <ChannelIcon aria-hidden />
+                          {order.channel}
+                        </StatusPill>
+                      </DetailField>
+                      <DetailField label="Fizetési mód">
+                        <span className="inline-flex min-w-0 items-center gap-1">
+                          <CreditCard size={12} strokeWidth={2.2} aria-hidden className="shrink-0" />
+                          <span className="min-w-0 break-words">
+                            {order.paymentMethod}
+                            {order.provider ? <> · {order.provider}</> : null}
+                          </span>
+                        </span>
+                      </DetailField>
+                      <DetailField label="Fizetés">
+                        <PaymentPill order={order} className="max-w-full" />
+                      </DetailField>
+                      <DetailField label="Számla">
+                        {order.invoiceId ? (
+                          <StatusPill status="success" className="max-w-full">
+                            <FileText aria-hidden />
+                            {order.invoiceId}
+                          </StatusPill>
+                        ) : (
+                          <span className="inline-flex items-center gap-1">
+                            <FileText size={12} strokeWidth={2.2} aria-hidden className="shrink-0" />
+                            {order.hasInvoice ? 'Van számla' : 'Nincs számla'}
+                          </span>
+                        )}
+                      </DetailField>
+                      {order.destination ? (
+                        <DetailField label="Helyszín">
+                          <span className="inline-flex min-w-0 items-center gap-1">
+                            <MapPin size={12} strokeWidth={2.2} aria-hidden className="shrink-0" />
+                            <span className="min-w-0 break-words">{order.destination}</span>
+                          </span>
+                        </DetailField>
+                      ) : null}
+                      {order.shopifyOrderNumber ? (
+                        <DetailField label="Shopify rendelés">
+                          <span className="break-all font-mono">{order.shopifyOrderNumber}</span>
+                        </DetailField>
+                      ) : null}
+                    </dl>
 
-                <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#E6E3F2] pt-3">
-                  <PaymentPill order={order} />
-                  {isReader ? (
-                    <WrappingPill tone={workflowTone}>Folyamat: {workflowLabel}</WrappingPill>
-                  ) : (
-                    <label className="flex min-w-[min(100%,11rem)] max-w-full flex-1 items-center gap-2 sm:flex-none">
-                      <span className="shrink-0 text-xs font-bold text-[#6E6A82]">Folyamat</span>
-                      <OptionsSelect
-                        value={workflowLabel}
-                        onChange={(status) => void handleStatusChange(order, status)}
-                        options={bizOptions.order_statuses}
-                        tone={workflowTone}
-                        wrapperClassName="min-w-0 flex-1 sm:w-44 sm:flex-none"
-                        className="h-11 text-xs sm:h-8"
-                        disabled={updatingId === order.id}
-                      />
-                    </label>
-                  )}
-                  {!isReader ? (
-                    <div className="ml-auto shrink-0">
-                      <RowActions
-                        onEdit={() => openForm(order)}
-                        onDelete={() =>
-                          requestDelete({
-                            title: 'Rendelés törlése',
-                            message: `Biztosan törlöd a „${order.customerName || 'névtelen'}" rendelést? Ez a művelet nem vonható vissza.`,
-                            onConfirm: () => deleteOrder(order.id),
-                          })
-                        }
-                      />
+                    <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#E6E3F2] pt-3">
+                      {isReader ? (
+                        <StatusPill status={workflowTone} className="min-w-0 max-w-full">
+                          <ClipboardList aria-hidden />
+                          {`Folyamat: ${workflowLabel}`}
+                        </StatusPill>
+                      ) : (
+                        <label className="flex min-w-[min(100%,11rem)] max-w-full flex-1 items-center gap-2 sm:flex-none">
+                          <span className="shrink-0 text-xs font-bold text-[#6E6A82]">Folyamat</span>
+                          <OptionsSelect
+                            value={workflowLabel}
+                            onChange={(status) => void handleStatusChange(order, status)}
+                            options={bizOptions.order_statuses}
+                            tone={workflowTone}
+                            wrapperClassName="min-w-0 flex-1 sm:w-44 sm:flex-none"
+                            className="h-11 text-xs sm:h-8"
+                            disabled={updatingId === order.id}
+                          />
+                        </label>
+                      )}
+                      {!isReader ? (
+                        <div className="ml-auto shrink-0">
+                          <RowActions
+                            onEdit={() => openForm(order)}
+                            onDelete={() =>
+                              requestDelete({
+                                title: 'Rendelés törlése',
+                                message: `Biztosan törlöd a „${order.customerName || 'névtelen'}" rendelést? Ez a művelet nem vonható vissza.`,
+                                onConfirm: () => deleteOrder(order.id),
+                              })
+                            }
+                          />
+                        </div>
+                      ) : null}
                     </div>
-                  ) : null}
-                </div>
+                  </div>
+                ) : null}
               </li>
             );
           })}

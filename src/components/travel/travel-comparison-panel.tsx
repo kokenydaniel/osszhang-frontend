@@ -1,6 +1,7 @@
 'use client';
 
-import { IconPod, SectionPanel, StatusPill } from '@/components/design';
+import { IconPod, StatusPill } from '@/components/design';
+import { DisclosureSection } from './travel-disclosure';
 import { HELP } from '@/config/help';
 import { comparisonRows } from '@/calculations/travel';
 import { formatHUF } from '@/utils';
@@ -55,8 +56,16 @@ export function TravelComparisonPanel({ comparison, plain = false }: TravelCompa
   if (plain) return content;
 
   return (
-    <SectionPanel tone="primary" icon={Scale} title="Költség összehasonlítás" description={HELP.travel.comparison}>
+    <DisclosureSection
+      id="cost-comparison"
+      title="Költség összehasonlítás"
+      description={HELP.travel.comparison}
+      icon={Scale}
+      statusLabel={`${rows.length} változat`}
+      statusTone="info"
+      summary={formatHUF(cheapest)}
+    >
       {content}
-    </SectionPanel>
+    </DisclosureSection>
   );
 }

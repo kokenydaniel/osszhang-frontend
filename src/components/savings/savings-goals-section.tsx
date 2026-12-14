@@ -2,7 +2,7 @@
 
 import { formatHUF } from '@/utils';
 import { EmptyState } from '@/components/design';
-import { SavingsSectionHeader } from './savings-section-header';
+import { SavingsCollapsibleSection } from './savings-section-header';
 import { Plus, Target } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { SavingsAccount } from '@/types';
@@ -23,20 +23,19 @@ type SavingsGoalsSectionProps = {
 
 export function SavingsGoalsSection({ goals, sumDisplayGoals, onAddGoal, ...cardProps }: SavingsGoalsSectionProps) {
   return (
-    <section aria-label="Megtakarítási célok" className="flex flex-col gap-4">
-      <SavingsSectionHeader
-        icon={Target}
-        title="Megtakarítási célok"
-        description={`${goals.length} aktív cél`}
-        totalLabel={formatHUF(sumDisplayGoals)}
-        action={
-          onAddGoal ? (
-            <Button type="button" variant="outline" size="sm" className="min-h-11 px-3 sm:min-h-9" onClick={onAddGoal}>
-              <Plus size={14} /> Cél
-            </Button>
-          ) : undefined
-        }
-      />
+    <SavingsCollapsibleSection
+      icon={Target}
+      title="Megtakarítási célok"
+      description={`${goals.length} aktív cél`}
+      totalLabel={formatHUF(sumDisplayGoals)}
+      action={
+        onAddGoal ? (
+          <Button type="button" variant="outline" size="sm" className="min-h-11 px-3 sm:min-h-9" onClick={onAddGoal}>
+            <Plus size={14} /> Cél
+          </Button>
+        ) : undefined
+      }
+    >
       {goals.length === 0 ? (
         <EmptyState
           icon={Target}
@@ -57,6 +56,6 @@ export function SavingsGoalsSection({ goals, sumDisplayGoals, onAddGoal, ...card
           ))}
         </div>
       )}
-    </section>
+    </SavingsCollapsibleSection>
   );
 }

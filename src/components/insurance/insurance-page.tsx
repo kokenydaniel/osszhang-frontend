@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Plus, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { EmptyState, HeroCard, IconPod, PageHeader, MetricStrip, ModulePageSkeleton, SectionPanel, StatusPill } from '@/components/design';
-import { PageCollapsibleSection } from '@/components/design/page-collapsible-section';
+import { EmptyState, HeroCard, PageHeader, MetricStrip, ModulePageSkeleton, SectionPanel, StatusPill } from '@/components/design';
+import { DisclosureSection } from './insurance-disclosure';
 import { useInsuranceStore } from '@/stores/insuranceStore';
 import { useExchangeRatesStore } from '@/stores/useExchangeRatesStore';
 import { useEnsureExchangeRates } from '@/hooks/useEnsureExchangeRates';
@@ -206,18 +206,25 @@ export function InsurancePage() {
           ) : null}
         </HeroCard>
 
-        <section className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4">
-          <div className="flex items-start gap-3">
-            <IconPod icon={ShieldCheck} tone={coverage.totalGapHuf > 0 ? 'warning' : 'primary'} />
-            <div className="min-w-0">
-              <h2 className="text-[17px] font-bold leading-tight text-[#211D33]">Fedezet állapota</h2>
-              <p className="mt-1 text-[13px] text-[#6E6A82]">
-                {summary.activeCount} aktív szerződésből {coverage.fullyKnownCount} számolható
-                teljesen a rögzített adatok alapján.
-              </p>
-            </div>
-          </div>
-          <div className="mt-3 flex flex-wrap gap-1.5">
+        <DisclosureSection
+          id="coverage-status"
+          title="Fedezet állapota"
+          description={`${summary.activeCount} aktív szerződésből ${coverage.fullyKnownCount} számolható teljesen a rögzített adatok alapján.`}
+          icon={ShieldCheck}
+          tone={coverage.totalGapHuf > 0 ? 'warning' : 'primary'}
+          statusLabel={
+            coverage.underinsured.length > 0
+              ? `Rés: ${coverage.underinsured.length}`
+              : coverage.fullyKnownCount > 0 && coverage.totalGapHuf === 0
+                ? 'Nincs rés'
+                : summary.activeCount === 0
+                  ? 'Nincs aktív'
+                  : 'Hiányzó adat'
+          }
+          statusTone={coverage.underinsured.length > 0 ? 'warning' : coverage.fullyKnownCount > 0 && coverage.totalGapHuf === 0 ? 'success' : 'neutral'}
+          summary={coverage.totalGapHuf > 0 ? formatHUF(coverage.totalGapHuf) : undefined}
+        >
+          <div className="flex flex-wrap gap-1.5">
             {coverage.underinsured.length > 0 ? (
               <StatusPill status="warning" size="xs">
                 Fedezeti rés: {coverage.underinsured.length} szerződés
@@ -244,7 +251,7 @@ export function InsurancePage() {
             szerződésenként; életbiztosításnál az éves jövedelemből a jövedelemszorzót is
             mutatjuk (irányérték: 5–10× éves jövedelem).
           </p>
-        </section>
+        </DisclosureSection>
       </div>
 
       <InsuranceReminderBanner upcoming={upcoming} reminderDays={settings.reminder_days_before} />
@@ -307,7 +314,7 @@ export function InsurancePage() {
                 ))}
               </div>
               <div className="hidden md:block mt-2">
-                <PageCollapsibleSection title="Lista nézet">
+                <DisclosureSection id="policy-list-view" title="Lista nézet" statusLabel={`${filteredPolicies.length} szerződés`} statusTone="neutral">
                   <InsurancePoliciesTable
                     policies={filteredPolicies}
                     isReader={isReader}
@@ -321,7 +328,7 @@ export function InsurancePage() {
                       })
                     }
                   />
-                </PageCollapsibleSection>
+                </DisclosureSection>
               </div>
             </>
           )}

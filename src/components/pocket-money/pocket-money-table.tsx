@@ -1,6 +1,7 @@
 'use client';
 
-import { Coins, PiggyBank, ShoppingBag, SlidersHorizontal } from 'lucide-react';
+import { ChevronDown, Coins, PiggyBank, ShoppingBag, SlidersHorizontal } from 'lucide-react';
+import { useSessionOpenIds } from './pocket-money-disclosure';
 import classNames from 'classnames';
 import { EmptyState, IconPod, RowActions, StatusPill, type IconPodTone } from '@/components/design';
 import { pocketMoneyCalculations, POCKET_MONEY_ENTRY_LABELS } from '@/calculations/pocket-money';
@@ -40,6 +41,7 @@ export function PocketMoneyTable({
   onDelete,
   requestDelete,
 }: PocketMoneyTableProps) {
+  const [openIds, toggleOpen] = useSessionOpenIds('movements');
   if (entries.length === 0) {
     return (
       <div className="flex min-h-[220px] items-center justify-center">
@@ -61,43 +63,55 @@ export function PocketMoneyTable({
         const rosterMember = findRosterMemberByKey(roster, row.memberUserId, row.memberLabel);
         const signed = pocketMoneyCalculations.signedAmount(row);
         const isNeg = signed < 0;
+        const open = openIds.has(row.id);
         return (
-          <li key={row.id} className="flex flex-wrap items-center gap-3 py-3 first:pt-1 last:pb-0">
-            <IconPod icon={style.icon} tone={style.tone} />
-            <PocketMoneyAvatar
-              iconId={rosterMember?.icon ?? DEFAULT_POCKET_MONEY_ICON_ID}
-              size="sm"
-              stickerColor={rosterMember?.stickerColor}
-              iconColor={rosterMember?.iconColor}
-            />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-bold text-[#211D33]">{row.memberLabel}</p>
-              <p className="truncate text-xs text-[#6E6A82]">
-                <span className="whitespace-nowrap tabular-nums">{formatDate(row.entryDate)}</span>
-                {row.note ? ` · ${row.note}` : ''}
-              </p>
-            </div>
-            <StatusPill status={style.pill}>{POCKET_MONEY_ENTRY_LABELS[row.entryType]}</StatusPill>
-            <span
-              className={classNames(
-                'shrink-0 whitespace-nowrap text-[15px] font-extrabold tabular-nums',
-                isNeg ? 'text-[#DE3B4B]' : 'text-[#177A4C]',
-              )}
+          <li key={row.id} className="py-1 first:pt-0 last:pb-0">
+            <button
+              type="button"
+              onClick={() => toggleOpen(row.id)}
+              aria-expanded={open}
+              aria-label={`${row.memberLabel} ${POCKET_MONEY_ENTRY_LABELS[row.entryType]} tétel részleteinek ${open ? 'összecsukása' : 'megnyitása'}`}
+              className="flex min-h-11 w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-2 text-left"
             >
-              {isNeg ? '−' : '+'}
-              {formatTransactionAmount(Math.abs(row.amount), row.currency, exchangeRates)}
-            </span>
-            {!isReader ? (
-              <RowActions
-                onEdit={() => onEdit(row)}
-                onDelete={() =>
-                  requestDelete({
-                    title: 'Tétel törlése',
-                    message: `Biztosan törlöd: „${row.memberLabel} – ${POCKET_MONEY_ENTRY_LABELS[row.entryType]}"?`,
-                    onConfirm: () => onDelete(row.id),
-                  })
-                }
-              />
+              <IconPod icon={style.icon} tone={style.tone} />
+              <span className="min-w-0 flex-1 truncate text-sm font-bold text-[#211D33]">{row.memberLabel}</span>
+              <StatusPill status={style.pill}>{POCKET_MONEY_ENTRY_LABELS[row.entryType]}</StatusPill>
+              <b
+                className={classNames(
+                  'shrink-0 whitespace-nowrap text-[15px] tabular-nums',
+                  isNeg ? 'text-[#DE3B4B]' : 'text-[#177A4C]',
+                )}
+              >
+                {isNeg ? '−' : '+'}
+                {formatTransactionAmount(Math.abs(row.amount), row.currency, exchangeRates)}
+              </b>
+              <ChevronDown size={16} aria-hidden className={classNames('shrink-0 text-[#6E6A82] transition-transform', open && 'rotate-180')} />
+            </button>
+            {open ? (
+              <div className="flex flex-wrap items-center gap-3 pb-3 pl-11 pr-1 max-sm:pl-1">
+                <PocketMoneyAvatar
+                  iconId={rosterMember?.icon ?? DEFAULT_POCKET_MONEY_ICON_ID}
+                  size="sm"
+                  stickerColor={rosterMember?.stickerColor}
+                  iconColor={rosterMember?.iconColor}
+                />
+                <p className="min-w-0 flex-1 break-words text-xs text-[#6E6A82]">
+                  <span className="whitespace-nowrap tabular-nums">{formatDate(row.entryDate)}</span>
+                  {row.note ? ` · ${row.note}` : ''}
+                </p>
+                {!isReader ? (
+                  <RowActions
+                    onEdit={() => onEdit(row)}
+                    onDelete={() =>
+                      requestDelete({
+                        title: 'Tétel törlése',
+                        message: `Biztosan törlöd: „${row.memberLabel} – ${POCKET_MONEY_ENTRY_LABELS[row.entryType]}"?`,
+                        onConfirm: () => onDelete(row.id),
+                      })
+                    }
+                  />
+                ) : null}
+              </div>
             ) : null}
           </li>
         );

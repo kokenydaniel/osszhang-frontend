@@ -3,7 +3,8 @@
 import { useMemo, useState } from 'react';
 import classNames from 'classnames';
 import { CalendarRange, ChevronDown } from 'lucide-react';
-import { EmptyState, IconPod, InsightPanel, ProgressBar, StatusPill } from '@/components/design';
+import { EmptyState, IconPod, ProgressBar, StatusPill } from '@/components/design';
+import { SavingsCollapsibleSection } from './savings-section-header';
 import { savingsItemIcon } from './savings-item-icon';
 import {
   buildMovementsByAccount,
@@ -55,30 +56,31 @@ export function SavingsAnnualPanel({
     });
 
   return (
-    <InsightPanel
-      title={`Éves félretétel · ${year}`}
-      description="Havonta mennyi ment félre és mennyi jött ki, kivételnél az okkal együtt."
+    <SavingsCollapsibleSection
       icon={CalendarRange}
-      className="[&_dd]:max-w-none [&_dd]:whitespace-nowrap"
-      rows={
-        hasMovements
-          ? [
-              { label: 'Elrakva összesen', value: formatHUF(annual.totalDepositedHuf) },
-              { label: 'Kivéve összesen', value: formatHUF(annual.totalWithdrawnHuf) },
-              {
-                label: 'Nettó félretétel',
-                value: formatHUF(annual.totalNetHuf),
-                emphasis: true,
-              },
-            ]
-          : undefined
-      }
-      footer={
-        annual.missingFxCurrencies.length > 0
-          ? `Árfolyam nélkül kihagyva: ${annual.missingFxCurrencies.join(', ')}. Az összesítőbe nem számító számlák (pl. vállalkozás) nem szerepelnek itt.`
-          : 'Az összesítőbe nem számító számlák (pl. vállalkozás) nem szerepelnek itt.'
-      }
+      title={`Éves félretétel · ${year}`}
+      description={hasMovements ? 'havi bontás' : 'nincs mozgás'}
+      totalLabel={hasMovements ? `nettó ${formatHUF(annual.totalNetHuf)}` : undefined}
     >
+      <p className="text-[13px] text-[#6E6A82]">
+        Havonta mennyi ment félre és mennyi jött ki, kivételnél az okkal együtt.
+      </p>
+      {hasMovements ? (
+        <dl className="flex flex-col divide-y divide-[#E6E3F2] rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4">
+          {[
+            { label: 'Elrakva összesen', value: formatHUF(annual.totalDepositedHuf), emphasis: false },
+            { label: 'Kivéve összesen', value: formatHUF(annual.totalWithdrawnHuf), emphasis: false },
+            { label: 'Nettó félretétel', value: formatHUF(annual.totalNetHuf), emphasis: true },
+          ].map((row) => (
+            <div key={row.label} className="flex items-baseline justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+              <dt className="min-w-0 text-[13px] leading-snug text-[#6E6A82]">{row.label}</dt>
+              <dd className={row.emphasis ? 'shrink-0 whitespace-nowrap text-sm font-bold tabular-nums text-[#211D33]' : 'shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums text-[#211D33]'}>
+                {row.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
       {!hasMovements ? (
         <EmptyState
           icon={CalendarRange}
@@ -86,7 +88,7 @@ export function SavingsAnnualPanel({
           description="A számlák és célok „Mozgások” gombjával rögzített befizetések és kivételek jelennek meg itt havonta."
         />
       ) : (
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-5 rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4">
           <ul className="flex flex-col divide-y divide-[#E6E3F2]">
             {[...annual.months].reverse().map((month) => (
               <li key={month.month} className="py-2">
@@ -168,14 +170,16 @@ export function SavingsAnnualPanel({
                         {formatHUF(Math.abs(group.netHuf))}
                       </span>
                     </button>
-                    <div className="mt-2">
-                      <ProgressBar
-                        value={Math.abs(group.netHuf)}
-                        max={maxAbsNet}
-                        size="md"
-                        tone="primary"
-                      />
-                    </div>
+                    {open ? (
+                      <div className="mt-2">
+                        <ProgressBar
+                          value={Math.abs(group.netHuf)}
+                          max={maxAbsNet}
+                          size="md"
+                          tone="primary"
+                        />
+                      </div>
+                    ) : null}
                     {open ? (
                       <ul className="mt-2.5 flex flex-col divide-y divide-[#E6E3F2] border-t border-dashed border-[#E6E3F2] pt-1">
                         {group.entries.map((entry) => (
@@ -214,6 +218,11 @@ export function SavingsAnnualPanel({
           </div>
         </div>
       )}
-    </InsightPanel>
+      <p className="text-[13px] leading-relaxed text-[#6E6A82]">
+        {annual.missingFxCurrencies.length > 0
+          ? `Árfolyam nélkül kihagyva: ${annual.missingFxCurrencies.join(', ')}. Az összesítőbe nem számító számlák (pl. vállalkozás) nem szerepelnek itt.`
+          : 'Az összesítőbe nem számító számlák (pl. vállalkozás) nem szerepelnek itt.'}
+      </p>
+    </SavingsCollapsibleSection>
   );
 }

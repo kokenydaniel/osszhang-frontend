@@ -43,6 +43,13 @@ import {
   type DashboardDecisionData,
 } from './dashboard-net-worth-panels';
 import type { DashboardUnpaidItem } from '@/helpers/dashboard-types';
+import {
+  computeDashboardMoneyWaterfall,
+  dashboardBalanceSource,
+  type DashboardBankState,
+} from '@/helpers/dashboard-calculations';
+import { DashboardMoneyExplanationPanel } from './dashboard-money-explanation';
+import { useDashboardBankStatus } from './dashboard-bank-balance';
 
 /**
  * Dashboard decision section, in decision order: még elkölthető with
@@ -53,8 +60,12 @@ import type { DashboardUnpaidItem } from '@/helpers/dashboard-types';
  * detail is in collapsible sections inside the panels.
  *
  * Data comes from the stores the dashboard already loads (see
- * `useDashboardPageData` / module-data-plan); nothing is fetched here
- * and no figure is invented — a module that is off contributes nothing
+ * `useDashboardPageData` / module-data-plan); the only fetch is the
+ * live bank-sync status (shared with the page when it passes one in),
+ * so the balance feeding these figures is the bank balance while the
+ * bank is connected — exactly like the budget page — and the manual
+ * balance otherwise. No figure is invented — a module that is off
+ * contributes nothing
  * and is named as excluded, a missing input renders an empty state.
  * The month figures follow the selected period, like every other
  * dashboard widget; the net-worth balances are the current ones.
@@ -63,12 +74,17 @@ export function DashboardNetWorthSection({
   canUse,
   unpaidItems,
   todayStr,
+  bankState: bankStateProp,
 }: {
   canUse: DashboardModuleAccess;
   /** Same overdue + next-3-days list the unpaid widget below renders. */
   unpaidItems: DashboardUnpaidItem[];
   todayStr: string;
+  /** Live bank-sync status from the page; fetched here when not given. */
+  bankState?: DashboardBankState;
 }) {
+  const ownBankState = useDashboardBankStatus(bankStateProp === undefined);
+  const bankState = bankStateProp ?? ownBankState;
   const user = useAuthStore((s) => s.user);
   const { selectedMonth, selectedYear } = usePeriodStore();
   const exchangeRates = useExchangeRatesStore((s) => s.rates);
@@ -144,8 +160,10 @@ export function DashboardNetWorthSection({
 
   const monthLabel = formatMonthYear(selectedMonth, selectedYear);
   const manualBalance = activeWalletManualBalance(user);
+  const balanceSource = dashboardBalanceSource(bankState, manualBalance);
+  const balance = balanceSource.effectiveBalance;
 
-  const { data, decision, stillExpectedTotal, excludedModules } = useMemo(() => {
+  const { data, decision, stillExpectedTotal, excludedModules, moneyWaterfall } = useMemo(() => {
     const prefix = `${selectedYear}-${String(selectedMonth).padStart(2, '0')}`;
     const monthTransactions = transactions.filter((t) => t.dueDate.startsWith(prefix));
     const expenses = canUse('budget')
@@ -207,7 +225,7 @@ export function DashboardNetWorthSection({
           getBillObligationPortion,
           getBillPaidPortion,
           exchangeRates,
-          balance: manualBalance,
+          balance,
           year: selectedYear,
           month: selectedMonth,
           incomes,
@@ -217,7 +235,7 @@ export function DashboardNetWorthSection({
       : null;
 
     // Decision figures from the same month composition as the budget
-    // page: még elkölthető = manual balance − still expected − all
+    // page: még elkölthető = effective balance − still expected − all
     // month reserves (the existing "Marad" formula), forecast and
     // liquidity from budget-insights over the identical rows.
     const plannedPaidExpected = canUse('budget')
@@ -232,7 +250,7 @@ export function DashboardNetWorthSection({
       : null;
     const stillSpendable = plannedPaidExpected
       ? computeStillSpendable({
-          balance: manualBalance,
+          balance,
           stillExpected: plannedPaidExpected.stillExpected,
           reservesTotal: budgetCalculations.calculateReservesTotal(reserves, exchangeRates),
         })
@@ -248,7 +266,7 @@ export function DashboardNetWorthSection({
           year: selectedYear,
           month: selectedMonth,
           today: todayDate(),
-          balance: manualBalance,
+          balance,
           expectedIncomeRemaining,
           unpaidReserves: budgetCalculations.calculateUnpaidReserves(reserves, exchangeRates),
         })
@@ -269,6 +287,32 @@ export function DashboardNetWorthSection({
         }
       : null;
 
+    // "Miért ennyi a pénzünk?" waterfall over the exact same month
+    // composition as the decision figures. Only for the current month:
+    // today's balance cannot be tied to a past/future month.
+    const today = todayDate();
+    const isCurrentMonth =
+      selectedYear === Number(today.slice(0, 4)) &&
+      selectedMonth === Number(today.slice(5, 7));
+    const moneyWaterfall =
+      canUse('budget') && isCurrentMonth && plannedPaidExpected
+        ? computeDashboardMoneyWaterfall({
+            currentBalance: balance,
+            incomes,
+            expenses,
+            reserves,
+            bills: monthBills,
+            getBillPaidPortion,
+            debtInstallments,
+            stillPayable: plannedPaidExpected.stillExpected,
+            reservesTotal: budgetCalculations.calculateReservesTotal(
+              reserves,
+              exchangeRates,
+            ),
+            exchangeRates,
+          })
+        : null;
+
     const excluded: string[] = [];
     if (!canUse('savings')) excluded.push('Megtakarítás');
     if (!canUse('debts')) excluded.push('Tartozások');
@@ -279,6 +323,7 @@ export function DashboardNetWorthSection({
       decision: decisionData,
       stillExpectedTotal: plannedPaidExpected?.stillExpected ?? 0,
       excludedModules: excluded,
+      moneyWaterfall,
     };
   }, [
     bills,
@@ -289,7 +334,7 @@ export function DashboardNetWorthSection({
     goalRows,
     insurancePremiums,
     investments,
-    manualBalance,
+    balance,
     monthLabel,
     onHouseholdSide,
     receivableContacts,
@@ -304,8 +349,16 @@ export function DashboardNetWorthSection({
   return (
     <section aria-label="Döntési számok, nettó vagyon és tartalék" className="flex flex-col gap-4">
       {decision ? (
+        <DashboardMoneyExplanationPanel
+          data={moneyWaterfall}
+          monthLabel={monthLabel}
+          balanceSource={balanceSource}
+        />
+      ) : null}
+
+      {decision ? (
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-          <DashboardDecisionPanel data={decision} />
+          <DashboardDecisionPanel data={decision} balanceSource={balanceSource} />
           <DashboardUpcomingPanel
             items={unpaidItems}
             todayStr={todayStr}
@@ -322,7 +375,7 @@ export function DashboardNetWorthSection({
             data={data}
             monthLabel={monthLabel}
             excludedModules={excludedModules}
-            manualBalance={manualBalance}
+            balanceSource={balanceSource}
           />
           <DashboardEmergencySavingsPanel data={data} monthLabel={monthLabel} />
         </div>

@@ -9,8 +9,6 @@ import {
   MetricStrip,
   ModulePageSkeleton,
   SectionPanel,
-  InsightBanner,
-  InsightPanel,
   ProgressBar,
 } from '@/components/design';
 import { usePocketMoneyStore } from '@/stores/pocketMoneyStore';
@@ -42,6 +40,7 @@ import { PocketMoneyMembersPanel } from './pocket-money-members-panel';
 import { PocketMoneySpendingAccordion } from './pocket-money-spending-accordion';
 import { PocketMoneyInterestPanel } from './pocket-money-interest-panel';
 import { PocketMoneyTable } from './pocket-money-table';
+import { DisclosureRows, DisclosureSection } from './pocket-money-disclosure';
 import { PocketMoneyEntryModal } from './pocket-money-entry-modal';
 import {
   PocketMoneyMemberModal,
@@ -308,35 +307,45 @@ export function PocketMoneyPage() {
           </div>
         </HeroCard>
 
-        <InsightPanel
+        <DisclosureSection
+          id="monthly-picture"
           title={`Havi kép · ${periodLabel}`}
           description="A tárgyhavi mozgásokból és a halmozott egyenlegekből."
           icon={ChartPie}
-          rows={[
-            {
-              label: 'Havi egyenlegváltozás',
-              value: fmt(insights.monthNet),
-              hint: 'kiosztás + korrekció − költés',
-              emphasis: true,
-            },
-            {
-              label: 'Költési arány',
-              value: `${Math.round(insights.spendingShare)}%`,
-              hint: `${fmt(summary.expense)} / ${fmt(summary.allowance)}`,
-            },
-            ...insights.perChild.map((child) => ({
-              label: child.memberLabel,
-              value: fmt(child.balance),
-              hint: `egyenleg · a teljes ${Math.round(child.share)}%-a`,
-            })),
-          ]}
-          footer="A kamat (ha be van kapcsolva) a modul beállításokban állítható, majd hónap végén rögzíthető."
+          statusLabel={insights.negativeCount > 0 ? `${insights.negativeCount} mínuszban` : 'Rendben'}
+          statusTone={insights.negativeCount > 0 ? 'danger' : 'success'}
+          summary={fmt(insights.monthNet)}
         >
-          <ProgressBar value={insights.spendingShare} max={100} size="md" tone="thresholds" />
-        </InsightPanel>
+          <div className="flex min-w-0 flex-col gap-4">
+            <ProgressBar value={insights.spendingShare} max={100} size="md" tone="thresholds" />
+            <DisclosureRows
+              rows={[
+                {
+                  label: 'Havi egyenlegváltozás',
+                  value: fmt(insights.monthNet),
+                  hint: 'kiosztás + korrekció − költés',
+                  emphasis: true,
+                },
+                {
+                  label: 'Költési arány',
+                  value: `${Math.round(insights.spendingShare)}%`,
+                  hint: `${fmt(summary.expense)} / ${fmt(summary.allowance)}`,
+                },
+                ...insights.perChild.map((child) => ({
+                  label: child.memberLabel,
+                  value: fmt(child.balance),
+                  hint: `egyenleg · a teljes ${Math.round(child.share)}%-a`,
+                })),
+              ]}
+            />
+            <p className="text-[13px] text-[#6E6A82]">
+              A kamat (ha be van kapcsolva) a modul beállításokban állítható, majd hónap végén rögzíthető.
+            </p>
+          </div>
+        </DisclosureSection>
       </div>
 
-      <InsightBanner tone="info" icon={Info} title="Típusok és összegek">
+      <DisclosureSection id="types-explained" title="Típusok és összegek" icon={Info} statusLabel="Magyarázat" statusTone="info">
         <p className="mb-2 text-sm text-[#6E6A82]">
           Különböző pénznemű tételek (pl. HUF + EUR) együttes egyenlege forintra váltva jelenik meg, a költségvetéshez
           hasonló élő árfolyamon.
@@ -356,7 +365,7 @@ export function PocketMoneyPage() {
           Az egyenleg hónapról hónapra gyűlik; a kamat (ha be van kapcsolva) a modul beállításokban állítható, majd hónap végén
           rögzíthető.
         </p>
-      </InsightBanner>
+      </DisclosureSection>
 
       <MetricStrip items={metrics} columns={4} variant="separated" gridClassName="grid-cols-1 sm:grid-cols-2 md:grid-cols-4" />
 

@@ -5,6 +5,7 @@ import { SubEnvelopeAccordion } from '@/components/design';
 import { computeMerchantBreakdown } from '@/calculations/budget-insights';
 import { toHuf } from '@/utils/money';
 import type { PocketMoneyEntry } from '@/types/pocket-money';
+import { useSessionOpen } from './pocket-money-disclosure';
 
 type PocketMoneySpendingAccordionProps = {
   memberLabel: string;
@@ -51,8 +52,11 @@ export function PocketMoneySpendingAccordion({
     [entries, exchangeRates],
   );
 
+  const [open, , setOpen] = useSessionOpen(`spending-${memberLabel}`);
   return (
     <SubEnvelopeAccordion
+      open={open}
+      onOpenChange={setOpen}
       title={`${memberLabel} költései · hely szerint`}
       breakdown={breakdown}
       frameAmount={frameAmount > 0 ? Math.round(frameAmount) : undefined}

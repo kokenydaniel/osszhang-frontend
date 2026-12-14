@@ -181,10 +181,11 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
   const [selectedDate, setSelectedDate] = useState<string>(todayDate());
   const [selectedPayer, setSelectedPayer] = useState<UtilityBill['paidBy']>(null);
   const [openEnvelopeIds, setOpenEnvelopeIds] = useState<ReadonlySet<string>>(new Set());
-  // Categories/sections start OPEN so every keret/tétel (and its edit/delete
-  // actions) is visible without hunting; an explicit choice is remembered
-  // per session under a v2 key (the old collapsed default is discarded).
-  const storageKey = `budget-open-v2:${title}`;
+  // Categories/sections start COLLAPSED (mobile + desktop): the summary
+  // shows title + total + status only, details open on tap. An explicit
+  // choice is remembered per session under a v3 key (the old v2
+  // default-open choice is discarded).
+  const storageKey = `budget-open-v3:${title}`;
   const [openGroupsChoice, setOpenGroupsChoice] = useState<ReadonlySet<string> | null>(() => {
     try {
       const raw = sessionStorage.getItem(storageKey);
@@ -228,7 +229,7 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
   const total = flat.reduce((s, r) => s + toHuf(r.amount, r.currency, exchangeRates), 0);
   const groupedView = type === 'expense' && includeBills;
   const allGroupKeys = groupedView ? Object.keys(grouped) : ['__section__'];
-  const openGroups: ReadonlySet<string> = openGroupsChoice ?? new Set(allGroupKeys);
+  const openGroups: ReadonlySet<string> = openGroupsChoice ?? new Set<string>();
   const toggleGroup = (group: string) => {
     const next = new Set(openGroups);
     if (next.has(group)) next.delete(group); else next.add(group);
@@ -477,22 +478,53 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
   const billSplit = dateModal?.kind === 'bill' && !!billPayerOptions && billPayerOptions.length > 0;
   const dateSaveDisabled = billSplit && selectedPayer === null;
 
+  const paidTotal = flat.reduce((sum, r) => sum + paidOf(r), 0);
+  const remainingTotal = Math.max(0, total - paidTotal);
+  const overdueCount = flat.filter(
+    (r) => isDueOverdue(r, today) && !hasSettlementDate(r.paidDate),
+  ).length;
+  const sectionOpen = groupedView ? openGroups.size > 0 : openGroups.has('__section__');
+  const statusLabel =
+    flat.length === 0
+      ? 'Nincs tétel'
+      : overdueCount > 0
+        ? `${overdueCount} lejárt`
+        : remainingTotal > 0
+          ? `${flat.length} tétel · ${type === 'income' ? 'még várható' : 'még fizetendő'}`
+          : `${flat.length} tétel · rendezve`;
+  const statusTone = overdueCount > 0 ? 'danger' : remainingTotal > 0 ? 'warning' : 'success';
+  const allOpen = allGroupKeys.length > 0 && allGroupKeys.every((k) => openGroups.has(k));
+
   return (
     <section className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4" aria-label={title}>
-      <div className="flex min-w-0 items-start justify-between gap-3">
-        <h2 className="min-w-0 break-words text-[17px] font-bold leading-tight text-[#211D33]">{title}</h2>
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+        {groupedView ? (
+          <h2 className="min-w-0 flex-1 break-words text-[17px] font-bold leading-tight text-[#211D33]">{title}</h2>
+        ) : (
+          <button
+            type="button"
+            aria-expanded={openGroups.has('__section__')}
+            onClick={() => toggleGroup('__section__')}
+            className="flex min-h-11 min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 text-left"
+          >
+            <span className="min-w-0 break-words text-[17px] font-bold leading-tight text-[#211D33]">{title}</span>
+            <StatusPill status={statusTone}>{statusLabel}</StatusPill>
+            <ChevronDown size={18} aria-hidden className={classNames('shrink-0 text-[#6E6A82] transition-transform', openGroups.has('__section__') && 'rotate-180')} />
+          </button>
+        )}
+        {groupedView ? <StatusPill status={statusTone}>{statusLabel}</StatusPill> : null}
         <b className="shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#211D33]">{totalLabel ?? formatHUF(Math.round(total))}</b>
       </div>
       {flat.length > 0 ? (
         <button
           type="button"
           className="inline-flex min-h-11 items-center text-[13px] font-bold text-[#5748D6] hover:underline"
-          onClick={() => persistGroups(openGroups.size >= allGroupKeys.length ? new Set() : new Set(allGroupKeys))}
+          onClick={() => persistGroups(allOpen ? new Set<string>() : new Set(allGroupKeys))}
         >
-          {openGroups.size >= allGroupKeys.length ? 'Összes becsukása' : 'Összes kinyitása'}
+          {allOpen ? 'Összes becsukása' : 'Összes kinyitása'}
         </button>
       ) : null}
-      {subtitle ? <p className="mb-3 mt-1 text-[13px] text-[#6E6A82]">{subtitle}</p> : <div className="mb-2" />}
+      {subtitle && sectionOpen ? <p className="mb-3 mt-1 text-[13px] text-[#6E6A82]">{subtitle}</p> : null}
       {flat.length === 0 ? (
         <EmptyState icon={PiggyBank} title={`Nincs ${type === 'income' ? 'bevétel' : 'kiadás'}`}
           description="Használd az „Új tétel” gombot az első tétel rögzítéséhez." />
@@ -506,23 +538,22 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
             const Icon = budgetCategoryIcon(group);
             return (
               <div key={group} className="border-b border-[#E6E3F2] py-3.5 last:border-0">
-                <button type="button" aria-expanded={openGroups.has(group)} onClick={() => toggleGroup(group)} className="flex min-h-11 w-full cursor-pointer flex-col items-stretch justify-center gap-1 text-left">
-                  <span className="flex min-w-0 items-center gap-[9px] font-bold text-[#211D33]">
-                    <span className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#EFEDFD] text-[#5748D6]"><Icon size={18} /></span>
-                    <span className="min-w-0 flex-1 break-words">{group}</span>
-                    <ChevronDown size={16} className={classNames('shrink-0 text-[#6E6A82] transition-transform', openGroups.has(group) && 'rotate-180')} />
-                  </span>
-                  <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 pl-[43px]">
-                    <b className="whitespace-nowrap tabular-nums">{formatHUF(Math.round(allEnvelopes ? paid : groupTotal))}</b>
-                    {allEnvelopes ? <span className="whitespace-nowrap text-[13px] text-[#6E6A82]">/ keret {formatHUF(Math.round(groupTotal))}</span> : null}
-                    <StatusPill status={percentPill(pct)}>{pct}%</StatusPill>
-                  </span>
+                <button type="button" aria-expanded={openGroups.has(group)} onClick={() => toggleGroup(group)} className="flex min-h-11 w-full cursor-pointer flex-wrap items-center gap-x-2.5 gap-y-1 text-left">
+                  <span className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#EFEDFD] text-[#5748D6]"><Icon size={18} /></span>
+                  <span className="min-w-0 flex-1 break-words font-bold text-[#211D33]">{group}</span>
+                  <StatusPill status={percentPill(pct)}>{pct}%</StatusPill>
+                  <b className="shrink-0 whitespace-nowrap tabular-nums text-[#211D33]">{formatHUF(Math.round(allEnvelopes ? paid : groupTotal))}</b>
+                  <ChevronDown size={16} aria-hidden className={classNames('shrink-0 text-[#6E6A82] transition-transform', openGroups.has(group) && 'rotate-180')} />
                 </button>
-                <div className="my-2.5"><ProgressBar value={paid} max={groupTotal} size="md" tone="thresholds" /></div>
-                <div className="mb-1.5 flex flex-wrap justify-between gap-2 text-[13px] text-[#6E6A82]">
-                  <span className="min-w-0">Kifizetve <span className="whitespace-nowrap tabular-nums">{formatHUF(Math.round(paid))}</span> · még fizetendő <span className="whitespace-nowrap tabular-nums">{formatHUF(Math.round(Math.max(0, groupTotal - paid)))}</span></span>
-                  {allEnvelopes ? <span className="whitespace-nowrap">keretből marad <span className="tabular-nums">{formatHUF(Math.round(groupTotal - paid))}</span></span> : null}
-                </div>
+                {openGroups.has(group) ? (
+                  <>
+                    <div className="my-2.5"><ProgressBar value={paid} max={groupTotal} size="md" tone="thresholds" /></div>
+                    <div className="mb-1.5 flex flex-wrap justify-between gap-2 text-[13px] text-[#6E6A82]">
+                      <span className="min-w-0">Kifizetve <span className="whitespace-nowrap tabular-nums">{formatHUF(Math.round(paid))}</span> · még fizetendő <span className="whitespace-nowrap tabular-nums">{formatHUF(Math.round(Math.max(0, groupTotal - paid)))}</span>{allEnvelopes ? <> · keret <span className="whitespace-nowrap tabular-nums">{formatHUF(Math.round(groupTotal))}</span></> : null}</span>
+                      {allEnvelopes ? <span className="whitespace-nowrap">keretből marad <span className="tabular-nums">{formatHUF(Math.round(groupTotal - paid))}</span></span> : null}
+                    </div>
+                  </>
+                ) : null}
                 {openGroups.has(group) ? (
                   <>
                     {rows.some((r) => r.isBudget && !r.isSavingsGoal) ? (
@@ -534,26 +565,26 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
               </div>
             );
           })}
+          {sectionOpen ? (
           <div className="mt-3 flex flex-wrap gap-x-3.5 gap-y-1 text-xs text-[#6E6A82]">
             <span><i className="mr-1 inline-block h-2 w-[22px] rounded-full bg-[#1E9E6A] align-middle" />rendben</span>
             <span><i className="mr-1 inline-block h-2 w-[22px] rounded-full bg-[#2E7CD6] align-middle" />félúton</span>
             <span><i className="mr-1 inline-block h-2 w-[22px] rounded-full bg-[#E8890C] align-middle" />figyelj</span>
             <span><i className="mr-1 inline-block h-2 w-[22px] rounded-full bg-[#DE3B4B] align-middle" />majdnem tele / túllépve</span>
           </div>
+          ) : null}
         </>
       ) : (
-        <>
-          <button type="button" aria-expanded={openGroups.has('__section__')} onClick={() => toggleGroup('__section__')}
-            className="flex min-h-11 w-full flex-wrap items-center justify-between gap-2 py-1 text-left text-[13px] text-[#6E6A82]">
-            <span className="min-w-0">
+        openGroups.has('__section__') ? (
+          <>
+            <p className="py-1 text-[13px] text-[#6E6A82]">
               {flat.length} tétel · {type === 'income' ? 'befolyt' : 'kifizetve'}{' '}
-              <span className="whitespace-nowrap tabular-nums">{formatHUF(Math.round(flat.reduce((s, r) => s + paidOf(r), 0)))}</span> · még várható{' '}
-              <span className="whitespace-nowrap tabular-nums">{formatHUF(Math.round(Math.max(0, total - flat.reduce((s, r) => s + paidOf(r), 0))))}</span>
-            </span>
-            <ChevronDown size={16} className={classNames('shrink-0 transition-transform', openGroups.has('__section__') && 'rotate-180')} />
-          </button>
-          {openGroups.has('__section__') ? <div>{flat.map(renderItem)}</div> : null}
-        </>
+              <span className="whitespace-nowrap tabular-nums">{formatHUF(Math.round(paidTotal))}</span> · még várható{' '}
+              <span className="whitespace-nowrap tabular-nums">{formatHUF(Math.round(remainingTotal))}</span>
+            </p>
+            <div>{flat.map(renderItem)}</div>
+          </>
+        ) : null
       )}
       <Modal
         isOpen={dateModal !== null}

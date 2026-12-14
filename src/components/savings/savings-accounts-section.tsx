@@ -2,7 +2,7 @@
 
 import { formatHUF } from '@/utils';
 import { EmptyState } from '@/components/design';
-import { SavingsSectionHeader } from './savings-section-header';
+import { SavingsCollapsibleSection } from './savings-section-header';
 import { Plus, UserRound, Wallet } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { SavingsAccount } from '@/types';
@@ -41,14 +41,13 @@ export function SavingsAccountsSection({
 
   return (
     <>
-      <section aria-label="Számlák és vagyon" className="flex flex-col gap-4">
-        <SavingsSectionHeader
-          icon={Wallet}
-          title="Számlák és vagyon"
-          description={`${personalAccounts.length} aktív számla`}
-          totalLabel={formatHUF(sumDisplayPersonalAccounts)}
-          action={addButton}
-        />
+      <SavingsCollapsibleSection
+        icon={Wallet}
+        title="Számlák és vagyon"
+        description={`${personalAccounts.length} aktív számla`}
+        totalLabel={formatHUF(sumDisplayPersonalAccounts)}
+        action={addButton}
+      >
         {personalAccounts.length === 0 ? (
           <EmptyState
             icon={Wallet}
@@ -77,17 +76,16 @@ export function SavingsAccountsSection({
             ))}
           </div>
         )}
-      </section>
+      </SavingsCollapsibleSection>
 
       {separateOwner && wifeAccounts.length > 0 ? (
-        <section aria-label={`${separateOwner} számlák`} className="flex flex-col gap-4">
-          <SavingsSectionHeader
-            icon={UserRound}
-            tone="info"
-            title={`${separateOwner} számlák`}
-            description={`${wifeAccounts.length} aktív számla`}
-            totalLabel={formatHUF(sumDisplayWifeAccounts)}
-          />
+        <SavingsCollapsibleSection
+          icon={UserRound}
+          tone="info"
+          title={`${separateOwner} számlák`}
+          description={`${wifeAccounts.length} aktív számla`}
+          totalLabel={formatHUF(sumDisplayWifeAccounts)}
+        >
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {wifeAccounts.map((acc) => (
               <SavingsAccountCard
@@ -99,7 +97,7 @@ export function SavingsAccountsSection({
               />
             ))}
           </div>
-        </section>
+        </SavingsCollapsibleSection>
       ) : null}
     </>
   );

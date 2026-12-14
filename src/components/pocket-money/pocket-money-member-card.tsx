@@ -1,6 +1,7 @@
 'use client';
 
-import { Pencil, Trash2 } from 'lucide-react';
+import { ChevronDown, Pencil, Trash2 } from 'lucide-react';
+import { useSessionOpen } from './pocket-money-disclosure';
 import classNames from 'classnames';
 import { Button } from '@/components/ui/button';
 import { ProgressBar, StatusPill } from '@/components/design';
@@ -26,6 +27,7 @@ export function PocketMoneyMemberCard({
   onDelete,
 }: PocketMoneyMemberCardProps) {
   const m = member;
+  const [open, toggleOpen] = useSessionOpen(`member-${m.memberKey}`);
   const spendingShare = pocketMoneyCalculations.memberSpendingShare(m);
   const fmt = (amount: number) => pocketMoneyCalculations.formatAmount(amount, m.currency);
 
@@ -36,15 +38,46 @@ export function PocketMoneyMemberCard({
         active ? 'border-[#6D5DF6] ring-1 ring-[#6D5DF6]' : 'border-[#E6E3F2] hover:border-[#6D5DF6]/50',
       )}
     >
-      <button type="button" onClick={onSelect} aria-pressed={active} className="flex w-full flex-1 gap-4 p-[22px] pb-4 text-left max-sm:p-4 max-sm:pb-3">
-        <div className="min-w-0 flex-1">
-          <p className="flex flex-wrap items-center gap-2">
-            <span className="truncate text-[15px] font-bold text-[#211D33]">{m.memberLabel}</span>
-            <StatusPill status={m.balance < 0 ? 'danger' : active ? 'primary' : 'success'} dot>
-              {m.balance < 0 ? 'Mínuszban' : active ? 'Kiválasztva' : 'Rendben'}
-            </StatusPill>
-          </p>
-          <p className="mt-2 text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
+      <button
+        type="button"
+        onClick={toggleOpen}
+        aria-expanded={open}
+        aria-label={`${m.memberLabel} részleteinek ${open ? 'összecsukása' : 'megnyitása'}`}
+        className="flex min-h-11 w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 p-4 text-left hover:bg-[#F4F2FE] sm:px-[22px]"
+      >
+        <PocketMoneyAvatar
+          iconId={m.icon}
+          size="md"
+          active={active}
+          stickerColor={m.stickerColor}
+          iconColor={m.iconColor}
+        />
+        <span className="min-w-0 flex-1 truncate text-[15px] font-bold text-[#211D33]">
+          {m.memberLabel}
+        </span>
+        <StatusPill status={m.balance < 0 ? 'danger' : active ? 'primary' : 'success'} dot>
+          {m.balance < 0 ? 'Mínuszban' : active ? 'Kiválasztva' : 'Rendben'}
+        </StatusPill>
+        <b
+          className={classNames(
+            'shrink-0 whitespace-nowrap text-[15px] tabular-nums',
+            m.balance >= 0 ? 'text-[#211D33]' : 'text-[#DE3B4B]',
+          )}
+        >
+          {fmt(m.balance)}
+        </b>
+        <ChevronDown
+          size={16}
+          aria-hidden
+          className={classNames('shrink-0 text-[#6E6A82] transition-transform', open && 'rotate-180')}
+        />
+      </button>
+
+      {open ? (
+        <div className="border-t border-[#E6E3F2] p-4 sm:px-[22px]">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+          <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
             Egyenleg (összesen)
           </p>
           <p
@@ -56,6 +89,15 @@ export function PocketMoneyMemberCard({
             {fmt(m.balance)}
           </p>
           <p className="text-xs text-[#6E6A82]">Hónap elején: {fmt(m.openingBalance)}</p>
+            </div>
+            <PocketMoneyAvatar
+              iconId={m.icon}
+              variant="sticker"
+              active={active}
+              stickerColor={m.stickerColor}
+              iconColor={m.iconColor}
+            />
+          </div>
 
           {spendingShare !== null ? (
             <div className="mt-3">
@@ -89,51 +131,31 @@ export function PocketMoneyMemberCard({
               </div>
             ) : null}
           </dl>
-        </div>
 
-        <div className="flex shrink-0 flex-col items-center justify-start">
-          <PocketMoneyAvatar
-            iconId={m.icon}
-            variant="sticker"
-            active={active}
-            stickerColor={m.stickerColor}
-            iconColor={m.iconColor}
-          />
-        </div>
-      </button>
-
-      {canEdit && (onEdit || onDelete) ? (
-        <div className="flex items-center justify-end gap-1 border-t border-[#E6E3F2] bg-[#EFEDFD]/60 px-3 py-2">
-          {onEdit ? (
+          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#E6E3F2] pt-3">
             <Button
               type="button"
-              variant="ghost"
+              variant={active ? 'outline' : 'default'}
               size="sm"
-              className="min-h-11 gap-1.5 text-xs text-[#6E6A82] hover:text-[#211D33]"
-              onClick={(e) => {
-                e.stopPropagation();
-                onEdit();
-              }}
+              className="min-h-11"
+              aria-pressed={active}
+              onClick={onSelect}
             >
-              <Pencil size={13} />
-              Szerkesztés
+              {active ? 'Szűrés kikapcsolása' : 'Tételek szűrése rá'}
             </Button>
-          ) : null}
-          {onDelete ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="min-h-11 gap-1.5 text-xs text-[#6E6A82] hover:text-[#DE3B4B]"
-              onClick={(e) => {
-                e.stopPropagation();
-                onDelete();
-              }}
-            >
-              <Trash2 size={13} />
-              Törlés
-            </Button>
-          ) : null}
+            {canEdit && onEdit ? (
+              <Button type="button" variant="ghost" size="sm" className="min-h-11 gap-1.5 text-xs text-[#6E6A82] hover:text-[#211D33]" onClick={onEdit}>
+                <Pencil size={13} />
+                Szerkesztés
+              </Button>
+            ) : null}
+            {canEdit && onDelete ? (
+              <Button type="button" variant="ghost" size="sm" className="min-h-11 gap-1.5 text-xs text-[#6E6A82] hover:text-[#DE3B4B]" onClick={onDelete}>
+                <Trash2 size={13} />
+                Törlés
+              </Button>
+            ) : null}
+          </div>
         </div>
       ) : null}
     </article>
