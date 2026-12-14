@@ -1,7 +1,7 @@
 'use client';
 
 import classNames from 'classnames';
-import { formatDate, formatHUF } from '@/utils';
+import { formatDate, formatHUF, sortByEntryDateDesc } from '@/utils';
 import { EmptyState } from './EmptyState';
 
 export interface LedgerHistoryItem {
@@ -13,6 +13,7 @@ export interface LedgerHistoryItem {
 
 interface LedgerHistoryPanelProps {
   items?: LedgerHistoryItem[];
+  heading?: string;
   emptyText?: string;
   editingId?: number | null;
   formatAmount?: (amount: number) => string;
@@ -22,6 +23,7 @@ interface LedgerHistoryPanelProps {
 
 export function LedgerHistoryPanel({
   items,
+  heading = 'Korábbi tételek',
   emptyText = 'Még nincsenek tételek.',
   editingId,
   formatAmount = formatHUF,
@@ -31,15 +33,13 @@ export function LedgerHistoryPanel({
   return (
     <div className="border-t border-border pt-4">
       <p className="text-[0.7rem] font-semibold uppercase tracking-wider text-muted-foreground mb-3">
-        Korábbi tételek
+        {heading}
       </p>
       <div className="flex flex-col gap-1.5 max-h-[280px] overflow-y-auto">
         {!items || items.length === 0 ? (
           <EmptyState variant="compact" title={emptyText} />
         ) : (
-          items
-            .slice()
-            .reverse()
+          sortByEntryDateDesc(items, (item) => item.date, (item) => item.id)
             .map((item) => (
               <div
                 key={item.id}

@@ -1,5 +1,7 @@
 import type { CashTransaction } from '@/types';
 import { hasSettlementDate, isDueOverdue, today, toDayjs } from '@/utils';
+import { isSavingsGoalTransaction } from '@/types';
+import { toHuf } from '@/utils/money';
 
 export type MissedIncomeItem = {
   transactionId: number | string;
@@ -36,6 +38,7 @@ export const budgetIncomeCalculations = {
     referenceDate?: string;
     missedIncomeEnabled?: boolean;
     graceDays?: number;
+    exchangeRates?: Record<string, number>;
   }): MissedIncomeSummary | null {
     if (params.missedIncomeEnabled === false) return null;
 
@@ -44,7 +47,7 @@ export const budgetIncomeCalculations = {
     const items: MissedIncomeItem[] = [];
 
     for (const tx of params.transactions) {
-      if (tx.type !== 'income' || tx.isReserve) continue;
+      if (tx.type !== 'income' || tx.isReserve || isSavingsGoalTransaction(tx)) continue;
       if (hasSettlementDate(tx.paidDate)) continue;
 
       const due = parseDueMonth(tx.dueDate);
@@ -59,7 +62,7 @@ export const budgetIncomeCalculations = {
         year: due.year,
         month: due.month,
         monthLabel: toDayjs(`${due.year}-${String(due.month).padStart(2, '0')}-01`).format('YYYY. MMMM'),
-        amount: Math.abs(tx.amount),
+        amount: Math.abs(toHuf(tx.amount, tx.currency, params.exchangeRates ?? { HUF: 1 })),
         dueDate: tx.dueDate,
         description: tx.description,
         category: tx.category,

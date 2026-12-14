@@ -24,6 +24,7 @@ import { today as todayDate, toDayjs } from '@/utils/dates';
 import { useBudgetCashflowMetrics } from '@/hooks/useBudgetCashflowMetrics';
 import { useDebtBudgetInstallments } from '@/hooks/useDebtBudgetInstallments';
 import { useInsuranceBudgetPremiums } from '@/hooks/useInsuranceBudgetPremiums';
+import { useRentalBudgetIncomes } from '@/hooks/useRentalBudgetIncomes';
 import { useMissedIncomeSummary } from '@/hooks/useMissedIncomeSummary';
 import { resolveBudgetSettings } from '@/settings/budget';
 import { resolveDashboardSettings } from '@/settings/dashboard';
@@ -87,6 +88,8 @@ export function useDashboardPageData() {
   const insuranceUpcoming = useInsuranceStore((s) => s.upcoming);
   const insuranceStatus = useInsuranceStore((s) => s.status);
   const rentalOverdueRents = useRentalStore((s) => s.overdueRents);
+  const rentalProperties = useRentalStore((s) => s.properties);
+  const rentalIncomeEntries = useRentalStore((s) => s.incomeEntries);
   const rentalStatus = useRentalStore((s) => s.status);
   const rentalLoadedPeriod = useRentalStore((s) => s.loadedPeriod);
   const debtsStatus = useDebtsStore((s) => s.status);
@@ -238,6 +241,17 @@ export function useDashboardPageData() {
     [debtInstallments, insurancePremiums],
   );
 
+  const rentalBudgetIncomes = useRentalBudgetIncomes({
+    properties: rentalProperties,
+    incomeEntries: rentalIncomeEntries,
+    user,
+    selectedYear,
+    selectedMonth,
+    categories,
+    incomeCategoryPattern: rentalSettings.income_category_pattern,
+    enabled: goalsReadyForMetrics && canUse('budget') && canUse('rental'),
+  });
+
   const { summary: missedIncomeSummary } = useMissedIncomeSummary({
     walletId: activeWalletId,
     selectedYear,
@@ -260,7 +274,11 @@ export function useDashboardPageData() {
     includeBudgetExpenses: canUse('budget'),
     includeUtilityBills: canUse('utilities'),
     includeGoalRows: canUse('budget') && goalsReadyForMetrics,
-    extraMonthExpenses: debtInstallments,
+    // Same scope as the budget page: debt installments + insurance
+    // premiums as expenses, rental income as income. The dashboard used
+    // to count only debt installments, so the two pages disagreed.
+    extraMonthExpenses: syncedPremiumExpenses,
+    extraMonthIncomes: rentalBudgetIncomes,
   });
 
   const lockedSavings = useMemo(

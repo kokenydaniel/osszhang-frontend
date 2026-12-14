@@ -219,7 +219,7 @@ export function BudgetYearMissedIncomePanel({
       titleInfo={HELP.budget.yearMissedIncome}
     >
       <div className="flex flex-wrap gap-1.5">
-        {missed.byMonth.map((month) => (
+        {[...missed.byMonth].sort((a, b) => b.month - a.month).map((month) => (
           <span
             key={month.month}
             className="inline-flex flex-col gap-0.5 rounded-md bg-card border border-border px-2 py-1.5 text-[0.7rem] shadow-sm min-w-[7rem]"
@@ -321,7 +321,8 @@ export function BudgetYearDebtsSavingsPanel({
             </div>
             <SavingsMonthChart data={savings.monthlyChart} />
             <div className="flex flex-col divide-y divide-border">
-              {savings.monthlyChart
+              {[...savings.monthlyChart]
+                .reverse()
                 .filter((point) => point.deposits > 0 || point.withdrawals > 0)
                 .map((point) => (
                   <div key={point.name} className="py-2.5 flex flex-col gap-1">
@@ -410,7 +411,7 @@ function LedgerGroupCard({ group }: { group: BudgetYearLedgerGroup }) {
         </p>
       </div>
       {group.merchants.length === 0 ? (
-        <p className="text-xs text-muted-foreground px-4 py-3">Nincs ledger tétel ebben az évben.</p>
+        <p className="text-xs text-muted-foreground px-4 py-3">Nincs rögzített költés ebben az évben.</p>
       ) : (
         <div className="px-4 py-3 flex flex-col gap-2.5">
           {group.merchants.map((merchant) => {
@@ -449,7 +450,7 @@ export function BudgetYearLedgerPanel({
 
   return (
     <SectionPanel
-      title="Ledger bontás"
+      title="Költésnapló bontás"
       description={`${selectedYear} · kereten belüli költések (pl. Lidl, Kifli.hu)`}
       icon={History}
       tone="info"

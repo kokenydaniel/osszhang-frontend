@@ -6,6 +6,7 @@ import { isStoreLoading } from '@/utils/loadable-status';
 import { savingsClient, investmentsClient } from '@/lib/api-client';
 import { StatusCodes } from '@/types/api';
 import { savingsCalculations } from '@/calculations/savings';
+import { toHuf } from '@/utils/money';
 import { resolveSavingsSettings } from '@/settings/savings';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useWalletStore } from '@/stores/useWalletStore';
@@ -53,7 +54,7 @@ export function useSavingsPageData() {
   const isReader = isHouseholdReader(user);
 
   const convertToHUF = useCallback(
-    (amount: number, currency: string) => (exchangeRates[currency] || 1) * amount,
+    (amount: number, currency: string) => toHuf(amount, currency, exchangeRates),
     [exchangeRates],
   );
 

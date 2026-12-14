@@ -20,6 +20,7 @@ export {
   isPastDueDate,
   localDateIso,
   matchesMonthYear,
+  sortByEntryDateDesc,
   today,
   toDateString,
   yearMonthPrefix,

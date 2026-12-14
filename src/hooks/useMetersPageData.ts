@@ -267,9 +267,16 @@ export function useMetersPageData() {
         historicalReadings,
       );
 
+      const aiEstimate = await aiHelpers.estimateMeterConsumption(prompt);
       let estimatedConsumption =
-        (await aiHelpers.estimateMeterConsumption(prompt)) ??
-        metersCalculations.seasonalConsumptionEstimate(historicalReadings, month, prevYearSameMonth);
+        aiEstimate !== null &&
+        metersCalculations.isPlausibleAiConsumption(aiEstimate, historicalReadings, prevYearSameMonth)
+          ? aiEstimate
+          : metersCalculations.seasonalConsumptionEstimate(
+              historicalReadings,
+              month,
+              prevYearSameMonth,
+            );
       estimatedConsumption = Math.max(1, estimatedConsumption);
 
       const payload = {

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { budgetClient } from '@/lib/api-client';
+import { budgetClient, rentalClient } from '@/lib/api-client';
 import { budgetYearCalculations } from '@/calculations/budget-year';
 import { utilitiesCalculations } from '@/calculations/utilities';
 import { canUseModuleWithTier } from '@/helpers/module-access';
@@ -11,6 +11,8 @@ import { useAuthStore } from '@/stores/useAuthStore';
 import { useDebtsStore } from '@/stores/debtsStore';
 import { useInsuranceStore } from '@/stores/insuranceStore';
 import { resolveInsuranceSettings } from '@/settings/insurance';
+import { resolveRentalSettings } from '@/settings/rental';
+import type { RentalIncomeEntry, RentalIndexResponse, RentalProperty } from '@/types/rental';
 import { useSavingsStore } from '@/stores/savingsStore';
 import { useUtilitiesStore } from '@/stores/utilitiesStore';
 import { StatusCodes } from '@/types/api';
@@ -35,7 +37,10 @@ export function useBudgetYearData(params: {
   const canUseDebts = canUseModuleWithTier(user, 'debts');
   const canUseInsurance = canUseModuleWithTier(user, 'insurance');
   const canUseSavings = canUseModuleWithTier(user, 'savings');
+  const canUseRental = canUseModuleWithTier(user, 'rental');
 
+  const [rentalProperties, setRentalProperties] = useState<RentalProperty[]>([]);
+  const [rentalIncomeEntries, setRentalIncomeEntries] = useState<RentalIncomeEntry[]>([]);
   const [transactions, setTransactions] = useState<CashTransaction[]>([]);
   const [goalRows, setGoalRows] = useState<CashTransaction[]>([]);
   const [loading, setLoading] = useState(false);
@@ -46,6 +51,7 @@ export function useBudgetYearData(params: {
     : ['Fizetés', 'Élelmiszer', 'Rezsi'];
   const debtsSettings = useMemo(() => resolveDebtsSettings(user?.household), [user?.household]);
   const insuranceSettings = useMemo(() => resolveInsuranceSettings(user?.household), [user?.household]);
+  const rentalSettings = useMemo(() => resolveRentalSettings(user?.household), [user?.household]);
 
   const utilitySplitConfigured =
     user?.household?.utility_split_enabled ?? user?.household?.utility_split_enabled ?? false;
@@ -92,6 +98,25 @@ export function useBudgetYearData(params: {
         res && res[0] === StatusCodes.Http200 ? (res[1] ?? []) : [],
       );
 
+      if (canUseRental) {
+        const rentalResults = await Promise.all(
+          monthIndexes.map((month) =>
+            rentalClient.getIndex(selectedYear, month, { silent: true }),
+          ),
+        );
+        const okData: RentalIndexResponse[] = [];
+        for (const res of rentalResults) {
+          if (res && res[0] === StatusCodes.Http200) {
+            okData.push(res[1] as RentalIndexResponse);
+          }
+        }
+        setRentalProperties(okData[0]?.properties ?? []);
+        setRentalIncomeEntries(okData.flatMap((data) => data.incomeEntries ?? []));
+      } else {
+        setRentalProperties([]);
+        setRentalIncomeEntries([]);
+      }
+
       setTransactions(allRes[1].transactions ?? []);
       setGoalRows(mergedGoals);
       setLoadedKey(`${activeWalletId}-${selectedYear}`);
@@ -102,7 +127,7 @@ export function useBudgetYearData(params: {
     } finally {
       setLoading(false);
     }
-  }, [activeWalletId, selectedYear]);
+  }, [activeWalletId, selectedYear, canUseRental]);
 
   useEffect(() => {
     if (!enabled || !activeWalletId) return;
@@ -134,6 +159,10 @@ export function useBudgetYearData(params: {
         debts: canUseDebts ? walletDebts : [],
         insurancePolicies: canUseInsurance ? insurancePolicies : [],
         insuranceCategoryPattern: insuranceSettings.payment_category_pattern,
+        rentalProperties: canUseRental ? rentalProperties : [],
+        rentalIncomeEntries: canUseRental ? rentalIncomeEntries : [],
+        rentalCategoryPattern: rentalSettings.income_category_pattern,
+        includeRental: canUseRental,
         savings: canUseSavings ? walletSavings : [],
         year: selectedYear,
         categories,
@@ -153,6 +182,10 @@ export function useBudgetYearData(params: {
       debtsSettings.payment_category_pattern,
       insurancePolicies,
       insuranceSettings.payment_category_pattern,
+      rentalProperties,
+      rentalIncomeEntries,
+      rentalSettings.income_category_pattern,
+      canUseRental,
       exchangeRates,
       getBillPortion,
       goalRows,

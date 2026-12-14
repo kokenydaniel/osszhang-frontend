@@ -60,7 +60,7 @@ export const help = {
     plannedIncome:
       'Az adott hónapra rögzített bevételek összesen — függetlenül attól, megérkezett-e már. A hónap elején ez mutatja a várható bevételt.',
     paidThisMonth:
-      'Ténylegesen kifizetett kiadások és rezsi ebben a hónapban. Saját keretes tételeknél a ledgerben felhasznált összeg számít.',
+      'Ténylegesen kifizetett kiadások és rezsi ebben a hónapban. Saját keretes tételeknél a költésnaplóban felhasznált összeg számít.',
     plannedMonthBalance:
       'Tervezett bevétel mínusz tervezett kiadás. A hónap elején is látszik, hogy a rögzített tételek alapján kijön-e a hónap, vagy hiány lesz.',
     incomeReceived:
@@ -68,7 +68,7 @@ export const help = {
     aiOverspend:
       'Túlköltés = negatív havi egyenleg (befolyt bevétel − kifizetett kiadások, rezsivel együtt). A chip-ek a legnagyobb kiadási kategóriákat mutatják, nem magát a túlköltés összeget.',
     categorySummary:
-      'Kategóriánkénti tényleges költés: normál kiadásnál csak kifizetett tételek; saját keretnél (ledger) a felhasznált összeg, nem a teljes keret.',
+      'Kategóriánkénti tényleges költés: normál kiadásnál csak kifizetett tételek; saját keretnél a felhasznált összeg, nem a teljes keret.',
     yearExpense: 'Az adott évben ténylegesen kifizetett kiadások összege (tételek, rezsi, tartozás-részletek).',
     yearIncome: 'Az adott évben befolyt bevételek összege.',
     yearNet: 'Éves bevétel mínusz éves kifizetett kiadás.',
@@ -82,7 +82,7 @@ export const help = {
     yearDebts: 'A rögzített részletfizetések alapján mutatja, havonta mennyit fizettetek ki tartozásra az adott évben. A tervezett, még ki nem fizetett részletek nem számítanak bele. A hátralévő tartozás a jelenlegi állapot, nem év végi érték.',
     yearSavings: 'Csak a „Számít a megtakarításba” kapcsolóval megjelölt számlák mozgása számít bele; a vállalkozás (Little Loom) számláján kapcsold ki ezt a kapcsolót. Havonta az elrakott és kivett összeg különbségét, a nettó félretett összeget látod: zöld, ha félretettetek, piros, ha többet vettetek ki. A beszámító számlák közötti átvezetés nem számít elrakásnak vagy kivétnek. A devizás mozgások forintra váltva szerepelnek.',
     yearLedger:
-      'Saját keretes kiadások (ledger) bontása: a keret neve alatt hol költöttél (pl. Lidl, Kifli.hu) az év ledger tételei alapján.',
+      'Saját keretes kiadások költésnapló-bontása: a keret neve alatt hol költöttél (pl. Lidl, Kifli.hu) az év rögzített költései alapján.',
     description: 'Rövid megnevezés a tételről (pl. „Lidl”, „Netflix”).',
     category: 'Költségkategória — a beállításokban szerkeszthető lista.',
     amount: 'Összeg forintban. Kiadásnál negatív előjel nem kell.',
@@ -93,15 +93,15 @@ export const help = {
     statusToggle:
       'Kattints a státuszra: függőben ↔ kifizetve váltás egy érintéssel. A kifizetés napja automatikusan a mai dátum lesz.',
     cloneMonth:
-      'Az előző hónap költségvetési tételeit másolja a kiválasztott hónapra (esedékesség napja megmarad). Minden másolat függőben marad; saját keretes tételeknél a ledger üresen indul.',
+      'Az előző hónap költségvetési tételeit másolja a kiválasztott hónapra (esedékesség napja megmarad). Minden másolat függőben marad; saját keretes tételeknél a költésnapló üresen indul.',
     ledgerAmount: 'Mennyit használtál fel ebből a keretből / előlegből.',
-    ledgerNote: 'Opcionális megjegyzés a ledger bejegyzéshez.',
+    ledgerNote: 'Opcionális megjegyzés a költéshez (pl. bolt neve).',
     txTypeIntro:
       'Válaszd ki, hogyan számítson a tétel a havi cashflow-ba. A választás után is látszik a rövid magyarázat — mobilon is.',
     expenseNormal:
-      'Közvetlen kiadás: a teljes összeg a „Fizetendő” / „Marad” számításban szerepel, amíg ki nem fizeted. Nem kell külön ledger tételeket rögzíteni.',
+      'Közvetlen kiadás: a teljes összeg a „Fizetendő” / „Marad” számításban szerepel, amíg ki nem fizeted. Nem kell külön költéseket rögzíteni.',
     expenseLedger:
-      'Előre lekötött keret (pl. tankolás): a tétel összege a plafon. A tényleges költést ledger bejegyzésekkel követed. Fizetendő = keret mínusz felhasználva; kifizetettként jelölve a ledger összeg számít „már kifizetve” és kategória összegzésnek.',
+      'Előre lekötött keret (pl. tankolás): a tétel összege a plafon. A tényleges költéseket a költésnaplóban rögzíted. Fizetendő = keret mínusz felhasználva; kifizetettként jelölve a rögzített költések összege számít „már kifizetve” és kategória összegzésnek.',
     incomeNormal:
       'Bevétel, ami növeli a költhető egyenleget, ha kifizetettnek jelölöd (pl. fizetés, visszatérítés).',
     incomeReserve:

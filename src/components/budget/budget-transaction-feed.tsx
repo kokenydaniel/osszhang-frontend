@@ -6,6 +6,7 @@ import { formatHUF, formatDate, isDueOverdue, hasSettlementDate, today as todayD
 import { formatTransactionAmount, toHuf } from '@/utils/money';
 import { CashTransaction, LedgerEntry, UtilityBill } from '@/types';
 import { savingsCalculations } from '@/calculations/savings';
+import { budgetCalculations } from '@/calculations/budget';
 
 const { goalActual: savingsGoalActual, goalIsFullyPaid: savingsGoalIsFullyPaid, goalBudgetStatus: savingsGoalBudgetStatus } = savingsCalculations;
 import { Button } from '@/components/ui/button';
@@ -192,11 +193,11 @@ export function BudgetTransactionFeed({
       width: '22%',
       cell: (t) => {
         if (!t.isBudget) return <span className="text-xs text-muted-foreground/60">—</span>;
-        const spent = t.subItems ? t.subItems.reduce((acc, si) => acc + Math.abs(si.amount), 0) : 0;
+        const spent = budgetCalculations.ledgerSpentAmount(t, exchangeRates ?? {}, t.currency);
         const content = (
           <>
             <span className="text-[0.65rem] text-primary inline-flex items-center gap-1 group-hover/budget:underline">
-              <History size={10} /> {t.subItems?.length || 0} ledger · {formatHUF(spent)}/{formatHUF(t.amount)}
+              <History size={10} /> {t.subItems?.length || 0} költés · {formatHUF(spent)}/{formatHUF(t.amount)}
             </span>
             <ProgressBar value={spent} max={t.amount} size="md" tone="thresholds" />
           </>
@@ -225,7 +226,7 @@ export function BudgetTransactionFeed({
       cell: (t) => {
         const spent =
           t.isBudget && t.subItems
-            ? t.subItems.reduce((acc, si) => acc + Math.abs(toHuf(si.amount, t.currency, exchangeRates)), 0)
+            ? budgetCalculations.ledgerSpentAmount(t, exchangeRates ?? {}, t.currency)
             : 0;
         const remaining = toHuf(t.amount, t.currency, exchangeRates) - spent;
         const display = formatTransactionAmount(t.amount, t.currency, exchangeRates);

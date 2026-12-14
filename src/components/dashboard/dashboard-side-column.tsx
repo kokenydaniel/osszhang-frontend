@@ -2,7 +2,7 @@ import Link from 'next/link';
 import classNames from 'classnames';
 import { formatHUF, formatNumber } from '@/utils';
 import { Section, EmptyState, ProgressBar, DataList, DataRow } from '@/components/design';
-import { Zap, Droplets, Flame, ChevronRight, PiggyBank, Calendar } from 'lucide-react';
+import { Zap, Droplets, Flame, ChevronRight, PiggyBank, Calendar, Sigma } from 'lucide-react';
 import type { Investment } from '@/types';
 import type { DashboardConsumptionItem, DashboardInvestmentPayout, DashboardModuleAccess } from '@/helpers/dashboard-types';
 
@@ -110,8 +110,8 @@ export function DashboardSideColumn({
           title="Állampapír kifizetések"
           description="Soron következő kamatok"
           action={
-            <span className="text-xs font-medium text-emerald-600 tabular-nums">
-              ∑ {formatHUF(totalUpcomingPayouts)}
+            <span className="text-xs font-medium text-emerald-600 tabular-nums inline-flex items-center gap-1">
+              <Sigma size={12} aria-hidden /> {formatHUF(totalUpcomingPayouts)}
             </span>
           }
         >
@@ -121,7 +121,7 @@ export function DashboardSideColumn({
               title="Nincs aktív állampapír"
               action={
                 <Link href="/budget" className="text-xs font-medium text-primary hover:underline inline-flex min-h-11 min-w-11 items-center justify-center px-2">
-                  Befektetések →
+                  Befektetések <ChevronRight size={11} aria-hidden />
                 </Link>
               }
             />

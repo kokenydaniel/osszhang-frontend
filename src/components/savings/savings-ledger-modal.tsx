@@ -114,7 +114,7 @@ export function SavingsLedgerModal({
     <Modal
       isOpen={open}
       onClose={onClose}
-      title="Számla történet"
+      title="Mozgások"
       description={
         isReader
           ? 'Korábbi mozgások megtekintése.'
@@ -194,6 +194,8 @@ export function SavingsLedgerModal({
 
         <LedgerHistoryPanel
           items={ledgerItems}
+          heading="Mozgások"
+          emptyText="Még nincs mozgás."
           editingId={editingLedgerId}
           formatAmount={(amount) => formatCurrencyAmount(amount, ledgerCurrency)}
           actions={

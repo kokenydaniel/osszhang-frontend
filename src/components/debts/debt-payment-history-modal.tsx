@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { Modal } from '@/components/ui/Modal';
 import { EmptyState } from '@/components/design';
 import { Button } from '@/components/ui/button';
-import { formatHUF, formatDate } from '@/utils';
+import { formatHUF, formatDate, sortByEntryDateDesc } from '@/utils';
 import { debtsClient } from '@/lib/api-client';
 import { StatusCodes } from '@/types/api';
 import { useNotificationStore } from '@/stores/useNotificationStore';
@@ -55,7 +55,10 @@ export function DebtPaymentHistoryModal({
   const [deletingKey, setDeletingKey] = useState<string | null>(null);
 
   const payments = useMemo(
-    () => (debt ? resolveInstallmentPayments(debt) : []),
+    () =>
+      debt
+        ? sortByEntryDateDesc(resolveInstallmentPayments(debt), (row) => row.paidAt ?? `${row.period}-01`)
+        : [],
     [debt],
   );
 

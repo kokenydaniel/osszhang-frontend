@@ -183,3 +183,19 @@ export function toDateString(value: DateInput): string {
 }
 
 export { dayjs };
+
+/**
+ * Newest entry date first; ties broken by the larger (later-created) id.
+ * Entries without a date sort last. Returns a new array.
+ */
+export function sortByEntryDateDesc<T>(
+  items: readonly T[],
+  getDate: (item: T) => string | null | undefined,
+  getId?: (item: T) => number,
+): T[] {
+  return [...items].sort((a, b) => {
+    const byDate = (getDate(b) ?? '').localeCompare(getDate(a) ?? '');
+    if (byDate !== 0) return byDate;
+    return getId ? getId(b) - getId(a) : 0;
+  });
+}

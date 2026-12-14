@@ -8,6 +8,7 @@ import {
 } from '@/calculations/budget-income';
 import { StatusCodes } from '@/types/api';
 import type { CashTransaction } from '@/types';
+import { useExchangeRatesStore } from '@/stores/useExchangeRatesStore';
 
 export function useMissedIncomeSummary(params: {
   walletId: number | null;
@@ -18,6 +19,7 @@ export function useMissedIncomeSummary(params: {
   graceDays?: number;
 }) {
   const { walletId, selectedYear, throughMonth, enabled = true, missedIncomeEnabled, graceDays } = params;
+  const exchangeRates = useExchangeRatesStore((s) => s.rates);
   const [transactions, setTransactions] = useState<CashTransaction[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -51,8 +53,9 @@ export function useMissedIncomeSummary(params: {
       throughMonth,
       missedIncomeEnabled,
       graceDays,
+      exchangeRates,
     });
-  }, [enabled, walletId, transactions, selectedYear, throughMonth, missedIncomeEnabled, graceDays]);
+  }, [enabled, walletId, transactions, selectedYear, throughMonth, missedIncomeEnabled, graceDays, exchangeRates]);
 
   return { summary, loading, refresh };
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { formatHUF, formatDate } from '@/utils';
+import { formatHUF, formatDate, sortByEntryDateDesc } from '@/utils';
 import { BusinessOrder } from '@/types';
 import { Button } from '@/components/ui/button';
 import {
@@ -201,5 +201,5 @@ export function BusinessOrdersTable({
     );
   }
 
-  return <DataTable columns={orderColumns} data={filteredOrders} rowKey={(o) => o.id} minWidth="900px" />;
+  return <DataTable columns={orderColumns} data={sortByEntryDateDesc(filteredOrders, (o) => o.date, (o) => o.id)} rowKey={(o) => o.id} minWidth="900px" />;
 }

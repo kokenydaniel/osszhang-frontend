@@ -4,6 +4,8 @@ import { dayjs, formatTodayLong, toDayjs } from '@/utils/dates';
 import { utilitiesCalculations } from '@/calculations/utilities';
 import { metersCalculations } from '@/calculations/meters';
 import { savingsCalculations } from '@/calculations/savings';
+import { toHuf } from '@/utils/money';
+import { isSavingsGoalTransaction } from '@/types';
 import { HELP } from '@/config/help';
 import type { MetricItem } from '@/components/design';
 import type { Investment, LedgerEntry } from '@/types';
@@ -42,7 +44,7 @@ function monthPrefix(year: number, month: number): string {
 
 function expenseRemaining(tx: import('@/types').CashTransaction): number {
   if (!tx.isBudget) return tx.amount;
-  const spent = tx.subItems?.reduce((acc: number, si: LedgerEntry) => acc + Math.abs(si.amount), 0) ?? 0;
+  const spent = -(tx.subItems?.reduce((acc: number, si: LedgerEntry) => acc + si.amount, 0) ?? 0);
   return Math.max(0, tx.amount - spent);
 }
 
@@ -52,6 +54,7 @@ function buildSparkline(
   orders: DashboardSnapshotInput['orders'],
   onHouseholdSide: boolean,
   utilitySplitEnabled: boolean,
+  exchangeRates: Record<string, number>,
 ): { spending: number[]; income: number[]; business: number[] } {
   const spending: number[] = [];
   const income: number[] = [];
@@ -62,16 +65,25 @@ function buildSparkline(
     const prefix = now.subtract(i, 'month').startOf('month').format('YYYY-MM');
     spending.push(
       transactions
-        .filter((t) => t.type === 'expense' && t.dueDate.startsWith(prefix) && t.paidDate)
-        .reduce((s, t) => s + t.amount, 0) +
+        .filter(
+          (t) => t.type === 'expense' && !t.isReserve && t.dueDate.startsWith(prefix) && t.paidDate,
+        )
+        .reduce((s, t) => s + toHuf(t.amount, t.currency, exchangeRates), 0) +
         bills
           .filter((b) => b.dueDate.startsWith(prefix) && b.paidDate)
           .reduce((s, b) => s + utilitiesCalculations.ourUtilityPortion(b, onHouseholdSide, utilitySplitEnabled), 0),
     );
     income.push(
       transactions
-        .filter((t) => t.type === 'income' && t.dueDate.startsWith(prefix) && t.paidDate)
-        .reduce((s, t) => s + t.amount, 0),
+        .filter(
+          (t) =>
+            t.type === 'income' &&
+            !t.isReserve &&
+            !isSavingsGoalTransaction(t) &&
+            t.dueDate.startsWith(prefix) &&
+            t.paidDate,
+        )
+        .reduce((s, t) => s + toHuf(t.amount, t.currency, exchangeRates), 0),
     );
     business.push(orders.filter((o) => o.date.startsWith(prefix)).reduce((s, o) => s + o.amount, 0));
   }
@@ -180,6 +192,7 @@ export function computeDashboardSnapshot(input: DashboardSnapshotInput) {
     input.orders,
     input.onHouseholdSide,
     input.utilitySplitEnabled,
+    input.exchangeRates,
   );
 
   const primaryMetrics: MetricItem[] = [];
@@ -323,7 +336,7 @@ export function computeDashboardSnapshot(input: DashboardSnapshotInput) {
   const savingsGoals = input.savings
     .filter((acc) => acc.type === 'goal')
     .map((goal) => {
-      const current = goal.ledger.reduce((sum, entry) => sum + entry.amount, 0);
+      const current = savingsCalculations.computeBalance(goal);
       const target = goal.goalAmount ?? 0;
       return {
         title: goal.institution,
