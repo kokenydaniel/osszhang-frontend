@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   ShoppingCart,
   Sparkles,
+  Trash2,
   Wallet,
   type LucideIcon,
 } from 'lucide-react';
@@ -15,6 +16,7 @@ import {
 /** Single category → icon mapping shared by category cards and the summary. */
 export function budgetCategoryIcon(name: string): LucideIcon {
   const n = name.toLocaleLowerCase('hu');
+  if (/kuka|kommunális|kommunalis|szelektív|szelektiv|szemét|szemet|szemétszállítás|hulladék|hulladek|hulladékszállítás|hulladékgazdálkodás|köztisztaság|koztisztasag|\bmohu\b/.test(n)) return Trash2;
   if (/lakhat|rezsi|otthon/.test(n)) return Home;
   if (/élelmiszer|kaja|bevásárl/.test(n)) return ShoppingCart;
   if (/autó|közlek/.test(n)) return Car;
