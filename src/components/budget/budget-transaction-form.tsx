@@ -105,7 +105,7 @@ export function BudgetTransactionForm({
         </p>
         <FieldHint className="-mt-1 mb-1">
           {txType === 'expense'
-            ? 'Normál kiadás = azonnal cashflow. Saját keret = előbb keret, költést később ledgerrel.'
+            ? 'Normál kiadás = azonnal cashflow. Saját keret = előbb keret, költést később költésnaplóban.'
             : 'Normál bevétel = növeli a költhető egyenleget. Tartalék = félretett összeg, nem cashflow.'}
         </FieldHint>
         {txType === 'expense' ? (
@@ -121,7 +121,7 @@ export function BudgetTransactionForm({
             <FormChoiceCard
               selected={txIsBudget}
               onSelect={() => setValue('txIsBudget', true)}
-              title="Saját keret (ledger)"
+              title="Saját keret költésnaplóval"
               description={HELP.budget.expenseLedger}
               example="Heti bevásárlás 80 000 Ft keret"
               icon={Wallet}

@@ -86,7 +86,7 @@ export const HELP_GUIDE_TOPICS: HelpGuideTopic[] = [
     features: [
       { title: 'Havi és éves nézet', description: 'Hónapról hónapra vagy éves összesítővel dolgozhatsz.' },
       { title: 'Kategóriák', description: 'Saját költségcsoportok a Beállításokban — pl. Élelmiszer, Rezsi, Fizetés.' },
-      { title: 'Saját keret', description: 'Előre lefoglalt összeg egy témára (pl. ajándék), ledgerrel követve.' },
+      { title: 'Saját keret', description: 'Előre lefoglalt összeg egy témára (pl. ajándék), költésnaplóval követve.' },
       { title: 'AI elemzések', description: 'Premium csomagban: túlköltés okai, fizetési sorrend, spórolási javaslatok.' },
     ],
     tips: ['A „Marad” = egyenleg mínusz fizetendő. Negatív érték túlköltést jelez.', 'Új kategóriát a Beállítások → Modulok menüben veszel fel, nem az új tételnél.'],

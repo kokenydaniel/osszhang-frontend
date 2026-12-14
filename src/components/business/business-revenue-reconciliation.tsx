@@ -1,5 +1,6 @@
 'use client';
 
+import { Check } from 'lucide-react';
 import { formatHUF } from '@/utils';
 import type { AnnualTaxRevenueResult } from '@/utils/business-tax-revenue';
 
@@ -62,9 +63,13 @@ export function BusinessRevenueReconciliation({ revenue, selectedYear }: Props) 
       ) : null}
 
       <p className={`text-xs tabular-nums ${sumsMatch ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}`}>
-        {sumsMatch
-          ? `✓ ${formatHUF(revenue.total)} + ${formatHUF(revenue.totalExcludedNet)} = ${formatHUF(revenue.totalAllOrdersNet)}`
-          : `Ellenőrzés: ${formatHUF(revenue.total)} + ${formatHUF(revenue.totalExcludedNet)} ≠ ${formatHUF(revenue.totalAllOrdersNet)} — jelezd, ha látsz ilyet`}
+        {sumsMatch ? (
+          <span className="inline-flex items-center gap-1">
+            <Check size={13} aria-hidden /> {formatHUF(revenue.total)} + {formatHUF(revenue.totalExcludedNet)} = {formatHUF(revenue.totalAllOrdersNet)}
+          </span>
+        ) : (
+          `Ellenőrzés: ${formatHUF(revenue.total)} + ${formatHUF(revenue.totalExcludedNet)} ≠ ${formatHUF(revenue.totalAllOrdersNet)} — jelezd, ha látsz ilyet`
+        )}
       </p>
 
       {revenue.orderCount > 0 ? (

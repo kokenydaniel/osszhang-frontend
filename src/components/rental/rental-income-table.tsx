@@ -4,7 +4,7 @@ import { Pencil, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DataTable, EmptyState, type DataTableColumn } from '@/components/design';
 import { rentalCalculations } from '@/calculations/rental';
-import { formatDate } from '@/utils/dates';
+import { formatDate, sortByEntryDateDesc } from '@/utils/dates';
 import type { RentalIncomeEntry, RentalProperty } from '@/types/rental';
 import type { useConfirmDelete } from '@/hooks/useConfirmDelete';
 
@@ -110,5 +110,5 @@ export function RentalIncomeTable({
     );
   }
 
-  return <DataTable columns={columns} data={entries} rowKey={(e) => e.id} />;
+  return <DataTable columns={columns} data={sortByEntryDateDesc(entries, (e) => e.dueDate ?? e.paidDate, (e) => e.id)} rowKey={(e) => e.id} />;
 }

@@ -3,7 +3,7 @@ import type { Debt } from '@/types/debts';
 import { hasSettlementDate } from '@/utils';
 import { formatHUF, shortMonthName } from '@/utils';
 import { HELP } from '@/config/help';
-import { budgetCalculations } from '@/calculations/budget';
+import { budgetCalculations, dedupeDebtInstallmentExpenses } from '@/calculations/budget';
 import { toHuf } from '@/utils/money';
 import {
   budgetYearExtendedCalculations,
@@ -15,8 +15,12 @@ import {
   type BudgetYearSavingsSummary,
 } from '@/calculations/budget-year-extended';
 import { utilitiesCalculations } from '@/calculations/utilities';
-import { buildDebtBudgetExpenses } from '@/helpers/debt-budget';
 import { buildInsuranceBudgetExpenses } from '@/helpers/insurance-budget';
+import { buildRentalBudgetIncomes } from '@/helpers/rental-budget';
+import { resolveInstallmentPayments } from '@/helpers/debt-installment-payments';
+import { matchPaymentCategory } from '@/settings/debts';
+import { isSavingsGoalTransaction } from '@/types';
+import type { RentalIncomeEntry, RentalProperty } from '@/types/rental';
 import type { InsurancePolicy } from '@/types/insurance';
 import type { MetricItem } from '@/components/design';
 import { ArrowDownRight, ArrowUpRight, Minus, Tag, TrendingDown, TrendingUp, Wallet } from 'lucide-react';
@@ -71,20 +75,61 @@ function inYear(dueDate: string, year: number): boolean {
 }
 
 export function incomeReceivedAmount(tx: CashTransaction, rates: Record<string, number>): number {
-  if (tx.type !== 'income' || tx.isReserve) return 0;
+  // A savings-goal withdrawal is a transfer back, not income.
+  if (tx.type !== 'income' || tx.isReserve || isSavingsGoalTransaction(tx)) return 0;
   if (!hasSettlementDate(tx.paidDate)) return 0;
   return toHuf(tx.amount, tx.currency, rates);
 }
 
+/**
+ * Actual recorded installment payments for the year, at the amount that was
+ * really paid in that month. A fully repaid debt keeps its history (the old
+ * virtual-row generation dropped it once nothing remained, and always used
+ * today's minimum payment, rewriting past months after a fee change).
+ * Legacy records without a payment date belong to their installment period.
+ */
 function debtInstallmentsForYear(
   debts: Debt[],
   year: number,
   categories: string[],
   categoryPattern: string,
 ): CashTransaction[] {
+  const category = matchPaymentCategory(categories, categoryPattern);
+  const rows: CashTransaction[] = [];
+  for (const debt of debts) {
+    for (const payment of resolveInstallmentPayments(debt)) {
+      const date = payment.paidAt?.slice(0, 10) || `${payment.period}-01`;
+      if (!inYear(date, year)) continue;
+      const amount = Number(payment.amount) || 0;
+      if (amount <= 0) continue;
+      const [y, m] = date.split('-').map(Number);
+      rows.push({
+        id: `debt-installment-${debt.id}-${y}-${m}`,
+        walletId: debt.walletId ?? null,
+        type: 'expense',
+        description: `${debt.name} — havi részlet`,
+        category,
+        amount,
+        dueDate: date,
+        paidDate: date,
+        isBudget: false,
+        isReserve: false,
+      });
+    }
+  }
+  return rows;
+}
+
+function rentalIncomesForYear(
+  properties: RentalProperty[],
+  incomeEntries: RentalIncomeEntry[],
+  year: number,
+  categories: string[],
+  categoryPattern: string,
+): CashTransaction[] {
   const rows: CashTransaction[] = [];
   for (let month = 1; month <= 12; month += 1) {
-    rows.push(...buildDebtBudgetExpenses(debts, year, month, categories, categoryPattern));
+    rows.push(...buildRentalBudgetIncomes(properties, incomeEntries, year, month, categories, categoryPattern));
   }
   return rows;
 }
@@ -119,6 +164,9 @@ function sumCategorySpent(
     totals.set(key, (totals.get(key) ?? 0) + amount);
   };
 
+  const dedupedDebtRows = dedupeDebtInstallmentExpenses([...transactions, ...debtRows]).filter(
+    (tx) => debtRows.includes(tx),
+  );
   for (const tx of [...transactions, ...goalRows]) {
     if (tx.type !== 'expense' || tx.isReserve) continue;
     add(tx.category || 'Egyéb', budgetCalculations.categorySummaryAmount(tx, rates));
@@ -128,7 +176,7 @@ function sumCategorySpent(
     add('Rezsi', getBillPortion(bill));
   }
 
-  for (const row of debtRows) {
+  for (const row of dedupedDebtRows) {
     add(row.category || 'Egyéb', budgetCalculations.categorySummaryAmount(row, rates));
   }
 
@@ -175,6 +223,10 @@ export const budgetYearCalculations = {
     debts: Debt[];
     insurancePolicies?: InsurancePolicy[];
     insuranceCategoryPattern?: string;
+    rentalProperties?: RentalProperty[];
+    rentalIncomeEntries?: RentalIncomeEntry[];
+    rentalCategoryPattern?: string;
+    includeRental?: boolean;
     savings: SavingsAccount[];
     year: number;
     categories: string[];
@@ -192,6 +244,10 @@ export const budgetYearCalculations = {
       debts,
       insurancePolicies = [],
       insuranceCategoryPattern = 'biztosít',
+      rentalProperties = [],
+      rentalIncomeEntries = [],
+      rentalCategoryPattern = 'bérleti',
+      includeRental = false,
       savings,
       year,
       categories,
@@ -220,6 +276,12 @@ export const budgetYearCalculations = {
         ? insurancePremiumsForYear(insurancePolicies, previousYear, categories, insuranceCategoryPattern)
         : []),
     ];
+    // Rental income belongs in the annual income totals (it was missing
+    // entirely: a year of rent never showed up). Only recorded/paid
+    // entries count, via incomeReceivedAmount's paidDate check.
+    const yearRentalRows = includeRental
+      ? rentalIncomesForYear(rentalProperties, rentalIncomeEntries, year, categories, rentalCategoryPattern)
+      : [];
 
     const yearGoals = goalRows.filter((row) => inYear(row.dueDate, year));
     const prevYearGoals = goalRows.filter((row) => inYear(row.dueDate, previousYear));
@@ -253,7 +315,10 @@ export const budgetYearCalculations = {
           ? null
           : 0;
 
-    const totalIncomeYTD = yearTx.reduce((sum, tx) => sum + incomeReceivedAmount(tx, rates), 0);
+    const totalIncomeYTD = [...yearTx, ...yearRentalRows].reduce(
+      (sum, tx) => sum + incomeReceivedAmount(tx, rates),
+      0,
+    );
     const categoryRows = mapToCategoryRows(currentCategories, previousCategories);
     const topCategory = categoryRows[0]?.name ?? '—';
 
@@ -265,21 +330,31 @@ export const budgetYearCalculations = {
       const monthBills = yearBills.filter((bill) => bill.dueDate.startsWith(prefix));
       const monthDebt = yearDebtRows.filter((row) => row.dueDate.startsWith(prefix));
 
+      const dedupedMonthDebt = dedupeDebtInstallmentExpenses([...monthTx, ...monthDebt]).filter(
+        (tx) => monthDebt.includes(tx),
+      );
       const kiadas =
         [...monthTx, ...monthGoals].reduce(
           (sum, tx) => sum + budgetCalculations.categorySummaryAmount(tx, rates),
           0,
         ) +
         monthBills.reduce((sum, bill) => sum + getBillPortion(bill), 0) +
-        monthDebt.reduce((sum, row) => sum + budgetCalculations.categorySummaryAmount(row, rates), 0);
+        dedupedMonthDebt.reduce(
+          (sum, row) => sum + budgetCalculations.categorySummaryAmount(row, rates),
+          0,
+        );
 
-      const bevetel = monthTx.reduce((sum, tx) => sum + incomeReceivedAmount(tx, rates), 0);
+      const monthRental = yearRentalRows.filter((row) => row.dueDate.startsWith(prefix));
+      const bevetel = [...monthTx, ...monthRental].reduce(
+        (sum, tx) => sum + incomeReceivedAmount(tx, rates),
+        0,
+      );
 
       return { name: shortMonthName(month), kiadas, bevetel };
     });
 
     const extended = budgetYearExtendedCalculations.computeExtended({
-      transactions,
+      transactions: [...transactions, ...yearRentalRows],
       year,
       debts,
       savings,

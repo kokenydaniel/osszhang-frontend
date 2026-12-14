@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
-import { formatHUF } from '@/utils';
+import { Check, ChevronDown } from 'lucide-react';
+import { formatHUF, sortByEntryDateDesc } from '@/utils';
 import { formatDate } from '@/utils/dates';
 import type { AnnualTaxRevenueResult } from '@/utils/business-tax-revenue';
 
@@ -13,13 +13,18 @@ type Props = {
 
 export function BusinessTaxRevenueBreakdown({ revenue, selectedYear }: Props) {
   const [open, setOpen] = useState(false);
-  const included = revenue.lines.filter((l) => l.included);
+  const included = sortByEntryDateDesc(
+    revenue.lines.filter((l) => l.included),
+    (l) => l.date,
+    (l) => l.orderId,
+  );
 
   return (
     <div className="border-t border-border pt-3 space-y-3">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
         className="flex w-full items-center justify-between gap-2 text-left text-sm font-medium text-foreground hover:text-primary transition-colors"
       >
         <span>
@@ -47,7 +52,7 @@ export function BusinessTaxRevenueBreakdown({ revenue, selectedYear }: Props) {
                     {line.customerName}
                   </td>
                   <td className="px-2 py-1.5 font-mono text-[0.65rem] max-w-[7rem] truncate" title={line.invoiceId ?? ''}>
-                    {line.hasInvoice ? '✓ számla' : ''}
+                    {line.hasInvoice ? <span className="inline-flex items-center gap-0.5"><Check size={11} aria-hidden /> számla</span> : ''}
                     {line.invoiceId ? ` ${line.invoiceId}` : line.hasInvoice ? '' : '—'}
                   </td>
                   <td className="px-2 py-1.5 text-right tabular-nums font-medium">{formatHUF(line.netAmount)}</td>

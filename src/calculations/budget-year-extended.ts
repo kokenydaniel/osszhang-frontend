@@ -3,9 +3,9 @@ import type { Debt } from '@/types/debts';
 import { budgetIncomeCalculations } from '@/calculations/budget-income';
 import { debtsCalculations } from '@/calculations/debts';
 import { hasSettlementDate, shortMonthName } from '@/utils';
+import { isSavingsGoalTransaction } from '@/types';
 import { today, toDayjs } from '@/utils/dates';
 import { resolveInstallmentPayments } from '@/helpers/debt-installment-payments';
-import config from '@/config/config';
 import { toHuf } from '@/utils/money';
 
 export type BudgetYearIncomeCategoryRow = {
@@ -85,13 +85,16 @@ function throughMonthForYear(year: number): number {
   return now.month() + 1;
 }
 
-function sumIncomeByCategory(yearTx: CashTransaction[]): BudgetYearIncomeCategoryRow[] {
+function sumIncomeByCategory(
+  yearTx: CashTransaction[],
+  rates: Record<string, number>,
+): BudgetYearIncomeCategoryRow[] {
   const totals = new Map<string, number>();
   for (const tx of yearTx) {
-    if (tx.type !== 'income' || tx.isReserve) continue;
+    if (tx.type !== 'income' || tx.isReserve || isSavingsGoalTransaction(tx)) continue;
     if (!hasSettlementDate(tx.paidDate)) continue;
     const key = tx.category?.trim() || 'Egyéb';
-    totals.set(key, (totals.get(key) ?? 0) + tx.amount);
+    totals.set(key, (totals.get(key) ?? 0) + toHuf(tx.amount, tx.currency, rates));
   }
   const total = [...totals.values()].reduce((sum, value) => sum + value, 0);
   if (total <= 0) return [];
@@ -105,7 +108,11 @@ function sumIncomeByCategory(yearTx: CashTransaction[]): BudgetYearIncomeCategor
     .sort((a, b) => b.value - a.value);
 }
 
-function buildMissedIncomeYear(transactions: CashTransaction[], year: number): BudgetYearMissedIncome | null {
+function buildMissedIncomeYear(
+  transactions: CashTransaction[],
+  year: number,
+  rates: Record<string, number>,
+): BudgetYearMissedIncome | null {
   const throughMonth = throughMonthForYear(year);
   if (throughMonth < 1) return null;
 
@@ -113,6 +120,7 @@ function buildMissedIncomeYear(transactions: CashTransaction[], year: number): B
     transactions,
     selectedYear: year,
     throughMonth,
+    exchangeRates: rates,
   });
   if (!summary) return null;
 
@@ -208,7 +216,7 @@ function buildSavingsSummary(
   const accounts = savings.filter((account) => account.count_in_savings !== false);
   if (accounts.length === 0) return null;
 
-  const rates = { ...config.exchangeRates.fallback, ...(exchangeRates ?? {}) };
+  const rates = exchangeRates ?? { HUF: 1 };
   const movements: SavingsMovement[] = [];
   for (const account of accounts) {
     for (const entry of account.ledger) {
@@ -325,7 +333,11 @@ function entryInYear(entry: LedgerEntry, year: number): boolean {
   return inYear(entry.date.slice(0, 10), year);
 }
 
-function buildLedgerGroups(yearTx: CashTransaction[], year: number): BudgetYearLedgerGroup[] {
+function buildLedgerGroups(
+  yearTx: CashTransaction[],
+  year: number,
+  rates: Record<string, number>,
+): BudgetYearLedgerGroup[] {
   const groups = new Map<
     string,
     {
@@ -354,8 +366,10 @@ function buildLedgerGroups(yearTx: CashTransaction[], year: number): BudgetYearL
 
     for (const entry of items) {
       if (!entryInYear(entry, year)) continue;
-      const amount = Math.abs(entry.amount);
-      if (amount <= 0) continue;
+      // Envelope entries: spending negative, refund positive. Signed spent
+      // so a refund reduces the group total instead of adding to it.
+      const amount = toHuf(-entry.amount, tx.currency, rates);
+      if (amount === 0) continue;
       group.totalSpent += amount;
 
       const mKey = merchantKey(entry.reason);
@@ -410,13 +424,14 @@ export const budgetYearExtendedCalculations = {
     } = params;
 
     const yearTx = transactions.filter((tx) => inYear(tx.dueDate, year));
+    const rates = exchangeRates ?? { HUF: 1 };
 
     return {
-      incomeCategoryRows: sumIncomeByCategory(yearTx),
-      missedIncome: buildMissedIncomeYear(transactions, year),
+      incomeCategoryRows: sumIncomeByCategory(yearTx, rates),
+      missedIncome: buildMissedIncomeYear(transactions, year, rates),
       debts: includeDebts ? buildDebtsSummary(debts, year) : null,
       savings: includeSavings ? buildSavingsSummary(savings, year, exchangeRates) : null,
-      ledgerGroups: buildLedgerGroups(yearTx, year),
+      ledgerGroups: buildLedgerGroups(yearTx, year, rates),
     };
   },
 };

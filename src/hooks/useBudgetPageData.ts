@@ -26,7 +26,7 @@ import { isHouseholdReader } from '@/utils/household-role';
 import { isStoreLoading } from '@/utils/loadable-status';
 import { AlertCircle, ArrowDownLeft, ArrowUpRight, ReceiptText, Scale, TrendingUp } from 'lucide-react';
 import type { MetricItem } from '@/components/design';
-import { budgetCalculations } from '@/calculations/budget';
+import { budgetCalculations, dedupeDebtInstallmentExpenses } from '@/calculations/budget';
 import type { CashTransaction, UtilityBill } from '@/types';
 import { useBudgetCashflowMetrics } from '@/hooks/useBudgetCashflowMetrics';
 import { useMissedIncomeSummary } from '@/hooks/useMissedIncomeSummary';
@@ -200,11 +200,11 @@ export function useBudgetPageData(manualBalance: number) {
       ...monthTransactions.filter((t: CashTransaction) => t.type === 'income' && !t.isReserve),
       ...rentalBudgetIncomes,
     ];
-    const monthExpenses = [
+    const monthExpenses = dedupeDebtInstallmentExpenses([
       ...monthTransactions.filter((t: CashTransaction) => t.type === 'expense' && !t.isReserve),
       ...goalRows,
       ...syncedInsuranceExpenses,
-    ];
+    ]);
     const monthBills = bills.filter(
       (b) => b.dueDate.startsWith(selectedYearMonth) && !utilitiesCalculations.isLegacySettlementBill(b),
     );

@@ -4,6 +4,7 @@ import { formatCurrency, formatMonthYear } from '@/utils';
 import { formatDate } from '@/utils/dates';
 import { yearMonthPrefix } from '@/utils/dates';
 import { RENTAL_EXPENSE_TYPE_LABELS } from '@/config/rental-expense-types';
+import { missingFxCurrencies, toHuf } from '@/utils/money';
 import type {
   RentalContractEndReminder,
   RentalExpense,
@@ -52,8 +53,75 @@ function formatMoney(amount: number, currency: string): string {
   return formatCurrency(amount, currency);
 }
 
+export type RentalSummaryWithFx = RentalSummary & { missingFxCurrencies: string[] };
+
 export const rentalCalculations = {
   formatMoney,
+
+  /**
+   * Month summary in HUF, converted per property/entry/expense currency
+   * (500 EUR rent + 200 000 Ft rent is ~397 500 Ft, not 200 500 Ft).
+   * Amounts whose currency has no known rate are excluded and reported
+   * in missingFxCurrencies instead of being summed raw.
+   */
+  buildSummary(params: {
+    properties: RentalProperty[];
+    incomeEntries: RentalIncomeEntry[];
+    expenses: RentalExpense[];
+    year: number;
+    month: number;
+    exchangeRates?: Record<string, number>;
+  }): RentalSummaryWithFx {
+    const rates = params.exchangeRates ?? { HUF: 1 };
+    const active = params.properties.filter((p) => p.isActive);
+    const monthEntries = rentalCalculations.entriesForMonth(
+      params.incomeEntries,
+      params.year,
+      params.month,
+    );
+    const monthPrefix = `${params.year}-${String(params.month).padStart(2, '0')}`;
+    const monthExpenses = params.expenses.filter((e) => e.expenseDate.startsWith(monthPrefix));
+
+    const expectedRent = active.reduce(
+      (sum, p) => sum + toHuf(p.monthlyRent, p.currency, rates),
+      0,
+    );
+    const expectedCommonCost = active.reduce(
+      (sum, p) => sum + toHuf(p.monthlyCommonCost, p.currency, rates),
+      0,
+    );
+    const expectedGross = expectedRent + expectedCommonCost;
+    const received = monthEntries
+      .filter((e) => e.paidDate)
+      .reduce((sum, e) => sum + toHuf(e.amount, e.currency, rates), 0);
+    const ownerExpenses = monthExpenses.reduce(
+      (sum, e) => sum + toHuf(e.amount, e.currency, rates),
+      0,
+    );
+
+    return {
+      expectedRent: Math.round(expectedRent),
+      expectedCommonCost: Math.round(expectedCommonCost),
+      expectedGross: Math.round(expectedGross),
+      commonCostTotal: Math.round(expectedCommonCost),
+      expectedNet: Math.round(expectedGross - ownerExpenses),
+      ownerExpenses: Math.round(ownerExpenses),
+      received: Math.round(received),
+      outstanding: Math.round(expectedGross - received),
+      propertyCount: active.length,
+      paidCount: monthEntries.filter((e) => e.paidDate).length,
+      recordedCount: monthEntries.length,
+      unpaidCount: Math.max(0, active.length - monthEntries.filter((e) => e.paidDate).length),
+      missingFxCurrencies: missingFxCurrencies(
+        [
+          ...active.map((p) => p.currency),
+          ...monthEntries.map((e) => e.currency),
+          ...monthExpenses.map((e) => e.currency),
+        ],
+        rates,
+      ),
+    };
+  },
 
   propertyById(properties: RentalProperty[], id: number): RentalProperty | undefined {
     return properties.find((p) => p.id === id);
@@ -63,14 +131,22 @@ export const rentalCalculations = {
     return entries.filter((e) => e.periodYear === year && e.periodMonth === month);
   },
 
-  buildMetricStrip(summary: RentalSummary, defaultCurrency: string): MetricItem[] {
-    const fmt = (n: number) => formatMoney(n, defaultCurrency);
+  buildMetricStrip(
+    summary: RentalSummary & { missingFxCurrencies?: string[] },
+    defaultCurrency: string,
+  ): MetricItem[] {
+    void defaultCurrency;
+    const fmt = (n: number) => formatMoney(n, 'HUF');
+    const fxHint =
+      summary.missingFxCurrencies && summary.missingFxCurrencies.length > 0
+        ? `Árfolyam nélkül kihagyva: ${summary.missingFxCurrencies.join(', ')}`
+        : undefined;
     const expectedGross = summary.expectedGross ?? summary.expectedRent + summary.expectedCommonCost;
     return [
       {
         label: 'Várható bérleti díj',
         value: fmt(summary.expectedRent ?? expectedGross),
-        hint: `Bruttó (bérlet + áthárítás): ${fmt(expectedGross)}`,
+        hint: fxHint ?? `Bruttó (bérlet + áthárítás): ${fmt(expectedGross)}`,
         icon: CircleDollarSign,
       },
       {

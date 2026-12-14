@@ -157,7 +157,7 @@ export function BudgetLedgerModal({
     <Modal
       isOpen={open}
       onClose={onClose}
-      title={isGoal ? `Befizetés: ${target.goalTitle}` : 'Költés rögzítése (ledger)'}
+      title={isGoal ? `Befizetés: ${target.goalTitle}` : 'Költés rögzítése'}
       description={
         isGoal
           ? 'A tervezett havi összeg előre kitöltve — ellenőrizd, majd mentsd a befizetést.'
@@ -242,6 +242,8 @@ export function BudgetLedgerModal({
         {!isGoal ? (
           <LedgerHistoryPanel
             items={ledgerItems}
+            heading="Költésnapló"
+            emptyText="Még nincs rögzített költés."
             editingId={editingLedgerId}
             actions={(item) => (
               <>
@@ -262,7 +264,7 @@ export function BudgetLedgerModal({
                   aria-label="Törlés"
                   onClick={() =>
                     requestDelete({
-                      title: 'Ledger tétel törlése',
+                      title: 'Költés törlése',
                       message: `Biztosan törlöd a „${item.reason}" tételt?`,
                       onConfirm: () => deleteLedgerEntry(item),
                     })
@@ -290,7 +292,7 @@ export function BudgetLedgerModal({
             }}
           />
         ) : (
-          <LedgerHistoryPanel items={ledgerItems} />
+          <LedgerHistoryPanel items={ledgerItems} heading="Befizetések" emptyText="Még nincs befizetés." />
         )}
       </form>
     </Modal>

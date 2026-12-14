@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { PageHeader, MetricStrip, ModulePageSkeleton, SectionPanel } from '@/components/design';
 import { HELP } from '@/config/help';
 import { useRentalStore } from '@/stores/rentalStore';
+import { useExchangeRatesStore } from '@/stores/useExchangeRatesStore';
+import { useEnsureExchangeRates } from '@/hooks/useEnsureExchangeRates';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { usePeriodStore } from '@/stores/usePeriodStore';
 import { useNotificationStore } from '@/stores/useNotificationStore';
@@ -33,10 +35,11 @@ export function RentalPage() {
   const { addNotification } = useNotificationStore();
   const { requestDelete, ConfirmDeleteModal } = useConfirmDelete();
 
+  useEnsureExchangeRates();
+  const exchangeRates = useExchangeRatesStore((s) => s.rates);
   const properties = useRentalStore((s) => s.properties);
   const incomeEntries = useRentalStore((s) => s.incomeEntries);
   const expenses = useRentalStore((s) => s.expenses);
-  const summary = useRentalStore((s) => s.summary);
   const upcomingContractEnds = useRentalStore((s) => s.upcomingContractEnds);
   const overdueRents = useRentalStore((s) => s.overdueRents);
   const status = useRentalStore((s) => s.status);
@@ -58,6 +61,19 @@ export function RentalPage() {
   const yearExpenses = useMemo(
     () => rentalCalculations.expensesForYear(expenses, selectedYear),
     [expenses, selectedYear],
+  );
+
+  const summary = useMemo(
+    () =>
+      rentalCalculations.buildSummary({
+        properties,
+        incomeEntries,
+        expenses,
+        year: selectedYear,
+        month: selectedMonth,
+        exchangeRates,
+      }),
+    [properties, incomeEntries, expenses, selectedYear, selectedMonth, exchangeRates],
   );
 
   const metrics = useMemo(

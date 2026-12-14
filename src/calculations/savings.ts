@@ -75,10 +75,19 @@ export const savingsCalculations = {
     const parsed = typeof value === 'number' ? value : Number(String(value).replace(/\s/g, ''));
     return Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed) : null;
   },
+  /**
+   * Single source of truth for an account/goal balance: the signed sum of
+   * its ledger entries (deposit +, withdrawal −), for goals too — taking
+   * 30 000 Ft out after putting 100 000 Ft in leaves 70 000 Ft, not
+   * 130 000 Ft. Only when there are no ledger entries at all does the
+   * backend-stored currentAmount stand (opening balance recorded before
+   * any movement); once entries exist they fully determine the balance,
+   * so deleting the last entry returns to that stored opening value
+   * instead of leaving a stale total elsewhere.
+   */
   computeBalance(account: SavingsAccount): number {
-    if (account.type === 'goal') {
-      if (account.ledger.length === 0) return 0;
-      return account.ledger.reduce((sum, entry) => sum + Math.abs(entry.amount), 0);
+    if (!account.ledger || account.ledger.length === 0) {
+      return Number(account.currentAmount) || 0;
     }
     return account.ledger.reduce((sum, entry) => sum + entry.amount, 0);
   },
@@ -299,7 +308,7 @@ export const savingsCalculations = {
     const monthStart = toDayjs(`${year}-${String(month).padStart(2, '0')}-01`);
     return ledger
       .filter((entry) => toDayjs(entry.date).isBefore(monthStart, 'day'))
-      .reduce((sum, entry) => sum + Math.abs(entry.amount), 0);
+      .reduce((sum, entry) => sum + entry.amount, 0);
   },
 
   goalPlannedForMonth(
@@ -355,8 +364,9 @@ export const savingsCalculations = {
     return `Havi ${formatAmount(monthly)}-ot kell félretenned a cél eléréséhez ${savingsCalculations.formatGoalDeadline(targetDate)}-ig.`;
   },
 
+  /** Net put aside this month: deposits +, withdrawals − (not income). */
   goalActual(subItems?: LedgerEntry[]): number {
-    return subItems?.reduce((acc, item) => acc + Math.abs(item.amount), 0) ?? 0;
+    return subItems?.reduce((acc, item) => acc + item.amount, 0) ?? 0;
   },
 
   goalIsFullyPaid(planned: number, actual: number): boolean {

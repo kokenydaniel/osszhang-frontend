@@ -13,11 +13,34 @@ export function hufPerUnit(currency: string, rates: Record<string, number>): num
   return rate && rate > 0 ? rate : 0;
 }
 
+export function hasExchangeRate(currency: string | undefined, rates: Record<string, number>): boolean {
+  const code = normalizeCurrency(currency);
+  return code === 'HUF' || hufPerUnit(code, rates) > 0;
+}
+
+/** Currencies in the list that cannot be converted with the given rates. */
+export function missingFxCurrencies(
+  currencies: Array<string | undefined | null>,
+  rates: Record<string, number>,
+): string[] {
+  const missing = new Set<string>();
+  for (const currency of currencies) {
+    const code = normalizeCurrency(currency);
+    if (!hasExchangeRate(code, rates)) missing.add(code);
+  }
+  return [...missing].sort();
+}
+
+/**
+ * Convert to HUF. An unknown/missing rate returns 0 (the amount is excluded
+ * from HUF totals) instead of silently treating 1 EUR as 1 Ft; callers can
+ * surface the gap via missingFxCurrencies().
+ */
 export function toHuf(amount: number, currency: string | undefined, rates: Record<string, number>): number {
   const code = normalizeCurrency(currency);
   if (code === 'HUF') return amount;
   const perUnit = hufPerUnit(code, rates);
-  if (!perUnit) return amount;
+  if (!perUnit) return 0;
   return amount * perUnit;
 }
 
@@ -31,7 +54,7 @@ export function toDefaultCurrency(
   const huf = toHuf(amount, currency, rates);
   if (target === 'HUF') return huf;
   const perUnit = hufPerUnit(target, rates);
-  return perUnit > 0 ? huf / perUnit : huf;
+  return perUnit > 0 ? huf / perUnit : 0;
 }
 
 export function formatForeignAmount(amount: number, currency: string): string {

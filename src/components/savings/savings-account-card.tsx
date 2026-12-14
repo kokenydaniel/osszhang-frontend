@@ -7,6 +7,7 @@ import { MiniSwitch } from '@/components/design';
 import { formatHUF } from '@/utils';
 import { SAVINGS_INCLUDE_IN_SUMMARY_SWITCH } from './savings-ui';
 import type { SavingsAccount } from '@/types';
+import { savingsCalculations } from '@/calculations/savings';
 
 type SavingsAccountCardProps = {
   acc: SavingsAccount;
@@ -34,7 +35,7 @@ export function SavingsAccountCard({
   onOpenLedger,
   isReader,
 }: SavingsAccountCardProps) {
-  const balance = acc.ledger.reduce((s, l) => s + l.amount, 0);
+  const balance = savingsCalculations.computeBalance(acc);
   const disambiguator = `${acc.owner} · ${acc.currency}`;
 
   return (
@@ -113,9 +114,9 @@ export function SavingsAccountCard({
           size="xs"
           className="min-h-11 px-3 text-xs sm:min-h-7"
           onClick={() => onOpenLedger(acc.id)}
-          aria-label={`${acc.institution} (${disambiguator}) mozgástörténet`}
+          aria-label={`${acc.institution} (${disambiguator}) mozgásai`}
         >
-          <History size={12} /> Történet
+          <History size={12} /> Mozgások
         </Button>
       </div>
     </article>

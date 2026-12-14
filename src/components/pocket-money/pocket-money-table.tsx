@@ -13,6 +13,7 @@ import { findRosterMemberByKey } from '@/settings/pocket-money';
 import type { PocketMoneyRosterMember } from '@/types/pocket-money';
 import { Coins, Minus, Plus } from 'lucide-react';
 import { formatTransactionAmount } from '@/utils/money';
+import { sortByEntryDateDesc } from '@/utils';
 import { PocketMoneyAvatar } from './pocket-money-avatar';
 
 export type PocketMoneyTableProps = {
@@ -124,7 +125,7 @@ export function PocketMoneyTable({
           />
         </div>
       ) : (
-        <DataTable columns={columns} data={entries} rowKey={(row) => String(row.id)} />
+        <DataTable columns={columns} data={sortByEntryDateDesc(entries, (row) => row.entryDate, (row) => row.id)} rowKey={(row) => String(row.id)} />
       )}
     </div>
   );

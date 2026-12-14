@@ -51,7 +51,7 @@ const FEATURE_UPGRADE_CONTEXT: Record<PremiumFeatureId, string> = {
     'A Premium-mal az UNAS rendeléseid importálhatók a vállalkozás modulba.',
   ai: 'A Premium-mal AI elemzéseket, előrejelzést, automatikus kategorizálást és utazástervezést kapsz.',
   attachments:
-    'A Premium-mal nyugtát és számlát csatolhatsz költségvetési ledger tételekhez, és havi könyvelési csomagot tölthetsz fel a vállalkozás modulban.',
+    'A Premium-mal nyugtát és számlát csatolhatsz költségvetési költésekhez, és havi könyvelési csomagot tölthetsz fel a vállalkozás modulban.',
   sumup_import:
     'A Premium-mal a SumUp API-ból importálhatod a havi tranzakció- és kifizetés-kimutatást a könyvelési dokumentumok közé.',
 };

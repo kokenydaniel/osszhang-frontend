@@ -121,6 +121,7 @@ export function buildInsuranceBudgetExpenses(
         description: `${policy.name} — ${paymentFrequencyLabel(policy.paymentFrequency)} díj`,
         category,
         amount: policy.paymentAmount,
+        currency: policy.currency,
         dueDate,
         paidDate: paid ? dueDate : null,
         isBudget: false,

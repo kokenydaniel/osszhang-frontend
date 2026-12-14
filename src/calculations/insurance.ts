@@ -9,6 +9,7 @@ import type {
 } from '@/types/insurance';
 import { formatCurrency, today as todayIso } from '@/utils';
 import { clampDueDayForMonth, DATE_FORMAT, toDayjs } from '@/utils/dates';
+import { missingFxCurrencies, toHuf } from '@/utils/money';
 
 function sanitizeOptionalDate(value: string): string | null {
   const trimmed = value.trim();
@@ -57,6 +58,8 @@ export type InsuranceSummary = {
   totalMonthlyActive: number;
   upcomingCount: number;
   totalFundValue: number;
+  /** Currencies excluded from the HUF totals (no known exchange rate). */
+  missingFxCurrencies: string[];
 };
 
 export const insuranceCalculations = {
@@ -178,15 +181,25 @@ export const insuranceCalculations = {
     };
   },
 
+  /**
+   * Totals are HUF: each policy is converted at its own currency first
+   * (a 100 EUR/month premium is ~39 500 Ft, not 100 Ft). Policies whose
+   * currency has no known rate are excluded and reported in
+   * missingFxCurrencies instead of being summed raw.
+   */
   buildSummary(
     policies: InsurancePolicy[],
     upcoming: InsuranceUpcomingReminder[],
+    exchangeRates: Record<string, number> = { HUF: 1 },
   ): InsuranceSummary {
     const active = policies.filter((p) => isPolicyEffectivelyActive(p));
-    const totalAnnual = active.reduce((s, p) => s + effectiveAnnualPremium(p), 0);
+    const totalAnnual = active.reduce(
+      (s, p) => s + toHuf(effectiveAnnualPremium(p), p.currency, exchangeRates),
+      0,
+    );
     const totalFund = active
       .filter((p) => p.policyKind === 'life_investment' && p.fundValue != null)
-      .reduce((s, p) => s + (p.fundValue ?? 0), 0);
+      .reduce((s, p) => s + toHuf(p.fundValue ?? 0, p.currency, exchangeRates), 0);
 
     return {
       activeCount: active.length,
@@ -195,10 +208,15 @@ export const insuranceCalculations = {
       totalMonthlyActive: totalAnnual > 0 ? Math.round(totalAnnual / 12) : 0,
       upcomingCount: upcoming.length,
       totalFundValue: Math.round(totalFund),
+      missingFxCurrencies: missingFxCurrencies(
+        active.map((p) => p.currency),
+        exchangeRates,
+      ),
     };
   },
 
   buildMetricStrip(summary: InsuranceSummary, defaultCurrency: string): MetricItem[] {
+    void defaultCurrency; // totals are converted to HUF in buildSummary
     const items: MetricItem[] = [
       {
         label: 'Aktív szerződés',
@@ -211,22 +229,27 @@ export const insuranceCalculations = {
     if (summary.totalFundValue > 0) {
       items.push({
         label: 'Befektetési érték',
-        value: formatPremium(summary.totalFundValue, defaultCurrency),
+        value: formatPremium(summary.totalFundValue, 'HUF'),
         icon: Wallet,
         tone: 'info',
       });
     }
 
+    const fxHint =
+      summary.missingFxCurrencies.length > 0
+        ? `Árfolyam nélkül kihagyva: ${summary.missingFxCurrencies.join(', ')}`
+        : undefined;
     items.push(
       {
         label: 'Éves díj (aktív)',
-        value: formatPremium(summary.totalAnnualActive, defaultCurrency),
+        value: formatPremium(summary.totalAnnualActive, 'HUF'),
+        hint: fxHint,
         icon: Wallet,
         tone: 'success',
       },
       {
         label: 'Becsült havi díj',
-        value: formatPremium(summary.totalMonthlyActive, defaultCurrency),
+        value: formatPremium(summary.totalMonthlyActive, 'HUF'),
         icon: Wallet,
         tone: 'default',
       },

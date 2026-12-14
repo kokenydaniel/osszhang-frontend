@@ -432,10 +432,59 @@ export const metersCalculations = {
     return 1;
   },
 
+  /**
+   * Parse the AI's consumption answer in Hungarian number format:
+   * "1 200,5" is 1200.5 (not 12005), "1.200" is 1200, "kb. 250 kWh" is 250.
+   * Anything ambiguous is rejected (null -> seasonal fallback): a range
+   * ("200–250"), several separate numbers ("2025-ben 250"), a negative
+   * value, or no number at all. The old digit-stripping turned
+   * "200–250" into 200250.
+   */
   parseAiConsumption(answer: string): number | null {
-    const digits = answer.replace(/[^0-9]/g, '');
-    const n = parseInt(digits, 10);
-    return isNaN(n) ? null : n;
+    if (!answer) return null;
+    const text = answer.replace(/\u00a0/g, ' ').trim();
+    if (/[-–—]\s*\d/.test(text.replace(/^[-–—]/, '')) && /\d\s*[-–—]\s*\d/.test(text)) {
+      return null;
+    }
+    // One number token: thousand groups separated by space/dot, optional
+    // decimal part after a comma (or a dot that is not a thousand group).
+    const tokenPattern =
+      /-?\d{1,3}(?:[ .]\d{3})+(?:,\d+)?|-?\d+(?:,\d+)?|-?\d+\.\d{1,2}(?!\d)/g;
+    const tokens = text.match(tokenPattern) ?? [];
+    if (tokens.length !== 1) return null;
+    const token = tokens[0];
+    let normalized: string;
+    if (token.includes(',')) {
+      normalized = token.replace(/[ .]/g, '').replace(',', '.');
+    } else if (/^-?\d{1,3}(?:\.\d{3})+$/.test(token)) {
+      normalized = token.replace(/\./g, '');
+    } else {
+      normalized = token.replace(/ /g, '');
+    }
+    const value = Number(normalized);
+    if (!Number.isFinite(value) || value <= 0) return null;
+    return Math.round(value);
+  },
+
+  /**
+   * Plausibility guard for an AI estimate against the meter's own history:
+   * at most ~3x the largest known monthly consumption (winter gas spikes
+   * included), and never an absurd absolute value when there is no
+   * history. Implausible estimates fall back to the seasonal estimate.
+   */
+  isPlausibleAiConsumption(
+    value: number,
+    historical: Array<{ consumption: number }>,
+    prevYearSameMonth: number | null,
+  ): boolean {
+    if (!Number.isFinite(value) || value <= 0) return false;
+    const known = historical
+      .map((r) => r.consumption)
+      .filter((c) => Number.isFinite(c) && c > 0);
+    if (prevYearSameMonth !== null && prevYearSameMonth > 0) known.push(prevYearSameMonth);
+    if (known.length === 0) return value <= 20000;
+    const maxKnown = Math.max(...known);
+    return value <= Math.max(maxKnown * 3, maxKnown + 100);
   },
 
   listMissingMonthsInGap(

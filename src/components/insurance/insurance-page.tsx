@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { PageHeader, MetricStrip, ModulePageSkeleton, SectionPanel } from '@/components/design';
 import { PageCollapsibleSection } from '@/components/design/page-collapsible-section';
 import { useInsuranceStore } from '@/stores/insuranceStore';
+import { useExchangeRatesStore } from '@/stores/useExchangeRatesStore';
+import { useEnsureExchangeRates } from '@/hooks/useEnsureExchangeRates';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useNotificationStore } from '@/stores/useNotificationStore';
 import { useConfirmDelete } from '@/hooks/useConfirmDelete';
@@ -29,6 +31,8 @@ export function InsurancePage() {
   const { addNotification } = useNotificationStore();
   const { requestDelete, ConfirmDeleteModal } = useConfirmDelete();
 
+  useEnsureExchangeRates();
+  const exchangeRates = useExchangeRatesStore((s) => s.rates);
   const policies = useInsuranceStore((s) => s.policies);
   const upcoming = useInsuranceStore((s) => s.upcoming);
   const status = useInsuranceStore((s) => s.status);
@@ -52,8 +56,8 @@ export function InsurancePage() {
   }, [policies, statusFilter]);
 
   const summary = useMemo(
-    () => insuranceCalculations.buildSummary(policies, upcoming),
-    [policies, upcoming],
+    () => insuranceCalculations.buildSummary(policies, upcoming, exchangeRates),
+    [policies, upcoming, exchangeRates],
   );
 
   const metrics = useMemo(

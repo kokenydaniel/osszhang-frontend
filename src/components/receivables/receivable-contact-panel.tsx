@@ -1,7 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronDown, ChevronRight, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, Pencil, Plus, Trash2 } from 'lucide-react';
+import classNames from 'classnames';
+import { sortByEntryDateDesc } from '@/utils';
 import { Button } from '@/components/ui/button';
 import { StatusPill } from '@/components/design';
 import {
@@ -40,8 +42,9 @@ export function ReceivableContactPanel({
           type="button"
           className="flex items-center gap-2 min-w-0 flex-1 text-left"
           onClick={() => setExpanded((v) => !v)}
+          aria-expanded={expanded}
         >
-          {expanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+          <ChevronDown size={16} className={classNames('transition-transform', expanded && 'rotate-180')} />
           <div className="min-w-0">
             <p className="font-semibold text-foreground truncate">{contact.name}</p>
             {contact.note ? <p className="text-xs text-muted-foreground truncate">{contact.note}</p> : null}
@@ -92,7 +95,7 @@ export function ReceivableContactPanel({
             <p className="text-sm text-muted-foreground">Még nincs tétel — add hozzá, mennyit adtál vagy kaptál vissza.</p>
           ) : (
             <ul className="divide-y divide-border rounded-lg border border-border/80">
-              {contact.entries.map((entry) => (
+              {sortByEntryDateDesc(contact.entries, (entry) => entry.entryDate, (entry) => entry.id).map((entry) => (
                 <li key={entry.id} className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm">
                   <span className="text-xs text-muted-foreground tabular-nums w-[88px] shrink-0">
                     {entry.entryDate}
