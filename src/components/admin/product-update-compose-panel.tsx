@@ -98,7 +98,7 @@ export function ProductUpdateComposePanel({ creating = false, onPublish }: Produ
                 if (first) setSelectedId(first.id);
               }}
               className={classNames(
-                'rounded-full px-3 py-1.5 text-xs font-medium border transition-colors',
+                'rounded-full px-3 py-1.5 text-xs font-medium border whitespace-nowrap shrink-0 transition-colors',
                 category === cat
                   ? 'border-primary bg-primary/10 text-primary'
                   : 'border-border text-muted-foreground hover:text-foreground hover:bg-muted/40',

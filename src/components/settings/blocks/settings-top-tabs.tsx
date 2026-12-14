@@ -40,7 +40,7 @@ export function SettingsTopTabs<T extends string>({
                   : 'border-[#E6E3F2] bg-white text-[#211D33] hover:bg-[#EFEDFD]/60',
               )}
             >
-              <span className="flex items-center gap-2 text-sm font-bold">
+              <span className="flex items-center gap-2 whitespace-nowrap text-sm font-bold">
                 <Icon
                   size={16}
                   strokeWidth={2.2}
@@ -58,7 +58,7 @@ export function SettingsTopTabs<T extends string>({
       </nav>
 
       <SegmentedControl
-        className="hidden md:flex w-full max-w-2xl"
+        className="hidden md:flex w-full max-w-3xl"
         layoutId="settings-main-tabs"
         value={active}
         onChange={onChange}

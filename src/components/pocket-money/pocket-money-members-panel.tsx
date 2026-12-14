@@ -94,7 +94,7 @@ function FilterChip({
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-full border px-[9px] py-[2px] text-xs font-bold min-h-8 transition-colors ${
+      className={`rounded-full border px-[9px] py-[2px] text-xs font-bold min-h-8 whitespace-nowrap shrink-0 transition-colors ${
         active
           ? 'border-[#6D5DF6] bg-[#6D5DF6] text-white'
           : 'border-[#E6E3F2] bg-white text-[#6E6A82] hover:bg-[#EFEDFD]/60'

@@ -139,8 +139,8 @@ export function SegmentedControl<T extends string = string>({
     <div
       role="tablist"
       className={classNames(
-        'relative items-center gap-1.5',
-        equalWidth ? 'flex w-full sm:inline-flex sm:w-auto' : 'inline-flex',
+        'relative flex max-w-full items-center gap-1.5 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+        equalWidth ? 'w-full sm:inline-flex sm:w-auto' : 'inline-flex',
         className,
       )}
     >
@@ -157,9 +157,9 @@ export function SegmentedControl<T extends string = string>({
             aria-selected={active}
             onClick={() => onChange(opt.value)}
             className={classNames(
-              'relative inline-flex items-center justify-center gap-1.5 rounded-full border font-semibold transition-colors touch-manipulation',
-              equalWidth ? 'flex-1 min-w-0' : 'flex-none shrink-0',
-              size === 'sm' ? 'px-3 py-1.5 text-[13px]' : 'px-4 py-2 text-sm',
+              'relative inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border font-semibold leading-none transition-colors touch-manipulation',
+              equalWidth ? 'flex-1 basis-auto' : 'flex-none',
+              size === 'sm' ? 'h-9 px-3 text-[13px]' : 'h-11 px-4 text-sm sm:h-10',
               nowrap && 'px-4',
               active
                 ? styles
@@ -193,7 +193,7 @@ export function SegmentedControl<T extends string = string>({
                 className={classNames('relative shrink-0', active && styles?.icon && 'text-inherit')}
               />
             )}
-            <span className={classNames('relative', nowrap && 'whitespace-nowrap')}>{opt.label}</span>
+            <span className="relative whitespace-nowrap">{opt.label}</span>
             {opt.count !== undefined && (
               <span
                 className={classNames(

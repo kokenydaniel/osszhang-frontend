@@ -120,7 +120,7 @@ function FilterChip({
       aria-pressed={active}
       onClick={onClick}
       className={classNames(
-        'inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 sm:min-h-0',
+        'inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-[13px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 sm:min-h-0',
         active
           ? 'border-[#6D5DF6] bg-[#6D5DF6] text-white'
           : 'border-[#E6E3F2] bg-white text-[#211D33] hover:bg-[#F4F2FE]',
