@@ -40,3 +40,12 @@ export type {
   PushNotificationTestResult,
   PushSubscriptionPayload,
 } from './push-notifications';
+export type {
+  BankConnectionStatus,
+  BankConnection,
+  BankSyncStatus,
+  BankAspsp,
+  BankAuthRedirect,
+  BankApiResult,
+  BankApiResponse,
+} from './bank';

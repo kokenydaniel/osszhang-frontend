@@ -9,6 +9,9 @@ import { FieldLabel } from '@/components/ui/FieldLabel';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { HELP } from '@/config/help';
 import { formatNumber } from '@/utils';
+import { BankStatusPill, BankSyncPanel } from '@/components/bank/bank-sync-panel';
+import { resolveEffectiveBalance } from '@/calculations/bank-sync';
+import type { BankSyncStatus } from '@/types/bank';
 import classNames from 'classnames';
 
 type BudgetBalancePanelProps = {
@@ -19,6 +22,9 @@ type BudgetBalancePanelProps = {
   onSave: () => void;
   isReader: boolean;
   remainingLabel?: string;
+  /** Lifted bank-sync status; null until the panel's first load finishes. */
+  bankStatus: BankSyncStatus | null;
+  onBankStatusChange: (status: BankSyncStatus | null) => void;
 };
 
 /** Group digits HU-style for display; raw value stays a plain number string for the parent. */
@@ -39,7 +45,17 @@ export function BudgetBalancePanel({
   onSave,
   isReader,
   remainingLabel,
+  bankStatus,
+  onBankStatusChange,
 }: BudgetBalancePanelProps) {
+  const manualBalanceNum = Number(manualBalance) || 0;
+  const effective = resolveEffectiveBalance({
+    status: bankStatus?.status ?? null,
+    bankBalance: bankStatus?.connection?.bankBalance ?? null,
+    manualBalance: manualBalanceNum,
+    manualOverride: bankStatus?.connection?.manualOverride ?? false,
+  });
+  const bankInUse = effective.source === 'bank';
   const readOnly = isReader;
   const reduceMotion = useReducedMotion();
   const [editing, setEditing] = useState(false);
@@ -93,7 +109,7 @@ export function BudgetBalancePanel({
             </Tooltip>
           ) : null}
         </span>
-      </FieldLabel><span className="rounded-full bg-[#FDF0DC] px-[9px] py-[2px] text-xs font-bold text-[#9A5F04]">Nincs szinkron</span></div>
+      </FieldLabel><BankStatusPill status={bankStatus} /></div>
       {editing && !readOnly ? (
         <>
           <div className="relative mt-3">
@@ -125,6 +141,12 @@ export function BudgetBalancePanel({
               Ft
             </span>
           </div>
+          {bankInUse ? (
+            <p className="mt-2 text-[13px] leading-snug text-[#6E6A82]">
+              Ez a kézi egyenleg. A költségvetés most a banki egyenleget használja; a kézi
+              érték akkor számít, ha bekapcsolod a „Kézi egyenleg használata” kapcsolót.
+            </p>
+          ) : null}
           <div className="mt-2.5 flex items-center gap-2">
             <Button
               type="button"
@@ -152,8 +174,15 @@ export function BudgetBalancePanel({
       ) : (
         <div className="mt-2">
           <span className="block whitespace-nowrap text-[34px] font-extrabold leading-tight tabular-nums text-[#211D33]">
-            {formatGrouped(manualBalance) || '0'}
+            {formatGrouped(String(effective.amount)) || '0'}
             <span className="ml-1.5 text-lg font-bold">Ft</span>
+          </span>
+          <span className="mt-0.5 block text-[13px] font-bold text-[#6E6A82]">
+            {bankInUse
+              ? `Banki egyenleg${bankStatus?.connection ? ` · ${bankStatus.connection.aspspName}` : ''} · kézi egyenleg: ${formatGrouped(manualBalance) || '0'} Ft`
+              : bankStatus?.status === 'connected'
+                ? 'Kézi egyenleg (a banki csak tájékoztató)'
+                : 'Kézzel megadott egyenleg'}
           </span>
           {!readOnly ? (
             <Button
@@ -165,19 +194,22 @@ export function BudgetBalancePanel({
               onClick={startEditing}
               aria-label="Aktuális egyenleg szerkesztése"
             >
-              <Pencil size={16} /> Egyenleg átírása
+              <Pencil size={16} /> {bankInUse ? 'Kézi egyenleg átírása' : 'Egyenleg átírása'}
             </Button>
           ) : null}
-          <Button type="button" size="sm" disabled title="Az MBH szinkron még nincs összekapcsolva" className="ml-2 mt-3.5 gap-[7px]">
-            Szinkronizálás most
-          </Button>
         </div>
       )}
       <div className="mt-2 flex items-center justify-between gap-2 text-[13px] leading-snug text-[#6E6A82]">
         <span className="inline-flex min-w-0 items-center gap-1">
           {readOnly ? <Lock size={11} strokeWidth={2.2} className="shrink-0" /> : null}
           <span>
-            {readOnly ? 'Csak megtekintés · ' : ''}Kézzel megadott egyenleg. Az MBH szinkron nincs összekapcsolva, ezért banki egyeztetés még nem készül.{remainingLabel ? ` Marad a még fizetendők után: ${remainingLabel}.` : ''}
+            {readOnly ? 'Csak megtekintés · ' : ''}
+            {bankInUse
+              ? 'A számítások a banki egyenlegből indulnak.'
+              : bankStatus?.status === 'connected'
+                ? 'A számítások a kézi egyenlegből indulnak, a banki egyenleg tájékoztató.'
+                : 'Kézzel megadott egyenleg.'}
+            {remainingLabel ? ` Marad a még fizetendők után: ${remainingLabel}.` : ''}
           </span>
         </span>
         {balanceSaving ? (
@@ -187,6 +219,14 @@ export function BudgetBalancePanel({
             <Check size={11} strokeWidth={2.5} /> Mentve
           </span>
         ) : null}
+      </div>
+      <div className="mt-4 border-t border-[#E6E3F2] pt-3.5">
+        <BankSyncPanel
+          variant="compact"
+          readOnly={readOnly}
+          manualBalance={manualBalanceNum}
+          onStatusChange={onBankStatusChange}
+        />
       </div>
     </motion.div>
   );

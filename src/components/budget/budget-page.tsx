@@ -46,6 +46,8 @@ import {
 } from '@/calculations/budget-insights';
 import type { CashTransaction } from '@/types';
 import { BudgetBalancePanel } from './budget-balance-panel';
+import { resolveEffectiveBalance } from '@/calculations/bank-sync';
+import type { BankSyncStatus } from '@/types/bank';
 import { BudgetMissedIncomeBanner } from './budget-missed-income-banner';
 import { BudgetMonthInsightsSection } from './budget-month-insights-section';
 import { BudgetCategorySummary } from './budget-category-summary';
@@ -91,8 +93,18 @@ export function BudgetPage() {
   const [previousMonths, setPreviousMonths] = useState<{ key: string; months: CashTransaction[][] }>({ key: '', months: [] });
 
   const manualBalanceNum = Number(manualBalanceInput) || 0;
+  // MBH bank sync: status is lifted from the balance panel. Until it loads
+  // (or when disconnected/expired/overridden) the manual balance feeds every
+  // calculation exactly as before; connected + no override = bank balance.
+  const [bankStatus, setBankStatus] = useState<BankSyncStatus | null>(null);
+  const effectiveBalanceNum = resolveEffectiveBalance({
+    status: bankStatus?.status ?? null,
+    bankBalance: bankStatus?.connection?.bankBalance ?? null,
+    manualBalance: manualBalanceNum,
+    manualOverride: bankStatus?.connection?.manualOverride ?? false,
+  }).amount;
   const exchangeRates = useExchangeRatesStore((s) => s.rates);
-  const data = useBudgetPageData(manualBalanceNum);
+  const data = useBudgetPageData(effectiveBalanceNum);
   const yearData = useBudgetYearData({
     activeWalletId: data.activeWalletId,
     selectedYear: data.selectedYear,
@@ -150,7 +162,7 @@ export function BudgetPage() {
     // balance - stillExpected - reservesTotal: identical to "Marad"
     // (budgetCashflow.disposableRemaining), just labelled for spending.
     const stillSpendable = computeStillSpendable({
-      balance: manualBalanceNum,
+      balance: effectiveBalanceNum,
       stillExpected: totals.stillExpected,
       reservesTotal,
     });
@@ -163,13 +175,13 @@ export function BudgetPage() {
       ...input,
       year: data.selectedYear,
       month: data.selectedMonth,
-      balance: manualBalanceNum,
+      balance: effectiveBalanceNum,
       expectedIncomeRemaining: totals.income?.stillExpected ?? 0,
     });
     const split = computeFixedVariableSplit({ ...input, income: data.totalProjectedIncome });
     const liquidity = computeLiquidityCalendar({
       ...input,
-      balance: manualBalanceNum,
+      balance: effectiveBalanceNum,
       year: data.selectedYear,
       month: data.selectedMonth,
       incomes: data.incomes,
@@ -285,7 +297,7 @@ export function BudgetPage() {
       upcoming,
       frameSuggestions,
     };
-  }, [data, exchangeRates, manualBalanceNum, previousMonths]);
+  }, [data, exchangeRates, effectiveBalanceNum, previousMonths]);
 
   const feedCommon = {
     categories: data.categories,
@@ -634,6 +646,7 @@ export function BudgetPage() {
                 balanceSaving={balanceSaving} balanceSaved={balanceSaved}
                 onSave={() => void handleManualBalanceSave()} isReader={data.isReader}
                 remainingLabel={formatHUF(insights.stillSpendable.amount)}
+                bankStatus={bankStatus} onBankStatusChange={setBankStatus}
               />
             ) : null}
           </div>
