@@ -14,10 +14,13 @@ interface ProgressBarProps {
   className?: string;
 }
 
+// Consumption/limit scale used app-wide: green -> blue -> orange -> red
+// as the bar fills toward (or past) its limit.
 function resolveThresholdTone(progress: number): string {
-  if (progress > 100) return 'bg-rose-500';
-  if (progress > 90) return 'bg-amber-500';
-  return 'bg-primary';
+  if (progress >= 90) return 'bg-rose-500';
+  if (progress >= 75) return 'bg-amber-500';
+  if (progress >= 50) return 'bg-sky-500';
+  return 'bg-emerald-500';
 }
 
 function resolveToneClass(tone: ProgressBarTone, progress: number): string {

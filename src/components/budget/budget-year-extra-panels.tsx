@@ -348,10 +348,6 @@ export function BudgetYearDebtsSavingsPanel({
                     </div>
                   );
                 })}
-                <p className="text-[0.65rem] text-muted-foreground">
-                  A sáv hossza és színe azt mutatja, az összes kivét mekkora része volt az adott
-                  ok: zöld 10% alatt, kék 10–25%, narancs 25–50%, piros 50% felett.
-                </p>
               </div>
             ) : null}
             <p className="text-[0.65rem] text-muted-foreground">
@@ -367,8 +363,6 @@ export function BudgetYearDebtsSavingsPanel({
 }
 
 function LedgerGroupCard({ group }: { group: BudgetYearLedgerGroup }) {
-  const maxMerchant = group.merchants.length > 0 ? group.merchants[0].amount : 0;
-
   return (
     <div className="rounded-lg border border-border bg-card/50 overflow-hidden">
       <div className="px-4 py-3 border-b border-border bg-muted/20 flex flex-wrap items-center justify-between gap-2">
@@ -384,24 +378,28 @@ function LedgerGroupCard({ group }: { group: BudgetYearLedgerGroup }) {
         <p className="text-xs text-muted-foreground px-4 py-3">Nincs ledger tétel ebben az évben.</p>
       ) : (
         <div className="px-4 py-3 flex flex-col gap-2.5">
-          {group.merchants.map((merchant) => (
-            <div key={merchant.label} className="flex flex-col gap-1">
-              <div className="flex justify-between gap-2 text-xs">
-                <span className="font-medium text-foreground truncate" title={merchant.label}>
-                  {merchant.label}
-                </span>
-                <span className="tabular-nums text-muted-foreground shrink-0">
-                  {merchant.entryCount}× · {formatHUF(merchant.amount)}
-                </span>
+          {group.merchants.map((merchant) => {
+            const share = group.totalSpent > 0 ? merchant.amount / group.totalSpent : 0;
+            return (
+              <div key={merchant.label} className="flex flex-col gap-1">
+                <div className="flex justify-between gap-2 text-xs">
+                  <span className="font-medium text-foreground truncate" title={merchant.label}>
+                    {merchant.label}
+                  </span>
+                  <span className="tabular-nums text-muted-foreground shrink-0">
+                    {merchant.entryCount}× · {formatHUF(merchant.amount)} ·{' '}
+                    {Math.round(share * 100)}%
+                  </span>
+                </div>
+                <ProgressBar
+                  value={share * 100}
+                  max={100}
+                  size="sm"
+                  barClassName={shareBarClass(share)}
+                />
               </div>
-              <ProgressBar
-                value={merchant.amount}
-                max={maxMerchant}
-                size="sm"
-                tone="thresholds"
-              />
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
