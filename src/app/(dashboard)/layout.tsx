@@ -25,6 +25,10 @@ import { SystemAnnouncementBanner } from '@/components/layout/SystemAnnouncement
 import { ProductUpdateModal } from '@/components/layout/ProductUpdateModal';
 import { HelpAssistantWidget } from '@/components/help/help-assistant-widget';
 import { MobileBottomNav } from '@/components/layout/mobile-bottom-nav';
+import { AppLockScreen } from '@/components/auth/app-lock-gate';
+import { useAppLockStore } from '@/stores/useAppLockStore';
+import { appLockEnabled, isAppLockExemptPath, passkeyOnDevice, setPasskeyOnDevice } from '@/helpers/app-lock';
+import { listPasskeys } from '@/helpers/passkeys';
 import classNames from 'classnames';
 
 function SkeletonCard({ className }: { className?: string }) {
@@ -86,6 +90,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const [impersonationEpoch, setImpersonationEpoch] = useState(0);
 
   const { user, status, refreshSessionQuiet } = useAuthStore();
+  const appLocked = useAppLockStore((s) => s.locked);
+  const lockAppIfNeeded = useAppLockStore((s) => s.lockIfNeeded);
+  const appLockActive = appLocked && Boolean(user) && !isAppLockExemptPath(pathname);
   const { selectedMonth, selectedYear, setSelectedMonth, setSelectedYear } = usePeriodStore();
   const isMaintenanceRoute = pathname.startsWith('/maintenance');
   const maintenanceOnly = shouldUseMaintenanceOnlySession(user);
@@ -100,15 +107,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   useEffect(() => {
     if (isMaintenanceRoute || maintenanceOnly) return;
     if (isStoreLoading(status)) return;
-    if (!user) return;
+    if (!user || appLockActive) return;
     void loadRouteData(pathname, user);
-  }, [isMaintenanceRoute, maintenanceOnly, pathname, status, user?.id]);
+  }, [appLockActive, isMaintenanceRoute, maintenanceOnly, pathname, status, user?.id]);
 
   useEffect(() => {
     if (isMaintenanceRoute || maintenanceOnly) return;
-    if (isStoreLoading(status)) return;
+    if (isStoreLoading(status) || appLockActive) return;
     void refreshSessionQuiet();
-  }, [isMaintenanceRoute, maintenanceOnly, pathname, refreshSessionQuiet, status]);
+  }, [appLockActive, isMaintenanceRoute, maintenanceOnly, pathname, refreshSessionQuiet, status]);
 
   useEffect(() => {
     if (isMaintenanceRoute || maintenanceOnly) return;
@@ -131,6 +138,46 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     window.addEventListener(IMPERSONATION_SESSION_CHANGED, syncImpersonation);
     return () => window.removeEventListener(IMPERSONATION_SESSION_CHANGED, syncImpersonation);
   }, []);
+
+  // Passkey registered before this feature existed: discover it once
+  // after sign-in, remember it on this device and lock right away.
+  useEffect(() => {
+    if (!user || appLocked || passkeyOnDevice() || !appLockEnabled()) return;
+    if (isAppLockExemptPath(pathname)) return;
+    let cancelled = false;
+    void listPasskeys()
+      .then((list) => {
+        if (cancelled || list.length === 0) return;
+        setPasskeyOnDevice(true);
+        lockAppIfNeeded(window.location.pathname, true);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
+
+  // App lock: hide finances whenever the app leaves the foreground
+  // (home screen, app switcher, screen off). Unlock happens on the
+  // lock screen with Face ID / password; exempt flows (bank consent
+  // callback) and in-flight ceremonies are handled in helpers/app-lock.
+  useEffect(() => {
+    const onHidden = () => {
+      if (document.visibilityState === 'hidden') {
+        lockAppIfNeeded(window.location.pathname, Boolean(useAuthStore.getState().user));
+      }
+    };
+    const onPageHide = () => {
+      lockAppIfNeeded(window.location.pathname, Boolean(useAuthStore.getState().user));
+    };
+    document.addEventListener('visibilitychange', onHidden);
+    window.addEventListener('pagehide', onPageHide);
+    return () => {
+      document.removeEventListener('visibilitychange', onHidden);
+      window.removeEventListener('pagehide', onPageHide);
+    };
+  }, [lockAppIfNeeded]);
 
   useEffect(() => {
     const saved = localStorage.getItem('sidebar-collapsed');
@@ -228,6 +275,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   if (!user) {
     return <DashboardSkeleton />;
+  }
+
+  if (appLockActive) {
+    return <AppLockScreen />;
   }
 
   return (
