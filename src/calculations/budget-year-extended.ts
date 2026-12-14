@@ -36,9 +36,11 @@ export type BudgetYearDebtsSummary = {
 
 export type BudgetYearMonthlySavingsPoint = {
   name: string;
+  monthLabel: string;
   deposits: number;
   withdrawals: number;
   net: number;
+  withdrawalReasons: { reason: string; total: number; count: number }[];
 };
 
 export type BudgetYearSavingsSummary = {
@@ -249,9 +251,11 @@ function buildSavingsSummary(
 
   const monthlyChart: BudgetYearMonthlySavingsPoint[] = Array.from({ length: 12 }, (_, index) => ({
     name: shortMonthName(index + 1),
+    monthLabel: toDayjs(`${year}-${String(index + 1).padStart(2, '0')}-01`).format('MMMM'),
     deposits: 0,
     withdrawals: 0,
     net: 0,
+    withdrawalReasons: [],
   }));
 
   movements.forEach((movement, index) => {
@@ -280,7 +284,21 @@ function buildSavingsSummary(
     row.total += Math.abs(movement.amountHuf);
     row.count += 1;
     reasonMap.set(key, row);
+
+    const monthReasons = monthlyChart[movement.month - 1].withdrawalReasons;
+    const monthRow = monthReasons.find((r) => r.reason.toLowerCase() === key);
+    if (monthRow) {
+      monthRow.total += Math.abs(movement.amountHuf);
+      monthRow.count += 1;
+    } else {
+      monthReasons.push({ reason: label, total: Math.abs(movement.amountHuf), count: 1 });
+    }
   });
+  for (const point of monthlyChart) {
+    point.withdrawalReasons = point.withdrawalReasons
+      .map((row) => ({ ...row, total: Math.round(row.total) }))
+      .sort((a, b) => b.total - a.total);
+  }
   const withdrawalReasons = [...reasonMap.values()]
     .map((row) => ({ ...row, total: Math.round(row.total) }))
     .sort((a, b) => b.total - a.total);
