@@ -21,6 +21,7 @@ import { MiniSwitch } from '@/components/design/MiniSwitch';
 import { SectionPanel } from '@/components/design/SectionPanel';
 import { StatusPill } from '@/components/design/StatusPill';
 import { bankClient } from '@/lib/api-client';
+import { suppressAppLockFor } from '@/helpers/app-lock';
 import { bankBalanceDifference, resolveEffectiveBalance } from '@/calculations/bank-sync';
 import { formatCurrency, formatDate } from '@/utils';
 import type { BankAspsp, BankSyncStatus } from '@/types/bank';
@@ -214,7 +215,10 @@ export function BankSyncPanel({
     const [, result] = await bankClient.startAuth(selectedAspsp);
     if (result.success) {
       // Full-page redirect to the bank consent screen; it returns to
-      // /bank/callback with ?code&state.
+      // /bank/callback with ?code&state. Suppress the app lock for the
+      // round-trip so returning does not lock mid-flow (the callback
+      // path itself is also lock-exempt).
+      suppressAppLockFor(15 * 60_000);
       window.location.assign(result.data.url);
       return;
     }

@@ -7,6 +7,7 @@ import { AlertTriangle, CheckCircle2, Landmark, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SectionPanel } from '@/components/design/SectionPanel';
 import { bankClient } from '@/lib/api-client';
+import { clearAppLockSuppression } from '@/helpers/app-lock';
 import { formatCurrency } from '@/utils';
 import type { BankSyncStatus } from '@/types/bank';
 
@@ -57,6 +58,8 @@ export function BankCallbackPage() {
 
     void (async () => {
       const [, result] = await bankClient.completeCallback(code, callbackState);
+      // Consent round-trip over: normal app-lock behaviour resumes.
+      clearAppLockSuppression();
       if (result.success) {
         setState({ phase: 'success', status: result.data });
       } else {

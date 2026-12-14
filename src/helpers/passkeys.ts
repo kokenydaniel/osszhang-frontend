@@ -8,6 +8,7 @@ import {
 } from '@simplewebauthn/browser';
 import { useSyncExternalStore } from 'react';
 import { authClient } from '@/lib/api-client';
+import { clearAppLockSuppression, setPasskeyOnDevice, suppressAppLockFor } from '@/helpers/app-lock';
 
 /*
  * Passkey (Face ID / Touch ID) ceremonies.
@@ -129,6 +130,16 @@ async function fetchCeremony<T>(
  * Must be called from a user gesture (button tap) or iOS will refuse.
  */
 export async function registerPasskeyOnThisDevice(name: string): Promise<PasskeyInfo> {
+  try {
+    return await registerPasskeyCeremony(name);
+  } finally {
+    clearAppLockSuppression();
+  }
+}
+
+async function registerPasskeyCeremony(name: string): Promise<PasskeyInfo> {
+  // Face ID sheet flips visibility; the app lock must not engage mid-flow.
+  suppressAppLockFor(120_000);
   const ceremony = await fetchCeremony<PublicKeyCredentialCreationOptionsJSON>(
     () => authClient.passkeyRegistrationOptions(),
     'Nem sikerült elindítani a passkey regisztrációját.',
@@ -146,6 +157,7 @@ export async function registerPasskeyOnThisDevice(name: string): Promise<Passkey
   if (status !== '201' || !passkey) {
     throw new Error(serverErrorMessage(body, 'A passkey regisztrációja nem sikerült.'));
   }
+  setPasskeyOnDevice(true);
   return passkey;
 }
 
@@ -160,6 +172,15 @@ export interface PasskeyLoginResult {
  * shape as password login. Must be called from a user gesture.
  */
 export async function loginWithPasskey(): Promise<PasskeyLoginResult> {
+  try {
+    return await loginPasskeyCeremony();
+  } finally {
+    clearAppLockSuppression();
+  }
+}
+
+async function loginPasskeyCeremony(): Promise<PasskeyLoginResult> {
+  suppressAppLockFor(120_000);
   const ceremony = await fetchCeremony<PublicKeyCredentialRequestOptionsJSON>(
     () => authClient.passkeyLoginOptions(),
     'Nem sikerült elindítani a Face ID-s bejelentkezést.',
@@ -181,6 +202,7 @@ export async function loginWithPasskey(): Promise<PasskeyLoginResult> {
       ),
     );
   }
+  setPasskeyOnDevice(true);
   return result;
 }
 
