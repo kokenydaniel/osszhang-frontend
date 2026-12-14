@@ -262,7 +262,7 @@ export function DebtsStrategySection({
           </div>
 
           <div className="border-t border-border">
-            <div className="grid grid-cols-[36px_1fr_auto] sm:grid-cols-[48px_1fr_140px_180px_180px] gap-3 px-4 py-2.5 bg-muted/30 border-b border-border">
+            <div className="grid grid-cols-[36px_minmax(0,1fr)_auto] sm:grid-cols-[48px_1fr_140px_180px_180px] gap-3 px-4 py-2.5 bg-muted/30 border-b border-border">
               <span className={metricLabelClassName()}>#</span>
               <span className={metricLabelClassName()}>Tartozás</span>
               <span className={metricLabelClassName('text-right')}>Hátralévő</span>
@@ -275,7 +275,7 @@ export function DebtsStrategySection({
                 initial={{ opacity: 0, x: -4 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.2, delay: idx * 0.04 }}
-                className="grid grid-cols-[36px_1fr_auto] sm:grid-cols-[48px_1fr_140px_180px_180px] gap-3 px-4 py-3 items-center group hover:bg-muted/30 transition-colors border-b border-border last:border-b-0"
+                className="grid grid-cols-[36px_minmax(0,1fr)_auto] sm:grid-cols-[48px_1fr_140px_180px_180px] gap-3 px-4 py-3 items-center group hover:bg-muted/30 transition-colors border-b border-border last:border-b-0"
               >
                 <div
                   className={classNames(
@@ -305,7 +305,7 @@ export function DebtsStrategySection({
                       : `lejár ${debtsCalculations.formatPayoffDate(d.payoff.payoffDate)}`}
                   </span>
                 </div>
-                <div className="text-right tabular-nums">
+                <div className="min-w-0 max-w-[40vw] break-words text-right tabular-nums">
                   <span className="text-sm font-semibold text-foreground">{formatHUF(d.remaining)}</span>
                 </div>
                 <div className="text-right tabular-nums hidden sm:block">

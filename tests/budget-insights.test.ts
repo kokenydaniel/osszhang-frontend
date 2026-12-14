@@ -13,6 +13,7 @@ import {
   paymentTimingBadge,
   suggestCategoryFrame,
   suggestCategoryFrames,
+  buildCategoryFrameHistoryMonth,
 } from '@/calculations/budget-insights';
 import type { CashTransaction, UtilityBill } from '@/types';
 
@@ -339,6 +340,36 @@ describe('category frame learning', () => {
       monthsConsidered: 3,
       averageSpent: 115000,
     });
+  });
+
+  it('counts only entries dated in that month (cumulative subItems regression)', () => {
+    // Envelope carries a whole year of entries; Nov spend is 110k, not 1.3M.
+    const entries = [
+      { id: 1, date: '2026-09-05', amount: -400000, reason: 'ALDI' },
+      { id: 2, date: '2026-10-05', amount: -400000, reason: 'ALDI' },
+      { id: 3, date: '2026-11-05', amount: -110000, reason: 'ALDI' },
+      { id: 3, date: '2026-11-05', amount: -110000, reason: 'ALDI' },
+      { id: 4, date: '2026-12-05', amount: -458053, reason: 'ALDI' },
+    ];
+    const txs = [
+      tx({ id: 10, category: 'Kaja', amount: 95000, isBudget: true, subItems: entries }),
+      tx({ id: 11, type: 'income', category: 'Kaja', amount: 900000, isBudget: true, subItems: entries }),
+      tx({ id: 12, category: 'Kaja', amount: 500000, isBudget: true, isReserve: true, subItems: entries }),
+      tx({ id: 13, category: 'Más', amount: 500000, isBudget: true, subItems: entries }),
+    ];
+    expect(buildCategoryFrameHistoryMonth({ transactions: txs, category: 'Kaja', yearMonth: '2026-11' }))
+      .toEqual({ yearMonth: '2026-11', frame: 95000, spent: 110000 });
+  });
+
+  it('suppresses absurd suggestions (sanity cap)', () => {
+    expect(suggestCategoryFrame({
+      category: 'Kaja', currentFrame: 95000,
+      history: [
+        { spent: 1368053, frame: 95000 },
+        { spent: 1368053, frame: 95000 },
+        { spent: 1368053, frame: 95000 },
+      ],
+    })).toBeNull();
   });
 
   it('no suggestion for one-off overspend or short history', () => {

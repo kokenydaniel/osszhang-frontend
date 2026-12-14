@@ -195,16 +195,16 @@ export function LiquidityCalendar({
 
       {eventDays.length > 0 ? (
         <details className="mt-3">
-          <summary className="cursor-pointer text-[13px] font-bold text-[#5748D6]">
+          <summary className="flex min-h-11 cursor-pointer items-center text-[13px] font-bold text-[#5748D6]">
             Minden ütemezett mozgás naponként ({eventDays.length} nap)
           </summary>
           <ul className="mt-2 flex flex-col divide-y divide-border">
             {eventDays.map((day) => (
-              <li key={day.date} className="py-2 first:pt-0 last:pb-0">
+              <li key={day.date} className="py-1 first:pt-0 last:pb-0">
                 <button
                   type="button"
                   onClick={() => setSelectedDate(day.date)}
-                  className="flex w-full items-baseline justify-between gap-3 text-left text-xs"
+                  className="flex min-h-11 w-full items-center justify-between gap-3 text-left text-xs"
                 >
                   <span className="font-semibold text-foreground">{formatDate(day.date)}</span>
                   <span className="tabular-nums text-muted-foreground">

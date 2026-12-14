@@ -57,7 +57,7 @@ export function ReceivableContactPanel({
       <div className="flex flex-wrap items-start gap-3 p-[22px] max-sm:p-4">
         <button
           type="button"
-          className="flex min-w-0 flex-1 items-center gap-3 text-left"
+          className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-left"
           onClick={() => setExpanded((v) => !v)}
           aria-expanded={expanded}
         >

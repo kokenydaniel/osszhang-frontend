@@ -65,7 +65,7 @@ export function InsightBanner({ tone = 'info', icon: Icon, title, children, acti
         {title && <div className={classNames('font-bold leading-tight', styles.title)}>{title}</div>}
         {children && <div className={classNames('text-[#6E6A82] mt-1 text-[13px]', title ? 'leading-relaxed' : undefined)}>{children}</div>}
       </div>
-      {action && <div className="shrink-0">{action}</div>}
+      {action && <div className="min-w-0 max-w-full [&_a]:max-w-full [&_button]:max-w-full">{action}</div>}
     </motion.div>
   );
 }

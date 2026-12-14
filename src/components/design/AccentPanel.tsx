@@ -96,7 +96,7 @@ export function AccentPanel({
       <div className="relative">
         <div className="flex gap-3 px-4 py-3.5">
           <div className="flex-1 min-w-0">
-            <div className="flex items-start justify-between gap-3 mb-2">
+            <div className="mb-2 flex flex-wrap items-start justify-between gap-3">
               <div className="flex items-start gap-3 min-w-0">
                 {Icon && (
                   <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#FDF0DC] text-[#9A5F04]">
@@ -113,7 +113,7 @@ export function AccentPanel({
                   {description && <p className="text-xs text-muted-foreground mt-0.5">{description}</p>}
                 </div>
               </div>
-              {action && <div className="shrink-0">{action}</div>}
+              {action && <div className="min-w-0 max-w-full [&_a]:max-w-full [&_button]:max-w-full">{action}</div>}
             </div>
             {children && <div className="text-sm text-foreground/85">{children}</div>}
           </div>

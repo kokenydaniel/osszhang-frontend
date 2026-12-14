@@ -35,7 +35,7 @@ export function LedgerHistoryPanel({
       <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82] mb-3">
         {heading}
       </p>
-      <div className="flex flex-col gap-1.5 max-h-[280px] overflow-y-auto">
+      <div className="flex flex-col gap-1.5 max-h-[280px] overflow-y-auto overscroll-contain">
         {!items || items.length === 0 ? (
           <EmptyState variant="compact" title={emptyText} />
         ) : (
@@ -53,7 +53,7 @@ export function LedgerHistoryPanel({
                     <p className="text-sm font-bold text-[#211D33] truncate">{item.reason}</p>
                     <p className="text-xs text-[#6E6A82] tabular-nums">{formatDate(item.date)}</p>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex min-w-0 items-center gap-2">
                     <p
                       className={classNames(
                         'whitespace-nowrap text-sm font-bold tabular-nums',

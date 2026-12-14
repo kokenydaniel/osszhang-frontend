@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { Modal } from '@/components/ui/Modal';
 import { DatePicker } from '@/components/ui/DatePicker';
@@ -25,6 +25,8 @@ export type BudgetLedgerModalTarget = {
   goalTitle: string;
   defaultAmount: string;
   defaultReason: string;
+  /** Költésnapló entry to open straight in edit mode (row tap in the feed). */
+  editEntryId?: number;
 };
 
 type BudgetLedgerFormValues = {
@@ -66,15 +68,34 @@ export function BudgetLedgerModal({
   const { register, handleSubmit, reset, control, formState } = form;
   const ledgerAmount = form.watch('ledgerAmount');
 
+  const appliedEditEntryRef = useRef<string | null>(null);
   useEffect(() => {
     if (!open || !target) return;
     setEditingLedgerId(null);
+    appliedEditEntryRef.current = null;
     reset({
       ledgerAmount: target.defaultAmount,
       ledgerReason: target.defaultReason,
       ledgerDate: todayDate(),
     });
   }, [open, target, reset]);
+
+  // Entry tapped in the feed: prefill that entry for editing once the
+  // ledger items are available (applied once per open, never while typing).
+  useEffect(() => {
+    if (!open || !target?.editEntryId || target.isGoal) return;
+    const key = `${target.txId}:${target.editEntryId}`;
+    if (appliedEditEntryRef.current === key) return;
+    const item = ledgerItems?.find((entry) => entry.id === target.editEntryId);
+    if (!item) return;
+    appliedEditEntryRef.current = key;
+    setEditingLedgerId(item.id);
+    reset({
+      ledgerAmount: String(Math.abs(item.amount)),
+      ledgerReason: item.reason,
+      ledgerDate: item.date,
+    });
+  }, [open, target, ledgerItems, reset]);
 
   const clearForm = () => {
     if (!target) return;
@@ -181,7 +202,7 @@ export function BudgetLedgerModal({
           >
             {isGoal ? 'Befizetés összege' : 'Összeg (felhasznált)'}
           </FieldLabel>
-          <Input type="number" placeholder="0" step="any" {...register('ledgerAmount', { required: true })} />
+          <Input type="number" placeholder="0" step="any" className="min-h-11" {...register('ledgerAmount', { required: true })} />
           {formState.errors.ledgerAmount ? (
             <p className="text-xs text-destructive">{formState.errors.ledgerAmount.message}</p>
           ) : null}
@@ -212,6 +233,7 @@ export function BudgetLedgerModal({
           </FieldLabel>
           <Input
             placeholder={isGoal ? 'Költségvetés – cél neve' : 'pl. Heti bevásárlás'}
+            className="min-h-11"
             {...register('ledgerReason')}
           />
         </div>
@@ -241,6 +263,7 @@ export function BudgetLedgerModal({
                   type="button"
                   variant="ghost"
                   size="icon-sm"
+                  className="min-h-11 min-w-11"
                   aria-label="Szerkesztés"
                   onClick={() => startEditLedger(item)}
                 >
@@ -250,7 +273,7 @@ export function BudgetLedgerModal({
                   type="button"
                   variant="ghost"
                   size="icon-sm"
-                  className="text-muted-foreground hover:text-destructive"
+                  className="min-h-11 min-w-11 text-muted-foreground hover:text-destructive"
                   aria-label="Törlés"
                   onClick={() =>
                     requestDelete({

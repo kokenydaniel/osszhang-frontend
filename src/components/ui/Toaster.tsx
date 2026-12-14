@@ -18,7 +18,7 @@ export const Toaster: React.FC = () => {
   };
 
   return (
-    <div className="fixed top-5 right-4 md:right-6 z-[20000] flex flex-col gap-2 w-full max-w-sm px-4 md:px-0">
+    <div className="fixed top-5 left-4 right-4 sm:left-auto sm:right-6 z-[20000] flex flex-col gap-2 sm:w-full sm:max-w-sm">
       {notifications.map(n => {
         const c = config[n.type as keyof typeof config] || config.info;
         const Icon = c.icon;
@@ -31,10 +31,10 @@ export const Toaster: React.FC = () => {
             )}
           >
             <Icon size={18} className={classNames("shrink-0", c.iconClass)} />
-            <p className="flex-1 text-sm font-semibold leading-snug">{n.message}</p>
+            <p className="flex-1 min-w-0 break-words text-sm font-semibold leading-snug">{n.message}</p>
             <button
               onClick={() => removeNotification(n.id)}
-              className="shrink-0 flex h-8 w-8 items-center justify-center rounded-[8px] text-[#6E6A82] hover:bg-white/60 hover:text-[#211D33] transition-colors"
+              className="shrink-0 -my-1.5 -mr-1.5 flex h-11 w-11 items-center justify-center rounded-[8px] text-[#6E6A82] hover:bg-white/60 hover:text-[#211D33] transition-colors"
             >
               <X size={14} />
             </button>

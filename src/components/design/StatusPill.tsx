@@ -24,15 +24,15 @@ export function StatusPill({ status = 'neutral', dot, children, className, size 
   return (
     <span
       className={classNames(
-        'inline-flex items-center gap-1 whitespace-nowrap rounded-full font-bold',
+        'inline-flex max-w-full min-w-0 items-center gap-1 whitespace-nowrap rounded-full font-bold',
         size === 'xs' ? 'px-[9px] py-[2px] text-xs' : 'px-[9px] py-[2px] text-xs',
         s.bg,
         s.text,
         className,
       )}
     >
-      {dot && <span className={classNames('h-1.5 w-1.5 rounded-full', s.dot)} />}
-      {children}
+      {dot && <span className={classNames('h-1.5 w-1.5 shrink-0 rounded-full', s.dot)} />}
+      <span className="min-w-0 truncate">{children}</span>
     </span>
   );
 }

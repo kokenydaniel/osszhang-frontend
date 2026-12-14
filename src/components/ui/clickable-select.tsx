@@ -36,7 +36,7 @@ export function ClickableSelect({
     <label
       title={title}
       className={classNames(
-        'group relative inline-flex max-w-full items-center gap-1 rounded-[8px] border px-2 py-1 transition-colors',
+        'group relative inline-flex max-w-full min-w-0 items-center gap-1 rounded-[8px] border px-2 py-1 max-lg:min-h-11 transition-colors',
         'cursor-pointer focus-within:ring-2 focus-within:ring-[#6D5DF6]/30',
         disabled && 'cursor-not-allowed opacity-60',
         toneClass,

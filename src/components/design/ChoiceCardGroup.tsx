@@ -48,8 +48,8 @@ export function ChoiceCardGroup({ value, onChange, options, className }: ChoiceC
                 <Icon size={16} strokeWidth={2.2} />
               </div>
               <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <p className="text-sm font-bold text-[#211D33]">{opt.label}</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="min-w-0 break-words text-sm font-bold text-[#211D33]">{opt.label}</p>
                   {active ? <StatusPill status="primary" size="xs">aktív</StatusPill> : null}
                 </div>
                 {opt.subtitle ? <p className="text-[0.7rem] text-muted-foreground font-medium mt-0.5">{opt.subtitle}</p> : null}

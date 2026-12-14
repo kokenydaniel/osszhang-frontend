@@ -130,7 +130,7 @@ function BillStatusLine({
             onClick={() => onOpenPayment(bill)}
             title={`${bill.type}: fizető és fizetési dátum módosítása`}
             aria-label={`${bill.type}: fizető és fizetési dátum módosítása`}
-            className="inline-flex rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 disabled:cursor-not-allowed disabled:opacity-60 max-lg:min-h-11"
           >
             {paidBadge}
           </button>
@@ -390,7 +390,7 @@ export function UtilitiesBillsTable({
                     wrap
                     className="min-w-0 flex-1"
                   />
-                  <span className="shrink-0 text-base font-extrabold tabular-nums text-[#211D33]">
+                  <span className="min-w-0 max-w-[45%] break-words text-right text-base font-extrabold tabular-nums text-[#211D33]">
                     {formatHUF(bill.total)}
                   </span>
                 </div>

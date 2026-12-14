@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import classNames from 'classnames';
 import { Check, ChevronDown, MoreHorizontal, PiggyBank } from 'lucide-react';
 import { budgetCategoryIcon } from './category-icon';
@@ -11,10 +12,15 @@ import { savingsCalculations } from '@/calculations/savings';
 import { budgetCalculations } from '@/calculations/budget';
 import { computeMerchantBreakdown, paymentTimingBadge } from '@/calculations/budget-insights';
 import { isExternallyManagedBudgetRow, mapTransactionsToGroupedFeed, type BudgetTableItem } from '@/helpers/budget-feed';
+import { parseDebtInstallmentId } from '@/helpers/debt-budget';
+import { parseInsurancePremiumId } from '@/helpers/insurance-budget';
+import { parseRentalIncomeId } from '@/helpers/rental-budget';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/Modal';
 import { DatePicker } from '@/components/ui/DatePicker';
 import { EmptyState, ProgressBar, StatusBadge, StatusPill, SubEnvelopeAccordion } from '@/components/design';
+
+export type BillPayerOption = { value: NonNullable<UtilityBill['paidBy']>; label: string };
 
 export type BudgetTransactionFeedProps = {
   items: CashTransaction[];
@@ -30,10 +36,21 @@ export type BudgetTransactionFeedProps = {
   isReader: boolean;
   categoryColor?: (name: string) => string | undefined;
   onEdit: (tx: CashTransaction) => void;
-  onOpenLedger: (txId: number | string) => void;
+  /** Opens the költésnapló; with entryId the entry opens straight in edit mode. */
+  onOpenLedger: (txId: number | string, entryId?: number) => void;
   onOpenGoalPayment: (goalRow: CashTransaction) => void;
   onUpdateTransaction: (id: number | string, data: Partial<Omit<CashTransaction, 'id'>>) => Promise<void>;
   onDeleteTransaction: (id: number | string) => Promise<void>;
+  /** Utility (rezsi) bill rows: edit in the utilities bill modal. */
+  onEditBill?: (bill: UtilityBill) => void;
+  /** Utility bill paid state: paidDate + payer (payer only in split mode). */
+  onUpdateBill?: (
+    bill: UtilityBill,
+    patch: { paidDate: string | null; paidBy: UtilityBill['paidBy'] },
+  ) => Promise<void>;
+  onDeleteBill?: (bill: UtilityBill) => Promise<void>;
+  /** Payer choices when utility split is on; null/undefined = no split. */
+  billPayerOptions?: BillPayerOption[] | null;
   requestDelete: (options: { title: string; message: string; onConfirm: () => void | Promise<void> }) => void;
   wrapTxPending: (id: number | string, fn: () => Promise<void>) => Promise<void>;
   isTxPending: (id: number | string) => boolean;
@@ -53,14 +70,116 @@ function percentPill(pct: number) {
   return pct >= 90 ? 'danger' : pct >= 70 ? 'warning' : pct >= 50 ? 'info' : 'success';
 }
 
+/** Where an externally managed (synthetic) row is edited for real. */
+function externalSource(id: string | number): { href: string; moduleLabel: string; note: string } | null {
+  if (parseDebtInstallmentId(id)) {
+    return { href: '/debts', moduleLabel: 'Tartozások', note: 'Ez a részlet a Tartozások modulból jön: az összeget és a feltételeket ott tudod módosítani. Itt csak a fizetés dátumát rögzítheted.' };
+  }
+  if (parseInsurancePremiumId(id)) {
+    return { href: '/insurance', moduleLabel: 'Biztosítások', note: 'Ez a díj a Biztosítások modulból jön: az összeget és a feltételeket ott tudod módosítani. Itt csak a fizetést jelölheted.' };
+  }
+  if (parseRentalIncomeId(id)) {
+    return { href: '/rental', moduleLabel: 'Bérbeadás', note: 'Ez a bevétel a Bérbeadás modulból jön: a bérleti díjat ott tudod módosítani. Itt csak a beérkezés dátumát rögzítheted.' };
+  }
+  return null;
+}
+
+type RowMenuItem = {
+  label: string;
+  onClick?: () => void;
+  href?: string;
+  danger?: boolean;
+  note?: string;
+};
+
+/**
+ * The one row "..." menu for every budget row type: 44px touch target,
+ * 44px items, closes on outside tap. Readers never get a menu.
+ */
+function RowMenu({
+  label,
+  open,
+  onToggle,
+  onClose,
+  items,
+}: {
+  label: string;
+  open: boolean;
+  onToggle: () => void;
+  onClose: () => void;
+  items: RowMenuItem[];
+}) {
+  const itemClass = (danger?: boolean) =>
+    classNames(
+      'flex min-h-11 w-full items-center rounded-[8px] px-3 py-2 text-left text-sm font-semibold',
+      danger ? 'text-[#B42332] hover:bg-[#FDEBEC]' : 'text-[#211D33] hover:bg-[#F4F2FE]',
+    );
+  return (
+    <span className="relative shrink-0">
+      <button
+        type="button"
+        aria-label={`${label} műveletek`}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={(e) => { e.stopPropagation(); onToggle(); }}
+        className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] text-[#6E6A82] hover:bg-[#EFEDFD] hover:text-[#211D33]"
+      >
+        <MoreHorizontal size={20} />
+      </button>
+      {open ? (
+        <>
+          <button
+            type="button"
+            aria-label="Menü bezárása"
+            className="fixed inset-0 z-10 cursor-default"
+            onClick={onClose}
+          />
+          <span
+            role="menu"
+            className="absolute right-0 top-11 z-20 flex w-60 max-w-[calc(100vw-2rem)] flex-col rounded-[10px] border border-[#E6E3F2] bg-white p-1 shadow-lg"
+          >
+            {items.map((item) =>
+              item.note ? (
+                <span key={item.label} className="px-3 py-2 text-[13px] leading-snug text-[#6E6A82]">
+                  {item.note}
+                </span>
+              ) : item.href ? (
+                <Link key={item.label} href={item.href} role="menuitem" className={itemClass(item.danger)} onClick={onClose}>
+                  {item.label}
+                </Link>
+              ) : (
+                <button
+                  key={item.label}
+                  type="button"
+                  role="menuitem"
+                  className={itemClass(item.danger)}
+                  onClick={() => { onClose(); item.onClick?.(); }}
+                >
+                  {item.label}
+                </button>
+              ),
+            )}
+          </span>
+        </>
+      ) : null}
+    </span>
+  );
+}
+
+type DateModalTarget =
+  | { kind: 'tx'; tx: CashTransaction }
+  | { kind: 'bill'; bill: UtilityBill };
+
 export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
   const {
     items, title, subtitle, totalLabel, type, includeBills = false, categories, monthlyBills,
     getBillPortion, today, isReader, onEdit, onOpenLedger, onOpenGoalPayment,
-    onUpdateTransaction, onDeleteTransaction, requestDelete, exchangeRates = { HUF: 1 },
+    onUpdateTransaction, onDeleteTransaction, onEditBill, onUpdateBill, onDeleteBill,
+    billPayerOptions, requestDelete, exchangeRates = { HUF: 1 },
   } = props;
-  const [dateModalTx, setDateModalTx] = useState<CashTransaction | null>(null);
+  const [dateModal, setDateModal] = useState<DateModalTarget | null>(null);
   const [selectedDate, setSelectedDate] = useState<string>(todayDate());
+  const [selectedPayer, setSelectedPayer] = useState<UtilityBill['paidBy']>(null);
   const [openEnvelopeIds, setOpenEnvelopeIds] = useState<ReadonlySet<string>>(new Set());
   // Categories/sections start collapsed (summary only); choice remembered per session.
   const storageKey = `budget-open:${title}`;
@@ -80,15 +199,32 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
     persistGroups(next);
   };
   const [menuId, setMenuId] = useState<string | null>(null);
+  const rowMenu = (id: string | number, label: string, menuItems: RowMenuItem[]) =>
+    isReader ? null : (
+      <RowMenu
+        label={label}
+        open={menuId === String(id)}
+        onToggle={() => setMenuId(menuId === String(id) ? null : String(id))}
+        onClose={() => setMenuId(null)}
+        items={menuItems}
+      />
+    );
   const toggleEnvelope = (id: number | string, open?: boolean) =>
     setOpenEnvelopeIds((prev) => {
       const next = new Set(prev); const key = String(id);
       if (open ?? !next.has(key)) next.add(key); else next.delete(key);
       return next;
     });
-  const openDateModal = (tx: CashTransaction) => {
-    setDateModalTx(tx);
+  const openTxDateModal = (tx: CashTransaction) => {
+    setDateModal({ kind: 'tx', tx });
     setSelectedDate(tx.paidDate ? tx.paidDate.slice(0, 10) : todayDate());
+  };
+  const billOf = (t: BudgetTableItem): UtilityBill | undefined =>
+    monthlyBills.find((b) => `bill-${b.id}` === String(t.id));
+  const openBillDateModal = (bill: UtilityBill) => {
+    setDateModal({ kind: 'bill', bill });
+    setSelectedDate(hasSettlementDate(bill.paidDate) ? (bill.paidDate as string).slice(0, 10) : todayDate());
+    setSelectedPayer(bill.paidBy ?? billPayerOptions?.[0]?.value ?? null);
   };
   const grouped = mapTransactionsToGroupedFeed(items, type, includeBills, categories, monthlyBills, getBillPortion);
   const flat = Object.values(grouped).flat();
@@ -102,8 +238,12 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
   };
 
   const renderItem = (t: BudgetTableItem) => {
+    // Envelope (saját keret): header edit + ... menu edit/delete the frame
+    // itself; költésnapló entries and place rows open the ledger (entry
+    // straight in edit mode). Readers get none of the affordances.
     if (t.isBudget && !t.isSavingsGoal && !t.isBill) {
       const spent = paidOf(t);
+      const original = items.find((i) => i.id === t.id);
       return (
         <div key={t.id} className="py-2.5">
           <SubEnvelopeAccordion
@@ -115,6 +255,24 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
             onOpenChange={(open) => toggleEnvelope(t.id, open)}
             onAdd={isReader ? undefined : () => onOpenLedger(t.id)}
             addLabel={`+ Új költés a ${t.description} keretbe`}
+            onEdit={!isReader && original ? () => onEdit(original) : undefined}
+            editLabel={`${t.description} keret szerkesztése`}
+            onEntryTap={isReader ? undefined : (entry) => onOpenLedger(t.id, entry.id)}
+            onMerchantTap={isReader ? undefined : () => onOpenLedger(t.id)}
+            actions={rowMenu(t.id, t.description, [
+              ...(original ? [{ label: 'Keret szerkesztése', onClick: () => onEdit(original) }] : []),
+              { label: 'Új költés rögzítése', onClick: () => onOpenLedger(t.id) },
+              {
+                label: 'Keret törlése',
+                danger: true,
+                onClick: () =>
+                  requestDelete({
+                    title: 'Keret törlése',
+                    message: `Biztosan törlöd a „${t.description}" keretet a költésnaplójával együtt? Ez a művelet nem vonható vissza.`,
+                    onConfirm: () => onDeleteTransaction(t.id as number),
+                  }),
+              },
+            ])}
           />
         </div>
       );
@@ -125,9 +283,93 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
     const goalPaid = t.isSavingsGoal && savingsCalculations.goalIsFullyPaid(t.amount, goalActual);
     const done = settled || goalPaid;
     const badge = paymentTimingBadge(t.dueDate, t.paidDate);
-    const canToggle = !isReader && !t.isBill;
-    const showMenu = !t.isBill && !t.isSavingsGoal && !isExternallyManagedBudgetRow(t.id) && !isReader;
+    const external = isExternallyManagedBudgetRow(t.id) ? externalSource(t.id) : null;
+    const bill = t.isBill ? billOf(t) : undefined;
+    const original = items.find((i) => i.id === t.id);
+    const canToggle = !isReader && (!t.isBill || (bill !== undefined && onUpdateBill !== undefined));
     const signed = `${type === 'income' ? '+' : '−'}${formatTransactionAmount(t.amount, t.currency, exchangeRates)}`;
+    const dateLabel = type === 'income' ? 'Mikor érkezett be?' : 'Mikor fizetted be?';
+
+    // Row name/amount tap = the row's main edit action per type.
+    const rowTap: (() => void) | null = isReader
+      ? null
+      : t.isBill
+        ? bill && onEditBill
+          ? () => onEditBill(bill)
+          : null
+        : t.isSavingsGoal
+          ? () => onOpenGoalPayment(t as unknown as CashTransaction)
+          : external
+            ? () => openTxDateModal(t as unknown as CashTransaction)
+            : original
+              ? () => onEdit(original)
+              : null;
+    const rowTapLabel = t.isBill
+      ? `${t.description} rezsi tétel szerkesztése`
+      : t.isSavingsGoal
+        ? `${t.description}: befizetés rögzítése`
+        : external
+          ? `${t.description}: ${dateLabel}`
+          : `${t.description} szerkesztése`;
+
+    const menuItems: RowMenuItem[] = t.isBill
+      ? [
+          ...(bill && onEditBill ? [{ label: 'Szerkesztés', onClick: () => onEditBill(bill) }] : []),
+          ...(bill && onUpdateBill ? [{ label: dateLabel, onClick: () => openBillDateModal(bill) }] : []),
+          ...(bill && onDeleteBill
+            ? [{
+                label: 'Törlés',
+                danger: true,
+                onClick: () =>
+                  requestDelete({
+                    title: 'Rezsi tétel törlése',
+                    message: `Biztosan törlöd a „${t.description}" rezsi tételt? Ez a művelet nem vonható vissza.`,
+                    onConfirm: () => onDeleteBill(bill),
+                  }),
+              }]
+            : []),
+        ]
+      : t.isSavingsGoal
+        ? [
+            { label: 'Befizetés', onClick: () => onOpenGoalPayment(t as unknown as CashTransaction) },
+            { label: 'Cél szerkesztése a Megtakarítás oldalon', href: '/savings' },
+          ]
+        : external
+          ? [
+              { label: 'note', note: external.note },
+              { label: dateLabel, onClick: () => openTxDateModal(t as unknown as CashTransaction) },
+              { label: `Megnyitás: ${external.moduleLabel}`, href: external.href },
+            ]
+          : [
+              ...(original ? [{ label: 'Szerkesztés', onClick: () => onEdit(original) }] : []),
+              { label: dateLabel, onClick: () => openTxDateModal(t as unknown as CashTransaction) },
+              {
+                label: 'Törlés',
+                danger: true,
+                onClick: () =>
+                  requestDelete({
+                    title: 'Tétel törlése',
+                    message: `Biztosan törlöd a „${t.description}" tételt? Ez a művelet nem vonható vissza.`,
+                    onConfirm: () => onDeleteTransaction(t.id as number),
+                  }),
+              },
+            ];
+
+    const nameBlock = (
+      <>
+        <span className="flex flex-wrap items-center gap-2">
+          <b className="min-w-0 break-words text-[15px] leading-snug text-[#211D33]">{t.description}</b>
+          {t.isBill ? <span className="rounded-full bg-[#f3f4f6] px-2 py-px text-[11px] font-bold text-[#4b5563]">rezsi</span> : null}
+          {t.isSavingsGoal ? <span className="rounded-full bg-[#f3f4f6] px-2 py-px text-[11px] font-bold text-[#4b5563]">cél</span> : null}
+          {external ? <span className="rounded-full bg-[#f3f4f6] px-2 py-px text-[11px] font-bold text-[#4b5563]" title="A saját moduljából jön, csak egyszer számolva">szinkron</span> : null}
+        </span>
+        <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[13px] text-[#6E6A82]">
+          <span>{t.dueDate ? shortDate(t.dueDate) : '—'}{overdue ? ' · lejárt, fizetendő' : !done ? ' · várható' : ''}</span>
+          {badge && t.paidDate ? <StatusBadge kind={badge.kind} label={badge.label} /> : null}
+        </span>
+      </>
+    );
+
     return (
       <div key={t.id} className="relative flex min-w-0 flex-wrap items-center gap-x-[11px] gap-y-2 border-b border-[#E6E3F2] py-2.5 last:border-0">
         <button
@@ -137,58 +379,73 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
           title={canToggle ? 'Kifizetés rögzítése' : undefined}
           onClick={() => {
             if (t.isSavingsGoal) onOpenGoalPayment(t as unknown as CashTransaction);
-            else openDateModal(t as unknown as CashTransaction);
+            else if (t.isBill) { if (bill) openBillDateModal(bill); }
+            else openTxDateModal(t as unknown as CashTransaction);
           }}
           className={classNames(
-            'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 text-white',
-            done ? 'border-[#1E9E6A] bg-[#1E9E6A]' : overdue ? 'border-[#DE3B4B] bg-[#FDEBEC]' : 'border-[#d1d5db] bg-white',
+            'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white',
             canToggle && 'cursor-pointer',
           )}
         >
-          {done ? <Check size={14} strokeWidth={3} /> : null}
+          <span
+            className={classNames(
+              'inline-flex h-6 w-6 items-center justify-center rounded-full border-2',
+              done ? 'border-[#1E9E6A] bg-[#1E9E6A]' : overdue ? 'border-[#DE3B4B] bg-[#FDEBEC]' : 'border-[#d1d5db] bg-white',
+            )}
+          >
+            {done ? <Check size={14} strokeWidth={3} /> : null}
+          </span>
         </button>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <b className="min-w-0 break-words text-[15px] leading-snug text-[#211D33]">{t.description}</b>
-            {t.isBill ? <span className="rounded-full bg-[#f3f4f6] px-2 py-px text-[11px] font-bold text-[#4b5563]">rezsi</span> : null}
-            {t.isSavingsGoal ? <span className="rounded-full bg-[#f3f4f6] px-2 py-px text-[11px] font-bold text-[#4b5563]">cél</span> : null}
-            {isExternallyManagedBudgetRow(t.id) ? <span className="rounded-full bg-[#f3f4f6] px-2 py-px text-[11px] font-bold text-[#4b5563]" title="A saját moduljából jön, csak egyszer számolva">szinkron</span> : null}
-          </div>
-          <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[13px] text-[#6E6A82]">
-            <span>{t.dueDate ? shortDate(t.dueDate) : '—'}{overdue ? ' · lejárt, fizetendő' : !done ? ' · várható' : ''}</span>
-            {badge && t.paidDate ? <StatusBadge kind={badge.kind} label={badge.label} /> : null}
-          </div>
-        </div>
+        {rowTap ? (
+          <button
+            type="button"
+            aria-label={rowTapLabel}
+            onClick={rowTap}
+            className="min-h-11 min-w-0 flex-1 rounded-[8px] px-1 py-1 text-left hover:bg-[#F4F2FE]"
+          >
+            {nameBlock}
+          </button>
+        ) : (
+          <div className="min-w-0 flex-1 px-1 py-1">{nameBlock}</div>
+        )}
         {t.isSavingsGoal && !goalPaid && !isReader ? (
-          <Button type="button" size="sm" variant="outline" onClick={() => onOpenGoalPayment(t as unknown as CashTransaction)}>
+          <Button type="button" size="sm" variant="outline" className="min-h-11" onClick={() => onOpenGoalPayment(t as unknown as CashTransaction)}>
             {goalActual > 0 ? 'További befizetés' : 'Befizetés'}
           </Button>
         ) : (
           <StatusPill status={done ? 'success' : overdue ? 'danger' : 'warning'}>
-            {done ? (type === 'income' ? 'Fizetve' : 'Fizetve') : overdue ? 'Lejárt' : 'Fizetendő'}
+            {done ? 'Fizetve' : overdue ? 'Lejárt' : 'Fizetendő'}
           </StatusPill>
         )}
-        <b className="ml-auto whitespace-nowrap text-right text-[15px] tabular-nums text-[#211D33] sm:min-w-[104px]">{signed}</b>
-        {showMenu ? (
-          <span className="relative shrink-0">
-            <button type="button" aria-label={`${t.description} műveletek`} aria-expanded={menuId === String(t.id)}
-              onClick={() => setMenuId(menuId === String(t.id) ? null : String(t.id))}
-              className="inline-flex h-8 w-6 items-center justify-center text-[#6E6A82] hover:text-[#211D33]">
-              <MoreHorizontal size={18} />
-            </button>
-            {menuId === String(t.id) ? (
-              <span className="absolute right-0 top-8 z-20 flex w-36 flex-col rounded-lg border border-[#E6E3F2] bg-white p-1 shadow-lg">
-                <button type="button" className="rounded-md px-3 py-2 text-left text-sm font-semibold hover:bg-[#F4F2FE]"
-                  onClick={() => { setMenuId(null); const o = items.find((i) => i.id === t.id); if (o) onEdit(o); }}>Szerkesztés</button>
-                <button type="button" className="rounded-md px-3 py-2 text-left text-sm font-semibold text-[#B42332] hover:bg-[#FDEBEC]"
-                  onClick={() => { setMenuId(null); requestDelete({ title: 'Tétel törlése', message: `Biztosan törlöd a „${t.description}" tételt? Ez a művelet nem vonható vissza.`, onConfirm: () => onDeleteTransaction(t.id as number) }); }}>Törlés</button>
-              </span>
-            ) : null}
-          </span>
-        ) : <span className="w-6 shrink-0" />}
+        {rowTap ? (
+          <button
+            type="button"
+            aria-label={rowTapLabel}
+            onClick={rowTap}
+            className="ml-auto inline-flex min-h-11 items-center whitespace-nowrap rounded-[8px] px-1 text-right text-[15px] font-bold tabular-nums text-[#211D33] hover:bg-[#F4F2FE] sm:min-w-[104px] sm:justify-end"
+          >
+            {signed}
+          </button>
+        ) : (
+          <b className="ml-auto whitespace-nowrap px-1 text-right text-[15px] tabular-nums text-[#211D33] sm:min-w-[104px]">{signed}</b>
+        )}
+        {menuItems.length > 0 ? rowMenu(t.id, t.description, menuItems) : null}
       </div>
     );
   };
+
+  const dateModalTitle = type === 'income' ? 'Mikor érkezett be?' : 'Mikor fizetted be?';
+  const dateModalName = dateModal?.kind === 'bill' ? dateModal.bill.type : dateModal?.tx.description;
+  const dateModalDue = dateModal?.kind === 'bill' ? dateModal.bill.dueDate : dateModal?.tx.dueDate;
+  const dateModalPaid = dateModal?.kind === 'bill' ? dateModal.bill.paidDate : dateModal?.tx.paidDate;
+  const dateModalAmount =
+    dateModal?.kind === 'bill'
+      ? formatHUF(Math.round(getBillPortion(dateModal.bill)))
+      : dateModal
+        ? formatTransactionAmount(dateModal.tx.amount, dateModal.tx.currency, exchangeRates)
+        : '';
+  const billSplit = dateModal?.kind === 'bill' && !!billPayerOptions && billPayerOptions.length > 0;
+  const dateSaveDisabled = billSplit && selectedPayer === null;
 
   return (
     <section className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4" aria-label={title}>
@@ -198,7 +455,7 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
           {flat.length > 0 ? (
             <button
               type="button"
-              className="text-[13px] font-bold text-[#5748D6] hover:underline"
+              className="inline-flex min-h-11 items-center text-[13px] font-bold text-[#5748D6] hover:underline"
               onClick={() => {
                 const keys = groupedView ? Object.keys(grouped) : ['__section__'];
                 persistGroups(openGroups.size >= keys.length ? new Set() : new Set(keys));
@@ -224,7 +481,7 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
             const Icon = budgetCategoryIcon(group);
             return (
               <div key={group} className="border-b border-[#E6E3F2] py-3.5 last:border-0">
-                <button type="button" aria-expanded={openGroups.has(group)} onClick={() => toggleGroup(group)} className="flex w-full cursor-pointer flex-wrap items-center justify-between gap-2.5 text-left">
+                <button type="button" aria-expanded={openGroups.has(group)} onClick={() => toggleGroup(group)} className="flex min-h-11 w-full cursor-pointer flex-wrap items-center justify-between gap-2.5 text-left">
                   <span className="flex min-w-0 items-center gap-[9px] font-bold text-[#211D33]">
                     <span className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#EFEDFD] text-[#5748D6]"><Icon size={18} /></span>
                     <span className="min-w-0 truncate">{group}</span>
@@ -262,7 +519,7 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
       ) : (
         <>
           <button type="button" aria-expanded={openGroups.has('__section__')} onClick={() => toggleGroup('__section__')}
-            className="flex w-full flex-wrap items-center justify-between gap-2 py-1 text-left text-[13px] text-[#6E6A82]">
+            className="flex min-h-11 w-full flex-wrap items-center justify-between gap-2 py-1 text-left text-[13px] text-[#6E6A82]">
             <span>
               {flat.length} tétel · {type === 'income' ? 'befolyt' : 'kifizetve'}{' '}
               {formatHUF(Math.round(flat.reduce((s, r) => s + paidOf(r), 0)))} · még várható{' '}
@@ -274,18 +531,42 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
         </>
       )}
       <Modal
-        isOpen={dateModalTx !== null}
-        onClose={() => setDateModalTx(null)}
-        title={type === 'income' ? 'Mikor érkezett be?' : 'Mikor fizetted be?'}
-        description={dateModalTx ? `${dateModalTx.description} · Határidő: ${shortDate(dateModalTx.dueDate)}` : undefined}
+        isOpen={dateModal !== null}
+        onClose={() => setDateModal(null)}
+        title={dateModalTitle}
+        description={dateModal && dateModalDue ? `${dateModalName} · Határidő: ${shortDate(dateModalDue)}` : undefined}
         size="sm"
       >
-        {dateModalTx && (
+        {dateModal && (
           <div className="flex min-w-0 flex-col gap-3.5">
             <div className="flex min-w-0 items-center justify-between gap-3 rounded-[13px] border border-[#E6E3F2] bg-[#FAF9FF] px-3.5 py-3">
               <span className="text-[13px] text-[#6E6A82]">{type === 'income' ? 'Beérkezett összeg' : 'Kifizetett összeg'}</span>
-              <b className="whitespace-nowrap tabular-nums">{formatTransactionAmount(dateModalTx.amount, dateModalTx.currency, exchangeRates)}</b>
+              <b className="whitespace-nowrap tabular-nums">{dateModalAmount}</b>
             </div>
+            {billSplit ? (
+              <div className="space-y-1.5">
+                <p className="text-[13px] font-bold text-[#211D33]">Ki fizette?</p>
+                <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Ki fizette?">
+                  {billPayerOptions.map((option) => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={selectedPayer === option.value}
+                      onClick={() => setSelectedPayer(option.value)}
+                      className={classNames(
+                        'inline-flex min-h-11 items-center rounded-full px-4 text-sm font-bold',
+                        selectedPayer === option.value
+                          ? 'bg-[#6D5DF6] text-white'
+                          : 'bg-[#EFEDFD] text-[#5748D6] hover:bg-[#E3DEFC]',
+                      )}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
             <div className="space-y-1.5">
               <DatePicker
                 value={selectedDate}
@@ -293,45 +574,57 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
                 placeholder="Válassz dátumot"
               />
               <div className="my-2.5 flex flex-wrap gap-2">
-                {[{label:'Ma',date:todayDate()},{label:'Tegnap',date:yesterdayDate()}].map((q)=>(
-                  <button key={q.label} type="button" onClick={()=>setSelectedDate(q.date)}
-                    className={selectedDate===q.date?'rounded-full bg-[#6D5DF6] px-[11px] py-1.5 text-[13px] font-bold text-white':'rounded-full bg-[#EFEDFD] px-[11px] py-1.5 text-[13px] font-bold text-[#5748D6]'}>{q.label}</button>
+                {[{ label: 'Ma', date: todayDate() }, { label: 'Tegnap', date: yesterdayDate() }].map((q) => (
+                  <button key={q.label} type="button" onClick={() => setSelectedDate(q.date)}
+                    className={classNames(
+                      'inline-flex min-h-11 items-center rounded-full px-4 text-[13px] font-bold',
+                      selectedDate === q.date ? 'bg-[#6D5DF6] text-white' : 'bg-[#EFEDFD] text-[#5748D6] hover:bg-[#E3DEFC]',
+                    )}>{q.label}</button>
                 ))}
-                <span className="rounded-full bg-[#EFEDFD] px-[11px] py-1.5 text-[13px] font-bold text-[#5748D6]">Másik nap…</span>
               </div>
-              {(() => { const b = paymentTimingBadge(dateModalTx.dueDate, selectedDate); return b ? <p><StatusBadge kind={b.kind} label={b.label.replace(/^Kifizetve: [^·]+· /,'')} /></p> : null; })()}
+              {dateModalDue ? (() => { const b = paymentTimingBadge(dateModalDue, selectedDate); return b ? <p><StatusBadge kind={b.kind} label={b.label.replace(/^Kifizetve: [^·]+· /, '')} /></p> : null; })() : null}
             </div>
 
             <div className="grid w-full grid-cols-2 gap-2 border-t border-[#E6E3F2] pt-3.5">
-              <div className="contents">
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="min-h-11 w-full"
-                  onClick={() => setDateModalTx(null)}
-                >
-                  Mégse
-                </Button>
-                {hasSettlementDate(dateModalTx.paidDate) && (
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    className="min-h-11 w-full text-xs"
-                    onClick={() => {
-                      void onUpdateTransaction(dateModalTx.id, { paidDate: null });
-                      setDateModalTx(null);
-                    }}
-                  >
-                    Visszaállítás
-                  </Button>
-                )}
-              </div>
               <Button
                 type="button"
-                className={hasSettlementDate(dateModalTx.paidDate) ? 'col-span-2 min-h-11 w-full' : 'min-h-11 w-full'}
+                variant="outline"
+                className="min-h-11 w-full"
+                onClick={() => setDateModal(null)}
+              >
+                Mégse
+              </Button>
+              {hasSettlementDate(dateModalPaid) ? (
+                <Button
+                  type="button"
+                  variant="destructive"
+                  className="min-h-11 w-full text-xs"
+                  onClick={() => {
+                    if (dateModal.kind === 'bill') {
+                      void onUpdateBill?.(dateModal.bill, { paidDate: null, paidBy: null });
+                    } else {
+                      void onUpdateTransaction(dateModal.tx.id, { paidDate: null });
+                    }
+                    setDateModal(null);
+                  }}
+                >
+                  Visszaállítás
+                </Button>
+              ) : null}
+              <Button
+                type="button"
+                disabled={dateSaveDisabled}
+                className={hasSettlementDate(dateModalPaid) ? 'col-span-2 min-h-11 w-full' : 'min-h-11 w-full'}
                 onClick={() => {
-                  void onUpdateTransaction(dateModalTx.id, { paidDate: selectedDate });
-                  setDateModalTx(null);
+                  if (dateModal.kind === 'bill') {
+                    void onUpdateBill?.(dateModal.bill, {
+                      paidDate: selectedDate,
+                      paidBy: billSplit ? selectedPayer : dateModal.bill.paidBy,
+                    });
+                  } else {
+                    void onUpdateTransaction(dateModal.tx.id, { paidDate: selectedDate });
+                  }
+                  setDateModal(null);
                 }}
               >
                 Mentés

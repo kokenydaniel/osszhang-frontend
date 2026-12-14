@@ -224,7 +224,7 @@ export function InsurancePolicyCard({
           open={docsOpen}
           onToggle={(e) => setDocsOpen((e.target as HTMLDetailsElement).open)}
         >
-          <summary className="text-xs font-medium text-muted-foreground cursor-pointer list-none flex items-center justify-between gap-2 hover:text-foreground [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-xs font-medium text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
             <span>
               Dokumentumok
               <span className="tabular-nums text-foreground/80"> ({p.attachmentCount})</span>
@@ -250,7 +250,7 @@ export function InsurancePolicyCard({
             type="button"
             variant="ghost"
             size="sm"
-            className="h-8 gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+            className="h-8 max-lg:min-h-11 gap-1.5 text-xs text-muted-foreground hover:text-foreground"
             onClick={onEdit}
           >
             <Pencil size={13} />

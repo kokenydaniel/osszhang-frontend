@@ -348,7 +348,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
           </div>
         ) : null}
 
-        <div className="shrink-0 border-t border-border p-2">
+        <div className="hidden shrink-0 border-t border-border p-2 lg:block">
           <button
             onClick={onToggle}
             className={classNames(

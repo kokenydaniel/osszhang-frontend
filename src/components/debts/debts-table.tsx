@@ -235,7 +235,7 @@ export function DebtsTable({
             onClick={() => onViewPaymentHistory(d)}
             aria-label={`${d.name} befizetési előzményei`}
             title="Befizetési előzmények"
-            className="inline-flex min-h-8 items-center gap-1 px-1 text-xs font-medium text-primary hover:underline"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 px-1 text-xs font-medium text-primary hover:underline lg:min-h-8 lg:min-w-0"
           >
             <History size={13} aria-hidden />
             <span className="tabular-nums">{count > 0 ? count : '—'}</span>

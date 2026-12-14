@@ -46,7 +46,7 @@ export function SectionPanel({
           {icon && <IconPod icon={icon} tone={tone} size="sm" />}
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="inline-flex items-center gap-2 text-[17px] font-bold leading-tight text-[#211D33]">
+              <h2 className="inline-flex min-w-0 items-center gap-2 break-words text-[17px] font-bold leading-tight text-[#211D33]">
                 {title}
                 {info && <InfoTooltip content={info} />}
               </h2>
@@ -55,7 +55,7 @@ export function SectionPanel({
             {description && <p className="mb-3 mt-1 text-[13px] text-[#6E6A82]">{description}</p>}
           </div>
         </div>
-        {action ? <div className="min-w-0 max-w-full shrink-0 max-sm:w-full">{action}</div> : null}
+        {action ? <div className="min-w-0 max-w-full shrink-0 max-sm:w-full [&_a]:max-w-full [&_button]:max-w-full">{action}</div> : null}
       </header>
       <div className={classNames(noPadding && '-mx-[22px] -mb-[22px] max-sm:-mx-4 max-sm:-mb-4')}>{children}</div>
     </motion.section>

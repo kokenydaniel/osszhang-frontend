@@ -96,7 +96,7 @@ export function DataRow({
         {subtitle && <div className="text-xs text-muted-foreground mt-0.5 truncate">{subtitle}</div>}
       </div>
       {meta && <div className="hidden sm:flex flex-col items-end gap-0.5 shrink-0 text-xs text-muted-foreground">{meta}</div>}
-      {trailing && <div className="shrink-0 text-right">{trailing}</div>}
+      {trailing && <div className="min-w-0 max-w-[50%] break-words text-right">{trailing}</div>}
       {actions && <div className="flex items-center gap-1 shrink-0">{actions}</div>}
     </div>
   );
@@ -121,7 +121,7 @@ export function Section({ title, description, info, action, children, className,
       className={classNames('flex flex-col gap-3', className)}
     >
       {(title || action) && (
-        <div className="flex items-end justify-between gap-3 px-1">
+        <div className="flex flex-wrap items-end justify-between gap-3 px-1">
           <div className="min-w-0">
             {title && (
               <h2 className="inline-flex items-center gap-1.5 text-[0.78rem] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -133,7 +133,7 @@ export function Section({ title, description, info, action, children, className,
               <p className="text-xs text-muted-foreground/80 mt-0.5">{description}</p>
             )}
           </div>
-          {action && <div className="shrink-0">{action}</div>}
+          {action && <div className="min-w-0 max-w-full [&_a]:max-w-full [&_button]:max-w-full">{action}</div>}
         </div>
       )}
       {children}

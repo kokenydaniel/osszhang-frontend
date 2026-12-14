@@ -96,7 +96,7 @@ function Row({
       </span>
       <span
         className={classNames(
-          'shrink-0 tabular-nums text-foreground',
+          'min-w-0 max-w-[55%] break-words text-right tabular-nums text-foreground',
           emphasis ? 'text-base font-extrabold' : 'text-sm font-semibold',
         )}
       >

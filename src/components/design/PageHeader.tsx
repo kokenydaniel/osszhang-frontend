@@ -42,7 +42,7 @@ export function PageHeader({ breadcrumbs, title, description, actions, meta, cla
       )}
       <div className="relative flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 flex-1">
-          <h1 className="text-[26px] font-bold leading-tight text-[#211D33]">
+          <h1 className="break-words text-[26px] font-bold leading-tight text-[#211D33] max-sm:text-[22px]">
             {title}
           </h1>
           {description && (
@@ -53,7 +53,7 @@ export function PageHeader({ breadcrumbs, title, description, actions, meta, cla
           <div className="flex flex-col gap-2 w-full min-w-0 sm:w-auto sm:max-w-[min(100%,420px)] sm:items-end shrink-0">
             {meta}
             {actions && (
-              <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:justify-end [&_a]:min-h-11 [&_button]:min-h-11 lg:[&_a]:min-h-9 lg:[&_button]:min-h-9">{actions}</div>
+              <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:justify-end [&_a]:min-h-11 [&_button]:min-h-11 lg:[&_a]:min-h-9 lg:[&_button]:min-h-9 [&_a]:max-w-full [&_button]:max-w-full">{actions}</div>
             )}
           </div>
         )}

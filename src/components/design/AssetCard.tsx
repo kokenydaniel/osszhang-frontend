@@ -66,16 +66,16 @@ export function AssetCard({
           <button
             type="button"
             onClick={onDelete}
-            className="text-muted-foreground hover:text-destructive transition-colors p-1 shrink-0"
+            className="-mr-2 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center text-muted-foreground transition-colors hover:text-destructive"
             aria-label="Törlés"
           >
             <Trash2 size={13} />
           </button>
         ) : null}
       </div>
-      <div>{value}</div>
+      <div className="min-w-0 break-words">{value}</div>
       {children}
-      {footer ? <div className="flex items-center justify-between gap-2 pt-2 border-t border-border">{footer}</div> : null}
+      {footer ? <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border">{footer}</div> : null}
     </motion.article>
   );
 }

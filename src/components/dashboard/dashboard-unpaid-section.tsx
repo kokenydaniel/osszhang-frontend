@@ -66,7 +66,7 @@ export function DashboardUnpaidSection({ unpaidItemsList, todayStr, exchangeRate
                         <div className="mt-0.5 text-xs text-[#6E6A82]">{item.category}</div>
                       </div>
                     </div>
-                    <span className="shrink-0 text-sm font-bold tabular-nums text-[#211D33]">
+                    <span className="min-w-0 max-w-[45%] break-words text-right text-sm font-bold tabular-nums text-[#211D33]">
                       {formatTransactionAmount(item.amount, item.currency, exchangeRates)}
                     </span>
                   </div>

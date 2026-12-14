@@ -106,7 +106,7 @@ export function UtilitiesBillModal({ open, editingBill, onClose, onSaved }: Util
           <Input
             placeholder="Pl. Villany, Gáz, Víz"
             aria-label="Típus"
-            className="max-md:h-11"
+            className="min-h-11"
             {...form.register('type', { required: true })}
           />
         </FormField>
@@ -117,7 +117,7 @@ export function UtilitiesBillModal({ open, editingBill, onClose, onSaved }: Util
             inputMode="decimal"
             placeholder="0"
             aria-label="Összeg forintban"
-            className="max-md:h-11"
+            className="min-h-11"
             {...form.register('total', { required: true, valueAsNumber: true })}
           />
         </FormField>
@@ -136,6 +136,7 @@ export function UtilitiesBillModal({ open, editingBill, onClose, onSaved }: Util
         {utilitySplitEnabled ? (
           <FormField label="Megosztás módja">
             <NativeSelect
+              className="min-h-11"
               aria-label="Megosztás módja"
               {...form.register('splitRule')}
             >

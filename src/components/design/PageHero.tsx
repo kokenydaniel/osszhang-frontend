@@ -32,7 +32,7 @@ export function PageHero({ eyebrow, title, subtitle, icon: Icon, action, meta, c
           {eyebrow && (
             <p className="mb-1 text-xs font-medium text-foreground/70">{eyebrow}</p>
           )}
-          <h1 className="text-[1.375rem] font-semibold leading-tight tracking-tight text-foreground sm:text-2xl md:text-[28px]">
+          <h1 className="break-words text-[1.375rem] font-semibold leading-tight tracking-tight text-foreground sm:text-2xl md:text-[28px]">
             {title}
           </h1>
           {subtitle && (
@@ -41,7 +41,7 @@ export function PageHero({ eyebrow, title, subtitle, icon: Icon, action, meta, c
         </div>
       </div>
       {(action || meta) && (
-        <div className="flex shrink-0 flex-col items-start gap-2 lg:items-end [&_a]:min-h-11 [&_button]:min-h-11">
+        <div className="flex min-w-0 max-w-full flex-col items-start gap-2 lg:shrink-0 lg:items-end [&>*]:max-w-full [&_a]:min-h-11 [&_button]:min-h-11">
           {meta}
           {action}
         </div>

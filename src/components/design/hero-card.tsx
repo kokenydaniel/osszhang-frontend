@@ -50,10 +50,10 @@ export function HeroCard({
       aria-label={label}
       data-negative={negative || undefined}
     >
-      <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.06em] text-[#DCD6FF]">
+      <p className="flex flex-wrap items-center gap-1.5 text-xs font-bold uppercase tracking-[0.06em] text-[#DCD6FF]">
         <Icon size={18} aria-hidden /> {label}
       </p>
-      <p className="mb-0.5 mt-1.5 text-[44px] font-extrabold leading-none tracking-[-0.02em] break-words tabular-nums max-sm:text-[34px]">
+      <p className="mb-0.5 mt-1.5 text-[44px] font-extrabold leading-none tracking-[-0.02em] break-words [overflow-wrap:anywhere] tabular-nums max-sm:text-[32px]">
         {value}
       </p>
       {hint ? <p className="text-sm text-[#E4E0FF]">{hint}</p> : null}
@@ -62,7 +62,7 @@ export function HeroCard({
         <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-white/35 pt-3 sm:flex sm:flex-wrap sm:gap-x-8">
           {stats.map((stat) => (
             <div key={stat.label} className="min-w-0">
-              <dt className="text-xs font-bold uppercase tracking-[0.06em] text-[#DCD6FF]">{stat.label}</dt>
+              <dt className="break-words text-xs font-bold uppercase tracking-[0.06em] text-[#DCD6FF]">{stat.label}</dt>
               <dd className="mt-0.5 break-words text-[19px] font-extrabold tabular-nums">{stat.value}</dd>
               {stat.hint ? <dd className="text-[13px] text-[#E4E0FF]">{stat.hint}</dd> : null}
             </div>

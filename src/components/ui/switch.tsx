@@ -24,7 +24,7 @@ export function Switch({
     <label
       htmlFor={id}
       className={classNames(
-        'relative inline-flex h-6 w-11 shrink-0 cursor-pointer select-none items-center',
+        'relative inline-flex h-6 w-11 shrink-0 cursor-pointer select-none items-center after:absolute after:-inset-y-2.5 after:inset-x-0 after:content-[""]',
         disabled && 'cursor-not-allowed opacity-50',
         className,
       )}

@@ -64,8 +64,8 @@ export function InsightPanel({
                 <dd
                   className={
                     row.emphasis
-                      ? 'shrink-0 text-sm font-bold tabular-nums text-foreground'
-                      : 'shrink-0 text-sm font-semibold tabular-nums text-foreground'
+                      ? 'min-w-0 max-w-[55%] break-words text-right text-sm font-bold tabular-nums text-foreground'
+                      : 'min-w-0 max-w-[55%] break-words text-right text-sm font-semibold tabular-nums text-foreground'
                   }
                 >
                   {row.value}

@@ -51,11 +51,11 @@ export function StatCard({
       <div className="flex items-start justify-between gap-3">
         <IconPod icon={icon} tone={tone} size="sm" />
         <span className={metricLabelClassName('inline-flex', 'min-w-0', 'items-center', 'gap-1', 'text-right')}>
-          <span className="min-w-0">{label}</span>
+          <span className="min-w-0 break-words">{label}</span>
           {info && <InfoTooltip content={info} label={`${label} – további információ`} />}
         </span>
       </div>
-      <p className={classNames('mt-2.5 text-xl font-semibold tabular-nums tracking-tight leading-none sm:mt-3 sm:text-2xl', variantValueClass[variant])}>
+      <p className={classNames('mt-2.5 break-words text-xl font-semibold tabular-nums tracking-tight leading-tight sm:mt-3 sm:text-2xl sm:leading-none', variantValueClass[variant])}>
         {value}
       </p>
       {hint && <p className="mt-2 text-xs leading-snug text-foreground/70">{hint}</p>}

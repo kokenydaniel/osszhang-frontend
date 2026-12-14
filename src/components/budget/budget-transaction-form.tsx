@@ -156,7 +156,7 @@ export function BudgetTransactionForm({
         <FieldLabel info={HELP.budget.description} hint="Rövid név — később is felismerhető legyen a listában.">
           Leírás
         </FieldLabel>
-        <Input placeholder="pl. Heti bevásárlás" {...register('txDesc', { required: 'Kötelező mező' })} />
+        <Input placeholder="pl. Heti bevásárlás" className="min-h-11" {...register('txDesc', { required: 'Kötelező mező' })} />
         {errors.txDesc ? <p className="text-xs text-destructive">{errors.txDesc.message}</p> : null}
       </div>
 
@@ -166,6 +166,7 @@ export function BudgetTransactionForm({
         </FieldLabel>
         <div className="flex min-w-0 gap-2">
           <NativeSelect
+            className="min-h-11"
             wrapperClassName="min-w-0 flex-1"
             {...register('txCat', { required: true })}
             value={txCat}
@@ -182,6 +183,7 @@ export function BudgetTransactionForm({
             featureLabel="Automatikus kategorizálás"
             variant="outline"
             size="sm"
+            className="min-h-11"
             onClick={onAutoCategory}
             disabled={isCategoryLoading || !txDesc.trim()}
           >
@@ -209,6 +211,7 @@ export function BudgetTransactionForm({
             type="number"
             placeholder="0"
             step="any"
+            className="min-h-11"
             {...register('txAmount', { required: 'Kötelező mező' })}
           />
           {errors.txAmount ? <p className="text-xs text-destructive">{errors.txAmount.message}</p> : null}
@@ -220,6 +223,7 @@ export function BudgetTransactionForm({
             Pénznem
           </FieldLabel>
           <NativeSelect
+            className="min-h-11"
             {...register('txCurrency')}
           >
             <option value="HUF">HUF</option>

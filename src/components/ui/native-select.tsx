@@ -28,7 +28,7 @@ export function NativeSelect({
   ...props
 }: NativeSelectProps) {
   return (
-    <span className={classNames('relative block w-full', wrapperClassName)}>
+    <span className={classNames('relative block w-full min-w-0', wrapperClassName)}>
       <select
         data-slot="native-select"
         className={classNames(
@@ -36,7 +36,7 @@ export function NativeSelect({
           'focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30',
           'disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50',
           'aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20',
-          size === 'sm' ? 'h-8 max-md:h-9 text-xs' : 'h-9 max-md:h-11',
+          size === 'sm' ? 'h-8 max-lg:h-11 text-xs' : 'h-9 max-lg:h-11',
           surfaceClassName ?? 'border-[#E6E3F2] bg-white text-[#211D33]',
           className,
         )}
