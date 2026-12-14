@@ -4,6 +4,8 @@ import { businessCalculations } from '@/calculations/business';
 import { compactUtilityPaidLabel } from '@/components/utilities/bill-payment-label';
 import type { UtilityBill } from '@/types/utilities';
 import type { BusinessOrder } from '@/types/business';
+import { buildBusinessOrderPayload } from '@/components/business/business-order-modal';
+import { DEFAULT_BUSINESS_SETTINGS } from '@/settings/business';
 
 function bill(partial: Partial<UtilityBill>): UtilityBill {
   return {
@@ -190,5 +192,46 @@ describe('business order status filters', () => {
       workflow: 'Feldolgozás alatt',
     });
     expect(inProgress.payment).toEqual({ all: 1, paid: 0, pending: 1 });
+  });
+});
+
+describe('business order payment date payload', () => {
+  const values = {
+    orderDate: '2026-12-05',
+    customer: 'Vevő',
+    amount: '10000',
+    channel: 'Webshop',
+    payment: 'Kártya',
+    provider: 'Barion',
+    destination: 'Szolgáltatónál parkol',
+    paidDate: '',
+    hasInvoice: false,
+    invoiceId: '',
+  };
+
+  it('sends an explicit null when the payment date is cleared', () => {
+    const payload = buildBusinessOrderPayload(
+      values,
+      order({ paidDate: '2026-12-11', state: 'RENDBEN' }),
+      DEFAULT_BUSINESS_SETTINGS,
+    );
+
+    expect(payload).toMatchObject({ paidDate: null, state: 'KINT' });
+    expect(Object.prototype.hasOwnProperty.call(payload, 'paidDate')).toBe(true);
+  });
+
+  it('preserves parked state when clearing a payment date', () => {
+    const payload = buildBusinessOrderPayload(
+      values,
+      order({ paidDate: '2026-12-11', state: 'KINT_PARKOL' }),
+      DEFAULT_BUSINESS_SETTINGS,
+    );
+
+    expect(payload).toMatchObject({ paidDate: null, state: 'KINT_PARKOL' });
+  });
+
+  it('derives paid state from a recorded payment date', () => {
+    expect(businessCalculations.deriveOrderState('2026-12-11', 'KINT_PARKOL')).toBe('RENDBEN');
+    expect(businessCalculations.deriveOrderState(null, 'RENDBEN')).toBe('KINT');
   });
 });

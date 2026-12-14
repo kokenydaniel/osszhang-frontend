@@ -54,7 +54,7 @@ function orderToValues(order: BusinessOrder, bizOptions: BusinessSettings): Busi
   };
 }
 
-function toPayload(
+export function buildBusinessOrderPayload(
   values: BusinessOrderFormValues,
   order: BusinessOrder | null,
   bizOptions: BusinessSettings,
@@ -71,7 +71,7 @@ function toPayload(
     paidDate,
     hasInvoice: values.hasInvoice || Boolean(values.invoiceId.trim()),
     invoiceId: values.invoiceId.trim(),
-    state: businessCalculations.deriveOrderState(paidDate),
+    state: businessCalculations.deriveOrderState(paidDate, order?.state),
     orderStatus: order?.orderStatus || pickDefaultOrderStatus(bizOptions),
   };
 }
@@ -91,7 +91,7 @@ export function BusinessOrderModal({ open, order, bizOptions, onClose, onSave }:
     if (!values.amount.trim() || !values.customer.trim()) return;
 
     try {
-      await onSave(toPayload(values, order, bizOptions), order?.id ?? null);
+      await onSave(buildBusinessOrderPayload(values, order, bizOptions), order?.id ?? null);
       onClose();
     } catch {
       form.setError('root', { message: 'A rendelés mentése nem sikerült.' });
