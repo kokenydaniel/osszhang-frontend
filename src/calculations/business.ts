@@ -181,8 +181,12 @@ Adataim:
 - Csatornák szerinti bevételek: ${stats.channelData.map((channel) => `${channel.name}: ${channel.value} Ft`).join(', ')}`;
   },
 
-  deriveOrderState(paidDate: string | null): 'RENDBEN' | 'KINT' {
-    return paidDate ? 'RENDBEN' : 'KINT';
+  deriveOrderState(
+    paidDate: string | null,
+    previousState?: BusinessOrder['state'],
+  ): BusinessOrder['state'] {
+    if (paidDate) return 'RENDBEN';
+    return previousState === 'KINT_PARKOL' ? 'KINT_PARKOL' : 'KINT';
   },
 
   /** Workflow status label: the stored orderStatus, else the fallback. */
