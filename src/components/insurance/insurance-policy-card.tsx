@@ -1,11 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { Calendar, ChevronDown, Pencil, Clock, CheckCircle2, Trash2 } from 'lucide-react';
-import classNames from 'classnames';
+import { Calendar, Pencil, Clock, CheckCircle2, Trash2 } from 'lucide-react';
 import { useSessionOpen } from './insurance-disclosure';
 import { Button } from '@/components/ui/button';
-import { IconPod, ProgressBar, StatusPill } from '@/components/design';
+import { IconPod, ProgressBar, StatusPill, SummaryHeader } from '@/components/design';
 import {
   insuranceCalculations,
   isPolicyEffectivelyActive,
@@ -80,34 +79,40 @@ export function InsurancePolicyCard({
         onClick={toggleOpen}
         aria-expanded={open}
         aria-label={`${p.name} részleteinek ${open ? 'összecsukása' : 'megnyitása'}`}
-        className="-m-1 flex min-h-11 w-[calc(100%+0.5rem)] min-w-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-[8px] p-1 text-left hover:bg-[#F4F2FE]"
+        className="-m-1 flex min-h-11 w-[calc(100%+0.5rem)] min-w-0 items-center rounded-[8px] p-1 text-left hover:bg-[#F4F2FE]"
       >
-        <IconPod icon={policyPresentation(p).icon} tone={policyPresentation(p).tone} />
-        <span className="min-w-0 flex-1">
-          <span className="block break-words font-bold text-[#211D33]">{p.name}</span>
-          {open ? (
-            <span className="block break-words text-sm text-[#6E6A82]">{p.insurer || '—'}</span>
-          ) : null}
-        </span>
-        <StatusPill
-          status={active ? 'success' : policyStatusLabel(p) === 'Lejárt' ? 'warning' : 'neutral'}
-        >
-          {policyStatusLabel(p)}
-        </StatusPill>
-        <b className="shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#211D33]">
-          {p.premiumFree ? (
-            'Díjmentes'
-          ) : (
-            <>
-              {insuranceCalculations.formatPremium(annual, p.currency)}
-              <span className="text-xs font-semibold text-[#6E6A82]"> / év</span>
-            </>
-          )}
-        </b>
-        <ChevronDown
-          size={16}
-          aria-hidden
-          className={classNames('shrink-0 text-[#6E6A82] transition-transform', open && 'rotate-180')}
+        <SummaryHeader
+          icon={<IconPod icon={policyPresentation(p).icon} tone={policyPresentation(p).tone} />}
+          title={p.name}
+          titleClassName="text-base text-[#211D33]"
+          subtitle={
+            open ? (
+              <span className="block break-normal text-sm text-[#6E6A82] [overflow-wrap:normal] hyphens-none">
+                {p.insurer || '—'}
+              </span>
+            ) : undefined
+          }
+          pills={
+            <StatusPill
+              status={active ? 'success' : policyStatusLabel(p) === 'Lejárt' ? 'warning' : 'neutral'}
+            >
+              {policyStatusLabel(p)}
+            </StatusPill>
+          }
+          amount={
+            <b className="text-[15px] text-[#211D33]">
+              {p.premiumFree ? (
+                'Díjmentes'
+              ) : (
+                <>
+                  {insuranceCalculations.formatPremium(annual, p.currency)}
+                  <span className="text-xs font-semibold text-[#6E6A82]"> / év</span>
+                </>
+              )}
+            </b>
+          }
+          open={open}
+          chevronSize={16}
         />
       </button>
 

@@ -31,5 +31,6 @@ export { HeroCard, type HeroCardStat } from './hero-card';
 export { InsightPanel, type InsightPanelRow } from './insight-panel';
 export { StatusBadge, type StatusBadgeKind } from './status-badge';
 export { SubEnvelopeAccordion } from './sub-envelope-accordion';
+export { SummaryHeader, summaryTitleClassName, type SummaryHeaderProps } from './summary-header';
 export { LiquidityCalendar } from './liquidity-calendar';
 export { SegmentedBar, type SegmentedBarSegment } from './segmented-bar';

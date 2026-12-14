@@ -13,13 +13,8 @@ import type { MetricItem } from '@/components/design';
 import type { CashTransaction, LedgerEntry, UtilityBill } from '@/types';
 import { budgetCalculations } from '@/calculations/budget';
 import {
-  Wallet,
   TrendingUp,
   Users,
-  AlertCircle,
-  TrendingDown,
-  ReceiptText,
-  PiggyBank,
   Sun,
   Sunset,
   Moon,
@@ -279,43 +274,6 @@ export function dashboardBalanceSource(
   }
 }
 
-/**
- * Re-point the primary metric strip at the live balance source. The
- * snapshot is computed from the manual balance (the page hook has no
- * bank status), so the balance metric takes the effective amount and
- * "Még elkölthető" shifts by the same delta — exactly how the budget
- * page recomputes it from the effective balance.
- */
-export function withDashboardBankBalance(
-  metrics: MetricItem[],
-  amounts: { manualBalance: number; disposableRemaining: number },
-  bankState: DashboardBankState,
-): MetricItem[] {
-  const source = dashboardBalanceSource(bankState, amounts.manualBalance);
-  const delta = source.effectiveBalance - amounts.manualBalance;
-  return metrics.map((metric) => {
-    if (metric.label === 'Aktuális egyenleg' || metric.label === 'Kézi egyenleg') {
-      return {
-        ...metric,
-        label: source.label,
-        value: formatHUF(source.effectiveBalance),
-        hint: source.hint,
-      };
-    }
-    if (metric.label === 'Még elkölthető') {
-      const remaining = amounts.disposableRemaining + delta;
-      return {
-        ...metric,
-        value: formatHUF(remaining),
-        hint: `${source.shortLabel} − fizetendő − tartalék`,
-        tone: remaining >= 0 ? ('success' as const) : ('danger' as const),
-      };
-    }
-    return metric;
-  });
-}
-
-
 // ---------------------------------------------------------------------------
 // "Miért ennyi a pénzünk?" — current-month money waterfall
 // ---------------------------------------------------------------------------
@@ -523,7 +481,6 @@ export function computeDashboardSnapshot(input: DashboardSnapshotInput) {
   const rezsiBalance = monthSettlement ? 0 : rawRezsiBalance;
   const totalBillsThisMonth = monthBills.reduce((s, b) => s + b.total, 0);
   const externalDebts = input.debts.reduce((s, debt) => s + (debt.targetAmount - debt.paidAmount), 0);
-  const totalSavings = lockedSavings;
   const totalInvestmentsValue = input.investments
     .filter((i) => i.countInSavings !== false)
     .reduce((sum, inv) => sum + savingsCalculations.computeInvestmentValue(inv).totalValue, 0);
@@ -597,59 +554,15 @@ export function computeDashboardSnapshot(input: DashboardSnapshotInput) {
     input.exchangeRates,
   );
 
-  const primaryMetrics: MetricItem[] = [];
-  if (input.canUse('budget')) {
-    primaryMetrics.push(
-      {
-        label: 'Aktuális egyenleg',
-        value: formatHUF(totalBalance),
-        info: HELP.dashboard.balance,
-        hint: 'banki szinkron ellenőrzése…',
-        icon: Wallet,
-        tone: 'primary',
-        emphasis: true,
-        sparkline: sparklines.income.length > 1 ? sparklines.income : undefined,
-      },
-      {
-        label: 'Fizetendő',
-        value: formatHUF(totalPending),
-        info: HELP.dashboard.payable,
-        hint: unpaidItemsList.length > 0 ? `${unpaidItemsList.length} tétel` : 'Minden rendezve',
-        icon: ReceiptText,
-        tone: totalPending > 0 ? 'warning' : 'success',
-        sparkline: sparklines.spending.length > 1 ? sparklines.spending : undefined,
-      },
-      {
-        label: 'Még elkölthető',
-        value: formatHUF(disposableRemaining),
-        info: HELP.dashboard.remaining,
-        hint: 'egyenleg − fizetendő − tartalék',
-        icon: TrendingUp,
-        tone: disposableRemaining >= 0 ? 'success' : 'danger',
-      },
-      {
-        label: 'Lejárt',
-        value: formatHUF(overdueTotal),
-        info: HELP.dashboard.overdue,
-        hint: overdueTotal > 0 ? 'Sürgős!' : 'Nincs lejárt',
-        icon: AlertCircle,
-        tone: overdueTotal > 0 ? 'danger' : 'default',
-      },
-    );
-  }
-
+  // No primary metric strip: aktuális egyenleg, fizetendő, még
+  // elkölthető and lejárt already appear once in the decision
+  // section above (hero formula, "Fizetendők" panel, money
+  // waterfall), so a "További mutatók" copy of them was duplication.
+  // Only figures with no other home on the dashboard stay below:
+  // business revenue and the rezsi balance/monthly total.
+  // (Számlák és befektetések / tartozások live in the net-worth
+  // panel breakdown, so they are not repeated here either.)
   const secondaryMetrics: MetricItem[] = [];
-  if (input.canUse('savings')) {
-    secondaryMetrics.push({
-      label: 'Számlák és befektetések',
-      value: formatHUF(totalSavings),
-      info: HELP.dashboard.wealth,
-      hint: 'Beszámító számlák, célok és befektetések',
-      icon: PiggyBank,
-      tone: 'primary',
-      emphasis: true,
-    });
-  }
   if (input.businessEnabled) {
     secondaryMetrics.push({
       label: input.businessName,
@@ -685,17 +598,6 @@ export function computeDashboardSnapshot(input: DashboardSnapshotInput) {
         : 'default',
     });
   }
-  if (input.canUse('debts')) {
-    secondaryMetrics.push({
-      label: 'Tartozások',
-      value: formatHUF(externalDebts),
-      info: HELP.dashboard.debts,
-      hint: 'Hitelek és kölcsönök',
-      icon: TrendingDown,
-      tone: externalDebts > 0 ? 'warning' : 'success',
-    });
-  }
-
   const chartData: DashboardChartPoint[] = Object.entries(
     input.orders.reduce(
       (acc, o) => {
@@ -761,7 +663,6 @@ export function computeDashboardSnapshot(input: DashboardSnapshotInput) {
     isOverspentThisMonth: monthlyBalance < 0,
     overdueUnpaidBills,
     rezsiBalance,
-    primaryMetrics,
     secondaryMetrics,
     dashboardBalance: { manualBalance: totalBalance, disposableRemaining },
     unpaidItemsList,

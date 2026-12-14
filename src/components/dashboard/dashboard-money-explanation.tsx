@@ -37,16 +37,16 @@ export function DashboardMoneyExplanationPanel({
         <div className="flex min-w-0 items-center gap-3">
           <IconPod icon={Info} tone="primary" size="sm" />
           <div className="min-w-0">
-            <h2 className="break-words text-[17px] font-bold leading-tight text-[#211D33]">
+            <h2 className="break-normal text-[17px] font-bold leading-tight text-[#211D33] [overflow-wrap:normal] hyphens-none">
               Miért ennyi a pénzünk?
             </h2>
-            <p className="mt-0.5 break-words text-[13px] text-[#6E6A82]">
+            <p className="mt-0.5 break-normal text-[13px] text-[#6E6A82] [overflow-wrap:normal] hyphens-none">
               {monthLabel} · {balanceSource.hint}
             </p>
           </div>
         </div>
         {data ? (
-          <p className="break-words pl-11 text-[26px] font-extrabold leading-tight tabular-nums text-[#211D33] [overflow-wrap:anywhere] sm:pl-0 sm:text-right">
+          <p className="whitespace-nowrap pl-[46px] text-[26px] font-extrabold leading-tight tabular-nums text-[#211D33] sm:pl-0 sm:text-right">
             {formatHUF(data.currentBalance)}
           </p>
         ) : null}
@@ -203,7 +203,7 @@ function WaterfallRows({ data }: { data: DashboardMoneyWaterfall }) {
         >
           <span
             className={classNames(
-              'min-w-0 flex-1 break-words',
+              'min-w-0 flex-1 break-normal [overflow-wrap:normal] hyphens-none',
               row.emphasis ? 'font-bold text-foreground' : 'text-muted-foreground',
             )}
           >
@@ -214,7 +214,7 @@ function WaterfallRows({ data }: { data: DashboardMoneyWaterfall }) {
           </span>
           <span
             className={classNames(
-              'max-w-full break-words tabular-nums text-foreground [overflow-wrap:anywhere] max-sm:self-start sm:shrink-0 sm:whitespace-nowrap sm:text-right',
+              'shrink-0 whitespace-nowrap tabular-nums text-foreground max-sm:self-start sm:text-right',
               row.emphasis ? 'text-base font-extrabold' : 'text-sm font-semibold',
             )}
           >

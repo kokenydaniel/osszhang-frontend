@@ -1,9 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import classNames from 'classnames';
-import { ChevronDown, type LucideIcon } from 'lucide-react';
-import { IconPod, StatusPill } from '@/components/design';
+import type { LucideIcon } from 'lucide-react';
+import { IconPod, StatusPill, SummaryHeader } from '@/components/design';
 
 /**
  * Budget-only collapsible section: collapsed by default on mobile and
@@ -55,25 +54,20 @@ export function BudgetCollapsibleSection({
         type="button"
         aria-expanded={open}
         onClick={toggle}
-        className="flex min-h-11 w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-left"
+        className="flex min-h-11 w-full min-w-0 items-center text-left"
       >
-        {icon ? <IconPod icon={icon} size="sm" /> : null}
-        <span className="min-w-0 flex-1 break-words text-[17px] font-bold leading-tight text-[#211D33]">
-          {title}
-        </span>
-        {statusLabel ? <StatusPill status={statusTone}>{statusLabel}</StatusPill> : null}
-        {totalLabel ? (
-          <b className="shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#211D33]">
-            {totalLabel}
-          </b>
-        ) : null}
-        <ChevronDown
-          size={18}
-          aria-hidden
-          className={classNames(
-            'shrink-0 text-[#6E6A82] transition-transform',
-            open && 'rotate-180',
-          )}
+        <SummaryHeader
+          icon={icon ? <IconPod icon={icon} size="sm" /> : undefined}
+          title={title}
+          pills={
+            statusLabel ? <StatusPill status={statusTone}>{statusLabel}</StatusPill> : undefined
+          }
+          amount={
+            totalLabel ? (
+              <b className="text-[15px] text-[#211D33]">{totalLabel}</b>
+            ) : undefined
+          }
+          open={open}
         />
       </button>
       {open ? <div className="mt-3 min-w-0">{children}</div> : null}

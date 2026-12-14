@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import classNames from 'classnames';
-import { ChevronDown, type LucideIcon } from 'lucide-react';
-import { IconPod, StatusPill, type IconPodTone } from '@/components/design';
+import type { LucideIcon } from 'lucide-react';
+import { IconPod, StatusPill, SummaryHeader, type IconPodTone } from '@/components/design';
 
 /**
  * meters-only progressive disclosure (shared design components untouched):
@@ -132,25 +132,18 @@ export function DisclosureSection({
         onClick={toggle}
         aria-expanded={open}
         aria-controls={contentId}
-        className="flex min-h-11 w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-left hover:bg-[#F4F2FE] sm:px-[22px]"
+        className="flex min-h-11 w-full min-w-0 items-center px-4 py-3 text-left hover:bg-[#F4F2FE] sm:px-[22px]"
       >
-        {icon ? <IconPod icon={icon} tone={tone} size="sm" /> : null}
-        <span className="min-w-0 flex-1 break-words text-[17px] font-bold leading-tight text-[#211D33]">
-          {title}
-        </span>
-        {statusLabel ? <StatusPill status={statusTone}>{statusLabel}</StatusPill> : null}
-        {summary ? (
-          <b className="shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#211D33]">
-            {summary}
-          </b>
-        ) : null}
-        <ChevronDown
-          size={18}
-          aria-hidden
-          className={classNames(
-            'shrink-0 text-[#6E6A82] transition-transform',
-            open && 'rotate-180',
-          )}
+        <SummaryHeader
+          icon={icon ? <IconPod icon={icon} tone={tone} size="sm" /> : undefined}
+          title={title}
+          pills={
+            statusLabel ? <StatusPill status={statusTone}>{statusLabel}</StatusPill> : undefined
+          }
+          amount={
+            summary ? <b className="text-[15px] text-[#211D33]">{summary}</b> : undefined
+          }
+          open={open}
         />
       </button>
       {open ? (

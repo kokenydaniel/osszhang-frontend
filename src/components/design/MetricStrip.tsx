@@ -76,19 +76,20 @@ const toneClass: Record<NonNullable<MetricItem['tone']>, { value: string; icon: 
   },
 };
 
-/* KPI cards stack in one column at 360/390px; two columns from 400px. */
+/* Two columns already at 360px: with p-3.5 cards, 11px labels and a
+   15px amount, even "1 169 121 Ft" fits a ~164px card on one line. */
 const columnGridClass: Record<number, string> = {
-  2: 'grid-cols-1 min-[400px]:grid-cols-2',
-  3: 'grid-cols-1 min-[400px]:grid-cols-2 md:grid-cols-3',
-  4: 'grid-cols-1 min-[400px]:grid-cols-2 md:grid-cols-4',
-  5: 'grid-cols-1 min-[400px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-5',
+  2: 'grid-cols-2',
+  3: 'grid-cols-2 md:grid-cols-3',
+  4: 'grid-cols-2 md:grid-cols-4',
+  5: 'grid-cols-2 md:grid-cols-3 xl:grid-cols-5',
 };
 
 const separatedCardClass =
-  'relative flex h-full min-w-0 max-w-full flex-col rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4';
+  'relative flex h-full min-w-0 max-w-full flex-col rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-3.5';
 
 const unifiedCellClass =
-  'relative flex min-w-0 max-w-full flex-col gap-2 bg-white p-4 group lg:p-[22px] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#FAF9FF] transition-colors';
+  'relative flex min-w-0 max-w-full flex-col gap-2 bg-white p-3.5 group sm:p-4 lg:p-[22px] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#FAF9FF] transition-colors';
 
 function MetricLabelRow({
   icon: Icon,
@@ -104,11 +105,11 @@ function MetricLabelRow({
   return (
     <div className="flex min-w-0 flex-1 items-center gap-1.5">
       {Icon && (
-        <div className={classNames('flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px]', iconClass)}>
+        <div className={classNames('flex h-6 w-6 shrink-0 items-center justify-center rounded-[8px] sm:h-7 sm:w-7', iconClass)}>
           <Icon size={14} strokeWidth={2.2} />
         </div>
       )}
-      <span className={metricLabelClassName('min-w-0', 'flex-1', 'break-normal hyphens-auto')}>
+      <span className={metricLabelClassName('min-w-0', 'flex-1', 'break-normal hyphens-none [overflow-wrap:normal]')}>
         {label}
       </span>
       {info ? (
@@ -132,11 +133,11 @@ function MetricLabelRowCompact({
   return (
     <div className="flex min-w-0 flex-1 items-center gap-1.5">
       {Icon && (
-        <div className={classNames('flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px]', iconClass)}>
+        <div className={classNames('flex h-6 w-6 shrink-0 items-center justify-center rounded-[8px] sm:h-7 sm:w-7', iconClass)}>
           <Icon size={14} strokeWidth={2.2} />
         </div>
       )}
-      <span className={metricLabelClassName('min-w-0', 'flex-1', 'break-normal hyphens-auto')}>
+      <span className={metricLabelClassName('min-w-0', 'flex-1', 'break-normal hyphens-none [overflow-wrap:normal]')}>
         {label}
       </span>
       {info ? (
@@ -174,7 +175,7 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
     return (
       <div
         className={classNames(
-          'grid min-w-0 max-w-full gap-[14px]',
+          'grid min-w-0 max-w-full gap-[14px] max-sm:gap-2.5',
           gridClassName ?? columnGridClass[cols] ?? 'grid-cols-1',
           className,
         )}
@@ -193,7 +194,7 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
                 {m.action ? <div className="min-w-0 max-w-full shrink-0 max-sm:w-full [&>*]:max-w-full [&_a]:max-w-full [&_button]:max-w-full">{m.action}</div> : null}
               </div>
               <div className="flex items-end justify-between gap-2 min-w-0">
-                <div className={classNames('mt-1 min-w-0 max-w-full break-words [overflow-wrap:anywhere] text-[21px] max-sm:text-lg font-extrabold tabular-nums leading-tight [&>*]:max-w-full', m.tone === 'danger' ? 'text-[#DE3B4B]' : 'text-[#211D33]')}>
+                <div className={classNames('mt-1 min-w-0 max-w-full break-normal [overflow-wrap:normal] hyphens-none text-[15px] min-[400px]:text-base sm:text-[21px] font-extrabold tabular-nums leading-tight [&>*]:max-w-full', m.tone === 'danger' ? 'text-[#DE3B4B]' : 'text-[#211D33]')}>
                   {m.value}
                 </div>
                 {m.sparkline && m.sparkline.length > 1 && (
@@ -201,7 +202,7 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
                 )}
               </div>
               {(m.hint || m.trend) && (
-                <div className="mt-1 flex flex-wrap items-start gap-x-1.5 gap-y-1 text-[13px] text-[#6E6A82] min-w-0">
+                <div className="mt-1 flex flex-wrap items-start gap-x-1.5 gap-y-1 text-xs sm:text-[13px] text-[#6E6A82] min-w-0">
                   {TrendIcon && (
                     <span className={classNames('inline-flex h-[22px] max-w-full min-w-0 items-center gap-1 overflow-hidden whitespace-nowrap font-medium px-[9px] rounded-full text-xs leading-none [&_svg]:block [&_svg]:shrink-0', trendToneMap[m.trend!])}>
                       <TrendIcon size={12} strokeWidth={2.5} className="shrink-0" />
@@ -242,7 +243,7 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
               {m.action ? <div className="min-w-0 max-w-full shrink-0 max-sm:w-full [&>*]:max-w-full [&_a]:max-w-full [&_button]:max-w-full">{m.action}</div> : null}
             </div>
             <div className="relative z-[1] flex items-end justify-between gap-2 min-w-0">
-              <div className={classNames('min-w-0 max-w-full break-words [overflow-wrap:anywhere] text-base min-[400px]:text-lg sm:text-xl md:text-[1.4rem] font-extrabold tabular-nums tracking-tight leading-tight [&>*]:max-w-full', t.value)}>
+              <div className={classNames('min-w-0 max-w-full break-normal [overflow-wrap:normal] hyphens-none text-[15px] min-[400px]:text-base sm:text-xl md:text-[1.4rem] font-extrabold tabular-nums tracking-tight leading-tight [&>*]:max-w-full', t.value)}>
                 {m.value}
               </div>
               {m.sparkline && m.sparkline.length > 1 && (

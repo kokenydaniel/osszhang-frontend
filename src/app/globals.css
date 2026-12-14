@@ -359,7 +359,7 @@ button:disabled {
         padding: 0.1875rem 0;
         border-bottom: none;
         text-align: left;
-        overflow-wrap: anywhere;
+        overflow-wrap: break-word;
     }
     /* Empty cells (e.g. no actions for readers) take no space. */
     .data-table--responsive tbody td:empty {
@@ -431,7 +431,7 @@ button:disabled {
     .responsive-plain-table, .responsive-plain-table tbody, .responsive-plain-table tr, .responsive-plain-table td { display: block; width: 100%; min-width: 0 !important; }
     .responsive-plain-table thead { display: none; }
     .responsive-plain-table tbody tr { margin: 0.5rem 1rem; padding: 0.75rem 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
-    .responsive-plain-table tbody td { padding: 0.25rem 0 !important; border-bottom: none; text-align: left !important; overflow-wrap: anywhere; }
+    .responsive-plain-table tbody td { padding: 0.25rem 0 !important; border-bottom: none; text-align: left !important; overflow-wrap: break-word; }
     .responsive-plain-table tbody td:empty { display: none; }
     .responsive-plain-table input, .responsive-plain-table select { width: 100%; min-width: 0; }
     .responsive-plain-table button:not([role='switch']),

@@ -30,17 +30,21 @@ export function BudgetMoneyExplanationPanel({
       aria-label="Miért ennyi a pénzünk?"
       className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4"
     >
-      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-        <IconPod icon={CircleHelp} size="sm" />
-        <h2 className="min-w-0 flex-1 break-words text-[17px] font-bold leading-tight text-[#211D33]">
-          Miért ennyi a pénzünk?
-        </h2>
-        <StatusPill status={e.stillSpendable >= 0 ? 'success' : 'danger'}>
-          még elkölthető {formatHUF(e.stillSpendable)}
-        </StatusPill>
-        <b className="shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#211D33]">
-          {formatHUF(e.currentBalance)}
-        </b>
+      <div className="flex min-w-0 flex-col gap-y-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3">
+        <span className="flex min-w-0 items-center gap-3 sm:flex-1">
+          <IconPod icon={CircleHelp} size="sm" />
+          <h2 className="min-w-0 flex-1 break-normal text-[17px] font-bold leading-tight text-[#211D33] [overflow-wrap:normal] hyphens-none">
+            Miért ennyi a pénzünk?
+          </h2>
+        </span>
+        <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 pl-[46px] sm:contents sm:pl-0">
+          <StatusPill status={e.stillSpendable >= 0 ? 'success' : 'danger'}>
+            még elkölthető {formatHUF(e.stillSpendable)}
+          </StatusPill>
+          <b className="ml-auto shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#211D33] sm:ml-0">
+            {formatHUF(e.currentBalance)}
+          </b>
+        </span>
       </div>
 
       <p className="mt-2 text-sm leading-relaxed text-[#211D33]">
@@ -87,7 +91,7 @@ export function BudgetMoneyExplanationPanel({
         </div>
         {e.lines.map((line) => (
           <div key={`${line.kind}-${line.label}`} className="flex items-baseline justify-between gap-3 py-1.5">
-            <dt className="min-w-0 break-words text-[#6E6A82]">{line.label}</dt>
+            <dt className="min-w-0 flex-1 break-normal text-[#6E6A82] [overflow-wrap:normal] hyphens-none">{line.label}</dt>
             <dd className="shrink-0 whitespace-nowrap font-semibold tabular-nums text-[#DE3B4B]">
               {line.amount >= 0 ? `−${formatHUF(line.amount)}` : `+${formatHUF(Math.abs(line.amount))}`}
             </dd>
@@ -138,7 +142,7 @@ export function BudgetMoneyExplanationPanel({
               <ul className="flex flex-col divide-y divide-[#E6E3F2]">
                 {e.categoryLines.map((line) => (
                   <li key={line.label} className="flex items-baseline justify-between gap-3 py-1">
-                    <span className="min-w-0 break-words">{line.label}</span>
+                    <span className="min-w-0 flex-1 break-normal [overflow-wrap:normal] hyphens-none">{line.label}</span>
                     <span className="shrink-0 whitespace-nowrap tabular-nums">
                       {formatHUF(line.amount)}
                     </span>
@@ -153,7 +157,7 @@ export function BudgetMoneyExplanationPanel({
               <ul className="flex flex-col divide-y divide-[#E6E3F2]">
                 {e.frameLines.map((line) => (
                   <li key={line.label} className="flex items-baseline justify-between gap-3 py-1">
-                    <span className="min-w-0 break-words">{line.label}</span>
+                    <span className="min-w-0 flex-1 break-normal [overflow-wrap:normal] hyphens-none">{line.label}</span>
                     <span className="shrink-0 whitespace-nowrap tabular-nums">
                       {formatHUF(line.amount)}
                     </span>
