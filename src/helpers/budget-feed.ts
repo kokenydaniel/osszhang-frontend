@@ -1,4 +1,4 @@
-import type { CashTransaction } from '@/types';
+import type { CashTransaction, LedgerEntry, UtilityBill } from '@/types';
 import { isDebtInstallmentTransaction } from '@/helpers/debt-budget';
 import { isInsurancePremiumTransaction } from '@/helpers/insurance-budget';
 import { isRentalIncomeTransaction } from '@/helpers/rental-budget';
@@ -23,16 +23,52 @@ export interface BudgetTableItem {
   isSavingsGoal?: boolean;
   isBudget?: boolean;
   type?: 'income' | 'expense';
-  subItems?: any[];
+  subItems?: LedgerEntry[];
+}
+
+interface BudgetRowIdKey {
+  prefix: string;
+  numericId: number;
+  raw: string;
+}
+
+function budgetRowIdKey(id: string | number): BudgetRowIdKey {
+  if (typeof id === 'number') {
+    return { prefix: '', numericId: id, raw: String(id) };
+  }
+
+  const match = /^(.*?)(\d+)$/.exec(id);
+  if (!match) {
+    return { prefix: id, numericId: Number.POSITIVE_INFINITY, raw: id };
+  }
+
+  // A purely numeric string id sorts with the numeric ids; synthetic ids
+  // (goal-3, bill-2, debt-installment-5, ...) sort by prefix, then by the
+  // embedded numeric id, so goal-2 always precedes goal-10.
+  return { prefix: match[1], numericId: Number(match[2]), raw: id };
+}
+
+function compareBudgetRows(a: BudgetTableItem, b: BudgetTableItem): number {
+  // dueDate is an ISO date string, so lexical order is chronological;
+  // an empty dueDate sorts last under descending order.
+  const byDueDate = b.dueDate.localeCompare(a.dueDate);
+  if (byDueDate !== 0) return byDueDate;
+
+  const aKey = budgetRowIdKey(a.id);
+  const bKey = budgetRowIdKey(b.id);
+  const byPrefix = aKey.prefix.localeCompare(bKey.prefix, 'hu');
+  if (byPrefix !== 0) return byPrefix;
+  if (aKey.numericId !== bKey.numericId) return aKey.numericId - bKey.numericId;
+  return aKey.raw.localeCompare(bKey.raw, 'hu');
 }
 
 export function mapTransactionsToGroupedFeed(
   items: CashTransaction[],
   type: 'income' | 'expense',
   includeBills: boolean,
-  categories: any[],
-  monthlyBills: any[],
-  getBillPortion: (bill: any) => number
+  categories: string[],
+  monthlyBills: UtilityBill[],
+  getBillPortion: (bill: UtilityBill) => number
 ): Record<string, BudgetTableItem[]> {
   const grouped: Record<string, BudgetTableItem[]> = {};
 
@@ -80,5 +116,30 @@ export function mapTransactionsToGroupedFeed(
     }
   }
 
-  return grouped;
+  // Deterministic order, independent of input/refetch order: groups follow
+  // the configured category list (unknown categories afterwards, Hungarian
+  // alphabetical), rows are dueDate-descending with a stable id tie-break.
+  // Bills in the Rezsi group follow the same row rule via their bill- ids.
+  const categoryIndex = new Map<string, number>();
+  categories.forEach((category, index) => {
+    if (!categoryIndex.has(category)) {
+      categoryIndex.set(category, index);
+    }
+  });
+
+  const orderedGrouped: Record<string, BudgetTableItem[]> = {};
+  const groupNames = Object.keys(grouped).sort((a, b) => {
+    const aIndex = categoryIndex.get(a);
+    const bIndex = categoryIndex.get(b);
+    if (aIndex !== undefined && bIndex !== undefined) return aIndex - bIndex;
+    if (aIndex !== undefined) return -1;
+    if (bIndex !== undefined) return 1;
+    return a.localeCompare(b, 'hu');
+  });
+
+  for (const groupName of groupNames) {
+    orderedGrouped[groupName] = grouped[groupName].sort(compareBudgetRows);
+  }
+
+  return orderedGrouped;
 }

@@ -348,6 +348,11 @@ button:disabled {
 }
 
 @media (max-width: 767px) {
+    /* Compact card pattern (shared with the hand-built mobile cards):
+       first cell = header (title/value, no label), every other labelled
+       cell = label left / value right on the SAME line, unlabelled
+       trailing cell = action footer right. No orphan uppercase labels,
+       no dashed dividers, no empty gaps. */
     .data-table--responsive {
         display: block;
         width: 100%;
@@ -362,8 +367,8 @@ button:disabled {
     }
     .data-table--responsive tbody tr {
         display: block;
-        margin: 0.5rem 0.75rem;
-        padding: 0.375rem 0.875rem;
+        margin: 0.375rem 0.625rem;
+        padding: 0.5rem 0.75rem;
         border: 1px solid var(--border);
         border-radius: var(--radius);
         background: var(--card);
@@ -377,26 +382,66 @@ button:disabled {
         display: block;
         position: static;
         width: auto !important;
-        padding: 0.4375rem 0;
-        border-bottom: 1px dashed var(--border);
+        padding: 0.1875rem 0;
+        border-bottom: none;
         text-align: left;
         overflow-wrap: anywhere;
     }
-    .data-table--responsive tbody td:last-child {
-        border-bottom: none;
+    /* Empty cells (e.g. no actions for readers) take no space. */
+    .data-table--responsive tbody td:empty {
+        display: none;
     }
-    .data-table--responsive tbody td[data-label]::before {
+    /* Header cell: the title speaks for itself, hide its column label. */
+    .data-table--responsive tbody td:first-child {
+        padding-top: 0.125rem;
+        padding-bottom: 0.25rem;
+    }
+    .data-table--responsive tbody td:first-child[data-label]::before {
+        display: none;
+    }
+    /* Label–value rows: muted label left, value right, one line. */
+    .data-table--responsive tbody td[data-label]:not(:first-child) {
+        display: flex;
+        align-items: center;
+        text-align: right;
+    }
+    .data-table--responsive tbody td[data-label]:not(:first-child)::before {
         content: attr(data-label);
-        display: block;
-        margin-bottom: 0.1875rem;
-        font-size: 0.65rem;
-        font-weight: 600;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
+        flex: 0 1 auto;
+        /* Pushes the value cluster to the right edge on the same line. */
+        margin-right: auto;
+        padding-right: 1rem;
+        font-size: 0.75rem;
         color: var(--muted-foreground);
+        text-align: left;
     }
-    /* Group header rows span the card without inner separators */
+    .data-table--responsive tbody td[data-label]:not(:first-child) > * {
+        min-width: 0;
+        text-align: right;
+    }
+    /* Action footer: unlabelled trailing cell, actions right, 44px targets. */
+    .data-table--responsive tbody td:not([data-label]):not(:first-child) {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding-top: 0.25rem;
+        padding-bottom: 0;
+    }
+    /* 44px touch targets, except switches (fixed-size track). */
+    .data-table--responsive tbody td button:not([role='switch']) {
+        min-height: 2.75rem;
+    }
+    .data-table--responsive tbody td:not([data-label]) button:not([role='switch']) {
+        min-width: 2.75rem;
+    }
+    /* Group header rows are plain section labels, not cards. */
+    .data-table--responsive tbody tr:has(> td[colspan]) {
+        margin-bottom: 0;
+        padding: 0.375rem 0.75rem 0;
+        border: none;
+        background: transparent;
+    }
     .data-table--responsive tbody td[colspan] {
-        border-bottom: none;
+        padding: 0 !important;
     }
 }

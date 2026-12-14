@@ -180,11 +180,11 @@ export function UtilitiesBillsTable({
           {/* Mobil: egymás alá rendezett kártyák, vízszintes görgetés nélkül.
               A rejtett változat display:none, így nem fókuszálható és nem
               érhető el képernyőolvasóval sem; duplikált id nincs bennük. */}
-          <ul className="flex flex-col gap-3 lg:hidden">
+          <ul className="flex flex-col gap-2 lg:hidden">
             {sortedBills.map((bill) => (
               <li
                 key={bill.id}
-                className="rounded-lg border border-border bg-card p-4 shadow-soft"
+                className="rounded-lg border border-border bg-card px-3 py-2.5 shadow-soft"
               >
                 <div className="flex items-start justify-between gap-3">
                   <EntityCell
@@ -198,17 +198,15 @@ export function UtilitiesBillsTable({
                     {formatHUF(bill.total)}
                   </span>
                 </div>
-                <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1">
                   <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                    Határidő:
+                    Határidő
                     <DueDateCell date={bill.dueDate} today={todayStr} overdue={billOverdue(bill)} />
                   </span>
                   {utilitySplitEnabled ? getRuleBadge(bill.splitRule, utilityLabels) : null}
                 </div>
-                <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border/70 pt-3">
-                  <span className="text-xs font-medium text-muted-foreground">
-                    {utilitySplitEnabled ? 'Fizette:' : 'Státusz:'}
-                  </span>
+                {/* Egysoros műveletsáv: státusz balra, szerkesztés/törlés jobbra. */}
+                <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                   <BillStatusCell
                     bill={bill}
                     utilitySplitEnabled={utilitySplitEnabled}

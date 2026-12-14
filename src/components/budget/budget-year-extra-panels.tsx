@@ -8,6 +8,8 @@ import {
   YAxis,
   Tooltip,
   CartesianGrid,
+  Cell,
+  ReferenceLine,
 } from 'recharts';
 import {
   AlertTriangle,
@@ -37,11 +39,13 @@ function MiniMonthChart({
   dataKey,
   color,
   formatter,
+  seriesName,
 }: {
   data: { name: string; [key: string]: string | number }[];
   dataKey: string;
   color: string;
   formatter?: (value: number) => string;
+  seriesName?: string;
 }) {
   if (data.every((row) => Number(row[dataKey] ?? 0) === 0)) {
     return (
@@ -62,12 +66,94 @@ function MiniMonthChart({
           width={32}
         />
         <Tooltip
-          formatter={(value) => (formatter ? formatter(Number(value)) : formatHUF(Number(value)))}
+          formatter={(value) => [
+            formatter ? formatter(Number(value)) : formatHUF(Number(value)),
+            seriesName ?? '',
+          ]}
           contentStyle={{ fontSize: 11 }}
         />
-        <Bar dataKey={dataKey} fill={color} radius={[3, 3, 0, 0]} />
+        <Bar dataKey={dataKey} name={seriesName} fill={color} radius={[3, 3, 0, 0]} />
       </BarChart>
     </ResponsiveContainer>
+  );
+}
+
+function formatSignedHUF(value: number): string {
+  if (value > 0) return `+${formatHUF(value)}`;
+  if (value < 0) return `−${formatHUF(Math.abs(value))}`;
+  return formatHUF(0);
+}
+
+type SavingsTooltipEntry = {
+  payload?: { deposits?: number; withdrawals?: number; net?: number };
+};
+
+function SavingsMonthTooltip({
+  active,
+  label,
+  payload,
+}: {
+  active?: boolean;
+  label?: string;
+  payload?: SavingsTooltipEntry[];
+}) {
+  const point = payload?.[0]?.payload;
+  if (!active || !point) return null;
+  return (
+    <div className="rounded-md border border-border bg-card px-3 py-2 text-xs shadow-md">
+      <p className="font-semibold text-foreground">{label}</p>
+      <p className="text-emerald-700">Elrakva: +{formatHUF(point.deposits ?? 0)}</p>
+      <p className="text-rose-600">Kivéve: −{formatHUF(point.withdrawals ?? 0)}</p>
+      <p className="font-semibold text-foreground">
+        Nettó félretett: {formatSignedHUF(point.net ?? 0)}
+      </p>
+    </div>
+  );
+}
+
+function SavingsMonthChart({
+  data,
+}: {
+  data: { name: string; deposits: number; withdrawals: number; net: number }[];
+}) {
+  if (data.every((row) => row.deposits === 0 && row.withdrawals === 0)) {
+    return (
+      <p className="text-xs text-muted-foreground py-6 text-center">
+        Ebben az évben nem volt elrakás vagy kivét a beszámító számlákon.
+      </p>
+    );
+  }
+
+  return (
+    <div>
+      <ResponsiveContainer width="100%" height={170}>
+        <BarChart data={data} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
+          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="oklch(0.92 0.004 250)" />
+          <XAxis dataKey="name" tick={{ fontSize: 10, fill: 'oklch(0.50 0.012 260)' }} axisLine={false} tickLine={false} />
+          <YAxis
+            tick={{ fontSize: 10, fill: 'oklch(0.50 0.012 260)' }}
+            axisLine={false}
+            tickLine={false}
+            tickFormatter={(v) => formatCompactThousands(Number(v))}
+            width={36}
+          />
+          <Tooltip content={<SavingsMonthTooltip />} />
+          <ReferenceLine y={0} stroke="oklch(0.70 0.01 260)" />
+          <Bar dataKey="net" name="Nettó félretett" radius={[3, 3, 0, 0]}>
+            {data.map((row) => (
+              <Cell
+                key={row.name}
+                fill={row.net < 0 ? 'oklch(0.60 0.20 15)' : BUDGET_YEAR_CHART_COLORS.income}
+              />
+            ))}
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
+      <p className="text-[0.65rem] text-muted-foreground">
+        Zöld oszlop: többet raktatok el, mint amennyit kivettetek. Piros, nullánál lejjebb
+        nyúló oszlop: abban a hónapban többet vettetek ki.
+      </p>
+    </div>
   );
 }
 
@@ -153,8 +239,8 @@ export function BudgetYearDebtsSavingsPanel({
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       {debts ? (
         <SectionPanel
-          title="Tartozások alakulása"
-          description={`${selectedYear} · kifizetett részletek`}
+          title="Tartozás törlesztése"
+          description={`${selectedYear} · havonta ténylegesen kifizetett részletek`}
           icon={Scale}
           tone="warning"
           info={HELP.budget.yearDebts}
@@ -164,21 +250,23 @@ export function BudgetYearDebtsSavingsPanel({
           <div className="p-4 flex flex-col gap-4">
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="rounded-md border border-border bg-muted/30 px-3 py-2">
-                <p className="text-muted-foreground">Kifizetve az évben</p>
+                <p className="text-muted-foreground">Kifizetve {selectedYear}-ban</p>
                 <p className="text-base font-semibold tabular-nums text-foreground">{formatHUF(debts.totalPaidInYear)}</p>
+                <p className="text-[0.65rem] text-muted-foreground mt-0.5">rögzített részletfizetések alapján</p>
               </div>
               <div className="rounded-md border border-border bg-muted/30 px-3 py-2">
-                <p className="text-muted-foreground">Aktuális hátralék</p>
+                <p className="text-muted-foreground">Hátralévő tartozás most</p>
                 <p className="text-base font-semibold tabular-nums text-foreground">
                   {formatHUF(debts.totalRemainingNow)}
                 </p>
-                <p className="text-[0.65rem] text-muted-foreground mt-0.5">{debts.activeDebtsCount} aktív hitel</p>
+                <p className="text-[0.65rem] text-muted-foreground mt-0.5">{debts.activeDebtsCount} aktív tartozás</p>
               </div>
             </div>
             <MiniMonthChart
               data={debts.monthlyChart}
               dataKey="paid"
               color={BUDGET_YEAR_CHART_COLORS.expense}
+              seriesName="Kifizetett részlet"
             />
           </div>
         </SectionPanel>
@@ -187,7 +275,7 @@ export function BudgetYearDebtsSavingsPanel({
       {savings ? (
         <SectionPanel
           title="Megtakarítások mozgása"
-          description={`${selectedYear} · befizetések és kivétek`}
+          description={`${selectedYear} · havonta mennyit raktatok el és vettetek ki`}
           icon={PiggyBank}
           tone="success"
           info={HELP.budget.yearSavings}
@@ -197,33 +285,37 @@ export function BudgetYearDebtsSavingsPanel({
           <div className="p-4 flex flex-col gap-4">
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
               <div className="rounded-md border border-border bg-muted/30 px-3 py-2">
-                <p className="text-muted-foreground">Befizetés</p>
+                <p className="text-muted-foreground">Elrakva az évben</p>
                 <p className="text-base font-semibold tabular-nums text-emerald-700">
                   +{formatHUF(savings.totalDepositsInYear)}
                 </p>
               </div>
               <div className="rounded-md border border-border bg-muted/30 px-3 py-2">
-                <p className="text-muted-foreground">Kivét</p>
+                <p className="text-muted-foreground">Kivéve az évben</p>
                 <p className="text-base font-semibold tabular-nums text-rose-600">
                   −{formatHUF(savings.totalWithdrawalsInYear)}
                 </p>
               </div>
               <div className="rounded-md border border-border bg-muted/30 px-3 py-2 col-span-2 sm:col-span-1">
-                <p className="text-muted-foreground">Egyenleg {selectedYear}. végén</p>
-                <p className="text-base font-semibold tabular-nums text-foreground">
-                  {formatHUF(savings.balanceAtYearEnd)}
+                <p className="text-muted-foreground">Nettó félretett</p>
+                <p
+                  className={`text-base font-semibold tabular-nums ${
+                    savings.netInYear < 0 ? 'text-rose-600' : 'text-foreground'
+                  }`}
+                >
+                  {formatSignedHUF(savings.netInYear)}
                 </p>
-                <p className="text-[0.65rem] text-muted-foreground mt-0.5">{savings.accountCount} számla</p>
+                <p className="text-[0.65rem] text-muted-foreground mt-0.5">
+                  elrakva − kivéve · {savings.accountCount} beszámító számla
+                </p>
               </div>
             </div>
-            <MiniMonthChart
-              data={savings.monthlyChart.map((point) => ({
-                name: point.name,
-                net: Math.max(0, point.net),
-              }))}
-              dataKey="net"
-              color={BUDGET_YEAR_CHART_COLORS.income}
-            />
+            <SavingsMonthChart data={savings.monthlyChart} />
+            <p className="text-[0.65rem] text-muted-foreground">
+              Csak azok a számlák számítanak bele, amelyeken be van kapcsolva a „Számít a
+              megtakarításba” kapcsoló. A vállalkozás (Little Loom) számláján kapcsold ki ezt a
+              kapcsolót a megtakarítási kártyán, így a pénze nem kerül bele ebbe a kimutatásba.
+            </p>
           </div>
         </SectionPanel>
       ) : null}

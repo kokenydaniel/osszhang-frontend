@@ -82,8 +82,17 @@ export function DebtsTable({
           ? 'bg-gradient-to-r from-primary to-violet-500'
           : 'bg-gradient-to-r from-rose-400 to-orange-500';
 
-  const payoffCell = (d: DebtWithPayoff, alignRight: boolean) => {
+  // inline: mobil kártyán a „Lejár” címke sorában egy sorban fér el az érték.
+  const payoffCell = (d: DebtWithPayoff, alignRight: boolean, inline = false) => {
     if (d.payoff.isUnderwater) {
+      if (inline) {
+        return (
+          <span className="inline-flex items-center gap-1 text-xs font-medium text-rose-600 tabular-nums">
+            <AlertTriangle size={11} strokeWidth={2.2} aria-hidden />
+            Nincs vége · kell: {formatHUF(d.payoff.minimumViablePayment)}/hó
+          </span>
+        );
+      }
       return (
         <div className={classNames('flex flex-col', alignRight && 'items-end')}>
           <span className="inline-flex items-center gap-1 text-xs font-medium text-rose-600">
@@ -98,6 +107,17 @@ export function DebtsTable({
     }
     if (!d.payoff.months) {
       return <span className="text-xs text-muted-foreground/60">—</span>;
+    }
+    if (inline) {
+      return (
+        <span className="text-sm font-medium text-foreground tabular-nums">
+          {debtsCalculations.formatPayoffDate(d.payoff.payoffDate)}
+          <span className="text-xs font-normal text-muted-foreground">
+            {' · '}
+            {debtsCalculations.formatTerm(d.payoff.months)}
+          </span>
+        </span>
+      );
     }
     return (
       <div className={classNames('flex flex-col', alignRight && 'items-end')}>
@@ -315,13 +335,13 @@ export function DebtsTable({
           {/* Mobil: egymás alá rendezett kártyák, vízszintes görgetés nélkül.
               A rejtett változat display:none, így nem fókuszálható; duplikált
               id nincs a kártyákban. */}
-          <ul className="flex flex-col gap-3 lg:hidden">
+          <ul className="flex flex-col gap-2 lg:hidden">
             {sortedDebts.map((d) => {
               const progress = progressOf(d);
               const paidOffAt = isCompleted ? resolveLastInstallmentPaidAt(d) : null;
               const paymentCount = resolveInstallmentPayments(d).length;
               return (
-                <li key={d.id} className="rounded-lg border border-border bg-card p-4 shadow-soft">
+                <li key={d.id} className="rounded-lg border border-border bg-card px-3 py-2.5 shadow-soft">
                   <div className="flex items-start justify-between gap-3">
                     <EntityCell
                       icon={CreditCard}
@@ -338,27 +358,26 @@ export function DebtsTable({
                       }
                     />
                     <div className="shrink-0 text-right">
-                      <p className="text-[0.65rem] font-medium uppercase tracking-wider text-muted-foreground">
-                        Hátralévő
-                      </p>
                       <p
                         className={classNames(
-                          'text-base font-semibold tabular-nums',
+                          'text-base font-semibold tabular-nums leading-tight',
                           d.remaining <= 0 ? 'text-emerald-600' : 'text-foreground',
                         )}
                       >
                         {formatHUF(d.remaining)}
                       </p>
+                      <p className="text-[0.65rem] text-muted-foreground">hátralévő</p>
                     </div>
                   </div>
 
-                  <div className="mt-3">
-                    <div className="mb-1.5 flex items-center justify-between gap-2 text-[0.7rem]">
-                      <span className="text-muted-foreground tabular-nums">
-                        Visszafizetve: {formatHUF(d.paidAmount)}
-                      </span>
+                  <div className="mt-2">
+                    <div className="mb-1 flex items-baseline justify-between gap-2 text-xs">
+                      <span className="text-muted-foreground">Visszafizetve</span>
                       <span className="font-semibold text-foreground tabular-nums">
-                        {Math.round(progress)}%
+                        {formatHUF(d.paidAmount)}
+                        <span className="ml-1.5 font-normal text-muted-foreground">
+                          {Math.round(progress)}%
+                        </span>
                       </span>
                     </div>
                     <ProgressBar
@@ -369,35 +388,34 @@ export function DebtsTable({
                     />
                   </div>
 
-                  <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
-                    <div className="min-w-0">
-                      <dt className="text-[0.65rem] font-medium uppercase tracking-wider text-muted-foreground">
-                        Havi részlet
-                      </dt>
-                      <dd className="tabular-nums text-foreground/85">
+                  <dl className="mt-1.5 space-y-0.5 text-sm">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <dt className="text-xs text-muted-foreground">Havi részlet</dt>
+                      <dd className="font-medium tabular-nums text-foreground">
                         {d.minimumPayment ? formatHUF(d.minimumPayment) : '—'}
                         {d.annualInterestRate ? (
-                          <span className="block text-[0.65rem] text-muted-foreground">
+                          <span className="ml-1.5 text-xs font-normal text-muted-foreground">
                             {String(d.annualInterestRate).replace('.', ',')}% / év
                           </span>
                         ) : null}
                       </dd>
                     </div>
-                    <div className="min-w-0">
-                      <dt className="text-[0.65rem] font-medium uppercase tracking-wider text-muted-foreground">
-                        Lejár
-                      </dt>
-                      <dd>{payoffCell(d, false)}</dd>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <dt className="text-xs text-muted-foreground">Lejár</dt>
+                      <dd>{payoffCell(d, true, true)}</dd>
                     </div>
                   </dl>
 
-                  <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border/70 pt-3">
+                  {/* Egysoros műveletsáv: Befizetés szöveggel, a többi művelet
+                      ikonnal (+darabszámmal), mindegyik 44px érintőfelülettel
+                      és teljes aria-label/title felirattal. */}
+                  <div className="mt-1 flex items-center gap-1">
                     {!isReader && !isCompleted ? (
                       <Button
                         type="button"
                         variant="outline"
                         size="sm"
-                        className="min-h-11 px-3 text-emerald-700 border-emerald-200 bg-emerald-50/40 hover:bg-emerald-50 hover:border-emerald-300"
+                        className="min-h-11 px-2.5 text-emerald-700 border-emerald-200 bg-emerald-50/40 hover:bg-emerald-50 hover:border-emerald-300"
                         onClick={() => onPay(d)}
                         aria-label={`${d.name}: befizetés rögzítése`}
                       >
@@ -408,48 +426,55 @@ export function DebtsTable({
                       type="button"
                       variant="ghost"
                       size="sm"
-                      className="min-h-11 px-2.5 text-primary hover:text-primary"
+                      className="min-h-11 min-w-11 px-2 text-primary hover:text-primary"
                       onClick={() => onViewPaymentHistory(d)}
                       aria-label={`${d.name} befizetési előzményei`}
+                      title="Befizetési előzmények"
                     >
-                      <History size={13} aria-hidden />
-                      Előzmények{paymentCount > 0 ? ` (${paymentCount})` : ''}
+                      <History size={15} aria-hidden />
+                      {paymentCount > 0 ? (
+                        <span className="tabular-nums">{paymentCount}</span>
+                      ) : null}
                     </Button>
                     {attachmentsEnabled ? (
                       <Button
                         type="button"
                         variant="ghost"
                         size="sm"
-                        className="min-h-11 px-2.5 text-primary hover:text-primary"
+                        className="min-h-11 min-w-11 px-2 text-primary hover:text-primary"
                         onClick={() => onViewDocuments(d)}
                         aria-label={`${d.name} dokumentumai`}
+                        title="Dokumentumok"
                       >
-                        <FileText size={13} aria-hidden />
-                        {(d.attachmentCount ?? 0) > 0 ? `${d.attachmentCount} fájl` : 'Dokumentum'}
+                        <FileText size={15} aria-hidden />
+                        {(d.attachmentCount ?? 0) > 0 ? (
+                          <span className="tabular-nums">{d.attachmentCount}</span>
+                        ) : null}
                       </Button>
                     ) : null}
                     {!isReader ? (
-                      <div className="ml-auto flex items-center gap-2">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          className="min-h-11 px-3"
-                          onClick={() => onEdit(d)}
-                          aria-label={`${d.name} szerkesztése`}
-                        >
-                          <Edit3 size={13} aria-hidden /> Szerkesztés
-                        </Button>
-                        {/* A törlés szándékosan elkülönül a többi művelettől. */}
+                      <div className="ml-auto flex items-center gap-1">
                         <Button
                           type="button"
                           variant="ghost"
                           size="sm"
-                          className="ml-2 min-h-11 px-3 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                          className="min-h-11 min-w-11 px-2 text-muted-foreground hover:text-foreground"
+                          onClick={() => onEdit(d)}
+                          aria-label={`${d.name} szerkesztése`}
+                          title="Szerkesztés"
+                        >
+                          <Edit3 size={15} aria-hidden />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="min-h-11 min-w-11 px-2 text-destructive hover:bg-destructive/10 hover:text-destructive"
                           onClick={() => requestDeleteDebt(d)}
                           aria-label={`${d.name} törlése`}
+                          title="Törlés"
                         >
-                          <Trash2 size={13} aria-hidden /> Törlés
+                          <Trash2 size={15} aria-hidden />
                         </Button>
                       </div>
                     ) : null}

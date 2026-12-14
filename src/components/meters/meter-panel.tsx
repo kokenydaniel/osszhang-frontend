@@ -141,7 +141,9 @@ export function MeterPanel({
     }
   };
 
-  const readingTypeBadges = (r: MeterReading) => (
+  // Mobil kártyán a „saját rögzítés” is jelvényként ül a fejléc jobb oldalán;
+  // asztali táblázatban marad a sima szöveg (változatlan nézet).
+  const readingTypeBadges = (r: MeterReading, plainAsBadge = false) => (
     <div className="flex flex-wrap items-center gap-1">
       {r.is_official && (
         <StatusPill status="success" size="xs">
@@ -158,13 +160,20 @@ export function MeterPanel({
           <Bot size={9} aria-hidden /> AI becslés
         </StatusPill>
       )}
-      {!r.is_official && !r.is_reset && !r.is_estimated && (
-        <span className="text-[0.7rem] text-muted-foreground/70">saját rögzítés</span>
-      )}
+      {!r.is_official && !r.is_reset && !r.is_estimated &&
+        (plainAsBadge ? (
+          <StatusPill status="neutral" size="xs">
+            saját rögzítés
+          </StatusPill>
+        ) : (
+          <span className="text-[0.7rem] text-muted-foreground/70">saját rögzítés</span>
+        ))}
     </div>
   );
 
-  const readingConsumption = (r: MeterReading, alignRight: boolean) => {
+  // valueOnly: mobil kártyán csak az érték kerül a címke sorába, az időszak
+  // részletei külön, balra zárt halvány sorba mennek (readingPeriodDetail).
+  const readingConsumption = (r: MeterReading, alignRight: boolean, valueOnly = false) => {
     const interval = metersCalculations.buildReadingInterval(meter, r);
     if (interval.kind === 'estimated') {
       return <span className="text-xs text-muted-foreground">becsült állás</span>;
@@ -178,18 +187,33 @@ export function MeterPanel({
     if (interval.kind === 'invalid' || interval.consumption === null || !interval.previous) {
       return <span className="text-xs text-muted-foreground">nem számolható</span>;
     }
+    const value = (
+      <span className="text-sm font-semibold text-foreground tabular-nums">
+        +{formatNumber(interval.consumption)}
+        <span className="text-[0.65rem] font-normal text-muted-foreground ml-1">{unit}</span>
+      </span>
+    );
+    if (valueOnly) return value;
     return (
       <span className={classNames('block', alignRight && 'text-right')}>
-        <span className="text-sm font-semibold text-foreground tabular-nums">
-          +{formatNumber(interval.consumption)}
-          <span className="text-[0.65rem] font-normal text-muted-foreground ml-1">{unit}</span>
-        </span>
+        {value}
         <span className="mt-0.5 block text-[0.65rem] leading-snug text-muted-foreground tabular-nums">
           {formatDate(interval.previous.date)} – {formatDate(r.date)} · {interval.days} nap
           {interval.dailyAverage !== null && ` · ${formatNumber(interval.dailyAverage)} ${unit}/nap`}
         </span>
       </span>
     );
+  };
+
+  /** Mobil kártya halvány részletsora az időszakról (null, ha nincs időszak). */
+  const readingPeriodDetail = (r: MeterReading): string | null => {
+    const interval = metersCalculations.buildReadingInterval(meter, r);
+    if (interval.kind !== 'interval' || interval.consumption === null || !interval.previous) {
+      return null;
+    }
+    const daily =
+      interval.dailyAverage !== null ? ` · ${formatNumber(interval.dailyAverage)} ${unit}/nap` : '';
+    return `${formatDate(interval.previous.date)} – ${formatDate(r.date)} · ${interval.days} nap${daily}`;
   };
 
   const readingColumns: DataTableColumn<MeterReading>[] = [
@@ -674,11 +698,16 @@ export function MeterPanel({
                   {/* Mobil: kártyák vízszintes görgetés nélkül; a táblázat lg-től
                       látszik. A rejtett változat display:none, így nem
                       fókuszálható; a gyors rögzítés id-ja nem duplikálódik. */}
-                  <ul className="flex flex-col gap-3 p-4 lg:hidden">
-                    {displayReadings.map((r) => (
-                      <li key={r.id} className="rounded-lg border border-border bg-card p-4">
-                        <div className="flex flex-col gap-2 min-[480px]:flex-row min-[480px]:items-start min-[480px]:justify-between min-[480px]:gap-3">
-                          <div className="flex min-w-0 items-center gap-3">
+                  {/* Kompakt kártya: fejléc (állás+dátum / típusjelvény),
+                      címke–érték egy sorban, halvány részletsor, egysoros
+                      műveletsáv (kijelölés balra, szerkesztés/törlés jobbra). */}
+                  <ul className="flex flex-col gap-2 p-3 lg:hidden">
+                    {displayReadings.map((r) => {
+                      const periodDetail = readingPeriodDetail(r);
+                      return (
+                      <li key={r.id} className="rounded-lg border border-border bg-card px-3 py-2.5">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex min-w-0 items-center gap-2.5">
                             <div
                               className={classNames(
                                 'flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-white shadow-sm',
@@ -695,27 +724,30 @@ export function MeterPanel({
                                   {unit}
                                 </span>
                               </p>
-                              <p className="inline-flex items-center gap-1 text-xs text-muted-foreground tabular-nums">
-                                <Calendar size={10} strokeWidth={2.2} aria-hidden /> {formatDate(r.date)}
+                              <p className="text-xs text-muted-foreground tabular-nums">
+                                {formatDate(r.date)}
                               </p>
                             </div>
                           </div>
-                          <div className="min-w-0 pl-11 min-[480px]:shrink-0 min-[480px]:pl-0 min-[480px]:text-right">
-                            <p className="text-[0.65rem] font-medium uppercase tracking-wider text-muted-foreground">
-                              Időszak fogyasztása
-                            </p>
-                            {readingConsumption(r, true)}
-                          </div>
+                          <div className="max-w-[48%] shrink-0 pt-0.5 [&>div]:justify-end">{readingTypeBadges(r, true)}</div>
                         </div>
-                        <div className="mt-2.5">{readingTypeBadges(r)}</div>
+                        <div className="mt-2 flex items-baseline justify-between gap-3">
+                          <span className="text-xs text-muted-foreground">Időszak fogyasztása</span>
+                          {readingConsumption(r, true, true)}
+                        </div>
+                        {periodDetail ? (
+                          <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
+                            {periodDetail}
+                          </p>
+                        ) : null}
                         {!isReader ? (
-                          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border/70 pt-3">
+                          <div className="mt-1 flex items-center gap-1">
                             <button
                               type="button"
                               onClick={() => toggleReadingSelection(r.id)}
                               aria-pressed={selectedReadingIds.has(r.id)}
                               aria-label={`${formatDate(r.date)} leolvasás kijelölése törléshez`}
-                              className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-muted-foreground hover:text-primary"
+                              className="-ml-1 inline-flex min-h-11 items-center gap-1.5 rounded-md px-1.5 text-xs font-medium text-muted-foreground hover:text-primary"
                             >
                               {selectedReadingIds.has(r.id) ? (
                                 <CheckSquare size={15} strokeWidth={2} className="text-primary" aria-hidden />
@@ -724,23 +756,22 @@ export function MeterPanel({
                               )}
                               Kijelölés
                             </button>
-                            <div className="ml-auto flex items-center gap-2">
+                            <div className="ml-auto flex items-center gap-1">
                               <Button
                                 type="button"
                                 variant="outline"
                                 size="sm"
-                                className="min-h-11 px-3"
+                                className="min-h-11 px-2.5"
                                 onClick={() => onEditReading(meter, r)}
                                 aria-label={`${meter.name}: ${formatDate(r.date)} leolvasás szerkesztése`}
                               >
                                 <Edit3 size={13} aria-hidden /> Szerkesztés
                               </Button>
-                              {/* A törlés szándékosan elkülönül a többi művelettől. */}
                               <Button
                                 type="button"
                                 variant="ghost"
                                 size="sm"
-                                className="ml-2 min-h-11 px-3 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                                className="min-h-11 px-2.5 text-destructive hover:bg-destructive/10 hover:text-destructive"
                                 onClick={() => onDeleteReading(meter.id, r.id)}
                                 aria-label={`${meter.name}: ${formatDate(r.date)} leolvasás törlése`}
                               >
@@ -750,7 +781,8 @@ export function MeterPanel({
                           </div>
                         ) : null}
                       </li>
-                    ))}
+                      );
+                    })}
                   </ul>
                   <div className="hidden p-4 lg:block">
                     <DataTable

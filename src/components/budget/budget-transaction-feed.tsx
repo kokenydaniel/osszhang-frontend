@@ -388,12 +388,12 @@ export function BudgetTransactionFeed({
     <Section title={`${title} · ${totalCount}`}>
       {/* Mobile: stacked cards (no horizontal scroll). Desktop keeps the table below.
           Only one variant is displayed (display:none), so hidden controls are not focusable/usable. */}
-      <div className="flex flex-col gap-5 md:hidden">
+      <div className="flex flex-col gap-4 md:hidden">
         {Object.entries(grouped).map(([group, rows]) => {
           const groupTotal = rows.reduce((s, r) => s + toHuf(r.amount, r.currency, exchangeRates), 0);
           const color = categoryColor?.(group);
           return (
-            <div key={group} className="flex flex-col gap-2">
+            <div key={group} className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between gap-2 px-0.5">
                 <span
                   className="inline-flex items-center gap-2 text-[0.7rem] font-semibold uppercase tracking-wider"
@@ -404,18 +404,22 @@ export function BudgetTransactionFeed({
                 </span>
                 <span className="text-xs font-semibold tabular-nums text-foreground">{formatHUF(groupTotal)}</span>
               </div>
-              <ul className="flex flex-col gap-2">
+              <ul className="flex flex-col gap-1.5">
                 {rows.map((row, rowIndex) => {
                   const t = { ...row, _category: group };
                   const showActions =
                     !t.isBill && !t.isSavingsGoal && !isExternallyManagedBudgetRow(t.id) && !isReader;
                   return (
-                    <li key={`${group}-${t.id}`} className="rounded-lg border border-border bg-card p-3 shadow-soft">
+                    <li key={`${group}-${t.id}`} className="rounded-lg border border-border bg-card px-3 py-2.5 shadow-soft">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0 flex-1">{columns[0].cell(t, rowIndex)}</div>
                         <div className="shrink-0">{columns[3].cell(t, rowIndex)}</div>
                       </div>
-                      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 [&_button]:min-h-11">
+                      {t.isBudget ? (
+                        <div className="mt-1.5 [&_button]:min-h-11">{columns[2].cell(t, rowIndex)}</div>
+                      ) : null}
+                      {/* Egysoros műveletsáv: határidő + státusz balra, szerkesztés/törlés jobbra. */}
+                      <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 [&_button]:min-h-11">
                         {columns[1].cell(t, rowIndex)}
                         {columns[4].cell(t, rowIndex)}
                         {isExternallyManagedBudgetRow(t.id) ? (
@@ -460,9 +464,6 @@ export function BudgetTransactionFeed({
                         </div>
                         ) : null}
                       </div>
-                      {t.isBudget ? (
-                        <div className="mt-1 [&_button]:min-h-11 [&_button]:justify-center">{columns[2].cell(t, rowIndex)}</div>
-                      ) : null}
                     </li>
                   );
                 })}
