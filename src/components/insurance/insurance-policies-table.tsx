@@ -54,8 +54,8 @@ export function InsurancePoliciesTable({
   }
 
   return (
-    <div className="overflow-x-auto -mx-1">
-      <table className="w-full text-sm border-collapse min-w-[760px]">
+    <div className="min-w-0 lg:overflow-x-auto">
+      <table className="responsive-plain-table w-full text-sm border-collapse lg:min-w-[760px]">
         <thead>
           <tr className="border-b border-[#E6E3F2] text-left text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
             <th className="py-2 px-2 font-medium">Név</th>

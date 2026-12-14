@@ -114,6 +114,10 @@
             background-attachment: scroll;
         }
     }
+    html, body { max-width: 100%; overflow-x: clip; }
+    img, svg, video, canvas { max-width: 100%; }
+    input, select, textarea { max-width: 100%; }
+    main :where(.grid) > * { min-width: 0; }
     html {
         scroll-behavior: smooth;
         scroll-padding-top: 4.5rem;
@@ -439,4 +443,13 @@ button:disabled {
     .data-table--responsive tbody td[colspan] {
         padding: 0 !important;
     }
+}
+
+@media (max-width: 1023px) {
+    .responsive-plain-table, .responsive-plain-table tbody, .responsive-plain-table tr, .responsive-plain-table td { display: block; width: 100%; min-width: 0 !important; }
+    .responsive-plain-table thead { display: none; }
+    .responsive-plain-table tbody tr { margin: 0.5rem 0; padding: 0.75rem 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
+    .responsive-plain-table tbody td { padding: 0.25rem 0 !important; border-bottom: none; text-align: left !important; overflow-wrap: anywhere; }
+    .responsive-plain-table tbody td:empty { display: none; }
+    .responsive-plain-table input, .responsive-plain-table select { width: 100%; min-width: 0; }
 }

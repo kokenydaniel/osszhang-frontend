@@ -129,7 +129,7 @@ export function InsurancePage() {
       />
 
       {/* Design: hero grid 1.4fr/1fr — solid purple coverage hero + status card. */}
-      <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <HeroCard
           label="Biztosítási fedezet összesen"
           icon={ShieldCheck}
@@ -258,7 +258,7 @@ export function InsurancePage() {
       />
 
       {/* Design: grid 1.65fr/1fr — contracts main, coverage sidebar. */}
-      <div className="grid items-start gap-4 lg:grid-cols-[1.65fr_1fr]">
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
         <SectionPanel title="Szerződések" icon={ShieldCheck}>
           <div className="flex flex-wrap gap-2 mb-4">
             <FilterChip active={statusFilter === 'all'} onClick={() => setStatusFilter('all')}>

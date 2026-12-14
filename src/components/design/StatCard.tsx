@@ -43,7 +43,7 @@ export function StatCard({
       transition={{ duration: 0.3, delay: delay / 1000, ease: [0.22, 1, 0.36, 1] }}
       whileHover={{ y: -2 }}
       className={classNames(
-        'relative rounded-lg border border-border bg-card p-4 shadow-sm transition-colors sm:p-5',
+        'relative rounded-lg border border-border bg-card p-[22px] max-sm:p-4 shadow-sm transition-colors',
         'hover:border-foreground/15',
         className,
       )}

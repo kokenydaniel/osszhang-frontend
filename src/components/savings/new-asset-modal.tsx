@@ -116,7 +116,7 @@ function NewAccountForm({ savingsSettings, onSubmit, onCancel, saving }: NewAcco
         <FieldLabel info={HELP.savings.accountName}>Intézmény / Megnevezés</FieldLabel>
         <Input placeholder="pl. Revolut, Széf, OTP" value={institution} onChange={(e) => setInstitution(e.target.value)} required />
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
         <div className="space-y-1.5">
           <FieldLabel info={HELP.savings.currency}>Pénznem</FieldLabel>
           <NativeSelect
@@ -166,7 +166,7 @@ function NewGoalForm({ onSubmit, onCancel, saving }: NewGoalFormProps) {
         <FieldLabel info={HELP.savings.accountName}>Cél neve</FieldLabel>
         <Input placeholder="pl. Nyaralás, Vésztartalék, Autó" value={goalName} onChange={(e) => setGoalName(e.target.value)} required />
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
         <div className="space-y-1.5">
           <FieldLabel info={HELP.savings.principal}>Célösszeg (Ft)</FieldLabel>
           <Input type="number" min={1} placeholder="500000" value={goalAmount} onChange={(e) => setGoalAmount(e.target.value)} required />
@@ -237,7 +237,7 @@ function NewInvestmentForm({ savingsSettings, onSubmit, onCancel, saving }: NewI
         <FieldLabel info={HELP.savings.invName}>Megnevezés</FieldLabel>
         <Input placeholder="pl. PMÁP 2032/J, DKJ D260722" value={name} onChange={(e) => setName(e.target.value)} required />
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
         <div className="space-y-1.5">
           <FieldLabel info={HELP.savings.invType}>Típus</FieldLabel>
           <NativeSelect
@@ -254,7 +254,7 @@ function NewInvestmentForm({ savingsSettings, onSubmit, onCancel, saving }: NewI
           <OwnerSelector owners={savingsSettings.owners} value={owner} onChange={setOwner} />
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
         <div className="space-y-1.5">
           <FieldLabel info={HELP.savings.principal}>Tőke (Ft)</FieldLabel>
           <Input type="number" placeholder="0" value={principal} onChange={(e) => setPrincipal(e.target.value)} required />
@@ -268,7 +268,7 @@ function NewInvestmentForm({ savingsSettings, onSubmit, onCancel, saving }: NewI
         <FieldLabel info={HELP.savings.invRate}>Éves kamat / hozam (%)</FieldLabel>
         <Input type="number" step="0.01" placeholder="pl. 5.15" value={rate} onChange={(e) => setRate(e.target.value)} required={!maturityValue} />
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
         <div className="space-y-1.5">
           <FieldLabel info={HELP.savings.purchaseDate}>Vásárlás dátuma</FieldLabel>
           <DatePicker value={purchaseDate} onChange={setPurchaseDate} />
@@ -280,7 +280,7 @@ function NewInvestmentForm({ savingsSettings, onSubmit, onCancel, saving }: NewI
       </div>
       <div className="space-y-2.5 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-3">
         <FieldLabel info={HELP.savings.payoutAmount}>Kamatkifizetés (opcionális · pl. FixMÁP)</FieldLabel>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <FieldLabel info={HELP.savings.payoutAmount}>Összeg (Ft)</FieldLabel>
             <Input type="number" placeholder="pl. 72 630" value={nextPayoutAmount} onChange={(e) => setNextPayoutAmount(e.target.value)} />

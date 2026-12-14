@@ -121,7 +121,7 @@ export function SavingsPage() {
       ) : (
         <>
           {/* Design: hero grid 1.4fr/1fr, solid purple hero + composition */}
-          <div className="grid items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
+          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
             <HeroCard
               label="Megtakarítás összesen"
               value={formatHUF(heroTotal.totalHuf)}
@@ -210,7 +210,7 @@ export function SavingsPage() {
           </div>
 
           {/* Design: grid 1.65fr/1fr, main left, insight sidebar right */}
-          <div className="grid items-start gap-4 lg:grid-cols-[1.65fr_1fr]">
+          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
             <div className="flex min-w-0 flex-col gap-6">
               <SavingsAccountsSection
                 personalAccounts={data.personalAccounts}

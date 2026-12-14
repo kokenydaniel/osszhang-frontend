@@ -164,7 +164,7 @@ export function BudgetTransactionForm({
         <FieldLabel info={HELP.budget.category} hint="A kategória összesítőben és az AI elemzésben is megjelenik.">
           Kategória
         </FieldLabel>
-        <div className="flex gap-2">
+        <div className="flex min-w-0 gap-2">
           <NativeSelect
             wrapperClassName="min-w-0 flex-1"
             {...register('txCat', { required: true })}
@@ -191,7 +191,7 @@ export function BudgetTransactionForm({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 items-end">
+      <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 items-end">
         <div className="space-y-1.5 min-w-0">
           <FieldLabel
             info={HELP.budget.amount}

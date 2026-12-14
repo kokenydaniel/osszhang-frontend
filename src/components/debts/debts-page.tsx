@@ -166,7 +166,7 @@ export function DebtsPage() {
       ) : (
         <>
           {/* Design: hero grid 1.4fr/1fr — solid purple hero + how-to card. */}
-          <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
             <HeroCard
               label="Hátralévő tartozás összesen"
               icon={TrendingDown}
@@ -272,7 +272,7 @@ export function DebtsPage() {
           ) : null}
 
           {/* Design: grid 1.65fr/1fr — debts main, true-cost sidebar. */}
-          <div className="grid items-start gap-4 lg:grid-cols-[1.65fr_1fr]">
+          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
             <div className="flex min-w-0 flex-col gap-4">
               <DebtsTable
                 debtsWithPayoff={activeDebtsWithPayoff}

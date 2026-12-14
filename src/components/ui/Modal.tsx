@@ -76,7 +76,7 @@ export function Modal({
     >
       <div
         className={classNames(
-          'w-full flex flex-col overflow-hidden bg-white text-[#211D33] border border-[#E6E3F2] shadow-xl',
+          'w-full min-w-0 flex flex-col overflow-hidden bg-white text-[#211D33] border border-[#E6E3F2] shadow-xl',
           'max-h-[min(92dvh,100%)] sm:max-h-[90vh] sm:rounded-[10px] rounded-t-[10px]',
           'animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200',
           'transition-[max-width] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]',
@@ -120,7 +120,7 @@ export function Modal({
             </Button>
           )}
         </div>
-        <div className="p-[22px] max-sm:px-4 max-sm:pt-4 max-sm:pb-[max(1rem,env(safe-area-inset-bottom))] overflow-y-auto overflow-x-hidden overscroll-contain min-h-0 flex-1">
+        <div className="min-w-0 p-[22px] max-sm:p-4 max-sm:pb-[max(1rem,env(safe-area-inset-bottom))] overflow-y-auto overflow-x-hidden overscroll-contain min-h-0 flex-1">
           {animateContent ? (
             <AnimatedHeight contentKey={contentKey}>{children}</AnimatedHeight>
           ) : (

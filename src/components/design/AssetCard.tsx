@@ -40,7 +40,7 @@ export function AssetCard({
       layout={false}
       whileHover={hoverLift ? { y: -2 } : undefined}
       className={classNames(
-        'rounded-lg border border-border bg-card p-5 flex flex-col gap-4 transition-shadow shadow-soft hover:shadow-lift overflow-hidden',
+        'rounded-lg border border-border bg-card p-[22px] max-sm:p-4 flex flex-col gap-4 transition-shadow shadow-soft hover:shadow-lift overflow-hidden',
         inactive && 'opacity-60',
         className,
       )}

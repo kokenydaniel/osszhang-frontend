@@ -34,14 +34,14 @@ export function ModalFormFooter({
   submitVariant = 'default',
 }: ModalFormFooterProps) {
   return (
-    <div className="flex gap-2 border-t border-[#E6E3F2] pt-3.5">
-      <Button type="button" variant="outline" className="flex-1" onClick={onCancel} disabled={loading}>
+    <div className="flex flex-wrap gap-2 border-t border-[#E6E3F2] pt-3.5 max-sm:grid max-sm:grid-cols-2">
+      <Button type="button" variant="outline" className="min-h-11 min-w-0 flex-1" onClick={onCancel} disabled={loading}>
         {cancelLabel}
       </Button>
       <Button
         type={submitType}
         variant={submitVariant}
-        className="flex-1"
+        className="min-h-11 min-w-0 flex-1"
         disabled={submitDisabled || loading}
         loading={loading}
         onClick={submitType === 'button' ? onSubmit : undefined}

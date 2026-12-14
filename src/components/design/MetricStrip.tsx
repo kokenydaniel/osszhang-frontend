@@ -90,7 +90,7 @@ const columnGridClass: Record<number, string> = {
 };
 
 const separatedCardClass =
-  'relative flex h-full min-w-0 flex-col rounded-[10px] border border-[#E6E3F2] bg-white p-4';
+  'relative flex h-full min-w-0 flex-col rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4';
 
 const unifiedCellClass =
   'relative flex min-w-0 flex-col gap-1.5 bg-card px-3 py-3 group sm:gap-2 sm:px-4 sm:py-4 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted/30 transition-colors';
@@ -107,7 +107,7 @@ function MetricLabelRow({
   info?: React.ReactNode;
 }) {
   return (
-    <div className="flex min-w-[7rem] flex-1 items-center gap-1.5">
+    <div className="flex min-w-0 flex-1 items-center gap-1.5">
       {Icon && (
         <div className={classNames('flex h-7 w-7 shrink-0 items-center justify-center rounded-md', iconClass)}>
           <Icon size={13} strokeWidth={2.2} />
@@ -135,7 +135,7 @@ function MetricLabelRowCompact({
   info?: React.ReactNode;
 }) {
   return (
-    <div className="flex min-w-[6.5rem] flex-1 items-center gap-1.5">
+    <div className="flex min-w-0 flex-1 items-center gap-1.5">
       {Icon && (
         <div className={classNames('flex h-6 w-6 shrink-0 items-center justify-center rounded-md', iconClass)}>
           <Icon size={11} strokeWidth={2.2} />
@@ -198,7 +198,7 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
                 {m.action ? <div className="shrink-0 max-sm:w-full">{m.action}</div> : null}
               </div>
               <div className="flex items-end justify-between gap-2 min-w-0">
-                <div className={classNames('mt-1 min-w-0 text-[21px] font-extrabold tabular-nums leading-tight', m.tone === 'danger' ? 'text-[#DE3B4B]' : 'text-[#211D33]')}>
+                <div className={classNames('mt-1 min-w-0 break-words text-[21px] font-extrabold tabular-nums leading-tight', m.tone === 'danger' ? 'text-[#DE3B4B]' : 'text-[#211D33]')}>
                   {m.value}
                 </div>
                 {m.sparkline && m.sparkline.length > 1 && (
@@ -248,7 +248,7 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
               {m.action ? <div className="shrink-0 max-sm:w-full">{m.action}</div> : null}
             </div>
             <div className="relative z-[1] flex items-end justify-between gap-2 min-w-0">
-              <div className={classNames('min-w-0 text-base min-[400px]:text-lg sm:text-xl md:text-[1.4rem] font-semibold tabular-nums tracking-tight leading-none', t.value)}>
+              <div className={classNames('min-w-0 break-words text-base min-[400px]:text-lg sm:text-xl md:text-[1.4rem] font-semibold tabular-nums tracking-tight leading-none', t.value)}>
                 {m.value}
               </div>
               {m.sparkline && m.sparkline.length > 1 && (

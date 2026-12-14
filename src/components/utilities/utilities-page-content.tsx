@@ -246,7 +246,7 @@ export function UtilitiesPageContent({
         className="!grid-cols-2 gap-2 sm:gap-3 lg:!grid-cols-4 [&>*]:!p-3 sm:[&>*]:!p-4"
       />
 
-      <div className="grid items-start gap-4 lg:grid-cols-[1.65fr_1fr]">
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
         <div className="min-w-0">
           <UtilitiesBillsTable
             sortedBills={sortedBills}

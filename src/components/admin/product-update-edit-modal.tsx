@@ -165,7 +165,7 @@ export function ProductUpdateEditModal({ update, saving = false, onClose, onSave
                 onChange={(e) => setBody(e.target.value)}
               />
               <Input value={locationHint} onChange={(e) => setLocationHint(e.target.value)} placeholder="Hol találod" />
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-2">
                 <NativeSelect
                   value={requiredTier}
                   onChange={(e) => setRequiredTier(e.target.value as ProductUpdateRequiredTier)}

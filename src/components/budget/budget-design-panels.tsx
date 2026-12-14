@@ -40,7 +40,7 @@ export function BudgetPlannedPaidStrip({ totals }: { totals: PlannedPaidExpected
     >
       <h2 className="flex items-center gap-2 text-[17px] font-bold text-[#211D33]">Hónap pénzforgalma – tervezett, kifizetett, még várható</h2>
       <p className="mb-3 mt-1 text-[13px] text-[#6E6A82]">A három összeg sosem keveredik, és az irányítópult pontosan ugyanezeket a számokat mutatja.</p>
-      <div className="mb-1 mt-3.5 grid grid-cols-1 items-stretch gap-2.5 sm:grid-cols-[1fr_auto_1fr_auto_1fr]">
+      <div className="mb-1 mt-3.5 grid grid-cols-1 items-stretch gap-2.5 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)]">
         {steps.map((step, i) => (
           <div key={step.label} className="contents">
             {i > 0 ? (
@@ -282,12 +282,12 @@ export function BudgetMovementsPanel({ items }: { items: BudgetMovementItem[] })
   return (
     <InsightPanel title="Részletes költések és mozgások" description="Legújabb elöl, dátum szerint – azonos napon a később rögzített tétel kerül előbbre." icon={History} className="shadow-none">
       {items.length===0 ? <p className="text-[13px] text-[#6E6A82]">Még nincs rögzített mozgás ebben a hónapban.</p> : items.map((item)=>(
-        <div key={item.id} className="flex items-center gap-3 border-b border-[#E6E3F2] py-2.5 last:border-0">
+        <div key={item.id} className="flex min-w-0 items-center gap-3 border-b border-[#E6E3F2] py-2.5 last:border-0 max-sm:gap-2">
           <span className="w-[52px] shrink-0 rounded-[11px] border border-[#E6E3F2] bg-[#FAF9FF] py-[5px] text-center text-[13px] font-extrabold leading-[1.15]">
             {Number(item.date.slice(8,10))}<small className="block text-[10px] font-bold uppercase text-[#6E6A82]">{months[Number(item.date.slice(5,7))-1]}</small>
           </span>
-          <span className="min-w-0 flex-1"><b className="block truncate text-[15px]">{item.label}</b><span className="text-[13px] text-[#6E6A82]">{item.detail}</span></span>
-          <b className={item.amount>=0?'tabular-nums text-[#177A4C]':'tabular-nums text-[#DE3B4B]'}>{item.amount>=0?'+':'−'}{formatHUF(Math.abs(item.amount))}</b>
+          <span className="min-w-0 flex-1"><b className="block truncate text-[15px]">{item.label}</b><span className="block truncate text-[13px] text-[#6E6A82]">{item.detail}</span></span>
+          <b className={item.amount>=0?'shrink-0 whitespace-nowrap tabular-nums text-[#177A4C]':'shrink-0 whitespace-nowrap tabular-nums text-[#DE3B4B]'}>{item.amount>=0?'+':'−'}{formatHUF(Math.abs(item.amount))}</b>
         </div>
       ))}
       <div className="mt-3 rounded-[10px] bg-[#EFEDFD] px-3 py-[9px] text-[13px] font-semibold text-[#5748D6]">Legújabb elöl, dátum szerint – azonos napon a később rögzített tétel kerül előbbre.</div>

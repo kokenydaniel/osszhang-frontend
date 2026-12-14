@@ -129,7 +129,7 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
     const showMenu = !t.isBill && !t.isSavingsGoal && !isExternallyManagedBudgetRow(t.id) && !isReader;
     const signed = `${type === 'income' ? '+' : '−'}${formatTransactionAmount(t.amount, t.currency, exchangeRates)}`;
     return (
-      <div key={t.id} className="relative flex items-center gap-[11px] border-b border-[#E6E3F2] py-2.5 last:border-0">
+      <div key={t.id} className="relative flex min-w-0 flex-wrap items-center gap-x-[11px] gap-y-2 border-b border-[#E6E3F2] py-2.5 last:border-0">
         <button
           type="button"
           disabled={!canToggle}
@@ -149,7 +149,7 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
         </button>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <b className="text-[15px] leading-snug text-[#211D33]">{t.description}</b>
+            <b className="min-w-0 break-words text-[15px] leading-snug text-[#211D33]">{t.description}</b>
             {t.isBill ? <span className="rounded-full bg-[#f3f4f6] px-2 py-px text-[11px] font-bold text-[#4b5563]">rezsi</span> : null}
             {t.isSavingsGoal ? <span className="rounded-full bg-[#f3f4f6] px-2 py-px text-[11px] font-bold text-[#4b5563]">cél</span> : null}
             {isExternallyManagedBudgetRow(t.id) ? <span className="rounded-full bg-[#f3f4f6] px-2 py-px text-[11px] font-bold text-[#4b5563]" title="A saját moduljából jön, csak egyszer számolva">szinkron</span> : null}
@@ -168,7 +168,7 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
             {done ? (type === 'income' ? 'Fizetve' : 'Fizetve') : overdue ? 'Lejárt' : 'Fizetendő'}
           </StatusPill>
         )}
-        <b className="min-w-[104px] text-right text-[15px] tabular-nums text-[#211D33] max-sm:min-w-[84px]">{signed}</b>
+        <b className="ml-auto whitespace-nowrap text-right text-[15px] tabular-nums text-[#211D33] sm:min-w-[104px]">{signed}</b>
         {showMenu ? (
           <span className="relative shrink-0">
             <button type="button" aria-label={`${t.description} műveletek`} aria-expanded={menuId === String(t.id)}
@@ -225,12 +225,12 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
             return (
               <div key={group} className="border-b border-[#E6E3F2] py-3.5 last:border-0">
                 <button type="button" aria-expanded={openGroups.has(group)} onClick={() => toggleGroup(group)} className="flex w-full cursor-pointer flex-wrap items-center justify-between gap-2.5 text-left">
-                  <span className="flex items-center gap-[9px] font-bold text-[#211D33]">
+                  <span className="flex min-w-0 items-center gap-[9px] font-bold text-[#211D33]">
                     <span className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#EFEDFD] text-[#5748D6]"><Icon size={18} /></span>
-                    {group}
+                    <span className="min-w-0 truncate">{group}</span>
                   </span>
-                  <span className="flex items-center gap-2">
-                    <b className="tabular-nums">{formatHUF(Math.round(allEnvelopes ? paid : groupTotal))}</b>
+                  <span className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+                    <b className="whitespace-nowrap tabular-nums">{formatHUF(Math.round(allEnvelopes ? paid : groupTotal))}</b>
                     {allEnvelopes ? <span className="text-[13px] text-[#6E6A82]">/ keret {formatHUF(Math.round(groupTotal))}</span> : null}
                     <StatusPill status={percentPill(pct)}>{pct}%</StatusPill>
                     <ChevronDown size={16} className={classNames('text-[#6E6A82] transition-transform', openGroups.has(group) && 'rotate-180')} />
@@ -281,10 +281,10 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
         size="sm"
       >
         {dateModalTx && (
-          <div className="pt-1">
-            <div className="mb-3.5 flex items-center justify-between rounded-[13px] border border-[#E6E3F2] bg-[#FAF9FF] px-3.5 py-3">
+          <div className="flex min-w-0 flex-col gap-3.5">
+            <div className="flex min-w-0 items-center justify-between gap-3 rounded-[13px] border border-[#E6E3F2] bg-[#FAF9FF] px-3.5 py-3">
               <span className="text-[13px] text-[#6E6A82]">{type === 'income' ? 'Beérkezett összeg' : 'Kifizetett összeg'}</span>
-              <b className="tabular-nums">{formatTransactionAmount(dateModalTx.amount, dateModalTx.currency, exchangeRates)}</b>
+              <b className="whitespace-nowrap tabular-nums">{formatTransactionAmount(dateModalTx.amount, dateModalTx.currency, exchangeRates)}</b>
             </div>
             <div className="space-y-1.5">
               <DatePicker
@@ -302,12 +302,12 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
               {(() => { const b = paymentTimingBadge(dateModalTx.dueDate, selectedDate); return b ? <p><StatusBadge kind={b.kind} label={b.label.replace(/^Kifizetve: [^·]+· /,'')} /></p> : null; })()}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-border w-full">
-              <div className="flex items-center gap-2">
+            <div className="grid w-full grid-cols-2 gap-2 border-t border-[#E6E3F2] pt-3.5">
+              <div className="contents">
                 <Button
                   type="button"
                   variant="outline"
-                  size="sm"
+                  className="min-h-11 w-full"
                   onClick={() => setDateModalTx(null)}
                 >
                   Mégse
@@ -316,8 +316,7 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
                   <Button
                     type="button"
                     variant="destructive"
-                    size="sm"
-                    className="text-xs"
+                    className="min-h-11 w-full text-xs"
                     onClick={() => {
                       void onUpdateTransaction(dateModalTx.id, { paidDate: null });
                       setDateModalTx(null);
@@ -329,7 +328,7 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
               </div>
               <Button
                 type="button"
-                size="sm"
+                className={hasSettlementDate(dateModalTx.paidDate) ? 'col-span-2 min-h-11 w-full' : 'min-h-11 w-full'}
                 onClick={() => {
                   void onUpdateTransaction(dateModalTx.id, { paidDate: selectedDate });
                   setDateModalTx(null);
