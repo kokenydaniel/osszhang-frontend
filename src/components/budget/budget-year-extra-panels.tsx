@@ -78,6 +78,15 @@ function MiniMonthChart({
   );
 }
 
+// Share-of-total bar: length is the share of all withdrawals, colour steps
+// green -> blue -> orange -> red as the share grows.
+function shareBarClass(share: number): string {
+  if (share >= 0.5) return 'bg-rose-500';
+  if (share >= 0.25) return 'bg-amber-500';
+  if (share >= 0.1) return 'bg-sky-500';
+  return 'bg-emerald-500';
+}
+
 function formatSignedHUF(value: number): string {
   if (value > 0) return `+${formatHUF(value)}`;
   if (value < 0) return `−${formatHUF(Math.abs(value))}`;
@@ -314,29 +323,35 @@ export function BudgetYearDebtsSavingsPanel({
             {savings.withdrawalReasons.length > 0 ? (
               <div className="flex flex-col gap-2">
                 <p className="text-xs font-semibold text-foreground">Mire vettük ki?</p>
-                {savings.withdrawalReasons.slice(0, 8).map((row) => (
-                  <div key={row.reason} className="flex flex-col gap-1">
-                    <div className="flex justify-between gap-2 text-xs">
-                      <span className="font-medium text-foreground truncate" title={row.reason}>
-                        {row.reason}
-                      </span>
-                      <span className="tabular-nums text-muted-foreground shrink-0">
-                        {row.count > 1 ? `${row.count}× · ` : ''}−{formatHUF(row.total)}
-                      </span>
+                {savings.withdrawalReasons.map((row) => {
+                  const share =
+                    savings.totalWithdrawalsInYear > 0
+                      ? row.total / savings.totalWithdrawalsInYear
+                      : 0;
+                  return (
+                    <div key={row.reason} className="flex flex-col gap-1">
+                      <div className="flex justify-between gap-2 text-xs">
+                        <span className="font-medium text-foreground truncate" title={row.reason}>
+                          {row.reason}
+                        </span>
+                        <span className="tabular-nums text-muted-foreground shrink-0">
+                          {row.count > 1 ? `${row.count}× · ` : ''}−{formatHUF(row.total)} ·{' '}
+                          {Math.round(share * 100)}%
+                        </span>
+                      </div>
+                      <ProgressBar
+                        value={share * 100}
+                        max={100}
+                        size="sm"
+                        barClassName={shareBarClass(share)}
+                      />
                     </div>
-                    <ProgressBar
-                      value={row.total}
-                      max={savings.withdrawalReasons[0].total}
-                      size="sm"
-                      tone="thresholds"
-                    />
-                  </div>
-                ))}
-                {savings.withdrawalReasons.length > 8 ? (
-                  <p className="text-[0.65rem] text-muted-foreground">
-                    + további {savings.withdrawalReasons.length - 8} ok
-                  </p>
-                ) : null}
+                  );
+                })}
+                <p className="text-[0.65rem] text-muted-foreground">
+                  A sáv hossza és színe azt mutatja, az összes kivét mekkora része volt az adott
+                  ok: zöld 10% alatt, kék 10–25%, narancs 25–50%, piros 50% felett.
+                </p>
               </div>
             ) : null}
             <p className="text-[0.65rem] text-muted-foreground">
