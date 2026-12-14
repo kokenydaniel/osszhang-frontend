@@ -1,8 +1,9 @@
 'use client';
 
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Settings, LogOut, ChevronDown, Menu, ChevronLeft, ChevronRight, MessageCircleQuestion } from 'lucide-react';
-import { formatMonthYear } from '@/utils';
+import { Settings, LogOut, ChevronDown, Menu, ChevronLeft, ChevronRight } from 'lucide-react';
+import { formatMonthYear, shortMonthName } from '@/utils';
 import config from '@/config/config';
 import { useLogout } from '@/hooks/useLogout';
 import { Button } from '@/components/ui/button';
@@ -54,6 +55,8 @@ function getPageTitle(pathname: string) {
 export function Header({ pathname, month, year, onMonthChange, onYearChange, user, onMobileMenuToggle }: HeaderProps) {
   const router = useRouter();
   const { logout } = useLogout();
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerYear, setPickerYear] = useState(year);
 
   const prevMonth = () => {
     if (month === 1) { onMonthChange(12); onYearChange(year - 1); }
@@ -74,7 +77,7 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
       <Button
         variant="ghost"
         size="icon"
-        className="hidden h-11 w-11 shrink-0 text-foreground/75 sm:flex landscape:lg:hidden"
+        className="hidden h-11 w-11 shrink-0 text-foreground/75 landscape:lg:flex"
         onClick={onMobileMenuToggle}
         id="mobile-menu-btn"
         aria-label="Menü megnyitása"
@@ -82,26 +85,15 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
         <Menu size={20} />
       </Button>
 
-      <p className="hidden min-w-0 flex-1 truncate text-sm font-semibold tracking-tight text-foreground sm:block landscape:lg:flex-none">
+      <p className="min-w-0 flex-1 truncate text-sm font-semibold tracking-tight text-foreground landscape:lg:flex-none">
         {getPageTitle(pathname)}
       </p>
 
       <div className="hidden flex-1 landscape:lg:block" />
 
-      {/* Help lives in the header on mobile instead of a floating button
-          covering content/controls; the widget listens for this event. */}
-      <Button
-        variant="ghost"
-        size="icon"
-        className="h-11 w-11 shrink-0 text-foreground/75 landscape:lg:hidden"
-        onClick={() => window.dispatchEvent(new Event('osszhang:open-help'))}
-        aria-label="Súgó asszisztens megnyitása"
-      >
-        <MessageCircleQuestion size={20} />
-      </Button>
 
       {showMonthPicker && (
-      <div className="flex h-11 max-h-11 shrink-0 items-center self-center overflow-hidden rounded-md border border-border bg-card">
+      <div className="relative flex h-11 max-h-11 shrink-0 items-center self-center rounded-md border border-border bg-card">
         <Button
           variant="ghost"
           size="icon-sm"
@@ -112,9 +104,18 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
         >
           <ChevronLeft size={16} strokeWidth={2.5} />
         </Button>
-        <span className="min-w-[74px] text-center text-xs font-medium tabular-nums text-foreground sm:min-w-[92px]">
+        <button
+          type="button"
+          className="min-w-[74px] px-1 text-center text-xs font-medium tabular-nums text-foreground sm:min-w-[92px]"
+          aria-label="Hónap választása"
+          aria-expanded={pickerOpen}
+          onClick={() => {
+            setPickerYear(year);
+            setPickerOpen((open) => !open);
+          }}
+        >
           {formatMonthYear(month, year)}
-        </span>
+        </button>
         <Button
           variant="ghost"
           size="icon-sm"
@@ -125,6 +126,75 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
         >
           <ChevronRight size={16} strokeWidth={2.5} />
         </Button>
+        {pickerOpen && (
+          <>
+            <button
+              type="button"
+              aria-label="Hónapválasztó bezárása"
+              className="fixed inset-0 z-40 cursor-default"
+              onClick={() => setPickerOpen(false)}
+            />
+            <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-64 rounded-xl border border-border bg-card p-3 shadow-lg">
+              <div className="flex items-center justify-between">
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  className="h-10 w-10"
+                  aria-label="Előző év"
+                  onClick={() => setPickerYear((y) => y - 1)}
+                >
+                  <ChevronLeft size={16} strokeWidth={2.5} />
+                </Button>
+                <p className="text-sm font-semibold tabular-nums text-foreground">{pickerYear}</p>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  className="h-10 w-10"
+                  aria-label="Következő év"
+                  onClick={() => setPickerYear((y) => y + 1)}
+                >
+                  <ChevronRight size={16} strokeWidth={2.5} />
+                </Button>
+              </div>
+              <div className="mt-2 grid grid-cols-3 gap-1.5">
+                {Array.from({ length: 12 }, (_, index) => index + 1).map((m) => {
+                  const selected = m === month && pickerYear === year;
+                  return (
+                    <button
+                      key={m}
+                      type="button"
+                      aria-pressed={selected}
+                      className={`h-10 rounded-lg text-xs font-medium transition-colors ${
+                        selected
+                          ? 'bg-primary text-primary-foreground'
+                          : 'text-foreground hover:bg-muted'
+                      }`}
+                      onClick={() => {
+                        onYearChange(pickerYear);
+                        onMonthChange(m);
+                        setPickerOpen(false);
+                      }}
+                    >
+                      {shortMonthName(m)}
+                    </button>
+                  );
+                })}
+              </div>
+              <button
+                type="button"
+                className="mt-2 h-10 w-full rounded-lg text-xs font-medium text-primary hover:bg-muted"
+                onClick={() => {
+                  const now = new Date();
+                  onYearChange(now.getFullYear());
+                  onMonthChange(now.getMonth() + 1);
+                  setPickerOpen(false);
+                }}
+              >
+                Ugrás a jelenlegi hónapra
+              </button>
+            </div>
+          </>
+        )}
       </div>
       )}
 
