@@ -93,7 +93,7 @@ export function SegmentedControl<T extends string = string>({
               aria-selected={active}
               onClick={() => onChange(opt.value)}
               className={classNames(
-                'relative flex flex-col items-center gap-2 rounded-[10px] border px-3 py-3.5 text-center transition-colors touch-manipulation',
+                'relative flex min-w-0 flex-col items-center gap-2 rounded-[10px] border px-2 py-3.5 sm:px-3 text-center transition-colors touch-manipulation',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
                 active
                   ? classNames(styles.active, styles.ring, 'ring-1')
@@ -110,7 +110,7 @@ export function SegmentedControl<T extends string = string>({
                   <Icon size={18} strokeWidth={2.2} />
                 </span>
               )}
-              <span className={classNames('text-sm font-bold leading-tight', active && 'text-inherit')}>
+              <span className={classNames('min-w-0 break-words text-sm font-bold leading-tight', active && 'text-inherit')}>
                 {opt.label}
               </span>
               {opt.description && (
@@ -139,7 +139,7 @@ export function SegmentedControl<T extends string = string>({
     <div
       role="tablist"
       className={classNames(
-        'relative flex max-w-full items-center gap-1.5 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+        'relative flex max-w-full items-center gap-1.5 px-0.5 py-0.5 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
         equalWidth ? 'w-full sm:inline-flex sm:w-auto' : 'inline-flex',
         className,
       )}
@@ -159,7 +159,7 @@ export function SegmentedControl<T extends string = string>({
             className={classNames(
               'relative inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border font-semibold leading-none transition-colors touch-manipulation',
               equalWidth ? 'flex-1 basis-auto' : 'flex-none',
-              size === 'sm' ? 'h-9 px-3 text-[13px]' : 'h-11 px-4 text-sm sm:h-10',
+              size === 'sm' ? 'h-11 px-3 text-[13px] sm:h-9' : 'h-11 px-4 text-sm sm:h-10',
               nowrap && 'px-4',
               active
                 ? styles

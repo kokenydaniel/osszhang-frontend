@@ -152,7 +152,7 @@ export function InsurancePolicyAttachments({
             type="button"
             variant="outline"
             size="sm"
-            className="h-7 text-xs"
+            className="h-7 max-lg:min-h-11 text-xs"
             loading={uploading}
             disabled={uploading}
             onClick={() => inputRef.current?.click()}

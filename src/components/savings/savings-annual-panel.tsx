@@ -180,7 +180,7 @@ export function SavingsAnnualPanel({
                         {group.entries.map((entry) => (
                           <li
                             key={entry.id}
-                            className="grid grid-cols-[minmax(84px,auto)_minmax(0,1fr)_auto] items-center gap-2.5 py-1.5 text-[13px] max-sm:gap-2"
+                            className="grid grid-cols-[minmax(84px,auto)_minmax(0,1fr)_auto] items-center gap-2.5 py-1.5 text-[13px] max-sm:gap-2 sm:grid-cols-[minmax(84px,auto)_minmax(0,1fr)_auto_auto]"
                           >
                             <span className="whitespace-nowrap rounded-[11px] border border-[#E6E3F2] bg-[#FAF9FF] px-1.5 py-1 text-center text-xs font-bold tabular-nums text-[#211D33]">
                               {formatDate(entry.date)}

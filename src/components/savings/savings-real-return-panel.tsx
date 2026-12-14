@@ -72,32 +72,32 @@ export function SavingsRealReturnPanel({ investments }: { investments: Investmen
         <div className="flex flex-col gap-3">
           {result.weightedNominalPercent !== null &&
           result.weightedRealPercent !== null ? (
-            <div className="grid grid-cols-3 gap-2 text-center">
-              <div className="rounded-[10px] border border-[#E6E3F2] bg-white px-2 py-3">
+            <div className="grid grid-cols-3 gap-2 text-center [&>*]:min-w-0 [&_p]:break-words">
+              <div className="rounded-[10px] border border-[#E6E3F2] bg-white px-1.5 py-3 sm:px-2">
                 <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
                   Nominális (súlyozott)
                 </p>
-                <p className="mt-1 text-[21px] font-extrabold tabular-nums text-[#211D33]">
+                <p className="mt-1 text-[21px] max-sm:text-lg font-extrabold tabular-nums text-[#211D33]">
                   {formatPercent(result.weightedNominalPercent)}
                 </p>
               </div>
-              <div className="rounded-[10px] border border-[#E6E3F2] bg-white px-2 py-3">
+              <div className="rounded-[10px] border border-[#E6E3F2] bg-white px-1.5 py-3 sm:px-2">
                 <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
                   Infláció (feltételezett)
                 </p>
-                <p className="mt-1 text-[21px] font-extrabold tabular-nums text-[#211D33]">
+                <p className="mt-1 text-[21px] max-sm:text-lg font-extrabold tabular-nums text-[#211D33]">
                   {formatPercent(result.inflationAssumptionPercent)}
                 </p>
               </div>
-              <div className="rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD] px-2 py-3">
+              <div className="rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD] px-1.5 py-3 sm:px-2">
                 <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
                   Reálhozam
                 </p>
                 <p
                   className={
                     result.weightedRealPercent >= 0
-                      ? 'mt-1 text-[21px] font-extrabold tabular-nums text-[#5748D6]'
-                      : 'mt-1 text-[21px] font-extrabold tabular-nums text-[#DE3B4B]'
+                      ? 'mt-1 text-[21px] max-sm:text-lg font-extrabold tabular-nums text-[#5748D6]'
+                      : 'mt-1 text-[21px] max-sm:text-lg font-extrabold tabular-nums text-[#DE3B4B]'
                   }
                 >
                   {formatPercent(result.weightedRealPercent)}

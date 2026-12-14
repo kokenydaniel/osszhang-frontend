@@ -853,6 +853,40 @@ export interface CategoryFrameHistoryMonth {
   frame: number;
 }
 
+/**
+ * One complete month of envelope history for one category.
+ * Only költésnapló entries DATED inside `yearMonth` count: a cloned or
+ * long-lived envelope transaction can carry entries from other months,
+ * and summing all subItems made one month look like ~14 months of spend
+ * (95 000 Ft frame -> 1 368 053 Ft "average"). Entries are de-duplicated
+ * by id, incomes/reserves/non-envelope rows never count.
+ */
+export function buildCategoryFrameHistoryMonth(params: {
+  transactions: readonly CashTransaction[];
+  category: string;
+  yearMonth: string;
+  exchangeRates?: Record<string, number>;
+}): CategoryFrameHistoryMonth {
+  const rates = params.exchangeRates ?? { HUF: 1 };
+  const rows = params.transactions.filter(
+    (t) => t.type === 'expense' && t.isBudget && !t.isReserve && !t.isSavingsGoal && t.category === params.category,
+  );
+  const seen = new Set<number>();
+  let spent = 0;
+  for (const row of rows) {
+    for (const entry of row.subItems ?? []) {
+      if (!entry.date?.startsWith(params.yearMonth) || seen.has(entry.id)) continue;
+      seen.add(entry.id);
+      spent += toHuf(-entry.amount, row.currency, rates);
+    }
+  }
+  return {
+    yearMonth: params.yearMonth,
+    frame: rows.reduce((s, t) => s + toHuf(t.amount, t.currency, rates), 0),
+    spent: Math.max(0, spent),
+  };
+}
+
 export interface CategoryFrameSuggestion {
   category: string;
   currentFrame: number;
@@ -885,6 +919,10 @@ export function suggestCategoryFrame(params: {
   if (overMonths < 2) return null;
 
   const averageSpent = considered.reduce((s, m) => s + m.spent, 0) / considered.length;
+  // Sanity guard: an average several times the frame is a data/scope
+  // error, not a suggestion worth showing (e.g. +1342%).
+  if (params.currentFrame > 0 && averageSpent > params.currentFrame * 2.5) return null;
+  if (considered.some((m) => m.spent > m.frame * 4)) return null;
   const step = params.roundingStep && params.roundingStep > 0 ? params.roundingStep : 5_000;
   const suggestedFrame = Math.round(averageSpent / step) * step;
   if (suggestedFrame <= params.currentFrame) return null;

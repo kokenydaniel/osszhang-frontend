@@ -123,7 +123,7 @@ export function WalletSwitcher({
               activeIsShared
                 ? 'border-sky-500/25 bg-sky-500/5'
                 : 'border-violet-500/25 bg-violet-500/5',
-              compact ? 'h-8 px-2.5' : 'h-9 px-3',
+              compact ? 'h-8 max-lg:h-11 px-2.5' : 'h-9 max-lg:h-11 px-3',
               fullWidthMobile ? 'w-full justify-between sm:w-auto sm:justify-start sm:max-w-[12rem]' : 'max-w-[12rem]',
             )}
           >

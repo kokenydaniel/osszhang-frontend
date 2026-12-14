@@ -90,7 +90,7 @@ export function BusinessDocumentCoverageAlert({
                   key={`${year}-${month}`}
                   type="button"
                   onClick={() => onJumpToMonth(year, month)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#E6E3F2] bg-white px-[9px] py-[2px] text-xs font-bold text-[#211D33] transition-colors hover:bg-[#EFEDFD]"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#E6E3F2] bg-white px-3 py-1 text-left text-xs font-bold text-[#211D33] transition-colors hover:bg-[#EFEDFD] lg:min-h-0 lg:px-[9px] lg:py-[2px]"
                   title="Ugrás a dokumentumokhoz"
                 >
                   <span>{year}. {String(month).padStart(2, '0')}. ({monthName})</span>

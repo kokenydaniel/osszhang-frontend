@@ -11,7 +11,7 @@ import { useBudgetPageData } from '@/hooks/useBudgetPageData';
 import { useNotificationStore } from '@/stores/useNotificationStore';
 import { useConfirmDelete } from '@/hooks/useConfirmDelete';
 import { useAsyncAction, usePendingIds } from '@/hooks/useAsyncAction';
-import { budgetClient, debtsClient, insuranceClient, rentalClient, walletClient } from '@/lib/api-client';
+import { budgetClient, debtsClient, insuranceClient, rentalClient, utilitiesClient, walletClient } from '@/lib/api-client';
 import { buildDebtInstallmentBudgetUpdate, parseDebtInstallmentId } from '@/helpers/debt-budget';
 import { compareRecordedIdDesc, isExternallyManagedBudgetRow } from '@/helpers/budget-feed';
 import {
@@ -40,11 +40,16 @@ import {
   computeMonthEndForecast,
   computePlannedPaidExpected,
   computeStillSpendable,
+  buildCategoryFrameHistoryMonth,
   computeSubscriptions,
   suggestCategoryFrames,
   type CategoryFrameHistoryMonth,
 } from '@/calculations/budget-insights';
-import type { CashTransaction } from '@/types';
+import type { CashTransaction, UtilityBill } from '@/types';
+import { useUtilitiesStore } from '@/stores/utilitiesStore';
+import { UtilitiesBillModal } from '@/components/utilities/bill-modal/bill-modal';
+import { utilitiesCalculations } from '@/calculations/utilities';
+import { canUseFeature } from '@/helpers/check-access';
 import { BudgetBalancePanel } from './budget-balance-panel';
 import { resolveEffectiveBalance } from '@/calculations/bank-sync';
 import type { BankSyncStatus } from '@/types/bank';
@@ -89,8 +94,9 @@ export function BudgetPage() {
   const [balanceSaving, setBalanceSaving] = useState(false);
   const [txModal, setTxModal] = useState<BudgetTxModalTarget | null>(null);
   const [ledgerModal, setLedgerModal] = useState<BudgetLedgerModalTarget | null>(null);
+  const [editingBill, setEditingBill] = useState<UtilityBill | null>(null);
   const [activeView, setActiveView] = useState<'month' | 'year'>('month');
-  const [previousMonths, setPreviousMonths] = useState<{ key: string; months: CashTransaction[][] }>({ key: '', months: [] });
+  const [previousMonths, setPreviousMonths] = useState<{ key: string; months: Array<{ yearMonth: string; transactions: CashTransaction[] }> }>({ key: '', months: [] });
 
   const manualBalanceNum = Number(manualBalanceInput) || 0;
   // Bank sync: status is lifted from the balance panel. Until it loads
@@ -121,12 +127,12 @@ export function BudgetPage() {
     [data, ledgerModal],
   );
 
-  // Previous two months (same wallet) only for the frame-learning
+  // Previous three complete months (same wallet) only for the frame-learning
   // suggestion; the store itself holds just the selected month.
   useEffect(() => {
     if (activeView !== 'month' || data.activeWalletId === null) return;
     let cancelled = false;
-    const periods = [2, 1].map((back) => {
+    const periods = [3, 2, 1].map((back) => {
       const d = new Date(Date.UTC(data.selectedYear, data.selectedMonth - 1 - back, 1));
       return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1 };
     });
@@ -139,9 +145,10 @@ export function BudgetPage() {
       if (cancelled) return;
       setPreviousMonths({
         key,
-        months: results.map((res) =>
-          res && res[0] === StatusCodes.Http200 ? res[1].transactions : [],
-        ),
+        months: results.map((res, i) => ({
+          yearMonth: `${periods[i].year}-${String(periods[i].month).padStart(2, '0')}`,
+          transactions: res && res[0] === StatusCodes.Http200 ? res[1].transactions : [],
+        })),
       });
     });
     return () => {
@@ -249,18 +256,6 @@ export function BudgetPage() {
       (a, b) => a.dueDate.localeCompare(b.dueDate) || a.label.localeCompare(b.label, 'hu'),
     );
 
-    const envelopeHistory = (txs: CashTransaction[], category: string): CategoryFrameHistoryMonth => {
-      const rows = txs.filter(
-        (t) => t.type === 'expense' && t.isBudget && !t.isReserve && t.category === category,
-      );
-      return {
-        frame: rows.reduce((sum, t) => sum + toHuf(t.amount, t.currency, exchangeRates), 0),
-        spent: rows.reduce(
-          (sum, t) => sum + budgetCalculations.ledgerSpentAmount(t, exchangeRates, t.currency),
-          0,
-        ),
-      };
-    };
     const envelopeCategories = [
       ...new Set(
         data.expenses
@@ -268,22 +263,27 @@ export function BudgetPage() {
           .map((t) => t.category),
       ),
     ];
-    const frameSuggestions = suggestCategoryFrames(
-      envelopeCategories.map((category) => {
-        const current = envelopeHistory(data.expenses, category);
-        return {
-          category,
-          currentFrame: current.frame,
-          history: [
-            ...(previousMonths.key ===
-            `${data.activeWalletId}-${data.selectedYear}-${data.selectedMonth}`
-              ? previousMonths.months.map((txs) => envelopeHistory(txs, category))
-              : []),
-            current,
-          ],
-        };
-      }),
-    );
+    const historyReady =
+      previousMonths.key === `${data.activeWalletId}-${data.selectedYear}-${data.selectedMonth}`;
+    const frameSuggestions = historyReady
+      ? suggestCategoryFrames(
+          envelopeCategories.map((category) => ({
+            category,
+            currentFrame: data.expenses
+              .filter((t) => t.type === 'expense' && t.isBudget && !t.isReserve && t.category === category)
+              .reduce((sum, t) => sum + toHuf(t.amount, t.currency, exchangeRates), 0),
+            // Last 3 COMPLETE months only; current partial month excluded.
+            history: previousMonths.months.map((m) =>
+              buildCategoryFrameHistoryMonth({
+                transactions: m.transactions,
+                category,
+                yearMonth: m.yearMonth,
+                exchangeRates,
+              }),
+            ),
+          })),
+        )
+      : [];
 
     return {
       totals,
@@ -299,6 +299,54 @@ export function BudgetPage() {
     };
   }, [data, exchangeRates, effectiveBalanceNum, previousMonths]);
 
+  // Rezsi rows in the feed edit through the same utilities modal/client as
+  // the Rezsi page; split mode also asks who paid (dynamic labels only).
+  const utilitySplitEnabled =
+    (data.user?.household?.utility_split_enabled ?? false) &&
+    canUseFeature(data.user, 'utility_split');
+  const utilityLabels = utilitiesCalculations.resolveSplitLabels(data.user);
+
+  async function updateBillPayment(
+    bill: UtilityBill,
+    patch: { paidDate: string | null; paidBy: UtilityBill['paidBy'] },
+  ) {
+    if (!canEditHousehold(data.user)) return;
+    const previous = bill;
+    useUtilitiesStore.getState().patchBill(bill.id, {
+      ...bill,
+      paidDate: patch.paidDate,
+      ...(utilitySplitEnabled ? { paidBy: patch.paidBy } : {}),
+    });
+    try {
+      const res = await utilitiesClient.update(
+        bill.id,
+        utilitySplitEnabled
+          ? { paidDate: patch.paidDate, paidBy: patch.paidBy }
+          : { paidDate: patch.paidDate },
+      );
+      if (!res || res[0] !== StatusCodes.Http200) throw new Error();
+      useUtilitiesStore.getState().patchBill(bill.id, res[1]);
+      if (patch.paidDate) addNotification('Rezsi tétel kifizetve.', 'success');
+    } catch {
+      useUtilitiesStore.getState().patchBill(bill.id, previous);
+      addNotification('A rezsi tétel állapota nem menthető.', 'error');
+    }
+  }
+
+  async function deleteBill(bill: UtilityBill) {
+    if (!canEditHousehold(data.user)) return;
+    try {
+      const res = await utilitiesClient.delete(bill.id);
+      if (!res || (res[0] !== StatusCodes.Http200 && res[0] !== StatusCodes.Http204)) {
+        throw new Error();
+      }
+      useUtilitiesStore.getState().removeBill(bill.id);
+      addNotification('Rezsi tétel törölve.', 'success');
+    } catch {
+      addNotification('A rezsi tétel törlése nem sikerült.', 'error');
+    }
+  }
+
   const feedCommon = {
     categories: data.categories,
     monthlyBills: data.monthlyBills,
@@ -311,7 +359,7 @@ export function BudgetPage() {
       if (!canEditHousehold(data.user)) return;
       setTxModal({ mode: 'edit', transaction: tx });
     },
-    onOpenLedger: (txId: number | string) => {
+    onOpenLedger: (txId: number | string, entryId?: number) => {
       if (!canEditHousehold(data.user)) return;
       setLedgerModal({
         txId,
@@ -319,6 +367,7 @@ export function BudgetPage() {
         goalTitle: '',
         defaultAmount: '',
         defaultReason: '',
+        editEntryId: entryId,
       });
     },
     onOpenGoalPayment: (goalRow: CashTransaction) => {
@@ -335,6 +384,18 @@ export function BudgetPage() {
     },
     onUpdateTransaction: updateTransaction,
     onDeleteTransaction: deleteTransaction,
+    onEditBill: (bill: UtilityBill) => {
+      if (!canEditHousehold(data.user)) return;
+      setEditingBill(bill);
+    },
+    onUpdateBill: updateBillPayment,
+    onDeleteBill: deleteBill,
+    billPayerOptions: utilitySplitEnabled
+      ? [
+          { value: 'Mi' as const, label: utilityLabels.householdPayerLabel },
+          { value: 'Ildi' as const, label: utilityLabels.partnerPayerLabel },
+        ]
+      : null,
     requestDelete,
     wrapTxPending,
     isTxPending,
@@ -729,6 +790,16 @@ export function BudgetPage() {
         onClose={() => setLedgerModal(null)}
         onSaved={handleLedgerSaved}
         requestDelete={requestDelete}
+      />
+
+      <UtilitiesBillModal
+        open={editingBill !== null}
+        editingBill={editingBill}
+        onClose={() => setEditingBill(null)}
+        onSaved={(bill) => {
+          useUtilitiesStore.getState().patchBill(bill.id, bill);
+          setEditingBill(null);
+        }}
       />
 
       <ConfirmDeleteModal />

@@ -80,12 +80,12 @@ export function SettingsDeleteHouseholdModal({ isOpen, onClose }: SettingsDelete
         </div>
 
         <div className="rounded-[10px] border border-[#E6E3F2] bg-[#FDEBEC]/60 p-4">
-          <label className="flex items-start gap-3 cursor-pointer">
+          <label className="flex min-h-11 items-center gap-3 cursor-pointer">
             <input
               type="checkbox"
               checked={deleteAcknowledged}
               onChange={(e) => setDeleteAcknowledged(e.target.checked)}
-              className="mt-1 shrink-0 h-4 w-4 accent-[#B42332]"
+              className="shrink-0 h-5 w-5 accent-[#B42332]"
             />
             <span className="text-sm text-[#6E6A82] leading-snug">
               Megértettem, hogy a törlés végleges és az adatok nem állíthatók helyre.

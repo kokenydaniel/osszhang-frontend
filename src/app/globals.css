@@ -117,6 +117,19 @@
     html, body { max-width: 100%; overflow-x: clip; }
     img, svg, video, canvas { max-width: 100%; }
     input, select, textarea { max-width: 100%; }
+    /* iOS Safari auto-zooms focused fields below 16px; keep every
+       text-entry control at 16px on touch widths regardless of the
+       utility classes a call site puts on it. */
+    @media (max-width: 1023px) {
+        input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']),
+        select,
+        textarea,
+        [contenteditable='true'] { font-size: 16px; }
+        html { scroll-padding-bottom: calc(5.75rem + env(safe-area-inset-bottom)); }
+    }
+    @media (max-width: 639px) {
+        .panel-header { flex-wrap: wrap; gap: 0.5rem; padding: 0.75rem 1rem; }
+    }
     main :where(.grid) > * { min-width: 0; }
     html {
         scroll-behavior: smooth;
@@ -163,7 +176,7 @@
     outline: 2px solid var(--ring);
     outline-offset: -2px;
 }
-@media (hover: none) {
+@media (hover: none), (max-width: 1023px) {
     .nav-item { min-height: 2.75rem; }
 }
 .nav-item.active .nav-icon {
@@ -427,7 +440,9 @@ button:disabled {
         padding-bottom: 0;
     }
     /* 44px touch targets, except switches (fixed-size track). */
-    .data-table--responsive tbody td button:not([role='switch']) {
+    .data-table--responsive tbody td button:not([role='switch']),
+    .data-table--responsive tbody td input:not([type='checkbox']):not([type='radio']),
+    .data-table--responsive tbody td select {
         min-height: 2.75rem;
     }
     .data-table--responsive tbody td:not([data-label]) button:not([role='switch']) {
@@ -452,4 +467,7 @@ button:disabled {
     .responsive-plain-table tbody td { padding: 0.25rem 0 !important; border-bottom: none; text-align: left !important; overflow-wrap: anywhere; }
     .responsive-plain-table tbody td:empty { display: none; }
     .responsive-plain-table input, .responsive-plain-table select { width: 100%; min-width: 0; }
+    .responsive-plain-table button:not([role='switch']),
+    .responsive-plain-table input:not([type='checkbox']):not([type='radio']),
+    .responsive-plain-table select { min-height: 2.75rem; }
 }

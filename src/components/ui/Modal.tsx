@@ -100,7 +100,7 @@ export function Modal({
               </div>
             )}
             <div className="flex-1 min-w-0 pt-0.5">
-              <h2 id="modal-title" className="text-base font-bold tracking-tight text-[#211D33] leading-snug">
+              <h2 id="modal-title" className="break-words text-base font-bold tracking-tight text-[#211D33] leading-snug">
                 {title}
               </h2>
               {description && (
@@ -112,7 +112,7 @@ export function Modal({
             <Button
               variant="ghost"
               size="icon-sm"
-              className="absolute top-3 right-3 text-[#6E6A82] hover:text-[#211D33] hover:bg-[#EFEDFD] rounded-[10px]"
+              className="absolute top-2 right-2 min-h-11 min-w-11 text-[#6E6A82] hover:text-[#211D33] hover:bg-[#EFEDFD] rounded-[10px]"
               onClick={onClose}
               aria-label="Bezárás"
             >

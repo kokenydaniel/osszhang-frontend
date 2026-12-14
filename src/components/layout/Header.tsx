@@ -82,7 +82,7 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
 
 
       {showMonthPicker && (
-      <div className="relative flex shrink-0 items-center self-center gap-2 rounded-full border border-[#E6E3F2] bg-white px-2.5 py-1.5 font-bold">
+      <div className="relative flex shrink-0 items-center self-center gap-0.5 rounded-full border border-[#E6E3F2] bg-white px-1 py-1 font-bold sm:gap-2 sm:px-2.5 sm:py-1.5">
         <Button
           variant="ghost"
           size="icon-sm"
@@ -95,7 +95,7 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
         </Button>
         <button
           type="button"
-          className="min-w-[74px] px-1 text-center text-xs font-medium tabular-nums text-foreground sm:min-w-[92px]"
+          className="flex min-h-11 min-w-[64px] items-center justify-center px-0.5 text-center text-xs font-medium tabular-nums text-foreground sm:min-w-[92px] sm:px-1"
           aria-label="Hónap választása"
           aria-expanded={pickerOpen}
           onClick={() => {
@@ -123,12 +123,12 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
               className="fixed inset-0 z-40 cursor-default"
               onClick={() => setPickerOpen(false)}
             />
-            <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-64 rounded-[10px] border border-[#E6E3F2] bg-white p-3 shadow-lg">
+            <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-[min(16rem,calc(100vw-1rem))] rounded-[10px] border border-[#E6E3F2] bg-white p-3 shadow-lg">
               <div className="flex items-center justify-between">
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  className="h-10 w-10"
+                  className="h-11 w-11 lg:h-10 lg:w-10"
                   aria-label="Előző év"
                   onClick={() => setPickerYear((y) => y - 1)}
                 >
@@ -138,7 +138,7 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  className="h-10 w-10"
+                  className="h-11 w-11 lg:h-10 lg:w-10"
                   aria-label="Következő év"
                   onClick={() => setPickerYear((y) => y + 1)}
                 >
@@ -153,7 +153,7 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
                       key={m}
                       type="button"
                       aria-pressed={selected}
-                      className={`h-10 rounded-lg text-xs font-medium transition-colors ${
+                      className={`h-11 rounded-lg text-xs font-medium transition-colors lg:h-10 ${
                         selected
                           ? 'bg-primary text-primary-foreground'
                           : 'text-foreground hover:bg-muted'
@@ -171,7 +171,7 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
               </div>
               <button
                 type="button"
-                className="mt-2 h-10 w-full rounded-lg text-xs font-medium text-primary hover:bg-muted"
+                className="mt-2 h-11 w-full rounded-lg text-xs font-medium text-primary hover:bg-muted lg:h-10"
                 onClick={() => {
                   const now = new Date();
                   onYearChange(now.getFullYear());

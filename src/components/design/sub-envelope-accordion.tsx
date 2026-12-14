@@ -2,12 +2,12 @@
 
 import { useState } from 'react';
 import classNames from 'classnames';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ProgressBar } from './ProgressBar';
 import { StatusPill } from './StatusPill';
 import { formatDate, formatHUF } from '@/utils';
-import type { MerchantBreakdown } from '@/calculations/budget-insights';
+import type { MerchantBreakdown, MerchantEntry } from '@/calculations/budget-insights';
 
 /**
  * Shared sub-envelope (alkeret) accordion: place/merchant breakdown with
@@ -26,6 +26,11 @@ export function SubEnvelopeAccordion({
   spentAmount,
   onAdd,
   addLabel = '+ Új költés',
+  onEdit,
+  editLabel,
+  onEntryTap,
+  onMerchantTap,
+  actions,
   open: openProp,
   onOpenChange,
   defaultOpen = false,
@@ -39,6 +44,15 @@ export function SubEnvelopeAccordion({
   spentAmount?: number;
   onAdd?: () => void;
   addLabel?: string;
+  /** Edit the envelope/frame itself (name, frame amount, ...). */
+  onEdit?: () => void;
+  editLabel?: string;
+  /** Tap a költésnapló entry (opens it for editing in the ledger). */
+  onEntryTap?: (entry: MerchantEntry) => void;
+  /** Tap a place/merchant row (opens the költésnapló). */
+  onMerchantTap?: (merchant: string) => void;
+  /** Extra header actions (e.g. the row ... menu), rendered before the edit button. */
+  actions?: React.ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   defaultOpen?: boolean;
@@ -56,6 +70,7 @@ export function SubEnvelopeAccordion({
 
   return (
     <div className={classNames('rounded-[10px] border border-[#E6E3F2] bg-[#FCFBFF] px-3.5 py-3', className)}>
+      <div className="flex min-w-0 items-center gap-1">
       <button
         type="button"
         aria-expanded={open}
@@ -63,7 +78,7 @@ export function SubEnvelopeAccordion({
           e.stopPropagation();
           toggle();
         }}
-        className="flex w-full flex-wrap items-center justify-between gap-2.5 text-left"
+        className="flex min-h-11 min-w-0 flex-1 flex-wrap items-center justify-between gap-2.5 text-left"
       >
         <span className="flex min-w-0 flex-1 items-center gap-2 font-bold text-[#211D33]">
           <span className="truncate">{title}</span>
@@ -76,6 +91,19 @@ export function SubEnvelopeAccordion({
           <ChevronDown size={16} aria-hidden className={classNames('shrink-0 text-[#6E6A82] transition-transform', open && 'rotate-180')} />
         </span>
       </button>
+      {actions}
+      {onEdit ? (
+        <button
+          type="button"
+          aria-label={editLabel ?? `${title} szerkesztése`}
+          title={editLabel ?? 'Keret szerkesztése'}
+          onClick={(e) => { e.stopPropagation(); onEdit(); }}
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] text-[#6E6A82] hover:bg-[#EFEDFD] hover:text-[#5748D6]"
+        >
+          <Pencil size={17} />
+        </button>
+      ) : null}
+      </div>
       {frameAmount !== undefined ? (
         <>
           <div className="my-1"><ProgressBar value={spent} max={frameAmount} size="sm" tone="thresholds" /></div>
@@ -94,13 +122,29 @@ export function SubEnvelopeAccordion({
                 Hely szerint
               </p>
               <ul className="flex flex-col">
-                {breakdown.merchants.map((group) => (
-                  <li key={group.merchant} className="grid grid-cols-[minmax(0,110px)_minmax(0,1fr)_auto] items-center gap-2.5 py-1 text-[13px] max-sm:grid-cols-[minmax(0,88px)_minmax(0,1fr)_auto]">
-                      <b className="truncate text-[#211D33]">{group.merchant}</b>
+                {breakdown.merchants.map((group) => {
+                  const rowClass = 'grid w-full grid-cols-[minmax(0,110px)_minmax(0,1fr)_auto] items-center gap-2.5 text-[13px] max-sm:grid-cols-[minmax(0,88px)_minmax(0,1fr)_auto]';
+                  const inner = (
+                    <>
+                      <b className="truncate text-left text-[#211D33]">{group.merchant}</b>
                       <ProgressBar value={Math.max(0, group.amount)} max={Math.max(0, breakdown.totalSpent)} size="sm" tone="primary" />
                       <span className="whitespace-nowrap text-right font-bold tabular-nums text-[#211D33]">{formatAmount(group.amount)}{group.sharePercent !== null ? ` · ${String(group.sharePercent).replace('.', ',')}%` : ''}</span>
+                    </>
+                  );
+                  return (
+                    <li key={group.merchant}>
+                      {onMerchantTap ? (
+                        <button type="button" aria-label={`${group.merchant} költéseinek megnyitása`}
+                          onClick={(e) => { e.stopPropagation(); onMerchantTap(group.merchant); }}
+                          className={classNames(rowClass, 'min-h-11 rounded-[8px] px-1 hover:bg-[#F4F2FE]')}>
+                          {inner}
+                        </button>
+                      ) : (
+                        <div className={classNames(rowClass, 'py-1')}>{inner}</div>
+                      )}
                     </li>
-                ))}
+                  );
+                })}
               </ul>
             </div>
           ) : (
@@ -113,22 +157,38 @@ export function SubEnvelopeAccordion({
                 Költések dátum szerint
               </p>
               <ul className="flex flex-col divide-y divide-border">
-                {breakdown.chronologicalEntries.map((entry) => (
-                  <li key={entry.id} className="grid grid-cols-[minmax(84px,auto)_minmax(0,1fr)_auto] items-center gap-2.5 border-b border-[#E6E3F2] py-1.5 text-[13px] last:border-0 max-sm:grid-cols-[minmax(76px,auto)_minmax(0,1fr)_auto] max-sm:gap-2">
-                    <span className="whitespace-nowrap font-bold tabular-nums text-[#6E6A82]">{formatDate(entry.date)}</span>
-                    <span className="min-w-0 truncate font-bold text-[#211D33]" title={entry.reason}>{entry.reason}</span>
-                    <span
-                      className={classNames(
-                        'shrink-0 whitespace-nowrap font-semibold tabular-nums',
-                        entry.spentAmount < 0 ? 'text-[#177A4C]' : 'text-[#211D33]',
+                {breakdown.chronologicalEntries.map((entry) => {
+                  const rowClass = 'grid w-full grid-cols-[minmax(84px,auto)_minmax(0,1fr)_auto] items-center gap-2.5 text-[13px] max-sm:grid-cols-[minmax(76px,auto)_minmax(0,1fr)_auto] max-sm:gap-2';
+                  const inner = (
+                    <>
+                      <span className="whitespace-nowrap text-left font-bold tabular-nums text-[#6E6A82]">{formatDate(entry.date)}</span>
+                      <span className="min-w-0 truncate text-left font-bold text-[#211D33]" title={entry.reason}>{entry.reason}</span>
+                      <span
+                        className={classNames(
+                          'shrink-0 whitespace-nowrap font-semibold tabular-nums',
+                          entry.spentAmount < 0 ? 'text-[#177A4C]' : 'text-[#211D33]',
+                        )}
+                      >
+                        {entry.spentAmount < 0
+                          ? `+${formatAmount(Math.abs(entry.spentAmount))}`
+                          : `−${formatAmount(entry.spentAmount)}`}
+                      </span>
+                    </>
+                  );
+                  return (
+                    <li key={entry.id} className="border-b border-[#E6E3F2] last:border-0">
+                      {onEntryTap ? (
+                        <button type="button" aria-label={`${entry.reason} költés szerkesztése`}
+                          onClick={(e) => { e.stopPropagation(); onEntryTap(entry); }}
+                          className={classNames(rowClass, 'min-h-11 rounded-[8px] px-1 hover:bg-[#F4F2FE]')}>
+                          {inner}
+                        </button>
+                      ) : (
+                        <div className={classNames(rowClass, 'py-1.5')}>{inner}</div>
                       )}
-                    >
-                      {entry.spentAmount < 0
-                        ? `+${formatAmount(Math.abs(entry.spentAmount))}`
-                        : `−${formatAmount(entry.spentAmount)}`}
-                    </span>
-                  </li>
-                ))}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           ) : null}

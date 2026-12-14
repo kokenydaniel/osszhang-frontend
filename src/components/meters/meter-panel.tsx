@@ -248,7 +248,7 @@ export function MeterPanel({
             onClick={() => toggleReadingSelection(r.id)}
             aria-pressed={selectedReadingIds.has(r.id)}
             aria-label={`${formatDate(r.date)} leolvasás kijelölése törléshez`}
-            className="inline-flex min-h-8 min-w-8 items-center justify-center text-muted-foreground hover:text-primary transition-colors"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center text-muted-foreground hover:text-primary transition-colors lg:min-h-8 lg:min-w-8"
             title={selectedReadingIds.has(r.id) ? 'Kijelölés törlése' : 'Kijelölés'}
           >
             {selectedReadingIds.has(r.id) ? (

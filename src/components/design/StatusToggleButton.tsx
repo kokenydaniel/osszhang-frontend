@@ -31,7 +31,7 @@ export function StatusToggleButton({
       title={title}
       aria-label={title}
       className={classNames(
-        'group inline-flex max-w-full items-center gap-1 rounded-lg px-1 py-0.5',
+        'group inline-flex max-w-full items-center gap-1 rounded-lg px-1 py-0.5 max-lg:min-h-11',
         'cursor-pointer transition-all duration-150',
         'border border-transparent hover:border-border/80 hover:bg-muted/50 hover:shadow-sm',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35',

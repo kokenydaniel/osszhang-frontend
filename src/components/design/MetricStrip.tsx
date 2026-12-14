@@ -195,10 +195,10 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
             >
               <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
                 <MetricLabelRow iconClass={t.icon} label={m.label} info={m.info} />
-                {m.action ? <div className="shrink-0 max-sm:w-full">{m.action}</div> : null}
+                {m.action ? <div className="min-w-0 max-w-full shrink-0 max-sm:w-full [&_a]:max-w-full [&_button]:max-w-full">{m.action}</div> : null}
               </div>
               <div className="flex items-end justify-between gap-2 min-w-0">
-                <div className={classNames('mt-1 min-w-0 break-words text-[21px] font-extrabold tabular-nums leading-tight', m.tone === 'danger' ? 'text-[#DE3B4B]' : 'text-[#211D33]')}>
+                <div className={classNames('mt-1 min-w-0 break-words text-[21px] max-sm:text-lg font-extrabold tabular-nums leading-tight', m.tone === 'danger' ? 'text-[#DE3B4B]' : 'text-[#211D33]')}>
                   {m.value}
                 </div>
                 {m.sparkline && m.sparkline.length > 1 && (
@@ -245,7 +245,7 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
             <span className={classNames('absolute inset-y-0 left-0 z-[1] w-[2px] opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 transition-opacity', t.bar)} />
             <div className="relative z-[1] flex min-w-0 flex-wrap items-start justify-between gap-2">
               <MetricLabelRowCompact icon={Icon} iconClass={t.icon} label={m.label} info={m.info} />
-              {m.action ? <div className="shrink-0 max-sm:w-full">{m.action}</div> : null}
+              {m.action ? <div className="min-w-0 max-w-full shrink-0 max-sm:w-full [&_a]:max-w-full [&_button]:max-w-full">{m.action}</div> : null}
             </div>
             <div className="relative z-[1] flex items-end justify-between gap-2 min-w-0">
               <div className={classNames('min-w-0 break-words text-base min-[400px]:text-lg sm:text-xl md:text-[1.4rem] font-semibold tabular-nums tracking-tight leading-none', t.value)}>

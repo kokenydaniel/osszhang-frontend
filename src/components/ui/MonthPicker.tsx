@@ -90,7 +90,7 @@ export function MonthPicker({
       <div className={classNames('relative w-full', className)}>
         <div
           className={classNames(
-            'flex w-full items-center gap-2 h-9 max-md:h-11 px-3 bg-white border border-[#E6E3F2] rounded-[8px] text-[#211D33]',
+            'flex w-full items-center gap-2 h-9 max-lg:h-11 px-3 bg-white border border-[#E6E3F2] rounded-[8px] text-[#211D33]',
             'transition-colors text-sm touch-manipulation',
             (isOpen || isFocused) && !disabled && 'border-ring ring-2 ring-ring/30',
             inputInvalid && 'border-destructive ring-2 ring-destructive/20',
@@ -108,7 +108,7 @@ export function MonthPicker({
                   setIsOpen(false);
                 }
               }}
-              className="text-[#6E6A82] hover:text-[#211D33] transition-colors shrink-0 -ml-0.5"
+              className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center text-[#6E6A82] transition-colors hover:text-[#211D33] lg:-ml-0.5 lg:h-auto lg:w-auto"
             >
               <CalendarIcon size={15} />
             </button>
@@ -156,7 +156,7 @@ export function MonthPicker({
               type="button"
               tabIndex={-1}
               aria-label="Hónap törlése"
-              className="text-muted-foreground hover:text-destructive transition-colors p-0.5 shrink-0"
+              className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center text-muted-foreground transition-colors hover:text-destructive lg:-mr-0 lg:h-auto lg:w-auto lg:p-0.5"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => {
                 onChange('');
@@ -216,7 +216,7 @@ export function MonthPicker({
                 type="button"
                 onClick={() => selectMonth(month)}
                 className={classNames(
-                  'h-9 rounded-[8px] text-xs font-medium capitalize transition-colors touch-manipulation',
+                  'h-11 lg:h-9 rounded-[8px] text-xs font-medium capitalize transition-colors touch-manipulation',
                   isSelected && 'bg-[#6D5DF6] text-white font-bold',
                   !isSelected && isCurrent && 'border border-[#6D5DF6] text-[#5748D6] font-bold',
                   !isSelected && !isCurrent && 'hover:bg-[#F4F2FE] text-[#211D33] active:bg-[#EFEDFD]',

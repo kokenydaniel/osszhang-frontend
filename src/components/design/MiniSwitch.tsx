@@ -15,7 +15,7 @@ export function MiniSwitch({ checked, onChange, label, title, tone = 'primary', 
   const activeClass = tone === 'success' ? 'bg-[#177A4C]' : 'bg-[#6D5DF6]';
 
   return (
-    <label className="inline-flex items-center gap-2 cursor-pointer select-none" title={title}>
+    <label className="inline-flex min-h-11 items-center gap-2 cursor-pointer select-none" title={title}>
       <button
         type="button"
         role="switch"
