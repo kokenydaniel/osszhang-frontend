@@ -150,7 +150,10 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
     ] as const),
   ];
 
-  const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
+  // Segment-boundary match: a plain prefix match can light up two
+  // items at once (e.g. a parent route and a sibling sharing a prefix).
+  const isActive = (href: string) =>
+    href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
 
   const isNavVisible = (id: string) => {
     if (!user) return false;
@@ -288,7 +291,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
                     >
                       <Icon size={18} strokeWidth={2} className="nav-icon shrink-0" />
                       {showLabels && (
-                        <span className="truncate flex-1">{item.label}</span>
+                        <span className="min-w-0 flex-1 truncate">{item.label}</span>
                       )}
                       {showLabels && item.id === 'admin-feedback-reports' && feedbackAttentionCount > 0 ? (
                         <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-700 px-1.5 text-[0.65rem] font-semibold text-white">
@@ -296,7 +299,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
                         </span>
                       ) : null}
                       {showLabels && badgeTier && (
-                        <TierBadge tier={badgeTier === 'premium' ? 'premium' : 'pro'} />
+                        <TierBadge tier={badgeTier === 'premium' ? 'premium' : 'pro'} className="shrink-0" />
                       )}
                     </Link>
                   );
@@ -317,7 +320,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
             className={classNames('nav-item w-full text-left', !showLabels && 'justify-center px-2')}
           >
             <MessageCircleQuestion size={16} strokeWidth={2} className="nav-icon shrink-0" />
-            {showLabels && <span className="truncate flex-1">Súgó asszisztens</span>}
+            {showLabels && <span className="min-w-0 flex-1 truncate">Súgó asszisztens</span>}
           </button>
         </div>
 
@@ -335,7 +338,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
               )}
             >
               <MessageSquareWarning size={16} strokeWidth={2} className="nav-icon shrink-0" />
-              {showLabels && <span className="truncate flex-1">Visszajelzés</span>}
+              {showLabels && <span className="min-w-0 flex-1 truncate">Visszajelzés</span>}
               {showLabels && feedbackUnreadCount > 0 ? (
                 <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[0.65rem] font-semibold text-primary-foreground">
                   {feedbackUnreadCount > 9 ? '9+' : feedbackUnreadCount}
