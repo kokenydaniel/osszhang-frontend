@@ -115,7 +115,7 @@ export function SettingsProfileTab({ openDeleteModal }: SettingsProfileTabProps)
         title="Személyes adatok"
         description="A neved megjelenik a többi családtag felé. A felhasználónév itt nem módosítható."
         icon={User}
-        toneClassName="bg-primary/10 text-primary"
+        toneClassName="bg-[#EFEDFD] text-[#5748D6]"
         footer={
           <Button type="submit" form="profile-form" disabled={isSaving}>
             <Save size={13} />
@@ -142,7 +142,7 @@ export function SettingsProfileTab({ openDeleteModal }: SettingsProfileTabProps)
             <div className="relative">
               <Lock
                 size={14}
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#6E6A82]"
                 aria-hidden
               />
               <Input
@@ -150,10 +150,10 @@ export function SettingsProfileTab({ openDeleteModal }: SettingsProfileTabProps)
                 readOnly
                 aria-readonly="true"
                 title="A felhasználónév itt nem módosítható"
-                className="cursor-not-allowed border-dashed bg-muted pl-9 text-muted-foreground"
+                className="cursor-not-allowed border-dashed bg-[#EFEDFD] pl-9 text-[#6E6A82]"
               />
             </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+            <p className="mt-1.5 text-xs leading-relaxed text-[#6E6A82]">
               Bejelentkezéshez használt azonosító — a többi családtag ezt látja a neved mellett.
             </p>
           </FormField>
@@ -164,7 +164,7 @@ export function SettingsProfileTab({ openDeleteModal }: SettingsProfileTabProps)
         title="Biztonság"
         description={`Frissítsd a jelszavadat. Az új jelszó legalább ${MIN_PASSWORD_LENGTH} karakter legyen.`}
         icon={Key}
-        toneClassName="bg-amber-500/15 text-amber-800 dark:text-amber-300"
+        toneClassName="bg-[#FDF0DC] text-[#9A5F04]"
         footer={
           <Button type="submit" form="password-form" disabled={isPasswordSaving}>
             <Key size={13} />
@@ -227,7 +227,7 @@ export function SettingsProfileTab({ openDeleteModal }: SettingsProfileTabProps)
           title="Háztartás és fiókok törlése"
           description="Véglegesen törli a teljes háztartást, az összes pénzügyi adatot és minden családtag fiókját. A művelet nem vonható vissza."
         >
-          <ul className="text-sm text-foreground/80 space-y-1.5 mb-4 list-disc pl-5">
+          <ul className="text-sm text-[#6E6A82] space-y-1.5 mb-4 list-disc pl-5">
             <li>Minden költségvetés, rezsi, tartozás, megtakarítás törlődik</li>
             <li>Minden családtag fiókja törlődik az adatbázisból</li>
             <li>Azonnal kijelentkeztet és a bejelentkezés oldalra irányít</li>

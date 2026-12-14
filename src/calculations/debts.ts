@@ -153,7 +153,9 @@ export const debtsCalculations = {
     const totalTarget = debts.reduce((s, d) => s + Number(d.targetAmount), 0);
     const totalPaid = debts.reduce((s, d) => s + Number(d.paidAmount), 0);
     const progressPercent = totalTarget > 0 ? Math.round((totalPaid / totalTarget) * 100) : 0;
-    const monthlyMinimum = debts.reduce((s, d) => s + (Number(d.minimumPayment) || 0), 0);
+    // Only the debts handed in as active: a paid-off debt's old instalment
+    // is no longer paid monthly.
+    const monthlyMinimum = debtsWithPayoff.reduce((s, d) => s + (Number(d.minimumPayment) || 0), 0);
 
     let farthestPayoff: DebtsSummaryMetrics['farthestPayoff'] = null;
     if (debtsWithPayoff.length > 0) {

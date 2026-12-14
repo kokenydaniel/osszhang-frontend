@@ -95,7 +95,7 @@ export function ReceivableEntryModal({
       <form onSubmit={(e) => void submit(e)} className="space-y-4">
         <FormField label="Típus">
           <select
-            className="h-9 w-full rounded-md border border-border bg-input px-2 text-sm"
+            className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-2 text-sm"
             value={entryType}
             onChange={(e) => setEntryType(e.target.value as ReceivableEntryType)}
           >
@@ -118,7 +118,7 @@ export function ReceivableEntryModal({
         </FormField>
         <FormField label="Honnan / hogyan">
           <select
-            className="h-9 w-full rounded-md border border-border bg-input px-2 text-sm"
+            className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-2 text-sm"
             value={source}
             onChange={(e) => setSource(e.target.value as ReceivableSource)}
           >

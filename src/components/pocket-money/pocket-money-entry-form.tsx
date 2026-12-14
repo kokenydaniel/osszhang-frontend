@@ -63,7 +63,7 @@ export function PocketMoneyEntryForm({
               <button
                 type="button"
                 onClick={onAddMember}
-                className="flex min-h-[4.5rem] items-center justify-center gap-2 rounded-2xl border border-dashed border-border p-3 text-sm text-muted-foreground hover:bg-muted/40 hover:text-foreground"
+                className="flex min-h-[4.5rem] items-center justify-center gap-2 rounded-[10px] border border-dashed border-[#E6E3F2] p-3 text-sm text-[#6E6A82] hover:bg-[#EFEDFD]/60 hover:text-[#211D33]"
               >
                 <UserPlus size={18} />
                 Új gyerek
@@ -71,7 +71,7 @@ export function PocketMoneyEntryForm({
             ) : null}
           </div>
         ) : (
-          <div className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">
+          <div className="rounded-[10px] border border-dashed border-[#E6E3F2] p-4 text-sm text-[#6E6A82]">
             Még nincs gyerek a névsorban.{' '}
             {onAddMember ? (
               <button type="button" className="text-primary font-medium hover:underline" onClick={onAddMember}>
@@ -84,7 +84,7 @@ export function PocketMoneyEntryForm({
 
       <div className="space-y-2">
         <p className="text-sm font-medium text-foreground">Típus</p>
-        <p className="text-xs text-muted-foreground -mt-1">{POCKET_MONEY_ENTRY_HINTS[values.entryType]}</p>
+        <p className="text-xs text-[#6E6A82] -mt-1">{POCKET_MONEY_ENTRY_HINTS[values.entryType]}</p>
         <SegmentedControl
           variant="choice"
           value={values.entryType}
@@ -128,7 +128,7 @@ export function PocketMoneyEntryForm({
             className={isHuf ? 'pr-12' : undefined}
           />
           {isHuf ? (
-            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-[#6E6A82]">
               Ft
             </span>
           ) : null}
@@ -174,10 +174,10 @@ function MemberPickCard({
       type="button"
       onClick={onClick}
       className={classNames(
-        'grid w-full grid-cols-[1fr_auto] items-center gap-3 rounded-2xl border p-3 text-left transition-all duration-200',
+        'grid w-full grid-cols-[1fr_auto] items-center gap-3 rounded-[10px] border p-3 text-left transition-all duration-200',
         selected
-          ? 'border-primary bg-primary/[0.04] ring-1 ring-primary/25 shadow-sm'
-          : 'border-border bg-card hover:border-primary/25',
+          ? 'border-[#6D5DF6] bg-[#EFEDFD]/60 ring-1 ring-[#6D5DF6]/30'
+          : 'border-[#E6E3F2] bg-white hover:border-[#6D5DF6]/50',
       )}
     >
       <span className="text-sm font-semibold text-foreground truncate">{label}</span>

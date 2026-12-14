@@ -84,6 +84,10 @@ export type MeterMeta = {
 };
 
 const MONTH_NAMES = ['Jan', 'Feb', 'Már', 'Ápr', 'Máj', 'Jún', 'Júl', 'Aug', 'Szep', 'Okt', 'Nov', 'Dec'];
+const MONTH_NAMES_FULL = [
+  'január', 'február', 'március', 'április', 'május', 'június',
+  'július', 'augusztus', 'szeptember', 'október', 'november', 'december',
+];
 
 
 type ShapePoint = { time: number; value: number };
@@ -649,6 +653,11 @@ Válasz: egyetlen egész szám, semmi más.`;
         total: Math.round(months.reduce((sum, m) => sum + (m.consumption ?? 0), 0) * 10) / 10,
         coveredDays: months.reduce((sum, m) => sum + m.coveredDays, 0),
         completeMonths: months.filter((m) => m.isComplete).length,
+        // Partial months ARE included in total above; name them so the
+        // label can say so instead of implying complete months only.
+        partialMonthNames: months
+          .filter((m) => m.isPartial && m.consumption !== null)
+          .map((m) => MONTH_NAMES_FULL[m.month - 1]),
         isComplete: months.every((m) => m.isComplete),
         hasData: months.some((m) => m.consumption !== null),
       };
@@ -667,6 +676,8 @@ Válasz: egyetlen egész szám, semmi más.`;
       prevYearCoveredDays: previous.coveredDays,
       yearCompleteMonths: current.completeMonths,
       prevYearCompleteMonths: previous.completeMonths,
+      yearPartialMonthNames: current.partialMonthNames,
+      prevYearPartialMonthNames: previous.partialMonthNames,
       isYearComplete: current.isComplete,
       isPrevYearComplete: previous.isComplete,
       hasYearData: current.hasData,

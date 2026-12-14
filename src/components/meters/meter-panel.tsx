@@ -45,6 +45,26 @@ function formatPercentHu(value: number): string {
   return `${value.toFixed(1).replace('.', ',')}%`;
 }
 
+/**
+ * Éves összesítő alcíme. Az érték a részleges hónap fogyasztását is
+ * tartalmazza, ezért az alcím ezt ki is mondja (pl. „részleges
+ * decemberrel · 11 teljes hónap”), nem csak a teljes hónapokat.
+ */
+const MONTH_WITH_SUFFIX: Record<string, string> = {
+  január: 'januárral', február: 'februárral', március: 'márciussal',
+  április: 'áprilissal', május: 'májussal', június: 'júniussal',
+  július: 'júliussal', augusztus: 'augusztussal', szeptember: 'szeptemberrel',
+  október: 'októberrel', november: 'novemberrel', december: 'decemberrel',
+};
+
+function yearTotalSublabel(partialMonthNames: string[], completeMonths: number): string {
+  if (partialMonthNames.length === 0) {
+    return `hiányos adat · ${completeMonths} teljes hónap`;
+  }
+  const partial = partialMonthNames.map((name) => MONTH_WITH_SUFFIX[name] ?? name).join(', ');
+  return `részleges ${partial} · ${completeMonths} teljes hónap`;
+}
+
 export function MeterPanel({
   meter,
   selectedYear,
@@ -109,7 +129,7 @@ export function MeterPanel({
   );
   const meta = metersCalculations.getMeterMeta(meter.name);
   const { Icon, iconBg, surface, bar, accent } = meta;
-  const { yearTotal, prevYearTotal, trend, isYearComplete, isPrevYearComplete, yearCompleteMonths, prevYearCompleteMonths } =
+  const { yearTotal, prevYearTotal, trend, isYearComplete, isPrevYearComplete, yearCompleteMonths, prevYearCompleteMonths, yearPartialMonthNames, prevYearPartialMonthNames } =
     metersCalculations.buildYearTotals(meter, selectedYear);
   const { latestReading, latestOfficialReading, consumptionSinceOfficial } =
     metersCalculations.buildConsumptionSinceOfficial(meter);
@@ -407,7 +427,7 @@ export function MeterPanel({
               <span className="text-xs text-muted-foreground font-normal ml-1">{unit}</span>
             </p>
             {!isYearComplete && (
-              <p className="text-[0.65rem] mt-0.5 text-muted-foreground/70">részleges · {yearCompleteMonths} teljes hónap</p>
+              <p className="text-[0.65rem] mt-0.5 text-muted-foreground/70">{yearTotalSublabel(yearPartialMonthNames, yearCompleteMonths)}</p>
             )}
             {trend !== null && (
               <p className={classNames('text-[0.65rem] mt-0.5 font-medium tabular-nums', trend < 0 ? 'text-emerald-600' : trend > 0 ? 'text-amber-600' : 'text-muted-foreground')}>
@@ -422,7 +442,7 @@ export function MeterPanel({
               {formatNumber(prevYearTotal)}
               <span className="text-xs font-normal ml-1">{unit}</span>
             </p>
-            <p className="text-[0.65rem] mt-0.5 text-muted-foreground/70">{isPrevYearComplete ? `${selectedYear - 1} teljes év` : `részleges · ${prevYearCompleteMonths} teljes hónap`}</p>
+            <p className="text-[0.65rem] mt-0.5 text-muted-foreground/70">{isPrevYearComplete ? `${selectedYear - 1} teljes év` : yearTotalSublabel(prevYearPartialMonthNames, prevYearCompleteMonths)}</p>
           </div>
           {officialComparison && (
             <div className="min-w-0 bg-primary/5 px-4 py-3 sm:px-5">

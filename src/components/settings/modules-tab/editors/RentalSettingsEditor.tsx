@@ -64,7 +64,7 @@ export function RentalSettingsEditor({
       </FormField>
       <FormField label="Alapértelmezett pénznem">
         <select
-          className="h-9 w-full rounded-md border border-border bg-input px-3 text-sm"
+          className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-3 text-sm"
           value={value.default_currency}
           onChange={(e) => onChange({ ...value, default_currency: e.target.value })}
         >

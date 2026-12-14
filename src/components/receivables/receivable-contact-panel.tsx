@@ -1,11 +1,21 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronDown, Pencil, Plus, Trash2 } from 'lucide-react';
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  ChevronDown,
+  HandCoins,
+  Pencil,
+  Plus,
+  Trash2,
+  UserRound,
+} from 'lucide-react';
 import classNames from 'classnames';
 import { sortByEntryDateDesc } from '@/utils';
+import { formatDate } from '@/utils/dates';
 import { Button } from '@/components/ui/button';
-import { StatusBadge } from '@/components/design';
+import { IconPod, ProgressBar, StatusPill, type IconPodTone } from '@/components/design';
 import {
   RECEIVABLE_ENTRY_TYPE_LABELS,
   RECEIVABLE_SOURCE_LABELS,
@@ -24,6 +34,11 @@ type ReceivableContactPanelProps = {
   onDeleteEntry: (entry: ReceivableEntry) => void;
 };
 
+const ENTRY_TONES: Record<ReceivableEntryType, IconPodTone> = {
+  lent: 'warning',
+  repaid: 'success',
+};
+
 export function ReceivableContactPanel({
   contact,
   canEdit,
@@ -34,91 +49,119 @@ export function ReceivableContactPanel({
   onDeleteEntry,
 }: ReceivableContactPanelProps) {
   const [expanded, setExpanded] = useState(!contact.isSettled);
+  const repaidShare = receivablesCalculations.repaidShare(contact);
+  const entries = sortByEntryDateDesc(contact.entries, (entry) => entry.entryDate, (entry) => entry.id);
 
   return (
-    <div className="rounded-xl border border-border bg-card shadow-soft overflow-hidden">
-      <div className="flex flex-wrap items-start gap-3 p-4">
+    <article className="overflow-hidden rounded-[10px] border border-[#E6E3F2] bg-white">
+      <div className="flex flex-wrap items-start gap-3 p-[22px] max-sm:p-4">
         <button
           type="button"
-          className="flex items-center gap-2 min-w-0 flex-1 text-left"
+          className="flex min-w-0 flex-1 items-center gap-3 text-left"
           onClick={() => setExpanded((v) => !v)}
           aria-expanded={expanded}
         >
-          <ChevronDown size={16} className={classNames('transition-transform', expanded && 'rotate-180')} />
-          <div className="min-w-0">
-            <p className="font-semibold text-foreground truncate">{contact.name}</p>
-            {contact.note ? <p className="text-xs text-muted-foreground truncate">{contact.note}</p> : null}
-          </div>
-        </button>
-        <div className="flex flex-wrap items-center gap-2 ml-auto">
-          <StatusBadge
-            kind={contact.isSettled ? 'paid' : 'pending'}
-            label={
-              contact.isSettled
-                ? 'Rendezve'
-                : `${receivablesCalculations.formatMoney(contact.outstanding, 'HUF')} kint`
-            }
+          <IconPod icon={contact.isSettled ? HandCoins : UserRound} tone={contact.isSettled ? 'success' : 'primary'} />
+          <span className="min-w-0">
+            <span className="flex flex-wrap items-center gap-2">
+              <span className="truncate text-[15px] font-bold text-[#211D33]">{contact.name}</span>
+              <StatusPill status={contact.isSettled ? 'success' : 'warning'} dot>
+                {contact.isSettled
+                  ? 'Rendezve'
+                  : `${receivablesCalculations.formatMoney(contact.outstanding, 'HUF')} kint`}
+              </StatusPill>
+            </span>
+            {contact.note ? (
+              <span className="mt-0.5 block truncate text-[13px] text-[#6E6A82]">{contact.note}</span>
+            ) : null}
+            <span className="mt-2 block max-w-[320px]">
+              <ProgressBar value={repaidShare} max={100} size="md" tone="gradient" />
+              <span className="mt-1 block text-xs text-[#6E6A82]">
+                Visszakapva {Math.round(repaidShare)}% · {contact.entries.length} tétel
+              </span>
+            </span>
+          </span>
+          <ChevronDown
+            size={16}
+            aria-hidden
+            className={classNames('shrink-0 text-[#6E6A82] transition-transform', expanded && 'rotate-180')}
           />
-          {canEdit ? (
-            <>
-              <Button type="button" variant="outline" size="sm" onClick={() => onAddEntry('lent')}>
-                <Plus size={12} />
-                Kiadtam
-              </Button>
-              <Button type="button" variant="outline" size="sm" onClick={() => onAddEntry('repaid')}>
-                Visszakaptam
-              </Button>
-              <Button type="button" variant="ghost" size="icon-sm" aria-label="Szerkesztés" onClick={onEditContact}>
-                <Pencil size={14} />
-              </Button>
-              <Button type="button" variant="ghost" size="icon-sm" aria-label="Törlés" onClick={onDeleteContact}>
-                <Trash2 size={14} />
-              </Button>
-            </>
-          ) : null}
-        </div>
+        </button>
+        {canEdit ? (
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            <Button type="button" variant="outline" size="sm" onClick={() => onAddEntry('lent')}>
+              <Plus size={12} />
+              Kiadtam
+            </Button>
+            <Button type="button" variant="outline" size="sm" onClick={() => onAddEntry('repaid')}>
+              Visszakaptam
+            </Button>
+            <Button type="button" variant="ghost" size="icon-sm" aria-label="Szerkesztés" onClick={onEditContact}>
+              <Pencil size={14} />
+            </Button>
+            <Button type="button" variant="ghost" size="icon-sm" aria-label="Törlés" onClick={onDeleteContact}>
+              <Trash2 size={14} />
+            </Button>
+          </div>
+        ) : null}
       </div>
 
       {expanded ? (
-        <div className="border-t border-border px-4 pb-4 pt-2 space-y-3">
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-            <div>
-              <span className="text-muted-foreground">Összesen kiadva</span>
-              <p className="font-medium">{receivablesCalculations.formatMoney(contact.totalLent, 'HUF')}</p>
-            </div>
-            <div>
-              <span className="text-muted-foreground">Visszakapva</span>
-              <p className="font-medium">{receivablesCalculations.formatMoney(contact.totalRepaid, 'HUF')}</p>
-            </div>
-            <div>
-              <span className="text-muted-foreground">Hátralék</span>
-              <p className="font-medium">{receivablesCalculations.formatMoney(contact.outstanding, 'HUF')}</p>
-            </div>
-          </div>
+        <div className="space-y-4 border-t border-[#E6E3F2] px-[22px] pb-[22px] pt-4 max-sm:px-4 max-sm:pb-4">
+          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {(
+              [
+                ['Összesen kiadva', contact.totalLent],
+                ['Visszakapva', contact.totalRepaid],
+                ['Hátralék', contact.outstanding],
+              ] as const
+            ).map(([label, amount]) => (
+              <div key={label} className="rounded-[10px] bg-[#EFEDFD] px-3.5 py-3">
+                <dt className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">{label}</dt>
+                <dd className="mt-0.5 text-[17px] font-extrabold tabular-nums text-[#211D33]">
+                  {receivablesCalculations.formatMoney(amount, 'HUF')}
+                </dd>
+              </div>
+            ))}
+          </dl>
 
-          {contact.entries.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Még nincs tétel — add hozzá, mennyit adtál vagy kaptál vissza.</p>
+          {entries.length === 0 ? (
+            <p className="text-sm text-[#6E6A82]">Még nincs tétel — add hozzá, mennyit adtál vagy kaptál vissza.</p>
           ) : (
-            <ul className="divide-y divide-border rounded-lg border border-border/80">
-              {sortByEntryDateDesc(contact.entries, (entry) => entry.entryDate, (entry) => entry.id).map((entry) => (
-                <li key={entry.id} className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm">
-                  <span className="text-xs text-muted-foreground tabular-nums w-[88px] shrink-0">
-                    {entry.entryDate}
+            <ul className="divide-y divide-[#E6E3F2]">
+              {entries.map((entry) => (
+                <li key={entry.id} className="flex flex-wrap items-center gap-3 py-2.5 text-sm">
+                  <IconPod
+                    icon={entry.entryType === 'lent' ? ArrowUpRight : ArrowDownLeft}
+                    tone={ENTRY_TONES[entry.entryType]}
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold text-[#211D33]">
+                      {RECEIVABLE_ENTRY_TYPE_LABELS[entry.entryType]}
+                      {entry.note ? <span className="font-normal text-[#6E6A82]"> · {entry.note}</span> : null}
+                    </span>
+                    <span className="block text-xs text-[#6E6A82]">
+                      {formatDate(entry.entryDate)} · {RECEIVABLE_SOURCE_LABELS[entry.source]}
+                    </span>
                   </span>
-                  <span className="font-medium w-[120px] shrink-0">
-                    {RECEIVABLE_ENTRY_TYPE_LABELS[entry.entryType]}
-                  </span>
-                  <span className="tabular-nums font-semibold">
+                  <StatusPill status={entry.entryType === 'lent' ? 'warning' : 'success'}>
+                    {entry.entryType === 'lent' ? 'Kiadva' : 'Visszakapva'}
+                  </StatusPill>
+                  <span
+                    className={classNames(
+                      'shrink-0 font-extrabold tabular-nums',
+                      entry.entryType === 'lent' ? 'text-[#211D33]' : 'text-[#177A4C]',
+                    )}
+                  >
+                    {entry.entryType === 'lent' ? '−' : '+'}
                     {receivablesCalculations.formatMoney(entry.amount, entry.currency)}
                   </span>
-                  <span className="text-xs text-muted-foreground">{RECEIVABLE_SOURCE_LABELS[entry.source]}</span>
-                  {entry.note ? <span className="text-xs text-muted-foreground truncate flex-1 min-w-[80px]">{entry.note}</span> : null}
                   {canEdit ? (
-                    <span className="ml-auto flex gap-1">
-                      <Button type="button" variant="ghost" size="icon-sm" onClick={() => onEditEntry(entry)}>
+                    <span className="flex gap-1">
+                      <Button type="button" variant="ghost" size="icon-sm" aria-label="Tétel szerkesztése" onClick={() => onEditEntry(entry)}>
                         <Pencil size={12} />
                       </Button>
-                      <Button type="button" variant="ghost" size="icon-sm" onClick={() => onDeleteEntry(entry)}>
+                      <Button type="button" variant="ghost" size="icon-sm" aria-label="Tétel törlése" onClick={() => onDeleteEntry(entry)}>
                         <Trash2 size={12} />
                       </Button>
                     </span>
@@ -129,6 +172,6 @@ export function ReceivableContactPanel({
           )}
         </div>
       ) : null}
-    </div>
+    </article>
   );
 }

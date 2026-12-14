@@ -113,6 +113,10 @@ export interface CoverageSummary {
   rows: PolicyCoverage[];
   /** Totals over policies where both figures are entered (HUF). */
   totalCoverageHuf: number;
+  /** Entered coverage summed over every policy that has one (HUF). */
+  totalEnteredCoverageHuf: number;
+  /** Active policies with an entered coverage amount. */
+  enteredCoverageCount: number;
   totalReplacementHuf: number;
   totalGapHuf: number;
   fullyKnownCount: number;
@@ -130,6 +134,8 @@ export function computeCoverageSummary(
   return {
     rows,
     totalCoverageHuf: fullyKnown.reduce((sum, row) => sum + (row.coverageHuf ?? 0), 0),
+    totalEnteredCoverageHuf: rows.reduce((sum, row) => sum + (row.coverageHuf ?? 0), 0),
+    enteredCoverageCount: rows.filter((row) => row.coverageAmount !== null).length,
     totalReplacementHuf: fullyKnown.reduce(
       (sum, row) => sum + (row.replacementHuf ?? 0),
       0,

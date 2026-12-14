@@ -50,19 +50,19 @@ export function MetersSettingsEditor({
       <Card>
         <CardContent className="space-y-3 pt-4">
           <div>
-            <h5 className="text-sm font-semibold text-foreground">Mértékegységek</h5>
-            <p className="text-xs text-muted-foreground mt-1">Gyors választás új óra hozzáadásánál.</p>
+            <h5 className="text-sm font-semibold text-[#211D33]">Mértékegységek</h5>
+            <p className="text-xs text-[#6E6A82] mt-1">Gyors választás új óra hozzáadásánál.</p>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {value.units.map((unit) => (
-              <span key={unit} className="inline-flex min-h-11 items-center gap-1 rounded-md border border-border bg-muted/30 pl-2.5 pr-0.5 py-0.5 text-xs font-medium sm:min-h-0 sm:py-1">
+              <span key={unit} className="inline-flex min-h-11 items-center gap-1 rounded-md border border-[#E6E3F2] bg-[#EFEDFD]/60 pl-2.5 pr-0.5 py-0.5 text-xs font-medium sm:min-h-0 sm:py-1">
                 {unit}
                 {value.units.length > 1 && (
                   <Button
                     type="button"
                     variant="ghost"
                     size="icon-xs"
-                    className="min-h-11 min-w-11 hover:bg-transparent text-muted-foreground hover:text-destructive sm:min-h-6 sm:min-w-6"
+                    className="min-h-11 min-w-11 hover:bg-transparent text-[#6E6A82] hover:text-destructive sm:min-h-6 sm:min-w-6"
                     aria-label={`${unit} mértékegység törlése`}
                     onClick={() => onChange({ ...value, units: value.units.filter((u) => u !== unit) })}
                   >
@@ -79,8 +79,8 @@ export function MetersSettingsEditor({
       {show('templates') ? (
       <>
       <div>
-        <h5 className="text-sm font-semibold text-foreground">Óra sablonok</h5>
-        <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
+        <h5 className="text-sm font-semibold text-[#211D33]">Óra sablonok</h5>
+        <p className="text-sm text-[#6E6A82] mt-1 leading-relaxed">
           Ezekből egy kattintással hozzáadhatsz új mérőórát a Közműórák oldalon.
         </p>
       </div>
@@ -89,14 +89,14 @@ export function MetersSettingsEditor({
         {value.templates.map((row, index) => (
           <div
             key={index}
-            className="grid grid-cols-1 sm:grid-cols-[1fr_90px_1fr_auto] gap-2 items-end rounded-xl border border-border bg-muted/10 p-3"
+            className="grid grid-cols-1 sm:grid-cols-[1fr_90px_1fr_auto] gap-2 items-end rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD]/60 p-3"
           >
             <FormField label="Megnevezés">
               <Input value={row.name} onChange={(e) => updateTemplate(index, { name: e.target.value })} placeholder="Villany" />
             </FormField>
             <FormField label="Egység">
               <select
-                className="h-9 w-full rounded-md border border-border bg-input px-2 text-sm appearance-none focus:border-ring outline-none"
+                className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-2 text-sm appearance-none focus:border-ring outline-none"
                 value={row.unit}
                 onChange={(e) => updateTemplate(index, { unit: e.target.value })}
               >
@@ -110,7 +110,7 @@ export function MetersSettingsEditor({
             <FormField label="Helyszín">
               <Input value={row.location} onChange={(e) => updateTemplate(index, { location: e.target.value })} placeholder={value.default_location} />
             </FormField>
-            <Button type="button" variant="ghost" size="icon-sm" className="text-muted-foreground hover:text-destructive" onClick={() => onChange({ ...value, templates: value.templates.filter((_, i) => i !== index) })}>
+            <Button type="button" variant="ghost" size="icon-sm" className="text-[#6E6A82] hover:text-destructive" onClick={() => onChange({ ...value, templates: value.templates.filter((_, i) => i !== index) })}>
               <Trash2 size={14} />
             </Button>
           </div>
@@ -155,10 +155,10 @@ export function MetersSettingsEditor({
         />
       </FormField>
 
-      <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3">
+      <div className="flex items-center justify-between gap-3 rounded-lg border border-[#E6E3F2] bg-white px-4 py-3">
         <div>
-          <p className="text-sm font-medium text-foreground">Éves összesítő a vezérlőpulton</p>
-          <p className="text-xs text-muted-foreground mt-0.5">Fogyasztási trend megjelenítése az oldalsávban.</p>
+          <p className="text-sm font-medium text-[#211D33]">Éves összesítő a vezérlőpulton</p>
+          <p className="text-xs text-[#6E6A82] mt-0.5">Fogyasztási trend megjelenítése az oldalsávban.</p>
         </div>
         <Switch
           checked={value.show_annual_summary_on_dashboard}
@@ -171,8 +171,8 @@ export function MetersSettingsEditor({
       {show('locations') ? (
       <>
       <div>
-        <h5 className="text-sm font-semibold text-foreground">Helyszín csoportok</h5>
-        <p className="text-xs text-muted-foreground mt-1">
+        <h5 className="text-sm font-semibold text-[#211D33]">Helyszín csoportok</h5>
+        <p className="text-xs text-[#6E6A82] mt-1">
           A Közműórák oldalon ezek szerint csoportosítjuk az órákat (pl. Otthon, Nyaraló). A helyszín neve egyezzen a csoportban szereplő címkével.
         </p>
       </div>
@@ -224,7 +224,7 @@ function LocationGroupRow({
   const [draft, setDraft] = useState('');
 
   return (
-    <div className="rounded-xl border border-border bg-muted/10 p-3 space-y-2">
+    <div className="rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD]/60 p-3 space-y-2">
       <div className="flex gap-2 items-end">
         <div className="flex-1 space-y-1">
           <FormField label="Csoport">
@@ -237,9 +237,9 @@ function LocationGroupRow({
       </div>
       <div className="flex flex-wrap gap-1">
         {group.locations.map((loc) => (
-          <span key={loc} className="inline-flex min-h-11 items-center gap-1 rounded-md border border-border pl-2.5 pr-0.5 py-0.5 text-xs sm:min-h-0">
+          <span key={loc} className="inline-flex min-h-11 items-center gap-1 rounded-md border border-[#E6E3F2] pl-2.5 pr-0.5 py-0.5 text-xs sm:min-h-0">
             {loc}
-            <button type="button" className="flex min-h-11 min-w-11 items-center justify-center rounded text-muted-foreground hover:bg-destructive/10 hover:text-destructive sm:min-h-6 sm:min-w-6" aria-label={`${loc} helyszín törlése`} onClick={() => onChange({ ...group, locations: group.locations.filter((l) => l !== loc) })}>
+            <button type="button" className="flex min-h-11 min-w-11 items-center justify-center rounded text-[#6E6A82] hover:bg-destructive/10 hover:text-destructive sm:min-h-6 sm:min-w-6" aria-label={`${loc} helyszín törlése`} onClick={() => onChange({ ...group, locations: group.locations.filter((l) => l !== loc) })}>
               <X size={12} />
             </button>
           </span>

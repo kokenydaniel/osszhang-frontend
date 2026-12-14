@@ -43,6 +43,21 @@ export type BusinessYearStats = {
 
 export type { AnnualTaxRevenueResult as AnnualRevenueSummary };
 
+export type BusinessOrdersSummary = {
+  /** Sum of recorded order amounts. Revenue, not profit: no costs tracked. */
+  total: number;
+  paidTotal: number;
+  pendingTotal: number;
+  count: number;
+  paidCount: number;
+};
+
+export type BusinessVatEstimate = {
+  vatPercent: number;
+  vatAmount: number;
+  grossTotal: number;
+};
+
 export const businessCalculations = {
   orderCountsAsTaxRevenue,
   computeAnnualRevenue: computeAnnualTaxRevenue,
@@ -54,18 +69,62 @@ export const businessCalculations = {
       .sort((a, b) => compareDates(b.date, a.date));
   },
 
+  summarizeOrders(orders: BusinessOrder[]): BusinessOrdersSummary {
+    const summary: BusinessOrdersSummary = {
+      total: 0,
+      paidTotal: 0,
+      pendingTotal: 0,
+      count: orders.length,
+      paidCount: 0,
+    };
+    for (const order of orders) {
+      summary.total += order.amount;
+      if (order.state === 'RENDBEN') {
+        summary.paidTotal += order.amount;
+        summary.paidCount += 1;
+      } else {
+        summary.pendingTotal += order.amount;
+      }
+    }
+    return summary;
+  },
+
+  /** Channel sums, largest first, for the channel insight panel. */
+  channelBreakdown(orders: BusinessOrder[]): BusinessChannelPoint[] {
+    const byChannel = new Map<string, number>();
+    for (const order of orders) {
+      byChannel.set(order.channel, (byChannel.get(order.channel) ?? 0) + order.amount);
+    }
+    return [...byChannel.entries()]
+      .map(([name, value]) => ({ name, value }))
+      .sort((a, b) => b.value - a.value);
+  },
+
+  /**
+   * VAT contained in / added to a tax-revenue total, exactly as the VAT
+   * panel has always shown it. Non-VAT regimes (AAM/KATA) estimate 0.
+   */
+  estimateVat(
+    revenueTotal: number,
+    settings: Pick<BusinessSettings, 'tax_regime' | 'default_vat_percent' | 'price_input_mode'>,
+  ): BusinessVatEstimate {
+    const vatPercent = settings.tax_regime === 'vat' ? settings.default_vat_percent : 0;
+    const vatAmount =
+      settings.price_input_mode === 'net'
+        ? Math.round(revenueTotal * vatPercent) / 100
+        : Math.round(revenueTotal - revenueTotal / (1 + vatPercent / 100)) || 0;
+    const grossTotal =
+      settings.price_input_mode === 'net' ? revenueTotal + vatAmount : revenueTotal;
+    return { vatPercent, vatAmount, grossTotal };
+  },
+
   computeYearStats(orders: BusinessOrder[], year: number): BusinessYearStats {
     const yearOrders = orders.filter((order) => order.date.startsWith(String(year)));
     const totalYTD = yearOrders.reduce((sum, order) => sum + order.amount, 0);
     const aov = yearOrders.length > 0 ? totalYTD / yearOrders.length : 0;
 
-    const channelMap = yearOrders.reduce<Record<string, number>>((acc, order) => {
-      acc[order.channel] = (acc[order.channel] || 0) + order.amount;
-      return acc;
-    }, {});
-
-    const topChannel = Object.entries(channelMap).sort((a, b) => b[1] - a[1])[0]?.[0] || 'Nincs adat';
-    const channelData = Object.entries(channelMap).map(([name, value]) => ({ name, value }));
+    const channelData = businessCalculations.channelBreakdown(yearOrders);
+    const topChannel = channelData[0]?.name || 'Nincs adat';
 
     const months = ['Jan', 'Feb', 'Már', 'Ápr', 'Máj', 'Jún', 'Júl', 'Aug', 'Szep', 'Okt', 'Nov', 'Dec'];
     const chartData = months.map((name, index) => {
@@ -117,13 +176,10 @@ Adataim:
     chartData: BusinessChartPoint[],
     selectedMonth: number,
   ): MetricItem[] {
-    const totalMonthlyIncome = filteredOrders.reduce((sum, order) => sum + order.amount, 0);
-    const totalMonthlyPaid = filteredOrders
-      .filter((order) => order.state === 'RENDBEN')
-      .reduce((sum, order) => sum + order.amount, 0);
-    const totalMonthlyPending = filteredOrders
-      .filter((order) => order.state !== 'RENDBEN')
-      .reduce((sum, order) => sum + order.amount, 0);
+    const monthSummary = businessCalculations.summarizeOrders(filteredOrders);
+    const totalMonthlyIncome = monthSummary.total;
+    const totalMonthlyPaid = monthSummary.paidTotal;
+    const totalMonthlyPending = monthSummary.pendingTotal;
 
     const monthlySparkline = chartData
       .slice(Math.max(0, selectedMonth - 6), selectedMonth)

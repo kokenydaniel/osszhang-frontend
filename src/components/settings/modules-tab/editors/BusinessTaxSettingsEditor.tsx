@@ -16,7 +16,7 @@ import {
 import type { BusinessSettings } from '@/settings/business';
 
 const selectClass =
-  'h-9 w-full rounded-md border border-border bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none';
+  'h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none';
 
 export function BusinessTaxSettingsEditor({
   value,
@@ -58,7 +58,7 @@ export function BusinessTaxSettingsEditor({
         </select>
       </FormField>
 
-      <p className="text-xs text-muted-foreground leading-relaxed rounded-lg border border-border bg-muted/15 px-3 py-2.5">
+      <p className="text-xs text-[#6E6A82] leading-relaxed rounded-lg border border-[#E6E3F2] bg-[#EFEDFD]/60 px-3 py-2.5">
         {TAX_REGIME_HINTS[value.tax_regime]}
       </p>
 

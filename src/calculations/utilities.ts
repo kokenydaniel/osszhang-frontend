@@ -50,6 +50,21 @@ export interface UtilityBillFormFields {
   splitRule: UtilitySplitRule;
 }
 
+export interface UtilityMonthSummary {
+  /** Sum of every bill due in the month, paid or not. */
+  total: number;
+  paidTotal: number;
+  unpaidTotal: number;
+  /** Subset of unpaid whose due date already passed. */
+  overdueTotal: number;
+  paidCount: number;
+  unpaidCount: number;
+  overdueCount: number;
+  totalCount: number;
+  /** First unpaid bill in due-date order, if any. */
+  nextUnpaid: UtilityBill | undefined;
+}
+
 export interface UtilityMetricContext {
   utilitySplitEnabled: boolean;
   monthSettlement: UtilitySettlement | undefined;
@@ -401,6 +416,45 @@ export const utilitiesCalculations = {
     return settlement.direction === 'partner_pays_household'
       ? `Elszámolás rögzítve — bevétel és egyenleg +${formatHUF(settlement.amount)}`
       : `Elszámolás rögzítve — kiadás és egyenleg −${formatHUF(settlement.amount)}`;
+  },
+
+  /**
+   * Hero/KPI figures for one month. "Paid" follows the same rule as the
+   * status cell: with split enabled a payer must be recorded, otherwise a
+   * paid date. Overdue is the past-due subset of unpaid, never extra money.
+   */
+  summarizeMonth(
+    bills: UtilityBill[],
+    splitEnabled: boolean,
+    today?: string,
+  ): UtilityMonthSummary {
+    const summary: UtilityMonthSummary = {
+      total: 0,
+      paidTotal: 0,
+      unpaidTotal: 0,
+      overdueTotal: 0,
+      paidCount: 0,
+      unpaidCount: 0,
+      overdueCount: 0,
+      totalCount: bills.length,
+      nextUnpaid: undefined,
+    };
+    for (const bill of utilitiesCalculations.sortBillsByDueDate(bills)) {
+      summary.total += bill.total;
+      if (utilitiesCalculations.isBillUnsettled(bill, splitEnabled)) {
+        summary.unpaidTotal += bill.total;
+        summary.unpaidCount += 1;
+        summary.nextUnpaid ??= bill;
+        if (utilitiesCalculations.isBillOverdue(bill, { splitEnabled, today })) {
+          summary.overdueTotal += bill.total;
+          summary.overdueCount += 1;
+        }
+      } else {
+        summary.paidTotal += bill.total;
+        summary.paidCount += 1;
+      }
+    }
+    return summary;
   },
 
   buildMetricStrip(ctx: UtilityMetricContext): MetricItem[] {

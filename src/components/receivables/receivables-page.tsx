@@ -1,9 +1,18 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { HandCoins, Plus } from 'lucide-react';
+import { CalendarClock, ChartPie, HandCoins, Plus, UserRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { PageHeader, MetricStrip, ModulePageSkeleton, InsightBanner, EmptyState } from '@/components/design';
+import {
+  PageHeader,
+  HeroCard,
+  MetricStrip,
+  ModulePageSkeleton,
+  InsightPanel,
+  ProgressBar,
+  EmptyState,
+} from '@/components/design';
+import { formatDate } from '@/utils/dates';
 import { useReceivablesStore } from '@/stores/receivablesStore';
 import { useNotificationStore } from '@/stores/useNotificationStore';
 import { useConfirmDelete } from '@/hooks/useConfirmDelete';
@@ -44,6 +53,10 @@ export function ReceivablesPage() {
 
   const sortedContacts = useMemo(() => receivablesCalculations.sortContacts(contacts), [contacts]);
   const metrics = useMemo(() => receivablesCalculations.buildMetricStrip(summary), [summary]);
+  const insights = useMemo(
+    () => receivablesCalculations.buildInsights(contacts, summary),
+    [contacts, summary],
+  );
 
   const refresh = useCallback(async () => {
     await useReceivablesStore.getState().fetch(true);
@@ -113,8 +126,10 @@ export function ReceivablesPage() {
 
   const contactModalEntity = contactModal && contactModal !== 'create' ? contactModal : null;
 
+  const fmt = (amount: number) => receivablesCalculations.formatMoney(amount, 'HUF');
+
   return (
-    <div className="flex flex-col gap-7 w-full max-w-[1320px] mx-auto">
+    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4">
       <PageHeader
         breadcrumbs={[{ label: 'Pénzügyek' }, { label: 'Kintlévőség' }]}
         title="Kintlévőség"
@@ -129,10 +144,67 @@ export function ReceivablesPage() {
         }
       />
 
-      <InsightBanner tone="info" icon={HandCoins} title="Magán kintlévőség">
-        Ez nem hitel, amit te tartozol, hanem amit másoknak adtál át (megtakarításból, utalással vagy készpénzben), és
-        még vissza kellene kapnod.
-      </InsightBanner>
+      <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+        <HeroCard
+          label="Összes kintlévőség"
+          icon={HandCoins}
+          value={fmt(summary.totalOutstanding)}
+          hint="Amit másoknak adtál át (megtakarításból, utalással vagy készpénzben), és még vissza kellene kapnod — nem hitel, amit te tartozol."
+          stats={[
+            { label: 'Nyitott ügyek', value: String(summary.openContactCount), hint: 'személy hátralékkal' },
+            { label: 'Visszakapva', value: fmt(summary.totalRepaid), hint: `a kiadott ${Math.round(insights.collectedShare)}%-a` },
+            {
+              label: 'Rendezve',
+              value: `${insights.settledCount} / ${insights.contactCount}`,
+              hint: 'személy teljesen visszafizetett',
+            },
+          ]}
+        >
+          <div className="mb-1.5 mt-3 h-2.5 overflow-hidden rounded-full bg-white/30">
+            <i
+              className="block h-full rounded-full bg-white"
+              style={{ width: `${insights.collectedShare}%` }}
+            />
+          </div>
+          <div className="flex flex-wrap justify-between gap-2.5 text-[13px]">
+            <span>Visszakapva eddig: {fmt(summary.totalRepaid)}</span>
+            <span>Összesen kiadva: {fmt(summary.totalLent)}</span>
+          </div>
+        </HeroCard>
+
+        <InsightPanel
+          title="Visszafizetési kép"
+          description="A rögzített tételekből számolva."
+          icon={ChartPie}
+          rows={[
+            {
+              label: 'Visszakapott arány',
+              value: `${Math.round(insights.collectedShare)}%`,
+              hint: `${fmt(summary.totalRepaid)} / ${fmt(summary.totalLent)}`,
+              emphasis: true,
+            },
+            {
+              label: 'Legnagyobb nyitott kintlévőség',
+              value: insights.largestOpen ? fmt(insights.largestOpen.outstanding) : '—',
+              hint: insights.largestOpen?.name,
+            },
+            {
+              label: 'Legrégebbi nyitott tétel',
+              value: insights.oldestOpenEntryDate ? formatDate(insights.oldestOpenEntryDate) : '—',
+              hint: 'esedékesség nincs rögzítve, ezért lejárat nem számolható',
+            },
+            { label: 'Rögzített tételek', value: String(insights.entryCount) },
+          ]}
+          footer={
+            <span className="inline-flex items-center gap-1.5">
+              <CalendarClock size={13} aria-hidden />
+              Nyitott ügyek elöl, rendezett személyek a lista végén.
+            </span>
+          }
+        >
+          <ProgressBar value={insights.collectedShare} max={100} size="md" tone="gradient" />
+        </InsightPanel>
+      </div>
 
       <MetricStrip items={metrics} columns={4} variant="separated" />
 
@@ -155,7 +227,14 @@ export function ReceivablesPage() {
           }
         />
       ) : (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3.5">
+          <h2 className="inline-flex items-center gap-2 text-[17px] font-bold text-[#211D33]">
+            <UserRound size={18} aria-hidden className="text-[#5748D6]" />
+            Személyek
+            <span className="text-[13px] font-semibold text-[#6E6A82]">
+              {summary.openContactCount} nyitott · {insights.settledCount} rendezett
+            </span>
+          </h2>
           {sortedContacts.map((contact) => (
             <ReceivableContactPanel
               key={contact.id}

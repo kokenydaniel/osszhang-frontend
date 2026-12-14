@@ -8,7 +8,9 @@ import { formatHUF } from '@/utils';
 import { lineItemOurShareHuf } from '@/calculations/travel-cost-adjustments';
 import type { TravelCostLineItem, TravelCostLineItemStatus } from '@/types/travel';
 import type { TravelCostSummary } from '@/calculations/travel-cost-adjustments';
-import { Check, Plus, Trash2, X } from 'lucide-react';
+import { Check, CheckCircle, Clock, Plus, Trash2, Wallet, X } from 'lucide-react';
+import { IconPod, MetricStrip, StatusPill } from '@/components/design';
+import { costCategoryVisual } from './travel-visual';
 
 type TravelCostEditorProps = {
   lineItems: TravelCostLineItem[];
@@ -45,35 +47,48 @@ export function TravelCostEditor({
 }: TravelCostEditorProps) {
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
-        <span>
-          A mi költségünk: <strong className="text-foreground">{formatHUF(summary.totalTripHuf)}</strong>
-        </span>
-        {summary.hasSplitItems ? (
-          <span>
-            Teljes költség: <strong className="text-foreground">{formatHUF(summary.totalFullHuf)}</strong>
-          </span>
-        ) : null}
-        <span>
-          Kifizetve: <strong className="text-foreground">{formatHUF(summary.paidTotalHuf)}</strong>
-        </span>
-        <span>
-          Hátralévő: <strong className="text-foreground">{formatHUF(summary.remainingToPayHuf)}</strong>
-        </span>
-        {summary.excludedTotalHuf > 0 ? (
-          <span>
-            Kizárva: <strong className="text-foreground">{formatHUF(summary.excludedTotalHuf)}</strong>
-          </span>
-        ) : null}
-      </div>
+      <MetricStrip
+        columns={4}
+        variant="separated"
+        items={[
+          {
+            label: 'A mi költségünk',
+            value: formatHUF(summary.totalTripHuf),
+            hint: summary.hasSplitItems
+              ? `Teljes költség: ${formatHUF(summary.totalFullHuf)}`
+              : undefined,
+            icon: Wallet,
+            tone: 'primary',
+          },
+          {
+            label: 'Kifizetve',
+            value: formatHUF(summary.paidTotalHuf),
+            icon: CheckCircle,
+            tone: 'success',
+          },
+          {
+            label: 'Hátralévő',
+            value: formatHUF(summary.remainingToPayHuf),
+            icon: Clock,
+            tone: summary.remainingToPayHuf > 0 ? 'warning' : 'success',
+          },
+          {
+            label: 'Kizárva',
+            value: formatHUF(summary.excludedTotalHuf),
+            hint: summary.excludedTotalHuf > 0 ? 'Nem számít bele' : 'Nincs kizárt tétel',
+            icon: X,
+            tone: 'default',
+          },
+        ]}
+      />
 
-      <p className="text-xs text-muted-foreground">{HELP.travel.costSplit}</p>
+      <p className="text-[13px] text-[#6E6A82]">{HELP.travel.costSplit}</p>
 
       <p className="text-xs text-muted-foreground sm:hidden">A táblázat oldalra görgethető.</p>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[760px] text-sm">
           <thead>
-            <tr className="border-b border-border text-left text-xs text-muted-foreground">
+            <tr className="border-b border-[#E6E3F2] text-left text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
               <th className="py-2 pr-3 font-medium">Tétel</th>
               <th className="py-2 pr-3 font-medium text-right">Teljes (Ft)</th>
               <th className="py-2 pr-3 font-medium">Megosztás</th>
@@ -93,20 +108,43 @@ export function TravelCostEditor({
                 <tr
                   key={item.id}
                   className={classNames(
-                    'border-b border-border/60 last:border-0',
+                    'border-b border-[#E6E3F2] last:border-0',
                     isExcluded && 'opacity-50',
                   )}
                 >
                   <td className="py-2.5 pr-3">
-                    {item.source === 'custom' ? (
-                      <Input
-                        value={item.label}
-                        onChange={(e) => onLabelChange(item.id, e.target.value)}
-                        className="h-11 text-sm sm:h-8"
+                    <div className="flex items-center gap-2.5">
+                      <IconPod
+                        icon={costCategoryVisual(item.category).icon}
+                        tone={costCategoryVisual(item.category).tone}
                       />
-                    ) : (
-                      <span className="font-medium text-foreground">{item.label}</span>
-                    )}
+                      <div className="min-w-0">
+                        {item.source === 'custom' ? (
+                          <Input
+                            value={item.label}
+                            onChange={(e) => onLabelChange(item.id, e.target.value)}
+                            className="h-11 text-sm sm:h-8"
+                          />
+                        ) : (
+                          <span className="font-bold text-[#211D33]">{item.label}</span>
+                        )}
+                        <div className="mt-1">
+                          {isPaid ? (
+                            <StatusPill status="success" size="xs" dot>
+                              Kifizetve
+                            </StatusPill>
+                          ) : isExcluded ? (
+                            <StatusPill status="neutral" size="xs">
+                              Kizárva
+                            </StatusPill>
+                          ) : (
+                            <StatusPill status="warning" size="xs" dot>
+                              Tervezett
+                            </StatusPill>
+                          )}
+                        </div>
+                      </div>
+                    </div>
                   </td>
                   <td className="py-2.5 pr-3 text-right">
                     <Input
@@ -143,7 +181,7 @@ export function TravelCostEditor({
                       </div>
                     ) : null}
                   </td>
-                  <td className="py-2.5 pr-3 text-right font-medium tabular-nums text-foreground">
+                  <td className="py-2.5 pr-3 text-right font-extrabold tabular-nums text-[#211D33]">
                     {formatHUF(ourShare)}
                   </td>
                   <td className="py-2.5 pr-3 text-center">

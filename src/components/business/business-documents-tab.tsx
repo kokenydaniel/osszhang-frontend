@@ -1,10 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import classNames from 'classnames';
-import { Archive, Download, Info, Upload } from 'lucide-react';
+import { Archive, CreditCard, Download, FolderOpen, Info, Landmark, Tent, type LucideIcon } from 'lucide-react';
 import { resolveBusinessSettings } from '@/settings/business';
-import { SectionPanel, InsightBanner, AccentPanel } from '@/components/design';
+import { SectionPanel, InsightBanner, StatusPill, type IconPodTone } from '@/components/design';
 import { Button } from '@/components/ui/button';
 import { FieldLabel } from '@/components/ui/FieldLabel';
 import { BUSINESS_DOCUMENT_TYPES } from '@/config/business-documents';
@@ -12,7 +11,7 @@ import { useBusinessDocuments } from '@/hooks/useBusinessDocuments';
 import { isPlatformFeatureEnabled } from '@/config/platform-feature-flags';
 import { canUseFeature } from '@/helpers/check-access';
 import { canEditHousehold } from '@/utils/household-role';
-import { formatHUF, sortByEntryDateDesc } from '@/utils';
+import { formatHUF } from '@/utils';
 import { useNotificationStore } from '@/stores/useNotificationStore';
 import type { BusinessOrder } from '@/types/business';
 import type { BusinessDocumentType } from '@/types/attachments';
@@ -29,6 +28,14 @@ type BusinessDocumentsTabProps = {
   user: UserProfile | null;
   requestDelete: (options: ConfirmDeleteOptions) => void;
   onDocumentCoverageChange?: (year: number, month: number, hasDocs: boolean) => void;
+};
+
+const DOCUMENT_VISUALS: Record<BusinessDocumentType, { icon: LucideIcon; tone: IconPodTone }> = {
+  bank_statement: { icon: Landmark, tone: 'info' },
+  sumup_report: { icon: CreditCard, tone: 'primary' },
+  barion_report: { icon: CreditCard, tone: 'warning' },
+  market_receipt: { icon: Tent, tone: 'success' },
+  other: { icon: FolderOpen, tone: 'neutral' },
 };
 
 const ALLOWED_EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'xls', 'xlsx', 'csv'];
@@ -134,9 +141,14 @@ export function BusinessDocumentsTab({
   const downloadBusy = docs.downloadingBundle || docs.downloadingDocId !== null;
 
   return (
-    <div className="flex flex-col gap-5">
-      <AccentPanel tone="primary" icon={Archive} title={`Könyvelési csomag — ${monthLabel}`}>
-        <p className="text-sm text-muted-foreground leading-relaxed mb-3">
+    <div className="flex flex-col gap-4">
+      <SectionPanel
+        icon={Archive}
+        tone="primary"
+        title={`Könyvelési csomag — ${monthLabel}`}
+        badge={<StatusPill status="primary">{totalCount} fájl</StatusPill>}
+      >
+        <p className="mb-3 text-sm leading-relaxed text-[#6E6A82]">
           Töltsd fel a hónap dokumentumait (bank, SumUp, Barion, piaci nyugták), majd egy ZIP-ben küldd a könyvelőnek.
           A SumUp-ból automatikusan is importálhatsz tranzakció- és kifizetés-kimutatást — a kézi feltöltés továbbra is megmarad.
         </p>
@@ -149,7 +161,7 @@ export function BusinessDocumentsTab({
           <Download size={14} />
           Teljes csomag letöltése ({totalCount} fájl)
         </Button>
-      </AccentPanel>
+      </SectionPanel>
 
       <input
         ref={(el) => {
@@ -201,18 +213,28 @@ export function BusinessDocumentsTab({
             <SectionPanel
               title={meta.label}
               description={meta.hint}
-              className="shadow-soft"
+              icon={DOCUMENT_VISUALS[meta.id].icon}
+              tone={DOCUMENT_VISUALS[meta.id].tone}
+              badge={
+                items.length > 0 ? (
+                  <StatusPill status="success" dot>
+                    {items.length} fájl
+                  </StatusPill>
+                ) : (
+                  <StatusPill status="warning">Hiányzik</StatusPill>
+                )
+              }
             >
             {isMarket && canEdit && filteredOrders.length > 0 ? (
               <div className="mb-3 max-w-md space-y-1">
                 <FieldLabel>Kapcsolódó rendelés (opcionális)</FieldLabel>
                 <select
-                  className="w-full h-9 rounded-md border border-border bg-input px-2 text-sm"
+                  className="h-9 w-full rounded-[10px] border border-[#E6E3F2] bg-white px-2 text-sm text-[#211D33]"
                   value={linkOrderId}
                   onChange={(e) => setLinkOrderId(e.target.value)}
                 >
                   <option value="">Nincs rendeléshez kötve</option>
-                  {sortByEntryDateDesc(filteredOrders, (o) => o.date, (o) => o.id).map((o) => (
+                  {[...filteredOrders].sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id).map((o) => (
                     <option key={o.id} value={String(o.id)}>
                       {o.customerName} — {formatHUF(o.amount)}
                     </option>

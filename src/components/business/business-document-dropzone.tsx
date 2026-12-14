@@ -42,25 +42,25 @@ export function BusinessDocumentDropzone({
         }
       }}
       className={classNames(
-        'group relative flex items-center justify-between gap-3 rounded-xl border-2 border-dashed p-4 text-left transition-all duration-200 select-none cursor-pointer mt-3',
+        'group relative mt-3 flex cursor-pointer select-none items-center justify-between gap-3 rounded-[10px] border-2 border-dashed p-4 text-left transition-colors',
         isDragging
-          ? 'border-primary bg-primary/10 shadow-md scale-[1.005] ring-2 ring-primary/20 ring-offset-1 dark:bg-primary/15'
+          ? 'border-[#6D5DF6] bg-[#EFEDFD]'
           : disabled || loading
-            ? 'border-border/40 bg-muted/10 opacity-60 cursor-not-allowed'
-            : 'border-border/70 hover:border-primary/60 bg-muted/20 hover:bg-primary/[0.03] dark:hover:bg-primary/[0.05] shadow-2xs hover:shadow-sm',
+            ? 'cursor-not-allowed border-[#E6E3F2] bg-white opacity-60'
+            : 'border-[#E6E3F2] bg-white hover:border-[#6D5DF6] hover:bg-[#EFEDFD]/50',
       )}
     >
       <div className="flex items-center gap-3.5 min-w-0 w-full">
         <div
           className={classNames(
-            'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-all duration-200',
+            'flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px]',
             isDragging
-              ? 'bg-primary text-primary-foreground scale-110 shadow-sm'
-              : 'bg-primary/10 text-primary group-hover:bg-primary/15 group-hover:scale-105',
+              ? 'bg-[#6D5DF6] text-white'
+              : 'bg-[#EFEDFD] text-[#5748D6]',
           )}
         >
           {loading ? (
-            <Loader2 size={18} className="animate-spin text-primary" />
+            <Loader2 size={18} className="animate-spin" />
           ) : isDragging ? (
             <FileUp size={20} strokeWidth={2.2} />
           ) : (
@@ -68,10 +68,10 @@ export function BusinessDocumentDropzone({
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 text-sm font-bold text-[#211D33]">
             <span>{loading ? 'Feltöltés folyamatban...' : title}</span>
           </div>
-          <div className="text-[0.75rem] text-muted-foreground truncate sm:whitespace-normal">
+          <div className="truncate text-[13px] text-[#6E6A82] sm:whitespace-normal">
             {hint}
           </div>
         </div>

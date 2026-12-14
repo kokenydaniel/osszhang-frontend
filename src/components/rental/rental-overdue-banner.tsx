@@ -18,7 +18,7 @@ export function RentalOverdueBanner({ items, graceDays, action }: Props) {
 
   return (
     <InsightBanner tone="warning" icon={AlertTriangle} title="Lejárt bérleti díj" action={action}>
-      <p className="text-sm text-muted-foreground mb-2">
+      <p className="text-sm text-[#6E6A82] mb-2">
         Esedékesség után ({graceDays > 0 ? `${graceDays} nap türelmi idő után` : 'azonnal'}) hiányzik a
         teljes összeg (bérleti díj + áthárított közös költség). Részleges befizetésnél a hátralék továbbra
         is figyelmeztet:

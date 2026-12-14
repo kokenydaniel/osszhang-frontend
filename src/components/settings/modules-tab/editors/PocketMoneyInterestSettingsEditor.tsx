@@ -20,8 +20,8 @@ export function PocketMoneyInterestSettingsEditor({
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-sm font-medium text-foreground">Havi kamatozás</p>
-          <p className="text-xs text-muted-foreground mt-0.5">
+          <p className="text-sm font-medium text-[#211D33]">Havi kamatozás</p>
+          <p className="text-xs text-[#6E6A82] mt-0.5">
             Opcionális jutalom — a zsebpénz oldalon hónap végén rögzíthető korrekcióként.
           </p>
         </div>
@@ -56,7 +56,7 @@ export function PocketMoneyInterestSettingsEditor({
             hint="Az eddigi egyenleg a hónap végén; a havi kiosztás csak az adott hónapban befizetett zsebpénz."
           >
             <select
-              className="h-9 w-full rounded-md border border-border bg-input px-3 text-sm"
+              className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-3 text-sm"
               value={value.interest_on}
               onChange={(e) =>
                 onChange({ ...value, interest_on: e.target.value as PocketMoneyInterestOn })
@@ -72,7 +72,7 @@ export function PocketMoneyInterestSettingsEditor({
             hint="Költés esetén a „bent maradt” szabály az előző mező alapján számol."
           >
             <select
-              className="h-9 w-full rounded-md border border-border bg-input px-3 text-sm"
+              className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-3 text-sm"
               value={value.interest_basis}
               onChange={(e) =>
                 onChange({ ...value, interest_basis: e.target.value as PocketMoneyInterestBasis })

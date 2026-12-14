@@ -27,11 +27,11 @@ export function PermissionChip({
       onClick={onClick}
       title={title}
       className={classNames(
-        'inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[0.8rem] font-medium transition-colors duration-100 touch-manipulation sm:min-h-9',
+        'inline-flex min-h-11 touch-manipulation items-center gap-1.5 rounded-full border px-[9px] py-[2px] text-xs font-bold transition-colors duration-100 sm:min-h-9',
         active
-          ? 'border-primary/40 bg-primary/10 text-primary'
-          : 'border-border bg-card text-muted-foreground',
-        !disabled && !pending && !active && 'hover:border-foreground/25 hover:bg-muted/40 hover:text-foreground cursor-pointer',
+          ? 'border-[#6D5DF6]/40 bg-[#EFEDFD] text-[#5748D6]'
+          : 'border-[#E6E3F2] bg-white text-[#6E6A82]',
+        !disabled && !pending && !active && 'cursor-pointer hover:border-[#6D5DF6]/50 hover:bg-[#EFEDFD]/60 hover:text-[#211D33]',
         disabled && 'cursor-default opacity-80',
         pending && 'opacity-60 pointer-events-none',
       )}

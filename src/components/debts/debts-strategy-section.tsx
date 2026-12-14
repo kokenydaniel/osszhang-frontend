@@ -8,7 +8,7 @@ import { aiHelpers } from '@/helpers/ai-helpers';
 import { TierGatedButton } from '@/components/subscription/TierGatedButton';
 import { InfoTooltip } from '@/components/ui/InfoTooltip';
 import { HELP } from '@/config/help';
-import { Section, StatusPill, metricLabelClassName } from '@/components/design';
+import { IconPod, SectionPanel, StatusPill, metricLabelClassName, type IconPodTone } from '@/components/design';
 import { motion } from 'motion/react';
 import {
   RefreshCw,
@@ -95,7 +95,7 @@ export function DebtsStrategySection({
     subtitle: string;
     description: string;
     icon: LucideIcon;
-    gradient: string;
+    tone: IconPodTone;
     bestFor: string;
   }> = [
     {
@@ -105,7 +105,7 @@ export function DebtsStrategySection({
       description:
         'A legnagyobb éves kamatú tartozást támadod először. Matematikailag a legkevesebb teljes kamatot fizeted.',
       icon: Mountain,
-      gradient: 'from-rose-500 to-orange-500',
+      tone: 'danger',
       bestFor: 'Ha a teljes költséget akarod minimalizálni.',
     },
     {
@@ -115,13 +115,14 @@ export function DebtsStrategySection({
       description:
         'A legkisebb hátralékot zárod le először. Gyors sikerélmény, motiváló lendület.',
       icon: Snowflake,
-      gradient: 'from-sky-500 to-cyan-500',
+      tone: 'info',
       bestFor: 'Ha pszichológiai lendület kell.',
     },
   ];
 
   return (
-    <Section
+    <SectionPanel
+      icon={Zap}
       title="Visszafizetési stratégia"
       info={HELP.debts.strategy}
       description="Válaszd ki, melyik módszer szerint rendezzük a tartozásokat. A kártyára koppintás csak kijelöl — nem történik befizetés és semmi nem módosul; a sorrend a gomb megnyomásával készül el."
@@ -162,26 +163,15 @@ export function DebtsStrategySection({
               aria-label={`${opt.label}: ${opt.subtitle}. Koppintásra csak kijelölődik, nem történik befizetés.`}
               onClick={() => setStrategy(opt.id)}
               className={classNames(
-                'group relative min-h-11 overflow-hidden rounded-lg border p-4 text-left transition-all',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
+                'group relative min-h-11 overflow-hidden rounded-[10px] border p-4 text-left transition-colors',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D5DF6]/40',
                 active
-                  ? 'border-primary/60 bg-gradient-to-br from-primary/[0.08] via-card to-card shadow-glow ring-1 ring-primary/40'
-                  : 'border-border bg-card hover:border-foreground/20 hover:shadow-soft',
+                  ? 'border-[#6D5DF6] bg-[#EFEDFD]'
+                  : 'border-[#E6E3F2] bg-white hover:border-[#6D5DF6]/50',
               )}
             >
-              {active ? (
-                <span className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-primary via-violet-500 to-primary" aria-hidden />
-              ) : null}
               <div className="flex items-start gap-3">
-                <div
-                  className={classNames(
-                    'flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-gradient-to-br text-white shadow-sm',
-                    opt.gradient,
-                  )}
-                  aria-hidden
-                >
-                  <Icon size={16} strokeWidth={2.2} />
-                </div>
+                <IconPod icon={Icon} tone={opt.tone} />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
@@ -216,9 +206,9 @@ export function DebtsStrategySection({
       </p>
 
       {!aiDebtPlan || orderedDebts.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border bg-muted/20 px-5 py-8 text-center">
-          <div className="inline-flex h-11 w-11 items-center justify-center rounded-md bg-card border border-border text-muted-foreground mb-3">
-            <Cpu size={18} strokeWidth={1.8} />
+        <div className="rounded-[10px] border border-dashed border-[#E6E3F2] bg-white px-5 py-8 text-center">
+          <div className="mb-3 flex justify-center">
+            <IconPod icon={Cpu} tone="primary" />
           </div>
           <p className="text-sm font-medium text-foreground">
             Válassz stratégiát, majd kattints a „Sorrend generálása” gombra
@@ -229,16 +219,13 @@ export function DebtsStrategySection({
           </p>
         </div>
       ) : (
-        <div className="rounded-lg border border-border bg-card overflow-hidden shadow-soft">
-          <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-border bg-gradient-to-br from-primary/[0.04] via-card to-card">
+        <div className="overflow-hidden rounded-[10px] border border-[#E6E3F2] bg-white">
+          <div className="grid grid-cols-1 divide-y divide-[#E6E3F2] bg-[#EFEDFD] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
             <div className="px-4 py-3 flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-md bg-gradient-to-br from-primary to-violet-500 text-white shadow-sm">
-                {aiDebtPlan.strategy === 'avalanche' ? (
-                  <Mountain size={14} strokeWidth={2.2} />
-                ) : (
-                  <Snowflake size={14} strokeWidth={2.2} />
-                )}
-              </div>
+              <IconPod
+                icon={aiDebtPlan.strategy === 'avalanche' ? Mountain : Snowflake}
+                tone={aiDebtPlan.strategy === 'avalanche' ? 'danger' : 'info'}
+              />
               <div className="min-w-0">
                 <p className={metricLabelClassName()}>Stratégia</p>
                 <p className="text-sm font-semibold text-foreground">
@@ -248,9 +235,7 @@ export function DebtsStrategySection({
             </div>
             {farthestPayoff?.date ? (
               <div className="px-4 py-3 flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-md bg-gradient-to-br from-emerald-400 to-teal-500 text-white shadow-sm">
-                  <CalendarDays size={14} strokeWidth={2.2} />
-                </div>
+                <IconPod icon={CalendarDays} tone="success" />
                 <div className="min-w-0">
                   <p className={metricLabelClassName()}>
                     Utolsó hitel lejárta
@@ -263,14 +248,12 @@ export function DebtsStrategySection({
             ) : null}
             {totalInterestRemaining > 0 ? (
               <div className="px-4 py-3 flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-md bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-sm">
-                  <Coins size={14} strokeWidth={2.2} />
-                </div>
+                <IconPod icon={Coins} tone="warning" />
                 <div className="min-w-0">
                   <p className={metricLabelClassName()}>
                     Hátralévő kamat (jelenlegi minimumon)
                   </p>
-                  <p className="text-sm font-semibold text-amber-700 tabular-nums">
+                  <p className="text-sm font-bold text-[#9A5F04] tabular-nums">
                     {formatHUF(totalInterestRemaining)}
                   </p>
                 </div>
@@ -296,10 +279,10 @@ export function DebtsStrategySection({
               >
                 <div
                   className={classNames(
-                    'flex h-7 w-7 items-center justify-center rounded-md text-xs font-semibold shadow-sm',
+                    'flex h-[34px] w-[34px] items-center justify-center rounded-[11px] text-xs font-bold',
                     idx === 0
-                      ? 'bg-gradient-to-br from-primary to-violet-500 text-primary-foreground'
-                      : 'bg-muted text-foreground',
+                      ? 'bg-[#6D5DF6] text-white'
+                      : 'bg-[#EFEDFD] text-[#5748D6]',
                   )}
                 >
                   {idx + 1}
@@ -352,7 +335,7 @@ export function DebtsStrategySection({
           </div>
 
           {focusDebt && !focusDebt.payoff.isUnderwater ? (
-            <div className="border-t border-border bg-gradient-to-br from-primary/[0.04] via-card to-card p-4 sm:p-5">
+            <div className="border-t border-[#E6E3F2] bg-[#EFEDFD] p-4 sm:p-5">
               <div className="flex items-center gap-2 mb-3">
                 <Zap size={14} className="text-primary" strokeWidth={2.2} />
                 <p className="text-sm font-semibold text-foreground inline-flex items-center gap-1.5">
@@ -372,10 +355,10 @@ export function DebtsStrategySection({
                     aria-label={`Extra havi befizetés: ${formatHUF(amt)}${extraMonthly === amt ? ' (kiválasztva, koppintásra kikapcsol)' : ''}`}
                     onClick={() => setExtraMonthly((cur) => (cur === amt ? 0 : amt))}
                     className={classNames(
-                      'inline-flex min-h-11 items-center gap-1 rounded-md border px-3 py-1.5 text-[0.75rem] font-medium transition-colors sm:min-h-0 sm:px-2.5',
+                      'inline-flex min-h-11 items-center gap-1 rounded-full border px-3 py-1 text-xs font-bold transition-colors sm:min-h-0',
                       extraMonthly === amt
-                        ? 'border-primary/40 bg-primary/10 text-primary'
-                        : 'border-border bg-card hover:border-foreground/20',
+                        ? 'border-[#6D5DF6] bg-[#6D5DF6] text-white'
+                        : 'border-[#E6E3F2] bg-white text-[#211D33] hover:border-[#6D5DF6]/50',
                     )}
                   >
                     +{formatHUF(amt)}/hó
@@ -384,26 +367,26 @@ export function DebtsStrategySection({
               </div>
               {acceleration ? (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div className="rounded-md border border-border bg-card px-3 py-3">
+                  <div className="rounded-[10px] border border-[#E6E3F2] bg-white px-3 py-3">
                     <p className={metricLabelClassName()}>Új lejárat</p>
                     <p className="text-base font-semibold text-foreground tabular-nums mt-0.5">
                       {debtsCalculations.formatPayoffDate(acceleration.newPayoffDate)}
                     </p>
                     <p className="text-[0.7rem] text-muted-foreground">{debtsCalculations.formatTerm(acceleration.newTotalMonths)}</p>
                   </div>
-                  <div className="rounded-md border border-emerald-200 bg-emerald-50/50 px-3 py-3">
-                    <p className={metricLabelClassName('text-emerald-700')}>Megspórolt idő</p>
-                    <p className="text-base font-semibold text-emerald-700 tabular-nums mt-0.5">
+                  <div className="rounded-[10px] border border-[#E6E3F2] bg-[#E7F6EE] px-3 py-3">
+                    <p className={metricLabelClassName('text-[#177A4C]')}>Megspórolt idő</p>
+                    <p className="text-base font-extrabold text-[#177A4C] tabular-nums mt-0.5">
                       {debtsCalculations.formatTerm(acceleration.monthsSaved)}
                     </p>
-                    <p className="text-[0.7rem] text-emerald-700/80">ennyivel hamarabb fizeted le</p>
+                    <p className="text-[13px] text-[#177A4C]">ennyivel hamarabb fizeted le</p>
                   </div>
-                  <div className="rounded-md border border-emerald-200 bg-emerald-50/50 px-3 py-3">
-                    <p className={metricLabelClassName('text-emerald-700')}>Megspórolt kamat</p>
-                    <p className="text-base font-semibold text-emerald-700 tabular-nums mt-0.5">
+                  <div className="rounded-[10px] border border-[#E6E3F2] bg-[#E7F6EE] px-3 py-3">
+                    <p className={metricLabelClassName('text-[#177A4C]')}>Megspórolt kamat</p>
+                    <p className="text-base font-extrabold text-[#177A4C] tabular-nums mt-0.5">
                       {formatHUF(acceleration.interestSaved)}
                     </p>
-                    <p className="text-[0.7rem] text-emerald-700/80">teljes futamidőre</p>
+                    <p className="text-[13px] text-[#177A4C]">teljes futamidőre</p>
                   </div>
                 </div>
               ) : (
@@ -413,6 +396,6 @@ export function DebtsStrategySection({
           ) : null}
         </div>
       )}
-    </Section>
+    </SectionPanel>
   );
 }

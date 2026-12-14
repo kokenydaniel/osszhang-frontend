@@ -45,7 +45,7 @@ export function RentalPropertyForm({ values, currencies, onChange }: Props) {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <FormField label="Pénznem">
           <select
-            className="h-9 w-full rounded-md border border-border bg-input px-3 text-sm"
+            className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-3 text-sm"
             value={values.currency}
             onChange={(e) => onChange({ currency: e.target.value })}
           >
@@ -81,7 +81,7 @@ export function RentalPropertyForm({ values, currencies, onChange }: Props) {
       </FormField>
       <FormField label="Megállapodások, egyedi feltételek">
         <textarea
-          className="min-h-[72px] w-full rounded-md border border-border bg-input px-3 py-2 text-sm"
+          className="min-h-[72px] w-full rounded-md border border-[#E6E3F2] bg-input px-3 py-2 text-sm"
           value={values.agreementNotes}
           onChange={(e) => onChange({ agreementNotes: e.target.value })}
           placeholder="Pl. kaució, felújítási egyezmény, rezsi elszámolás módja…"

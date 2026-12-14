@@ -3,10 +3,10 @@
 import classNames from 'classnames';
 import { Button } from '@/components/ui/button';
 import { Tooltip as UiTooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { Section } from '@/components/design';
+import { SectionPanel, StatusPill } from '@/components/design';
 import { TierGatedButton } from '@/components/subscription/TierGatedButton';
 import { useTierFeature } from '@/components/subscription/TierFeatureGate';
-import { Plus, RefreshCw } from 'lucide-react';
+import { List, Plus, RefreshCw } from 'lucide-react';
 import type { BusinessOrder } from '@/types/business';
 import type { BusinessSettings } from '@/settings/business';
 import type { useConfirmDelete } from '@/hooks/useConfirmDelete';
@@ -44,9 +44,11 @@ export function BusinessMonthlyTab({
   const { allowed: shopifyAllowed } = useTierFeature('shopify_import');
 
   return (
-    <Section
+    <SectionPanel
       title={`Rendelések · ${selectedYear}. ${String(selectedMonth).padStart(2, '0')}.`}
-      description="Rendelési napló — manuális rögzítés vagy opcionális Shopify import"
+      description="Rendelések dátum szerinti sorrendben — manuális rögzítés vagy opcionális Shopify import"
+      icon={List}
+      badge={<StatusPill status="primary">{filteredOrders.length} rendelés</StatusPill>}
       action={
         !isReader ? (
         <div className="flex items-center gap-2">
@@ -88,6 +90,6 @@ export function BusinessMonthlyTab({
         isReader={isReader}
         bizOptions={bizOptions}
       />
-    </Section>
+    </SectionPanel>
   );
 }

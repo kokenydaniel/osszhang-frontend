@@ -67,7 +67,13 @@ export function DashboardPage() {
       travel_plans: <DashboardTravelWidget key="travel_plans" />,
       primary_metrics:
         state.primaryMetrics.length > 0 ? (
-          <MetricStrip key="primary_metrics" items={state.primaryMetrics} columns={4} variant="separated" />
+          <MetricStrip
+            key="primary_metrics"
+            items={state.primaryMetrics}
+            columns={4}
+            variant="separated"
+            gridClassName="grid-cols-2 lg:grid-cols-4"
+          />
         ) : null,
       secondary_metrics:
         state.secondaryMetrics.length > 0 ? (
@@ -76,14 +82,17 @@ export function DashboardPage() {
             items={state.secondaryMetrics}
             columns={Math.min(4, Math.max(2, state.secondaryMetrics.length)) as 2 | 3 | 4}
             variant="separated"
+            gridClassName="grid-cols-2 lg:grid-cols-4"
           />
         ) : null,
       main_grid: (
         <div
           key="main_grid"
           className={classNames(
-            'grid grid-cols-1 gap-4 sm:gap-6',
-            state.canUse('budget') ? 'lg:grid-cols-5' : 'lg:grid-cols-2',
+            'grid grid-cols-1 items-start gap-4',
+            state.canUse('budget') || state.canUse('utilities')
+              ? 'lg:grid-cols-[1.65fr_1fr]'
+              : '',
           )}
         >
           {state.canUse('budget') && (
@@ -125,7 +134,6 @@ export function DashboardPage() {
             title={aiFeatureLabel('weekly_report')}
             titleInfo={HELP.dashboard.aiBriefing}
             description="Az aktuális adatokra szabott összegzés"
-            glow
           >
             {state.aiDashboardAdvice}
           </AccentPanel>
@@ -160,16 +168,27 @@ export function DashboardPage() {
   });
 
   return (
-    <div className="flex flex-col gap-5 sm:gap-7 w-full max-w-[1320px] mx-auto">
+    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4">
       <PageHeader
-        breadcrumbs={[{ label: 'Háztartás' }, { label: state.householdName }]}
-        title={`${state.greeting}, ${formatGivenName(state.user?.first_name) || 'Gazda'}`}
+        breadcrumbs={[
+          { label: 'Háztartás' },
+          { label: state.householdName },
+          { label: 'Irányítópult' },
+        ]}
+        title="Irányítópult"
         description={
-          <span className="inline-flex items-center gap-2 flex-wrap">
-            <GreetingIcon size={14} className="text-primary" />
-            <span className="capitalize">{state.todayFormatted}</span>
-            <span className="text-border">·</span>
-            <span>Itt a mai pénzügyi képed.</span>
+          <span className="flex flex-col gap-0.5">
+            <span>Hol tartunk összesen – vagyon, tartalék, célok, stresszteszt</span>
+            <span className="inline-flex flex-wrap items-center gap-2">
+              <GreetingIcon size={14} className="text-[#5748D6]" />
+              <span>
+                {state.greeting}, {formatGivenName(state.user?.first_name) || 'Gazda'}
+              </span>
+              <span aria-hidden>·</span>
+              <span className="capitalize">{state.todayFormatted}</span>
+              <span aria-hidden>·</span>
+              <span>Itt a mai pénzügyi képed.</span>
+            </span>
           </span>
         }
         meta={
@@ -177,7 +196,7 @@ export function DashboardPage() {
             <WalletSwitcher className="w-full sm:w-auto" />
             {state.householdMembers.length > 0 ? (
               <div className="flex items-center gap-2 self-start sm:self-end">
-                <span className="text-[0.7rem] font-medium uppercase tracking-wider text-muted-foreground">Család</span>
+                <span className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">Család</span>
                 <div className="flex -space-x-1.5">
                   {state.householdMembers.slice(0, 5).map((member) => {
                     const mi = formatDisplayInitials(member.first_name, member.last_name);
@@ -185,7 +204,7 @@ export function DashboardPage() {
                       <div
                         key={member.id}
                         title={formatDisplayName(member.first_name, member.last_name)}
-                        className="h-6 w-6 rounded-full bg-muted text-[0.6rem] font-semibold text-foreground flex items-center justify-center ring-2 ring-background"
+                        className="flex h-6 w-6 items-center justify-center rounded-full bg-[#EFEDFD] text-[0.6rem] font-bold text-[#5748D6] ring-2 ring-white"
                       >
                         {mi}
                       </div>

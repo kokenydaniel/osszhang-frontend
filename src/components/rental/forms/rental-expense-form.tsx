@@ -20,7 +20,7 @@ export function RentalExpenseForm({ values, properties, currencies, isEdit, onCh
     <div className="space-y-4">
       <FormField label="Ingatlan" required>
         <select
-          className="h-9 w-full rounded-md border border-border bg-input px-3 text-sm"
+          className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-3 text-sm"
           value={values.rentalPropertyId}
           onChange={(e) => onChange({ rentalPropertyId: e.target.value })}
           disabled={isEdit}
@@ -35,7 +35,7 @@ export function RentalExpenseForm({ values, properties, currencies, isEdit, onCh
       </FormField>
       <FormField label="Költség típusa" hint="Tulajdonosi kiadás — nem a bérlő fizeti.">
         <select
-          className="h-9 w-full rounded-md border border-border bg-input px-3 text-sm"
+          className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-3 text-sm"
           value={values.expenseType}
           onChange={(e) => onChange({ expenseType: e.target.value })}
         >
@@ -57,7 +57,7 @@ export function RentalExpenseForm({ values, properties, currencies, isEdit, onCh
         </FormField>
         <FormField label="Pénznem">
           <select
-            className="h-9 w-full rounded-md border border-border bg-input px-3 text-sm"
+            className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-3 text-sm"
             value={values.currency}
             onChange={(e) => onChange({ currency: e.target.value })}
           >

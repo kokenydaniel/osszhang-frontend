@@ -109,7 +109,7 @@ export function PocketMoneyMemberModal({
       <div className="space-y-4">
         {error ? <p className="text-sm text-destructive">{error}</p> : null}
 
-        <div className="flex items-center gap-4 rounded-xl border border-border bg-muted/20 p-4">
+        <div className="flex items-center gap-4 rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD]/60 p-4">
           <PocketMoneyAvatar
             iconId={icon}
             variant="sticker"
@@ -117,7 +117,7 @@ export function PocketMoneyMemberModal({
             stickerColor={stickerColor}
             iconColor={iconColor}
           />
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-[#6E6A82]">
             Így fog kinézni a matrica a kártyán. A színek opcionálisak — „Auto” = automatikus szín az ikonhoz.
           </p>
         </div>
@@ -144,7 +144,7 @@ export function PocketMoneyMemberModal({
 
         <FormField label="Háztartás tag (opcionális)" hint="Ha van fiókja, összekötheted.">
           <select
-            className="h-9 w-full rounded-md border border-border bg-input px-2 text-sm"
+            className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-2 text-sm"
             value={memberUserId}
             onChange={(e) => onUserLink(e.target.value)}
           >

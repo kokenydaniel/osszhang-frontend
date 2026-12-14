@@ -1,9 +1,17 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Download, Plus, Building2, Wrench } from 'lucide-react';
+import { Download, Plus, Building2, ChartPie, Hammer, Wallet, Wrench } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { PageHeader, MetricStrip, ModulePageSkeleton, SectionPanel } from '@/components/design';
+import {
+  PageHeader,
+  HeroCard,
+  MetricStrip,
+  ModulePageSkeleton,
+  InsightPanel,
+  ProgressBar,
+  SectionPanel,
+} from '@/components/design';
 import { HELP } from '@/config/help';
 import { useRentalStore } from '@/stores/rentalStore';
 import { useExchangeRatesStore } from '@/stores/useExchangeRatesStore';
@@ -81,6 +89,19 @@ export function RentalPage() {
     [summary, settings.default_currency],
   );
 
+  const yieldInsights = useMemo(
+    () =>
+      rentalCalculations.buildYieldInsights({
+        summary,
+        properties,
+        incomeEntries,
+        expenses,
+        year: selectedYear,
+        exchangeRates,
+      }),
+    [summary, properties, incomeEntries, expenses, selectedYear, exchangeRates],
+  );
+
   const refresh = useCallback(() => {
     void useRentalStore.getState().fetch(selectedYear, selectedMonth, true);
   }, [selectedMonth, selectedYear]);
@@ -144,9 +165,10 @@ export function RentalPage() {
   const modalProperty = propertyModal && propertyModal !== 'create' ? propertyModal : null;
   const modalIncome = incomeModal && incomeModal !== 'create' ? incomeModal : null;
   const modalExpense = expenseModal && expenseModal !== 'create' ? expenseModal : null;
+  const fmt = (amount: number) => rentalCalculations.formatMoney(amount, 'HUF');
 
   return (
-    <div className="flex flex-col gap-7 w-full max-w-[1320px] mx-auto">
+    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4">
       <PageHeader
         breadcrumbs={[{ label: 'Család' }, { label: 'Bérbeadás' }]}
         title="Bérbeadás"
@@ -177,6 +199,77 @@ export function RentalPage() {
         }
       />
 
+      <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+        <HeroCard
+          label={`Várható havi bevétel · ${periodLabel}`}
+          icon={Building2}
+          value={fmt(summary.expectedGross)}
+          hint={`Bérleti díj ${fmt(summary.expectedRent)} + áthárított közös költség ${fmt(summary.expectedCommonCost)} · ${yieldInsights.activeCount} aktív ingatlan, forintra váltva${
+            summary.missingFxCurrencies.length > 0
+              ? ` · árfolyam nélkül kihagyva: ${summary.missingFxCurrencies.join(', ')}`
+              : ''
+          }`}
+          stats={[
+            { label: 'Befolyt', value: fmt(summary.received), hint: `${summary.paidCount} befizetés` },
+            {
+              label: 'Hátralék',
+              value: fmt(summary.outstanding),
+              hint: summary.outstanding > 0 ? `${summary.unpaidCount} ingatlan várakozik` : 'nincs hiány',
+            },
+            {
+              label: 'Nettó költség után',
+              value: fmt(summary.expectedNet),
+              hint: `tulajdonosi költség: ${fmt(summary.ownerExpenses)}`,
+            },
+          ]}
+        >
+          <div className="mb-1.5 mt-3 h-2.5 overflow-hidden rounded-full bg-white/30">
+            <i className="block h-full rounded-full bg-white" style={{ width: `${yieldInsights.collectionRate}%` }} />
+          </div>
+          <div className="flex flex-wrap justify-between gap-2.5 text-[13px]">
+            <span>Begyűjtve: {fmt(summary.received)}</span>
+            <span>
+              {Math.round(yieldInsights.collectionRate)}% · várható {fmt(summary.expectedGross)}
+            </span>
+          </div>
+        </HeroCard>
+
+        <InsightPanel
+          title="Hozam és begyűjtés"
+          description="Ingatlanérték nincs rögzítve, ezért értékre vetített hozam nem számolható — a nettó arány és az évesített nettó mutatja a képet."
+          icon={ChartPie}
+          rows={[
+            {
+              label: 'Begyűjtési arány (tárgyhó)',
+              value: `${Math.round(yieldInsights.collectionRate)}%`,
+              hint: `${fmt(summary.received)} / ${fmt(summary.expectedGross)}`,
+              emphasis: true,
+            },
+            {
+              label: 'Nettó arány költség után',
+              value: `${Math.round(yieldInsights.netMargin)}%`,
+              hint: `${fmt(summary.expectedNet)} / ${fmt(summary.expectedGross)}`,
+            },
+            {
+              label: 'Évesített nettó (havi × 12)',
+              value: fmt(yieldInsights.annualisedNet),
+              hint: 'becslés a tárgyhavi nettóból',
+            },
+            {
+              label: `${selectedYear}. évi nettó eddig`,
+              value: fmt(yieldInsights.yearNet),
+              hint: `befolyt ${fmt(yieldInsights.yearReceived)} − költség ${fmt(yieldInsights.yearExpenses)}`,
+            },
+            {
+              label: 'Aktív ingatlanok',
+              value: `${yieldInsights.activeCount} / ${yieldInsights.propertyCount}`,
+            },
+          ]}
+        >
+          <ProgressBar value={yieldInsights.collectionRate} max={100} size="md" tone="gradient" />
+        </InsightPanel>
+      </div>
+
       <RentalOverdueBanner items={overdueRents} graceDays={settings.overdue_grace_days} />
 
       <RentalContractBanner
@@ -186,45 +279,52 @@ export function RentalPage() {
 
       <MetricStrip items={metrics} columns={4} variant="separated" />
 
-      <SectionPanel title="Ingatlanok" className="shadow-soft">
-        <RentalPropertiesTable
-          properties={properties}
-          isReader={isReader}
-          onEdit={(p) => setPropertyModal(p)}
-          requestDelete={requestDelete}
-          onDelete={handleDeleteProperty}
-        />
-      </SectionPanel>
+      <div className="grid items-start gap-4 xl:grid-cols-[1.4fr_1fr]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <SectionPanel title="Ingatlanok" icon={Building2} tone="primary">
+            <RentalPropertiesTable
+              properties={properties}
+              monthEntries={monthEntries}
+              isReader={isReader}
+              onEdit={(p) => setPropertyModal(p)}
+              requestDelete={requestDelete}
+              onDelete={handleDeleteProperty}
+            />
+          </SectionPanel>
 
-      <SectionPanel
-        title={`Havi bevételek · ${periodLabel}`}
-        description={HELP.settings.rentalIncome}
-        className="shadow-soft"
-      >
-        <RentalIncomeTable
-          entries={monthEntries}
-          properties={properties}
-          isReader={isReader}
-          onEdit={(e) => setIncomeModal(e)}
-          requestDelete={requestDelete}
-          onDelete={handleDeleteIncome}
-        />
-      </SectionPanel>
+          <SectionPanel
+            title={`Havi bevételek · ${periodLabel}`}
+            description={HELP.settings.rentalIncome}
+            icon={Wallet}
+            tone="success"
+          >
+            <RentalIncomeTable
+              entries={monthEntries}
+              properties={properties}
+              isReader={isReader}
+              onEdit={(e) => setIncomeModal(e)}
+              requestDelete={requestDelete}
+              onDelete={handleDeleteIncome}
+            />
+          </SectionPanel>
+        </div>
 
-      <SectionPanel
-        title={`Tulajdonosi költségek · ${selectedYear}`}
-        description={HELP.settings.rentalExpense}
-        className="shadow-soft"
-      >
-        <RentalExpensesTable
-          expenses={yearExpenses}
-          properties={properties}
-          isReader={isReader}
-          onEdit={(e) => setExpenseModal(e)}
-          requestDelete={requestDelete}
-          onDelete={handleDeleteExpense}
-        />
-      </SectionPanel>
+        <SectionPanel
+          title={`Tulajdonosi költségek · ${selectedYear}`}
+          description={HELP.settings.rentalExpense}
+          icon={Hammer}
+          tone="warning"
+        >
+          <RentalExpensesTable
+            expenses={yearExpenses}
+            properties={properties}
+            isReader={isReader}
+            onEdit={(e) => setExpenseModal(e)}
+            requestDelete={requestDelete}
+            onDelete={handleDeleteExpense}
+          />
+        </SectionPanel>
+      </div>
 
       <RentalPropertyModal
         open={propertyModal !== null}

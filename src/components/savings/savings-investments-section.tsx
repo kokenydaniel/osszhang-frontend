@@ -1,8 +1,9 @@
 'use client';
 
 import { formatHUF } from '@/utils';
-import { Section, EmptyState } from '@/components/design';
-import { Plus, Sparkles } from 'lucide-react';
+import { EmptyState } from '@/components/design';
+import { SavingsSectionHeader } from './savings-section-header';
+import { Landmark, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { Investment } from '@/types';
 import { SavingsInvestmentCard } from './savings-investment-card';
@@ -30,13 +31,24 @@ export function SavingsInvestmentsSection({
   ...cardProps
 }: SavingsInvestmentsSectionProps) {
   return (
-    <Section
-      title="Állampapírok és kincstári számlák"
-      description={`${investments.length} aktív befektetés · ${formatHUF(sumDisplayAllInvestments)} össz érték`}
-    >
+    <section aria-label="Állampapírok és kincstári számlák" className="flex flex-col gap-4">
+      <SavingsSectionHeader
+        icon={Landmark}
+        tone="success"
+        title="Állampapírok és kincstári számlák"
+        description={`${investments.length} aktív befektetés`}
+        totalLabel={formatHUF(sumDisplayAllInvestments)}
+        action={
+          onAddInvestment ? (
+            <Button type="button" variant="outline" size="sm" className="min-h-11 px-3 sm:min-h-9" onClick={onAddInvestment}>
+              <Plus size={14} /> Befektetés
+            </Button>
+          ) : undefined
+        }
+      />
       {investments.length === 0 ? (
         <EmptyState
-          icon={Sparkles}
+          icon={Landmark}
           title="Nincs befektetés"
           description="Adj hozzá állampapírt vagy kincstári számlát."
           action={
@@ -48,7 +60,7 @@ export function SavingsInvestmentsSection({
           }
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {investments.map((inv) => (
             <SavingsInvestmentCard
               key={inv.id}
@@ -59,6 +71,6 @@ export function SavingsInvestmentsSection({
           ))}
         </div>
       )}
-    </Section>
+    </section>
   );
 }

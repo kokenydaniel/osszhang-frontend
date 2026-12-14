@@ -1,8 +1,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { CalendarClock, Landmark } from 'lucide-react';
-import { EmptyState, InsightPanel, ProgressBar, StatusPill } from '@/components/design';
+import { CalendarClock, HeartPulse, Landmark, LineChart, type LucideIcon } from 'lucide-react';
+import { EmptyState, IconPod, InsightPanel, ProgressBar, StatusPill, type IconPodTone } from '@/components/design';
 import {
   computeTaxOptimization,
   detectTaxAdvantageKind,
@@ -19,6 +19,12 @@ type SavingsTaxPanelProps = {
   isReader: boolean;
   /** Reload savings after a tag change. */
   onChanged: () => void;
+};
+
+const KIND_ICONS: Record<TaxAdvantageKind, { icon: LucideIcon; tone: IconPodTone }> = {
+  voluntary_pension: { icon: Landmark, tone: 'primary' },
+  health_fund: { icon: HeartPulse, tone: 'danger' },
+  nyesz: { icon: LineChart, tone: 'info' },
 };
 
 /**
@@ -65,14 +71,14 @@ export function SavingsTaxPanel({
       icon={Landmark}
       badge={
         result.hasAnyAccount ? (
-          <StatusPill status="primary" size="xs">
+          <StatusPill status="primary">
             Várható visszatérítés: {formatHUF(result.totalRefundHuf)}
           </StatusPill>
         ) : undefined
       }
       footer={
         <span className="inline-flex items-start gap-1.5">
-          <CalendarClock size={13} className="mt-0.5 shrink-0 text-primary" aria-hidden />
+          <CalendarClock size={13} className="mt-0.5 shrink-0 text-[#5748D6]" aria-hidden />
           Csak a {year}. december 31-ig befizetett összeg számít bele az idei
           visszatérítésbe. A szám a rögzített befizetésekből készül; a kivételek nem
           csökkentik. A visszatérítés a pénztári/számlás egyenlegre érkezik, nem
@@ -89,19 +95,29 @@ export function SavingsTaxPanel({
       ) : (
         <div className="flex flex-col gap-4">
           {result.rows.map((row) => (
-            <div key={row.rule.kind} className="flex flex-col gap-1.5">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                <p className="text-sm font-medium text-foreground">{row.rule.label}</p>
+            <div key={row.rule.kind} className="flex flex-col gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <IconPod icon={KIND_ICONS[row.rule.kind].icon} tone={KIND_ICONS[row.rule.kind].tone} />
+                  <span className="text-sm font-bold text-[#211D33]">{row.rule.label}</span>
+                  {row.accountNames.length > 0 ? (
+                    row.isMaxedOut ? (
+                      <StatusPill status="success">Maximum elérve</StatusPill>
+                    ) : (
+                      <StatusPill status="warning">Még {formatHUF(row.remainingToMaxHuf)} fér bele</StatusPill>
+                    )
+                  ) : null}
+                </span>
                 {row.accountNames.length > 0 ? (
-                  <p className="text-sm font-semibold tabular-nums text-foreground">
+                  <p className="text-sm font-bold tabular-nums text-[#211D33]">
                     {formatHUF(row.paidThisYearHuf)}
-                    <span className="font-normal text-muted-foreground">
+                    <span className="font-normal text-[#6E6A82]">
                       {' '}
                       / {formatHUF(row.rule.contributionCapHuf)} befizetve
                     </span>
                   </p>
                 ) : (
-                  <p className="text-xs text-muted-foreground">Nincs ilyen számla jelölve</p>
+                  <StatusPill status="neutral">Nincs ilyen számla jelölve</StatusPill>
                 )}
               </div>
               {row.accountNames.length > 0 ? (
@@ -112,10 +128,10 @@ export function SavingsTaxPanel({
                     size="md"
                     tone="thresholds"
                   />
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-[13px] text-[#6E6A82]">
                     {row.accountNames.join(' · ')} · {row.paymentCount} befizetés idén ·
                     visszatérítés eddig{' '}
-                    <span className="font-semibold text-foreground">
+                    <span className="font-bold text-[#211D33]">
                       {formatHUF(row.refundHuf)}
                     </span>{' '}
                     (plafon {formatHUF(row.rule.refundCapHuf)})
@@ -128,7 +144,7 @@ export function SavingsTaxPanel({
             </div>
           ))}
           {result.combinedCapApplied ? (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-[13px] text-[#6E6A82]">
               A három fajta együttes plafonja {formatHUF(result.combinedCapHuf)}: a
               fajtánkénti összegek ({formatHUF(result.refundBeforeCombinedCapHuf)}) e
               fölé mennének, ezért a várható visszatérítés{' '}
@@ -136,7 +152,7 @@ export function SavingsTaxPanel({
             </p>
           ) : null}
           {result.missingFxCurrencies.length > 0 ? (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-[13px] text-[#6E6A82]">
               Árfolyam nélkül kihagyva: {result.missingFxCurrencies.join(', ')}.
             </p>
           ) : null}
@@ -144,8 +160,8 @@ export function SavingsTaxPanel({
       )}
 
       {!isReader && accounts.length > 0 ? (
-        <details className="rounded-lg border border-border bg-muted/20 px-3 py-2">
-          <summary className="flex min-h-11 cursor-pointer items-center text-xs font-semibold text-foreground">
+        <details className="rounded-[14px] border border-[#E6E3F2] bg-[#FCFBFF] px-3.5 py-2">
+          <summary className="flex min-h-11 cursor-pointer items-center text-[13px] font-bold text-[#211D33]">
             Számlák jelölése adókedvezményesnek
           </summary>
           <div className="flex flex-col gap-2 pb-2">
@@ -157,18 +173,18 @@ export function SavingsTaxPanel({
                   key={account.id}
                   className="flex flex-wrap items-center justify-between gap-2 text-xs"
                 >
-                  <span className="min-w-0 text-foreground">
+                  <span className="min-w-0 font-medium text-[#211D33]">
                     {account.institution}
-                    <span className="text-muted-foreground"> · {account.owner}</span>
+                    <span className="text-[#6E6A82]"> · {account.owner}</span>
                     {detected ? (
-                      <span className="block text-[0.65rem] text-muted-foreground">
+                      <span className="block text-xs text-[#6E6A82]">
                         Név alapján felismerve:{' '}
                         {TAX_ADVANTAGE_RULES.find((r) => r.kind === detected)?.label}
                       </span>
                     ) : null}
                   </span>
                   <select
-                    className="min-h-11 rounded-md border border-border bg-card px-2 text-xs text-foreground sm:min-h-9"
+                    className="min-h-11 rounded-[8px] border border-[#E6E3F2] bg-white px-2 text-xs text-[#211D33] sm:min-h-9"
                     value={tagged}
                     disabled={savingId === account.id}
                     onChange={(e) => void tagAccount(account.id, e.target.value)}
@@ -184,7 +200,7 @@ export function SavingsTaxPanel({
                 </label>
               );
             })}
-            {error ? <p className="text-xs text-rose-600">{error}</p> : null}
+            {error ? <p className="text-[13px] font-medium text-[#B42332]">{error}</p> : null}
           </div>
         </details>
       ) : null}

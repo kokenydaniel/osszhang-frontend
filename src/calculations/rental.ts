@@ -55,6 +55,22 @@ function formatMoney(amount: number, currency: string): string {
 
 export type RentalSummaryWithFx = RentalSummary & { missingFxCurrencies: string[] };
 
+export type RentalYieldInsights = {
+  /** Befolyt / várható bruttó a tárgyhónapban, 0–100 (%). */
+  collectionRate: number;
+  /** Nettó (költség után) / várható bruttó, %; lehet negatív. */
+  netMargin: number;
+  /** Tárgyhavi nettó × 12 — becslés, nem tényleges éves adat. */
+  annualisedNet: number;
+  /** Tárgyévben befizetett bevételek forintban. */
+  yearReceived: number;
+  /** Tárgyévi tulajdonosi költségek forintban. */
+  yearExpenses: number;
+  yearNet: number;
+  activeCount: number;
+  propertyCount: number;
+};
+
 export const rentalCalculations = {
   formatMoney,
 
@@ -347,5 +363,42 @@ export const rentalCalculations = {
 
   periodLabel(month: number, year: number): string {
     return formatMonthYear(month, year);
+  },
+
+  /**
+   * Hozam/begyűjtés a már kiszámolt havi összesítőből és a tárgyévi
+   * tételekből, forintra váltva. Ingatlanérték nincs rögzítve, ezért
+   * százalékos hozam (értékre vetítve) nem számolható — csak nettó arány.
+   */
+  buildYieldInsights(params: {
+    summary: RentalSummary;
+    properties: RentalProperty[];
+    incomeEntries: RentalIncomeEntry[];
+    expenses: RentalExpense[];
+    year: number;
+    exchangeRates?: Record<string, number>;
+  }): RentalYieldInsights {
+    const rates = params.exchangeRates ?? { HUF: 1 };
+    const { summary } = params;
+    const yearReceived = params.incomeEntries
+      .filter((e) => e.periodYear === params.year && e.paidDate)
+      .reduce((sum, e) => sum + toHuf(e.amount, e.currency, rates), 0);
+    const yearExpenses = rentalCalculations
+      .expensesForYear(params.expenses, params.year)
+      .reduce((sum, e) => sum + toHuf(e.amount, e.currency, rates), 0);
+    return {
+      collectionRate:
+        summary.expectedGross > 0
+          ? Math.min(100, Math.max(0, (summary.received / summary.expectedGross) * 100))
+          : 0,
+      netMargin:
+        summary.expectedGross > 0 ? (summary.expectedNet / summary.expectedGross) * 100 : 0,
+      annualisedNet: Math.round(summary.expectedNet * 12),
+      yearReceived: Math.round(yearReceived),
+      yearExpenses: Math.round(yearExpenses),
+      yearNet: Math.round(yearReceived - yearExpenses),
+      activeCount: params.properties.filter((p) => p.isActive).length,
+      propertyCount: params.properties.length,
+    };
   },
 };

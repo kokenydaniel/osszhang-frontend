@@ -136,7 +136,7 @@ export function UtilitiesBillModal({ open, editingBill, onClose, onSaved }: Util
           <FormField label="Megosztás módja">
             <select
               aria-label="Megosztás módja"
-              className="h-11 sm:h-9 w-full rounded-md border border-border bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
+              className="h-11 w-full appearance-none rounded-[10px] border border-[#E6E3F2] bg-white px-3 text-sm text-[#211D33] outline-none focus:border-[#6D5DF6] focus:ring-2 focus:ring-[#6D5DF6]/30 sm:h-9"
               {...form.register('splitRule')}
             >
               {settlementOptions.map((opt) => (

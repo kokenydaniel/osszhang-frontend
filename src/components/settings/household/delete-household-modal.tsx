@@ -80,10 +80,10 @@ export function SettingsDeleteHouseholdModal({ isOpen, onClose }: SettingsDelete
 
         <div className="p-6 space-y-6 bg-background">
           <div className="space-y-4">
-            <p className="text-sm text-muted-foreground leading-relaxed">
+            <p className="text-sm text-[#6E6A82] leading-relaxed">
               Minden adat, ami ehhez a háztartáshoz tartozik, azonnal törlődik az adatbázisunkból, beleértve:
             </p>
-            <ul className="text-sm font-medium text-foreground space-y-2 pl-4 list-disc marker:text-destructive">
+            <ul className="text-sm font-medium text-[#211D33] space-y-2 pl-4 list-disc marker:text-destructive">
               <li>Minden bejegyzés, kiadás, bevétel, tranzakció</li>
               <li>Minden regisztrált családtag fiókja</li>
               <li>Rezsi számlák, megtakarítások, hitelek</li>
@@ -91,22 +91,22 @@ export function SettingsDeleteHouseholdModal({ isOpen, onClose }: SettingsDelete
             </ul>
           </div>
 
-          <div className="space-y-3 rounded-lg border border-border bg-muted/30 p-4">
+          <div className="space-y-3 rounded-lg border border-[#E6E3F2] bg-[#EFEDFD]/60 p-4">
             <label className="flex items-start gap-3 cursor-pointer">
               <input
                 type="checkbox"
                 checked={deleteAcknowledged}
                 onChange={(e) => setDeleteAcknowledged(e.target.checked)}
-                className="mt-1 flex-shrink-0 w-4 h-4 text-destructive border-border rounded focus:ring-destructive"
+                className="mt-1 flex-shrink-0 w-4 h-4 text-destructive border-[#E6E3F2] rounded focus:ring-destructive"
               />
-              <span className="text-sm text-muted-foreground leading-snug">
+              <span className="text-sm text-[#6E6A82] leading-snug">
                 Megértettem, hogy a törlés végleges és az adatok nem állíthatók helyre.
               </span>
             </label>
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground">
+            <label className="text-sm font-medium text-[#211D33]">
               Kérlek gépeld be a háztartás nevét a megerősítéshez:
               <br />
               <span className="text-destructive font-bold tracking-tight select-none mt-1 inline-block">
@@ -124,7 +124,7 @@ export function SettingsDeleteHouseholdModal({ isOpen, onClose }: SettingsDelete
           </div>
         </div>
 
-        <DialogFooter className="p-4 bg-muted/40 border-t border-border flex sm:justify-between items-center gap-2">
+        <DialogFooter className="p-4 bg-[#EFEDFD]/60 border-t border-[#E6E3F2] flex sm:justify-between items-center gap-2">
           <Button variant="ghost" onClick={handleClose} disabled={isDeletingHousehold}>
             Mégsem, visszalépek
           </Button>

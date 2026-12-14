@@ -2,12 +2,13 @@
 
 import { useMemo } from 'react';
 import { Receipt } from 'lucide-react';
-import { InsightBanner, InsightPanel } from '@/components/design';
+import { InsightPanel, SegmentedBar, StatusPill } from '@/components/design';
 import { REVENUE_BASIS_LABELS, TAX_REGIME_LABELS } from '@/config/business-tax';
 import { aiFeatureLabel } from '@/config/ai-features';
 import { isPlatformFeatureEnabled } from '@/config/platform-feature-flags';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { resolveBusinessSettings, type BusinessSettings } from '@/settings/business';
+import { businessCalculations } from '@/calculations/business';
 import { formatHUF } from '@/utils';
 import {
   computeMonthlyTaxRevenue,
@@ -20,9 +21,16 @@ type Props = {
   month: number;
   orders: BusinessOrder[];
   bizSettings?: BusinessSettings;
+  className?: string;
 };
 
-export function BusinessVatEstimatePanel({ year, month, orders, bizSettings: bizSettingsProp }: Props) {
+export function BusinessVatEstimatePanel({
+  year,
+  month,
+  orders,
+  bizSettings: bizSettingsProp,
+  className,
+}: Props) {
   const user = useAuthStore((s) => s.user);
   const bizSettings = bizSettingsProp ?? resolveBusinessSettings(user?.household ?? null);
   const isAam = bizSettings.tax_regime === 'aam' || bizSettings.default_vat_percent === 0;
@@ -44,60 +52,84 @@ export function BusinessVatEstimatePanel({ year, month, orders, bizSettings: biz
 
   const revenueBasisLabel = REVENUE_BASIS_LABELS[revenue.revenueBasis];
   const skipped = revenue.skippedCount;
-  const vatPercent = isAam ? 0 : bizSettings.default_vat_percent;
-  const vatAmount =
-    bizSettings.price_input_mode === 'net'
-      ? Math.round(revenue.total * vatPercent) / 100
-      : Math.round(revenue.total - revenue.total / (1 + vatPercent / 100)) || 0;
-  const grossTotal =
-    bizSettings.price_input_mode === 'net' ? revenue.total + vatAmount : revenue.total;
+  const { vatPercent, vatAmount, grossTotal } = businessCalculations.estimateVat(
+    revenue.total,
+    bizSettings,
+  );
+  const skippedNote =
+    skipped > 0
+      ? `${skipped} rendelés kimaradt ebben a hónapban (nincs „számla készült” és nincs érvényes számlasorszám). Ellenőrizd a rendeléslistában a bizonylat jelölést.`
+      : undefined;
 
   if (isAam) {
     const showTaxable =
       aamEstimates.taxable != null && bizSettings.income_tax_method === 'cost_ratio';
     return (
-      <InsightBanner tone="info" icon={Receipt} title="AAM — havi bevétel és jövedelem becslés">
-        <div className="text-sm leading-relaxed space-y-2">
-          <p>
-            {TAX_REGIME_LABELS.aam}. Alap: <strong>{revenueBasisLabel}</strong>
-            {revenue.orderCount > 0
-              ? ` — ${revenue.orderCount} rendelés, nettó bevétel ${formatHUF(revenue.total)}`
-              : ` — ${year}. ${String(month).padStart(2, '0')}. hónapban nincs bevétel a szűrő szerint`}
-            .
-          </p>
-          {skipped > 0 ? (
-            <p className="text-xs text-muted-foreground">
-              {skipped} rendelés kimaradt ebben a hónapban (nincs „számla készült” és nincs érvényes számlasorszám).
-              Ellenőrizd a rendeléslistában a bizonylat jelölést.
-            </p>
-          ) : null}
-          {showTaxable ? (
-            <p>
-              Költséghányad ({bizSettings.cost_ratio_percent}%): elismert költség{' '}
-              <span className="tabular-nums font-medium">{formatHUF(aamEstimates.costShare ?? 0)}</span>
-              {' — '}
-              <strong>becsült adóköteles jövedelem</strong>{' '}
-              <span className="tabular-nums font-semibold">{formatHUF(aamEstimates.taxable ?? 0)}</span>
-            </p>
-          ) : bizSettings.income_tax_method === 'actual' ? (
-            <p className="text-xs text-muted-foreground">
-              Tételes költségelésnél a teljes nettó bevétel lehet az alap — a tényleges költségeket külön kövesd.
-            </p>
-          ) : null}
-        </div>
-      </InsightBanner>
+      <InsightPanel
+        tone="info"
+        icon={Receipt}
+        title="AAM — havi bevétel és jövedelem becslés"
+        description={`${TAX_REGIME_LABELS.aam}. Alap: ${revenueBasisLabel}.`}
+        className={className}
+        badge={<StatusPill status="info">ÁFA 0 Ft</StatusPill>}
+        rows={[
+          {
+            label: 'Nettó bevétel',
+            value: formatHUF(revenue.total),
+            hint:
+              revenue.orderCount > 0
+                ? `${revenue.orderCount} rendelés`
+                : `${year}. ${String(month).padStart(2, '0')}. hónapban nincs bevétel a szűrő szerint`,
+            emphasis: true,
+          },
+          ...(showTaxable
+            ? [
+                {
+                  label: `Elismert költség (${bizSettings.cost_ratio_percent}% költséghányad)`,
+                  value: formatHUF(aamEstimates.costShare ?? 0),
+                },
+                {
+                  label: 'Becsült adóköteles jövedelem',
+                  value: formatHUF(aamEstimates.taxable ?? 0),
+                  emphasis: true,
+                },
+              ]
+            : []),
+        ]}
+        footer={
+          <>
+            {skippedNote ? <p>{skippedNote}</p> : null}
+            {bizSettings.income_tax_method === 'actual' ? (
+              <p>
+                Tételes költségelésnél a teljes nettó bevétel lehet az alap — a tényleges költségeket
+                külön kövesd.
+              </p>
+            ) : null}
+          </>
+        }
+      />
     );
   }
 
   if (bizSettings.tax_regime === 'kata') {
     return (
-      <InsightBanner tone="info" icon={Receipt} title="KATA — havi bevétel">
-        <p className="text-sm leading-relaxed">
-          Rögzített bevétel ({revenueBasisLabel}):{' '}
-          <span className="tabular-nums font-semibold">{formatHUF(revenue.total)}</span>
-          {revenue.orderCount > 0 ? ` (${revenue.orderCount} rendelés)` : ''}.
-        </p>
-      </InsightBanner>
+      <InsightPanel
+        tone="info"
+        icon={Receipt}
+        title="KATA — havi bevétel"
+        description={`Rögzített bevétel (${revenueBasisLabel}).`}
+        className={className}
+        badge={<StatusPill status="info">ÁFA 0 Ft</StatusPill>}
+        rows={[
+          {
+            label: 'Bevétel',
+            value: formatHUF(revenue.total),
+            hint: revenue.orderCount > 0 ? `${revenue.orderCount} rendelés` : undefined,
+            emphasis: true,
+          },
+        ]}
+        footer={skippedNote}
+      />
     );
   }
 
@@ -106,13 +138,29 @@ export function BusinessVatEstimatePanel({ year, month, orders, bizSettings: biz
       tone="info"
       icon={Receipt}
       title={isVat ? aiFeatureLabel('vat_estimate') : 'Havi bevétel'}
-      description={`${vatPercent}% ÁFA, ${bizSettings.price_input_mode === 'net' ? 'nettó' : 'bruttó'} árak — ${revenueBasisLabel}.${skipped > 0 ? ` ${skipped} rendelés kimaradt a szűrő miatt.` : ''}`}
+      description={`${vatPercent}% ÁFA, ${bizSettings.price_input_mode === 'net' ? 'nettó' : 'bruttó'} árak — ${revenueBasisLabel}.`}
+      className={className}
+      badge={<StatusPill status="info">{vatPercent}% ÁFA</StatusPill>}
       rows={[
         { label: 'Nettó bevétel', value: formatHUF(revenue.total) },
         { label: 'ÁFA', value: formatHUF(vatAmount) },
         { label: 'Bruttó', value: formatHUF(grossTotal), emphasis: true },
         { label: 'Rendelések', value: revenue.orderCount },
       ]}
-    />
+      footer={skippedNote}
+    >
+      <SegmentedBar
+        ariaLabel="Nettó bevétel és ÁFA aránya"
+        segments={[
+          { label: 'Nettó', value: revenue.total, valueLabel: formatHUF(revenue.total) },
+          {
+            label: 'ÁFA',
+            value: vatAmount,
+            valueLabel: formatHUF(vatAmount),
+            colorClassName: 'bg-[#E8890C]',
+          },
+        ]}
+      />
+    </InsightPanel>
   );
 }

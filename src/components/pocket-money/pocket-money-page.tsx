@@ -1,9 +1,18 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Plus, Info } from 'lucide-react';
+import { ArrowLeftRight, ChartPie, PiggyBank, Plus, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { PageHeader, MetricStrip, ModulePageSkeleton, SectionPanel, InsightBanner } from '@/components/design';
+import {
+  PageHeader,
+  HeroCard,
+  MetricStrip,
+  ModulePageSkeleton,
+  SectionPanel,
+  InsightBanner,
+  InsightPanel,
+  ProgressBar,
+} from '@/components/design';
 import { usePocketMoneyStore } from '@/stores/pocketMoneyStore';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { usePeriodStore } from '@/stores/usePeriodStore';
@@ -116,6 +125,11 @@ export function PocketMoneyPage() {
   const metrics = useMemo(
     () => pocketMoneyCalculations.buildMetricStrip(summary, settings.default_currency),
     [summary, settings.default_currency],
+  );
+
+  const insights = useMemo(
+    () => pocketMoneyCalculations.buildInsights(displayMembers, summary),
+    [displayMembers, summary],
   );
 
   const handleSaveMember = useCallback(
@@ -232,8 +246,11 @@ export function PocketMoneyPage() {
     return <ModulePageSkeleton />;
   }
 
+  const fmt = (amount: number) =>
+    pocketMoneyCalculations.formatAmount(amount, settings.default_currency);
+
   return (
-    <div className="flex flex-col gap-7 w-full max-w-[1320px] mx-auto">
+    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4">
       <PageHeader
         breadcrumbs={[{ label: 'Család' }, { label: 'Zsebpénz' }]}
         title="Zsebpénz"
@@ -258,12 +275,73 @@ export function PocketMoneyPage() {
         }
       />
 
+      <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+        <HeroCard
+          label="Zsebpénz egyenleg összesen"
+          icon={PiggyBank}
+          value={fmt(summary.balance)}
+          hint={`${periodLabel} · az egyenleg hónapról hónapra halmozódik, különböző pénznemű tételek forintra váltva, élő árfolyamon.`}
+          stats={[
+            ...insights.perChild.slice(0, 3).map((child) => ({
+              label: child.memberLabel,
+              value: fmt(child.balance),
+              hint: `a teljes egyenleg ${Math.round(child.share)}%-a`,
+            })),
+            {
+              label: 'Gyerekek',
+              value: String(displayMembers.length),
+              hint:
+                insights.negativeCount > 0
+                  ? `${insights.negativeCount} negatív egyenleggel`
+                  : 'senki nincs mínuszban',
+            },
+          ]}
+        >
+          <div className="mb-1.5 mt-3 h-2.5 overflow-hidden rounded-full bg-white/30">
+            <i className="block h-full rounded-full bg-white" style={{ width: `${insights.spendingShare}%` }} />
+          </div>
+          <div className="flex flex-wrap justify-between gap-2.5 text-[13px]">
+            <span>Ebben a hónapban elköltve: {fmt(summary.expense)}</span>
+            <span>
+              {Math.round(insights.spendingShare)}% · kiosztva {fmt(summary.allowance)}
+            </span>
+          </div>
+        </HeroCard>
+
+        <InsightPanel
+          title={`Havi kép · ${periodLabel}`}
+          description="A tárgyhavi mozgásokból és a halmozott egyenlegekből."
+          icon={ChartPie}
+          rows={[
+            {
+              label: 'Havi egyenlegváltozás',
+              value: fmt(insights.monthNet),
+              hint: 'kiosztás + korrekció − költés',
+              emphasis: true,
+            },
+            {
+              label: 'Költési arány',
+              value: `${Math.round(insights.spendingShare)}%`,
+              hint: `${fmt(summary.expense)} / ${fmt(summary.allowance)}`,
+            },
+            ...insights.perChild.map((child) => ({
+              label: child.memberLabel,
+              value: fmt(child.balance),
+              hint: `egyenleg · a teljes ${Math.round(child.share)}%-a`,
+            })),
+          ]}
+          footer="A kamat (ha be van kapcsolva) a modul beállításokban állítható, majd hónap végén rögzíthető."
+        >
+          <ProgressBar value={insights.spendingShare} max={100} size="md" tone="thresholds" />
+        </InsightPanel>
+      </div>
+
       <InsightBanner tone="info" icon={Info} title="Típusok és összegek">
-        <p className="text-sm text-muted-foreground mb-2">
+        <p className="mb-2 text-sm text-[#6E6A82]">
           Különböző pénznemű tételek (pl. HUF + EUR) együttes egyenlege forintra váltva jelenik meg, a költségvetéshez
           hasonló élő árfolyamon.
         </p>
-        <ul className="list-disc pl-4 space-y-1 text-sm">
+        <ul className="list-disc space-y-1 pl-4 text-sm">
           <li>
             <strong>Kiosztás</strong> — {POCKET_MONEY_ENTRY_HINTS.allowance}
           </li>
@@ -274,13 +352,13 @@ export function PocketMoneyPage() {
             <strong>Korrekció</strong> — {POCKET_MONEY_ENTRY_HINTS.adjustment}
           </li>
         </ul>
-        <p className="text-sm text-muted-foreground mt-3">
+        <p className="mt-3 text-sm text-[#6E6A82]">
           Az egyenleg hónapról hónapra gyűlik; a kamat (ha be van kapcsolva) a modul beállításokban állítható, majd hónap végén
           rögzíthető.
         </p>
       </InsightBanner>
 
-      <MetricStrip items={metrics} />
+      <MetricStrip items={metrics} columns={4} variant="separated" />
 
       <PocketMoneyMembersPanel
         members={displayMembers}
@@ -316,8 +394,9 @@ export function PocketMoneyPage() {
 
       <SectionPanel
         title="Mozgások"
-        description={`${periodLabel} · ${filteredEntries.length} tétel${selectedMemberKey ? ' (szűrve)' : ''}`}
-        className="shadow-soft"
+        description={`${periodLabel} · ${filteredEntries.length} tétel${selectedMemberKey ? ' (szűrve)' : ''} · dátum szerint, legújabb elöl`}
+        icon={ArrowLeftRight}
+        tone="primary"
       >
         <PocketMoneyTable
           entries={filteredEntries}

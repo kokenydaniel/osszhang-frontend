@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 
 import { formatHUF, formatDate } from '@/utils';
 import { HELP } from '@/config/help';
-import { AccentPanel, InsightBanner } from '@/components/design';
+import { InsightBanner, InsightPanel, StatusPill } from '@/components/design';
 import { Button } from '@/components/ui/button';
 import { useNotificationStore } from '@/stores/useNotificationStore';
 import { utilitiesClient } from '@/lib/api-client';
@@ -71,12 +71,16 @@ export function UtilitiesSettlementPanel({
       )}
 
       {monthSettlement && (
-        <AccentPanel
+        <InsightPanel
           tone="success"
           icon={UserCheck}
           title="Havi tartozás rendezve"
-          titleInfo={HELP.utilities.settlementRecord}
           description={monthSettlement.summary}
+          badge={
+            <StatusPill status="success" dot>
+              Rendezve
+            </StatusPill>
+          }
           action={
             isAdmin ? (
               <Button
@@ -91,22 +95,16 @@ export function UtilitiesSettlementPanel({
               </Button>
             ) : undefined
           }
-        >
-          <div className="text-sm text-foreground/90 space-y-1">
-            <p>
-              <span className="text-muted-foreground">Dátum:</span>{' '}
-              <span className="font-medium tabular-nums">{formatDate(monthSettlement.settledAt)}</span>
-            </p>
-            <p>
-              <span className="text-muted-foreground">Költségvetésben:</span>{' '}
-              <span className="font-medium">
-                {monthSettlement.direction === 'partner_pays_household' ? 'bevétel' : 'kiadás'}
-              </span>
-              {' · '}
-              <span className="tabular-nums">{formatHUF(monthSettlement.amount)}</span>
-            </p>
-          </div>
-        </AccentPanel>
+          rows={[
+            { label: 'Dátum', value: formatDate(monthSettlement.settledAt) },
+            {
+              label: 'Költségvetésben',
+              value: `${monthSettlement.direction === 'partner_pays_household' ? 'bevétel' : 'kiadás'} · ${formatHUF(monthSettlement.amount)}`,
+              emphasis: true,
+            },
+          ]}
+          footer={HELP.utilities.settlementRecord}
+        />
       )}
 
       <ConfirmDeleteModal />

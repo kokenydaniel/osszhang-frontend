@@ -48,7 +48,7 @@ export function PocketMoneyInterestPanel({
   );
 
   return (
-    <InsightPanel title="Zsebpénz kamat" icon={Percent} className="shadow-soft">
+    <InsightPanel title="Zsebpénz kamat" icon={Percent}>
       <div className="space-y-4">
         <InsightBanner tone="info" icon={Percent}>
           <p className="text-sm">
@@ -58,13 +58,13 @@ export function PocketMoneyInterestPanel({
         </InsightBanner>
 
         {eligible.length > 0 && showInterestReminder ? (
-          <div className="rounded-xl border border-border bg-card p-4 space-y-3">
-            <p className="text-sm text-foreground">
+          <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-4 space-y-3">
+            <p className="text-sm text-[#211D33]">
               <strong>{periodLabel}</strong> — {eligible.length} gyereknek összesen{' '}
               <strong>{pocketMoneyCalculations.formatAmount(totalPreview, members[0]?.currency ?? 'HUF')}</strong>{' '}
               kamat adható.
             </p>
-            <ul className="text-xs text-muted-foreground space-y-1">
+            <ul className="text-xs text-[#6E6A82] space-y-1">
               {eligible.map((m) => (
                 <li key={m.memberKey}>
                   {m.memberLabel}: {pocketMoneyCalculations.formatAmount(m.interest?.previewAmount ?? 0, m.currency)}
@@ -79,16 +79,16 @@ export function PocketMoneyInterestPanel({
             ) : null}
           </div>
         ) : eligible.length > 0 && !showInterestReminder ? (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-[#6E6A82]">
             {eligible.length} gyereknek kamat járhat ebben a hónapban — a kiosztás és a „Kamat rögzítése” gomb a hónap
             végén jelenik meg ({reminderPeriodLabel}), amíg a költések még változhatnak.
           </p>
         ) : applied.length > 0 ? (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-[#6E6A82]">
             A kamat már rögzítve van ebben a hónapban ({applied.length} gyerek).
           </p>
         ) : (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-[#6E6A82]">
             Ebben a hónapban nincs kamatra jogosult gyerek (pl. költés volt, vagy nincs egyenleg).
           </p>
         )}

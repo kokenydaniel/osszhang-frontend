@@ -2,6 +2,8 @@
 
 import classNames from 'classnames';
 import { PageCollapsibleSection } from '@/components/design/page-collapsible-section';
+import { IconPod, ProgressBar, StatusPill, type IconPodTone } from '@/components/design';
+import { Landmark, PiggyBank, Target, TrendingUp, type LucideIcon } from 'lucide-react';
 import { InfoTooltip } from '@/components/ui/InfoTooltip';
 import { HELP } from '@/config/help';
 import { formatCurrency, formatHUF } from '@/utils';
@@ -26,12 +28,14 @@ type FinancialFitCardProps = {
 
 function FinancialFitCard({ label, info, value, valueClassName, children }: FinancialFitCardProps) {
   return (
-    <div className="rounded-lg border border-border bg-card/60 p-3">
-      <div className="flex items-center gap-1 text-xs font-medium text-foreground/75">
+    <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-4">
+      <div className="flex items-center gap-1 text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
         <span>{label}</span>
         <InfoTooltip content={info} label={`${label} – további információ`} />
       </div>
-      <p className={classNames('mt-1 font-semibold tabular-nums', valueClassName)}>{value}</p>
+      <p className={classNames('mt-1 text-[17px] font-extrabold tabular-nums text-[#211D33]', valueClassName)}>
+        {value}
+      </p>
       {children}
     </div>
   );
@@ -45,6 +49,20 @@ function savingsKindLabel(kind: AiTravelEligibleSavingsItem['kind']): string {
       return 'befektetés';
     default:
       return 'számla';
+  }
+}
+
+function savingsKindVisual(kind: AiTravelEligibleSavingsItem['kind']): {
+  icon: LucideIcon;
+  tone: IconPodTone;
+} {
+  switch (kind) {
+    case 'goal':
+      return { icon: Target, tone: 'primary' };
+    case 'investment':
+      return { icon: TrendingUp, tone: 'success' };
+    default:
+      return { icon: Landmark, tone: 'info' };
   }
 }
 
@@ -104,21 +122,44 @@ export function TravelFinancialPanel({ financialFit }: TravelFinancialPanelProps
       badge={financialFit.fits_current_budget ? 'Belefér' : 'Nem fér bele'}
       description={compactFinancialSummary(financialFit)}
       defaultOpen={false}
-      className={financialFit.fits_current_budget ? 'border-emerald-500/40' : 'border-amber-500/50'}
+      className={financialFit.fits_current_budget ? 'border-[#1E9E6A]/40' : 'border-[#E8890C]/50'}
     >
       <div className="flex items-center gap-1 text-xs text-muted-foreground -mt-1 mb-2">
         <span>Részletes kimutatás</span>
         <InfoTooltip content={HELP.travel.financialFit} label="Belefér – további információ" />
       </div>
 
-      <p className="text-sm text-muted-foreground leading-relaxed">{financialFit.summary}</p>
+      <p className="text-sm leading-relaxed text-[#6E6A82]">{financialFit.summary}</p>
 
-      <div className="mt-4 grid grid-cols-1 gap-2.5 sm:gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-3 rounded-[10px] border border-[#E6E3F2] bg-white p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-2 text-sm font-bold text-[#211D33]">
+            <IconPod icon={PiggyBank} tone={financialFit.fits_current_budget ? 'success' : 'warning'} />
+            Fedezet a hátralévő költségre
+          </span>
+          <StatusPill status={financialFit.fits_current_budget ? 'success' : 'warning'} dot>
+            {financialFit.fits_current_budget ? 'Belefér' : 'Nem fér bele'}
+          </StatusPill>
+        </div>
+        <ProgressBar
+          value={financialFit.available_for_trip_huf ?? 0}
+          max={financialFit.trip_cost_huf ?? 0}
+          size="md"
+          tone="thresholds"
+          className="mt-3"
+        />
+        <div className="mt-1.5 flex flex-wrap justify-between gap-2 text-[13px] text-[#6E6A82]">
+          <span>Rendelkezésre: {formatHUF(financialFit.available_for_trip_huf ?? 0)}</span>
+          <span>Hátralévő költség: {formatHUF(financialFit.trip_cost_huf ?? 0)}</span>
+        </div>
+      </div>
+
+      <div className="mt-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
         <FinancialFitCard
           label="Marad"
           info={HELP.travel.financialFitDisposable}
           value={formatHUF(financialFit.disposable_remaining_huf ?? 0)}
-          valueClassName={(financialFit.disposable_remaining_huf ?? 0) < 0 ? 'text-red-700 dark:text-red-400' : undefined}
+          valueClassName={(financialFit.disposable_remaining_huf ?? 0) < 0 ? 'text-[#DE3B4B]' : undefined}
         />
         <FinancialFitCard
           label="Utazásra számítható megtakarítás"
@@ -132,24 +173,31 @@ export function TravelFinancialPanel({ financialFit }: TravelFinancialPanelProps
             </p>
           ) : null}
           {savingsItems.length > 0 ? (
-            <ul className="mt-2 space-y-1.5 border-t border-border/60 pt-2 text-xs">
-              {savingsItems.map((item, index) => (
-                <li key={savingsItemKey(item, index)} className="flex justify-between gap-2">
-                  <span className="min-w-0 truncate text-muted-foreground">
-                    {item.label}
-                    <span className="ml-1">({savingsKindLabel(item.kind)})</span>
-                  </span>
-                  <span className="shrink-0 tabular-nums font-medium text-foreground">
-                    {formatSavingsItemAmount(item)}
-                  </span>
-                </li>
-              ))}
+            <ul className="mt-2 flex flex-col border-t border-[#E6E3F2] pt-1 text-[13px]">
+              {savingsItems.map((item, index) => {
+                const visual = savingsKindVisual(item.kind);
+                return (
+                  <li
+                    key={savingsItemKey(item, index)}
+                    className="flex items-center gap-2.5 border-b border-[#E6E3F2] py-2 last:border-0"
+                  >
+                    <IconPod icon={visual.icon} tone={visual.tone} />
+                    <span className="min-w-0 flex-1 truncate text-[#211D33]">
+                      {item.label}
+                      <span className="ml-1 text-[#6E6A82]">({savingsKindLabel(item.kind)})</span>
+                    </span>
+                    <span className="shrink-0 font-bold tabular-nums text-[#211D33]">
+                      {formatSavingsItemAmount(item)}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           ) : null}
           {excludedItems.length > 0 ? (
-            <ul className="mt-2 space-y-1.5 border-t border-dashed border-border/60 pt-2 text-xs">
-              <li className="text-xs font-semibold uppercase tracking-wide text-foreground/70">
-                Kimarad
+            <ul className="mt-2 space-y-1.5 border-t border-dashed border-[#E6E3F2] pt-2 text-[13px]">
+              <li>
+                <StatusPill status="neutral">Kimarad</StatusPill>
               </li>
               {excludedItems.map((item, index) => (
                 <li key={`ex-${savingsItemKey(item, index)}`} className="flex justify-between gap-2">
@@ -176,7 +224,7 @@ export function TravelFinancialPanel({ financialFit }: TravelFinancialPanelProps
           value={formatHUF(financialFit.trip_cost_huf ?? 0)}
         >
           {showMonthlySavings ? (
-            <p className="mt-1 flex items-center gap-1 text-xs font-medium text-amber-800 dark:text-amber-300">
+            <p className="mt-1 flex items-center gap-1 text-[13px] font-medium text-[#9A5F04]">
               <span>
                 Havi félretétel ({financialFit.months} hó):{' '}
                 {formatHUF(financialFit.required_monthly_savings_huf ?? 0)}
@@ -191,7 +239,7 @@ export function TravelFinancialPanel({ financialFit }: TravelFinancialPanelProps
       </div>
 
       {showMonthlySavings || monthlyCapacity > 0 ? (
-        <div className="mt-3 rounded-lg border border-border bg-card/40 p-3 text-sm">
+        <div className="mt-3 rounded-[10px] border border-[#E6E3F2] bg-white p-4 text-sm">
           <div className="flex items-center gap-1 text-xs text-muted-foreground">
             <span>Becsült havi kapacitás</span>
             <InfoTooltip
@@ -199,7 +247,7 @@ export function TravelFinancialPanel({ financialFit }: TravelFinancialPanelProps
               label="Becsült havi kapacitás – további információ"
             />
           </div>
-          <p className="mt-1 font-semibold tabular-nums">{formatHUF(monthlyCapacity)}</p>
+          <p className="mt-1 text-[17px] font-extrabold tabular-nums text-[#211D33]">{formatHUF(monthlyCapacity)}</p>
           {monthlyBreakdown.length > 0 ? (
             <ul className="mt-2 space-y-1.5 border-t border-border/60 pt-2 text-xs">
               {monthlyBreakdown.map((month) => (
@@ -210,7 +258,7 @@ export function TravelFinancialPanel({ financialFit }: TravelFinancialPanelProps
                     <span
                       className={classNames(
                         'font-medium',
-                        month.surplus_huf < 0 ? 'text-red-700 dark:text-red-400' : 'text-foreground',
+                        month.surplus_huf < 0 ? 'text-[#DE3B4B]' : 'text-[#211D33]',
                       )}
                     >
                       {formatHUF(month.surplus_huf)}

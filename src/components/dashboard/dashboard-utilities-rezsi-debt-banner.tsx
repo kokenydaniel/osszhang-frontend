@@ -20,13 +20,13 @@ export function DashboardUtilitiesRezsiDebtBanner({ rezsiBalance, counterpartyLa
       action={
         <Link
           href="/utilities"
-          className="text-xs font-medium text-primary hover:underline shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 px-2 -my-2"
+          className="text-xs font-bold text-[#5748D6] hover:underline shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 px-2 -my-2"
         >
           Rezsi <ChevronRight size={11} />
         </Link>
       }
     >
-      <span className="tabular-nums text-lg font-semibold text-foreground">{formatHUF(Math.abs(rezsiBalance))}</span>
+      <span className="text-[21px] font-extrabold tabular-nums text-[#211D33]">{formatHUF(Math.abs(rezsiBalance))}</span>
     </AccentPanel>
   );
 }

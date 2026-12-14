@@ -4,7 +4,7 @@ import type { UseFormReturn } from 'react-hook-form';
 import { formatHUF, formatDate } from '@/utils';
 import { yearMonthPrefix } from '@/utils/dates';
 import { DatePicker } from '@/components/ui/DatePicker';
-import { ModalFormFooter, ObjectDetails, InsightBanner } from '@/components/design';
+import { IconPod, ModalFormFooter, ObjectDetails, InsightBanner } from '@/components/design';
 import { Input } from '@/components/ui/input';
 import { FieldLabel } from '@/components/ui/FieldLabel';
 import { InfoTooltip } from '@/components/ui/InfoTooltip';
@@ -87,11 +87,11 @@ export function DebtPayForm({
             ],
           },
         ]}
-        className="rounded-md border border-border bg-muted/20 px-3 py-3"
+        className="rounded-[10px] border border-[#E6E3F2] bg-white px-3 py-3"
       />
-      <div className="rounded-md border border-primary/20 bg-primary/[0.04] px-3 py-3 space-y-2">
+      <div className="rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD] px-3.5 py-3.5 space-y-2">
         <div className="flex items-start gap-2.5">
-          <CalendarDays size={15} className="text-primary shrink-0 mt-0.5" />
+          <IconPod icon={CalendarDays} tone="primary" />
           <div className="min-w-0 space-y-1">
             <p className="text-sm font-medium text-foreground">
               Törlesztési hónap: <span className="text-primary">{periodLabel}</span>
@@ -159,12 +159,12 @@ export function DebtPayForm({
         <FieldLabel info={HELP.debts.payNote}>Megjegyzés</FieldLabel>
         <Input placeholder="pl. Júniusi részlet" {...register('payNote')} />
       </div>
-      <div className="rounded-md border border-border bg-gradient-to-br from-primary/[0.04] to-card p-3.5 space-y-3">
+      <div className="rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD] p-3.5 space-y-3">
         <p className="text-[0.72rem] text-muted-foreground leading-snug">{HELP.debts.payBudget}</p>
         <label className="flex min-h-11 items-center gap-2.5 text-sm text-foreground cursor-pointer">
           <input type="checkbox" className="h-5 w-5 shrink-0 accent-primary" {...register('payAddToBudget')} />
           <span className="inline-flex items-center gap-1.5">
-            <Wallet size={14} className="text-primary" />
+            <IconPod icon={Wallet} tone="primary" />
             <span className="font-medium">Költségvetésbe is rögzítem</span>
             <InfoTooltip content={HELP.debts.payBudget} />
           </span>

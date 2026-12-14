@@ -5,17 +5,20 @@ import { useForm, useWatch } from 'react-hook-form';
 import { AlertTriangle, Calculator } from 'lucide-react';
 import {
   EmptyState,
+  IconPod,
   InsightBanner,
   InsightPanel,
   StatusBadge,
+  StatusPill,
 } from '@/components/design';
 import { Input } from '@/components/ui/input';
 import {
-  computeTotalDebtCost,
   debtStatusBadge,
   simulateExtraPayment,
   type DebtCost,
+  type TotalDebtCost,
 } from '@/calculations/debt-cost';
+import { debtPresentation } from './debt-presentation';
 import { debtsCalculations } from '@/calculations/debts';
 import { resolveInstallmentPayments } from '@/helpers/debt-installment-payments';
 import { formatDate, formatHUF } from '@/utils';
@@ -43,17 +46,12 @@ function statusNote(cost: DebtCost): string {
  * plus an extra-payment simulator. Missing rate/payment is shown as
  * missing data, never estimated.
  */
-export function DebtTrueCostPanel({ debts }: { debts: Debt[] }) {
+export function DebtTrueCostPanel({ debts, total }: { debts: Debt[]; total: TotalDebtCost }) {
   const todayIso = today();
   const activeDebts = useMemo(
     () => debts.filter((d) => Number(d.targetAmount) - Number(d.paidAmount) > 0),
     [debts],
   );
-  const total = useMemo(
-    () => computeTotalDebtCost(activeDebts, todayIso),
-    [activeDebts, todayIso],
-  );
-
   const simulatable = activeDebts.filter(
     (d) => d.annualInterestRate !== null && d.annualInterestRate !== undefined &&
       d.minimumPayment !== null && d.minimumPayment !== undefined && d.minimumPayment > 0,
@@ -76,14 +74,14 @@ export function DebtTrueCostPanel({ debts }: { debts: Debt[] }) {
 
   return (
     <InsightPanel
-      title="Valódi költség"
+      title="Tartozás valódi költsége"
       description="Mennyi kamatot fizetsz még összesen, ha a jelenlegi részleteket fizeted."
       icon={Calculator}
       badge={
         activeDebts.length > 0 ? (
-          <span className="text-xs font-semibold tabular-nums text-foreground">
+          <StatusPill status="primary" size="xs">
             Még fizetendő kamat: {formatHUF(total.totalRemainingInterest)}
-          </span>
+          </StatusPill>
         ) : undefined
       }
       footer="Számítás: havonta a fennálló tőke éves kamat/12 része a kamat, a részlet maradéka csökkenti a tőkét; az utolsó részlet kisebb. Feltételezi, hogy a kamat és a részlet nem változik, és nincs előtörlesztési díj."
@@ -96,7 +94,7 @@ export function DebtTrueCostPanel({ debts }: { debts: Debt[] }) {
         />
       ) : (
         <div className="flex flex-col gap-4">
-          <ul className="flex flex-col divide-y divide-border">
+          <ul className="flex flex-col divide-y divide-[#E6E3F2]">
             {total.costs.map((cost) => {
               const debt = activeDebts.find((d) => d.id === cost.debtId);
               const badge = debt
@@ -107,25 +105,30 @@ export function DebtTrueCostPanel({ debts }: { debts: Debt[] }) {
                   )
                 : null;
               return (
-                <li key={cost.debtId} className="flex flex-col gap-1 py-2.5">
+                <li key={cost.debtId} className="flex gap-3 py-3">
+                  <IconPod
+                    icon={debtPresentation(cost.name).icon}
+                    tone={cost.status === 'underwater' ? 'danger' : debtPresentation(cost.name).tone}
+                  />
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                    <span className="inline-flex min-w-0 flex-wrap items-center gap-2 text-sm font-medium text-foreground">
+                    <span className="inline-flex min-w-0 flex-wrap items-center gap-2 text-sm font-bold text-[#211D33]">
                       {cost.name}
                       {badge ? <StatusBadge kind={badge.kind} label={badge.label} /> : null}
                     </span>
                     {cost.remainingInterest !== null ? (
-                      <span className="text-sm font-semibold tabular-nums text-foreground">
+                      <span className="text-sm font-bold tabular-nums text-[#211D33]">
                         {formatHUF(cost.remaining)} tőke +{' '}
                         {formatHUF(cost.remainingInterest)} kamat ={' '}
                         {formatHUF(cost.totalRemainingCost ?? 0)}
                       </span>
                     ) : (
-                      <span className="text-xs font-medium text-amber-700">
+                      <span className="text-xs font-bold text-[#9A5F04]">
                         Nem számolható a rögzített adatokból
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-[13px] text-[#6E6A82]">
                     {cost.annualRatePercent !== null
                       ? `${String(cost.annualRatePercent).replace('.', ',')}%/év`
                       : 'kamat nincs rögzítve'}
@@ -136,33 +139,34 @@ export function DebtTrueCostPanel({ debts }: { debts: Debt[] }) {
                     {' · '}
                     {statusNote(cost)}
                   </p>
+                  </div>
                 </li>
               );
             })}
           </ul>
 
-          <div className="grid grid-cols-3 gap-2 text-center">
-            <div className="rounded-lg border border-border bg-muted/20 px-2 py-3">
-              <p className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
+          <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+            <div className="rounded-[10px] border border-[#E6E3F2] bg-white px-3 py-3">
+              <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
                 Fennálló tőke
               </p>
-              <p className="mt-1 text-sm font-bold tabular-nums text-foreground sm:text-base">
+              <p className="mt-1 text-[17px] font-extrabold tabular-nums text-[#211D33]">
                 {formatHUF(total.totalRemaining)}
               </p>
             </div>
-            <div className="rounded-lg border border-border bg-muted/20 px-2 py-3">
-              <p className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
+            <div className="rounded-[10px] border border-[#E6E3F2] bg-white px-3 py-3">
+              <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
                 Még fizetendő kamat
               </p>
-              <p className="mt-1 text-sm font-bold tabular-nums text-foreground sm:text-base">
+              <p className="mt-1 text-[17px] font-extrabold tabular-nums text-[#211D33]">
                 {formatHUF(total.totalRemainingInterest)}
               </p>
             </div>
-            <div className="rounded-lg border border-primary/30 bg-primary/[0.04] px-2 py-3">
-              <p className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
+            <div className="rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD] px-3 py-3">
+              <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
                 Összesen visszafizetendő
               </p>
-              <p className="mt-1 text-sm font-bold tabular-nums text-primary sm:text-base">
+              <p className="mt-1 text-[17px] font-extrabold tabular-nums text-[#5748D6]">
                 {formatHUF(total.totalRemainingCost)}
               </p>
             </div>
@@ -180,15 +184,15 @@ export function DebtTrueCostPanel({ debts }: { debts: Debt[] }) {
           ) : null}
 
           {selectedDebt ? (
-            <div className="rounded-lg border border-border bg-muted/20 px-3 py-3">
-              <p className="text-xs font-semibold text-foreground">
+            <div className="rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD] px-3.5 py-3.5">
+              <p className="text-sm font-bold text-[#211D33]">
                 Extra befizetés szimulátor
               </p>
               <div className="mt-2 flex flex-wrap items-end gap-2">
                 <label className="flex flex-col gap-1 text-xs text-muted-foreground">
                   Tartozás
                   <select
-                    className="min-h-11 rounded-md border border-border bg-card px-2 text-xs text-foreground sm:min-h-9"
+                    className="min-h-11 rounded-[10px] border border-[#E6E3F2] bg-white px-2 text-sm text-[#211D33] sm:min-h-9"
                     value={selectedDebt.id}
                     onChange={(e) => setSelectedDebtId(Number(e.target.value))}
                     aria-label="Tartozás az extra befizetéshez"
@@ -214,20 +218,20 @@ export function DebtTrueCostPanel({ debts }: { debts: Debt[] }) {
                 </label>
               </div>
               {simulation ? (
-                <p className="mt-2 text-sm text-foreground">
+                <p className="mt-2 text-sm text-[#211D33]">
                   {simulation.baseUnderwater
                     ? `Így már fogy a tartozás: ${debtsCalculations.formatTerm(simulation.newMonths)} alatt vége (${formatDate(simulation.newPayoffDate)}). A jelenlegi részlettel sosem érne véget, ezért megtakarítást nem számolunk.`
                     : `${formatHUF(simulation.extraMonthly)}/hó extrával ${simulation.monthsSaved} hónappal korábban vége (${formatDate(simulation.newPayoffDate)}), és ${formatHUF(simulation.interestSaved ?? 0)} kamatot spórolsz.`}
                 </p>
               ) : (
-                <p className="mt-2 text-xs text-muted-foreground">
+                <p className="mt-2 text-[13px] text-[#6E6A82]">
                   Írj be egy extra havi összeget, és megmutatjuk, hány hónapot és mennyi
                   kamatot spórolsz a „{selectedDebt.name}” tartozáson.
                 </p>
               )}
             </div>
           ) : (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-[13px] text-[#6E6A82]">
               Extra befizetést akkor tudunk szimulálni, ha legalább egy tartozásnál
               rögzítve van a kamat és a havi részlet.
             </p>

@@ -1,9 +1,8 @@
 import Link from 'next/link';
-import classNames from 'classnames';
 import { formatHUF, hasSettlementDate } from '@/utils';
 import { utilitiesCalculations } from '@/calculations/utilities';
-import { Section, StatusPill, EmptyState, DataList, DataRow } from '@/components/design';
-import { ChevronRight, ReceiptText } from 'lucide-react';
+import { EmptyState, IconPod, SectionPanel, StatusPill, type IconPodTone } from '@/components/design';
+import { ChevronRight, Droplets, Flame, Phone, ReceiptText, Wifi, Zap, type LucideIcon } from 'lucide-react';
 import type { UtilityBill } from '@/types';
 
 type Props = {
@@ -12,6 +11,16 @@ type Props = {
   utilitySplitEnabled: boolean;
 };
 
+function billIcon(type: string): LucideIcon {
+  const name = type.toLowerCase();
+  if (name.includes('villany') || name.includes('áram')) return Zap;
+  if (name.includes('víz') || name.includes('csatorna')) return Droplets;
+  if (name.includes('gáz') || name.includes('fűtés')) return Flame;
+  if (name.includes('internet') || name.includes('tv')) return Wifi;
+  if (name.includes('telefon') || name.includes('mobil')) return Phone;
+  return ReceiptText;
+}
+
 export function DashboardUtilitiesSnapshot({ monthBills, todayStr, utilitySplitEnabled }: Props) {
   const items = monthBills
     .slice()
@@ -19,11 +28,12 @@ export function DashboardUtilitiesSnapshot({ monthBills, todayStr, utilitySplitE
     .slice(0, 6);
 
   return (
-    <Section
+    <SectionPanel
       title="Aktuális rezsi"
       description={`${monthBills.length} számla ebben a hónapban`}
+      icon={ReceiptText}
       action={
-        <Link href="/utilities" className="text-xs font-medium text-primary hover:underline shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 px-2 -my-2">
+        <Link href="/utilities" className="-my-2 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-0.5 px-2 text-xs font-bold text-[#5748D6] hover:underline">
           Részletek <ChevronRight size={11} />
         </Link>
       }
@@ -31,42 +41,31 @@ export function DashboardUtilitiesSnapshot({ monthBills, todayStr, utilitySplitE
       {monthBills.length === 0 ? (
         <EmptyState icon={ReceiptText} title="Nincs rezsi" description="Ebben a hónapban még nincs rögzített számla." />
       ) : (
-        <DataList className="shadow-soft">
+        <ul className="flex flex-col divide-y divide-[#E6E3F2]">
           {items.map((b) => {
             const settled = utilitySplitEnabled ? !!b.paidBy : hasSettlementDate(b.paidDate);
             const overdue = utilitiesCalculations.isBillOverdue(b, { splitEnabled: utilitySplitEnabled, today: todayStr });
+            const tone: IconPodTone = settled ? 'success' : overdue ? 'danger' : 'warning';
             return (
-              <DataRow
-                key={b.id}
-                leading={
-                  <div
-                    className={classNames(
-                      'h-9 w-9 shrink-0 rounded-md flex items-center justify-center text-white shadow-sm',
-                      settled
-                        ? 'bg-gradient-to-br from-emerald-400 to-teal-500'
-                        : overdue
-                          ? 'bg-gradient-to-br from-rose-400 to-pink-500'
-                          : 'bg-gradient-to-br from-amber-400 to-orange-500',
-                    )}
-                  >
-                    <ReceiptText size={14} strokeWidth={2.2} />
-                  </div>
-                }
-                title={b.type}
-                subtitle={b.dueDate.replace(/-/g, '.')}
-                trailing={
-                  <div className="flex flex-col items-end gap-1">
-                    <div className="text-sm font-semibold text-foreground tabular-nums">{formatHUF(b.total)}</div>
-                    <StatusPill status={settled ? 'success' : overdue ? 'danger' : 'warning'} size="xs" dot>
-                      {settled ? 'kész' : overdue ? 'lejárt' : 'függőben'}
-                    </StatusPill>
-                  </div>
-                }
-              />
+              <li key={b.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                <IconPod icon={billIcon(b.type)} tone={tone} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-bold text-[#211D33]">{b.type}</span>
+                  <span className="block text-[13px] tabular-nums text-[#6E6A82]">
+                    {b.dueDate.replace(/-/g, '.')}
+                  </span>
+                </span>
+                <span className="flex shrink-0 flex-col items-end gap-1">
+                  <span className="text-sm font-bold tabular-nums text-[#211D33]">{formatHUF(b.total)}</span>
+                  <StatusPill status={settled ? 'success' : overdue ? 'danger' : 'warning'} dot>
+                    {settled ? 'Kifizetve' : overdue ? 'Lejárt' : 'Függőben'}
+                  </StatusPill>
+                </span>
+              </li>
             );
           })}
-        </DataList>
+        </ul>
       )}
-    </Section>
+    </SectionPanel>
   );
 }

@@ -42,11 +42,11 @@ export function BudgetCategoryColorsEditor({
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-muted-foreground leading-relaxed">
+      <p className="text-sm text-[#6E6A82] leading-relaxed">
         Minden költségvetés-kategóriához válassz színt — megjelenik a havi és éves nézetben, valamint a tételeknél.
       </p>
       {categoryNames.length === 0 ? (
-        <p className="text-xs text-muted-foreground rounded-lg border border-dashed border-border px-4 py-3">
+        <p className="text-xs text-[#6E6A82] rounded-lg border border-dashed border-[#E6E3F2] px-4 py-3">
           Először adj hozzá kategóriákat, utána itt színezheted őket.
         </p>
       ) : (
@@ -62,20 +62,20 @@ export function BudgetCategoryColorsEditor({
             return (
               <div
                 key={cat}
-                className="grid grid-cols-[auto_minmax(0,1fr)_2.75rem] items-center gap-3 rounded-lg border border-border bg-card px-3 py-2.5"
+                className="grid grid-cols-[auto_minmax(0,1fr)_2.75rem] items-center gap-3 rounded-lg border border-[#E6E3F2] bg-white px-3 py-2.5"
               >
                 <span
-                  className="h-4 w-4 rounded-full border border-border/80"
+                  className="h-4 w-4 rounded-full border border-[#E6E3F2]"
                   style={{ backgroundColor: color }}
                   aria-hidden
                 />
-                <span className="text-sm font-medium text-foreground leading-snug break-words">{cat}</span>
+                <span className="text-sm font-medium text-[#211D33] leading-snug break-words">{cat}</span>
                 <input
                   id={inputId}
                   type="color"
                   value={color}
                   onChange={(e) => onChange(setCategoryColor(value, cat, e.target.value))}
-                  className="h-9 w-11 cursor-pointer rounded-md border border-border bg-background p-0.5"
+                  className="h-9 w-11 cursor-pointer rounded-md border border-[#E6E3F2] bg-background p-0.5"
                   aria-label={`${cat} színe`}
                 />
               </div>

@@ -6,6 +6,7 @@ import {
 } from '@/config/finance-insights';
 import type { Investment, SavingsAccount } from '@/types';
 import { missingFxCurrencies, toHuf } from '@/utils/money';
+import { savingsCalculations } from './savings';
 
 export type { TaxAdvantageKind };
 
@@ -313,6 +314,8 @@ export interface MovementsByAccount {
   accountId: number;
   accountName: string;
   owner: string;
+  /** Account vs goal, so the UI can pick a varied icon per type. */
+  accountType: SavingsAccount['type'];
   /** Net of this account's movements in the year, HUF. */
   netHuf: number;
   entryCount: number;
@@ -347,6 +350,7 @@ export function buildMovementsByAccount(
         accountId: account.id,
         accountName: account.institution,
         owner: account.owner,
+        accountType: account.type,
         netHuf: entries.reduce((sum, e) => sum + e.amountHuf, 0),
         entryCount: entries.length,
         entries,
@@ -354,4 +358,89 @@ export function buildMovementsByAccount(
     })
     .filter((group) => group.entryCount > 0)
     .sort((a, b) => Math.abs(b.netHuf) - Math.abs(a.netHuf));
+}
+
+
+// ---------------------------------------------------------------------------
+// Savings hero total: counted accounts + counted goals + counted
+// investments, exactly the items whose „Számít a megtakarításba” switch
+// is on. Switched-off items (e.g. the business account) are reported as
+// excluded, never silently added; unknown currencies are excluded from
+// the HUF sum and named, never summed raw.
+// ---------------------------------------------------------------------------
+
+export interface SavingsHeroTotal {
+  /** Counted accounts + goals + investments, HUF. */
+  totalHuf: number;
+  accountsHuf: number;
+  goalsHuf: number;
+  investmentsHuf: number;
+  countedAccountCount: number;
+  countedGoalCount: number;
+  countedInvestmentCount: number;
+  /** Switched-off items left out of the total. */
+  excludedCount: number;
+  excludedHuf: number;
+  missingFxCurrencies: string[];
+}
+
+export function computeSavingsHeroTotal(params: {
+  accounts: readonly SavingsAccount[];
+  investments: readonly Investment[];
+  exchangeRates?: Record<string, number>;
+}): SavingsHeroTotal {
+  const rates = params.exchangeRates ?? { HUF: 1 };
+  let accountsHuf = 0;
+  let goalsHuf = 0;
+  let investmentsHuf = 0;
+  let countedAccountCount = 0;
+  let countedGoalCount = 0;
+  let countedInvestmentCount = 0;
+  let excludedCount = 0;
+  let excludedHuf = 0;
+
+  for (const account of params.accounts) {
+    const valueHuf = toHuf(
+      savingsCalculations.computeBalance(account),
+      account.currency,
+      rates,
+    );
+    if (account.count_in_savings === false) {
+      excludedCount += 1;
+      excludedHuf += valueHuf;
+    } else if (account.type === 'goal') {
+      goalsHuf += valueHuf;
+      countedGoalCount += 1;
+    } else {
+      accountsHuf += valueHuf;
+      countedAccountCount += 1;
+    }
+  }
+  for (const investment of params.investments) {
+    const valueHuf = savingsCalculations.computeInvestmentValue(investment).totalValue;
+    if (investment.countInSavings === false) {
+      excludedCount += 1;
+      excludedHuf += valueHuf;
+    } else {
+      investmentsHuf += valueHuf;
+      countedInvestmentCount += 1;
+    }
+  }
+
+  const round = (value: number) => Math.round(value);
+  return {
+    totalHuf: round(accountsHuf + goalsHuf + investmentsHuf),
+    accountsHuf: round(accountsHuf),
+    goalsHuf: round(goalsHuf),
+    investmentsHuf: round(investmentsHuf),
+    countedAccountCount,
+    countedGoalCount,
+    countedInvestmentCount,
+    excludedCount,
+    excludedHuf: round(excludedHuf),
+    missingFxCurrencies: missingFxCurrencies(
+      params.accounts.map((a) => a.currency),
+      rates,
+    ),
+  };
 }

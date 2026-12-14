@@ -1,9 +1,9 @@
 'use client';
 
 import React from 'react';
-import { RefreshCw } from 'lucide-react';
+import { CreditCard, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { SectionPanel } from '@/components/design';
+import { SectionPanel, StatusPill } from '@/components/design';
 import { BUSINESS_DOCUMENT_TYPES } from '@/config/business-documents';
 import { AttachmentFileRow } from '@/components/attachments/attachment-file-row';
 import { BusinessDocumentDropzone } from './business-document-dropzone';
@@ -59,7 +59,21 @@ export function BusinessSumupDocumentSection({
       onDragLeave={onDragLeave}
       onDrop={onDrop}
     >
-      <SectionPanel title={meta.label} description={meta.hint} className="shadow-soft">
+      <SectionPanel
+        title={meta.label}
+        description={meta.hint}
+        icon={CreditCard}
+        tone="primary"
+        badge={
+          items.length > 0 ? (
+            <StatusPill status="success" dot>
+              {items.length} fájl
+            </StatusPill>
+          ) : (
+            <StatusPill status="warning">Hiányzik</StatusPill>
+          )
+        }
+      >
         {sumupConfigured ? (
           <p className="text-xs text-muted-foreground mb-3">
             {lastSyncedAt
@@ -80,7 +94,7 @@ export function BusinessSumupDocumentSection({
               loading={syncingSumup}
               disabled={!sumupConfigured || syncingSumup || uploading}
               onClick={onSyncSumup}
-              className="shadow-sm font-medium"
+              className="font-medium"
             >
               <RefreshCw size={13} className="mr-1.5" />
               Importálás SumUp rendszerből

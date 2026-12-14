@@ -216,7 +216,7 @@ export function SavingsLedgerModal({
                       type="button"
                       variant="ghost"
                       size="icon-sm"
-                      className="text-muted-foreground hover:text-destructive"
+                      className="text-[#6E6A82] hover:text-[#B42332]"
                       aria-label="Törlés"
                       onClick={() =>
                         requestDelete({

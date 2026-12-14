@@ -97,7 +97,7 @@ export function SavingsInvestmentEditModal({
           <div className="space-y-1.5">
             <FieldLabel info={HELP.savings.invType}>Típus</FieldLabel>
             <select
-              className="h-9 w-full rounded-md border border-border bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
+              className="h-9 w-full rounded-[8px] border border-[#E6E3F2] bg-white text-[#211D33] px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
               value={type}
               onChange={(e) => setType(e.target.value)}
             >
@@ -147,7 +147,7 @@ export function SavingsInvestmentEditModal({
             <DatePicker value={maturityDate} onChange={setMaturityDate} />
           </div>
         </div>
-        <div className="rounded-md border border-border bg-muted/30 p-3 space-y-2.5">
+        <div className="space-y-2.5 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-3">
           <FieldLabel info={HELP.savings.payoutAmount}>Kamatkifizetés (opcionális)</FieldLabel>
           <div className="grid grid-cols-2 gap-3">
             <Input

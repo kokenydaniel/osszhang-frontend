@@ -11,17 +11,17 @@ import { isHouseholdReader, canEditHousehold } from '@/utils/household-role';
 import { utilitiesCalculations } from '@/calculations/utilities';
 import type { UtilityBill } from '@/types';
 import type { UtilitiesIndex } from '@/types/utilities';
-import { PageHeader, MetricStrip, InsightPanel } from '@/components/design';
+import { PageHeader, MetricStrip, InsightPanel, HeroCard, StatusPill } from '@/components/design';
 import { Button } from '@/components/ui/button';
 import { useNotificationStore } from '@/stores/useNotificationStore';
 import { utilitiesClient } from '@/lib/api-client';
 import { StatusCodes } from '@/types/api';
-import { formatHUF } from '@/utils';
+import { formatDate, formatHUF, today } from '@/utils';
 import { UtilitiesBillsTable } from './bills-table/bills-table';
 import { UtilitiesSettlementPanel } from './settlement/settlement-panel';
 import { UtilitiesAiPanel } from './ai-panel/ai-panel';
 import { UtilitiesActionButtons } from './action-buttons';
-import { Coins, Scale } from 'lucide-react';
+import { Coins, Receipt, Scale } from 'lucide-react';
 
 interface UtilitiesPageContentProps {
   data: UtilitiesIndex;
@@ -69,6 +69,11 @@ export function UtilitiesPageContent({
   const balance = useMemo(
     () => utilitiesCalculations.computeNetBalance(filteredBills, user?.id, utilityLabels.partnerId, utilitySplitEnabled),
     [filteredBills, user?.id, utilityLabels.partnerId, utilitySplitEnabled],
+  );
+
+  const monthSummary = useMemo(
+    () => utilitiesCalculations.summarizeMonth(filteredBills, utilitySplitEnabled, today()),
+    [filteredBills, utilitySplitEnabled],
   );
 
   const handleSettle = useCallback(async () => {
@@ -171,8 +176,11 @@ export function UtilitiesPageContent({
     utilitySplitEnabled,
   ]);
 
+  const monthLabel = `${selectedYear}. ${String(selectedMonth).padStart(2, '0')}.`;
+  const paidShare = monthSummary.total > 0 ? (monthSummary.paidTotal / monthSummary.total) * 100 : 0;
+
   return (
-    <div className="flex flex-col gap-5 sm:gap-7 max-w-[1320px] mx-auto w-full">
+    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4">
       <PageHeader
         breadcrumbs={[{ label: 'Közüzem' }, { label: 'Rezsi' }]}
         title="Rezsi menedzsment"
@@ -190,56 +198,122 @@ export function UtilitiesPageContent({
         }
       />
 
-      <UtilitiesSettlementPanel
-        monthSettlement={monthSettlement}
-        utilitySplitEnabled={utilitySplitEnabled}
-        isAdmin={isAdmin}
-        utilityLabels={utilityLabels}
-        selectedMonth={selectedMonth}
-        selectedYear={selectedYear}
+      <HeroCard
+        label={`Rezsi · ${monthLabel} havi összes`}
+        value={formatHUF(monthSummary.total)}
+        icon={Receipt}
+        hint="A hónapra rögzített számlák összege, határidő szerint — kifizetett és fizetendő együtt."
+        stats={[
+          {
+            label: 'Kifizetve',
+            value: formatHUF(monthSummary.paidTotal),
+            hint: `${monthSummary.paidCount}/${monthSummary.totalCount} tétel`,
+          },
+          {
+            label: 'Fizetendő',
+            value: formatHUF(monthSummary.unpaidTotal),
+            hint: monthSummary.nextUnpaid
+              ? `Következő: ${monthSummary.nextUnpaid.type} · ${formatDate(monthSummary.nextUnpaid.dueDate)}`
+              : 'Minden tétel rendezve',
+          },
+          {
+            label: 'Lejárt',
+            value: formatHUF(monthSummary.overdueTotal),
+            hint:
+              monthSummary.overdueCount > 0
+                ? `${monthSummary.overdueCount} tétel határidőn túl`
+                : 'Nincs lejárt tétel',
+          },
+        ]}
+      >
+        <div className="mb-1.5 mt-2.5 h-2.5 overflow-hidden rounded-full bg-white/30" aria-hidden>
+          <i
+            className="block h-full rounded-full bg-white"
+            style={{ width: `${Math.min(100, paidShare)}%` }}
+          />
+        </div>
+        <div className="flex flex-wrap justify-between gap-2.5 text-[13px]">
+          <span>Kifizetve eddig: {formatHUF(monthSummary.paidTotal)}</span>
+          <span>Havi összes: {formatHUF(monthSummary.total)}</span>
+        </div>
+      </HeroCard>
+
+      {/* Mobilon 2 oszlopos, sűrűbb KPI-kártyák; lg-től a megszokott 4 oszlop. */}
+      <MetricStrip
+        items={metrics}
+        columns={4}
+        variant="separated"
+        className="!grid-cols-2 gap-2 sm:gap-3 lg:!grid-cols-4 [&>*]:!p-3 sm:[&>*]:!p-4"
       />
 
-      <div className="flex flex-col gap-2">
-        {/* Mobilon 2 oszlopos, sűrűbb KPI-kártyák; lg-től a megszokott 4 oszlop. */}
-        <MetricStrip
-          items={metrics}
-          columns={4}
-          variant="separated"
-          className="!grid-cols-2 gap-2 sm:gap-3 lg:!grid-cols-4 [&>*]:!p-3 sm:[&>*]:!p-4"
-        />
-        <InsightPanel title="Hogyan számol a rezsi?" icon={Scale}>
-          <p className="text-xs leading-relaxed text-muted-foreground">
-          {utilitySplitEnabled ? (
-            <>
-              Miért térnek el az összegek? A „Te fizettél” és a „{utilityLabels.counterpartyLabel}{' '}
-              fizetett” a ténylegesen kifizetett teljes összegeket mutatja. A tartozás viszont csak a
-              megosztás szerinti rész: közös költségnél a számla fele, magánköltségnél a teljes összeg
-              (ha a másik fizette ki). A legelső összeg a két irány nettója, ezért kisebb lehet a
-              részösszegeknél. A Készültség darabszám alapján számol, nem összegarányban.
-            </>
-          ) : (
-            <>
-              A Készültség darabszám alapján számol (hány tétel van kifizetve az összesből), nem
-              összegarányban — ezért térhet el a „Kifizetve” összeg arányától.
-            </>
-          )}
-          </p>
-        </InsightPanel>
+      <div className="grid items-start gap-4 lg:grid-cols-[1.65fr_1fr]">
+        <div className="min-w-0">
+          <UtilitiesBillsTable
+            sortedBills={sortedBills}
+            filteredBills={filteredBills}
+            selectedMonth={selectedMonth}
+            selectedYear={selectedYear}
+            utilitySplitEnabled={utilitySplitEnabled}
+            utilityLabels={utilityLabels}
+            isReader={isReader}
+            onEditBill={onEditBill}
+            onRefresh={onRefresh}
+          />
+        </div>
+        <aside className="flex min-w-0 flex-col gap-4">
+          <UtilitiesSettlementPanel
+            monthSettlement={monthSettlement}
+            utilitySplitEnabled={utilitySplitEnabled}
+            isAdmin={isAdmin}
+            utilityLabels={utilityLabels}
+            selectedMonth={selectedMonth}
+            selectedYear={selectedYear}
+          />
+          <InsightPanel
+            title="Hogyan számol a rezsi?"
+            icon={Scale}
+            badge={
+              monthSummary.overdueCount > 0 ? (
+                <StatusPill status="danger" dot>
+                  {monthSummary.overdueCount} lejárt
+                </StatusPill>
+              ) : monthSummary.totalCount > 0 && monthSummary.unpaidCount === 0 ? (
+                <StatusPill status="success" dot>
+                  Minden rendezve
+                </StatusPill>
+              ) : undefined
+            }
+            rows={[
+              { label: 'Havi összes', value: formatHUF(monthSummary.total) },
+              { label: 'Kifizetve', value: formatHUF(monthSummary.paidTotal) },
+              { label: 'Fizetendő', value: formatHUF(monthSummary.unpaidTotal) },
+              {
+                label: 'Lejárt (a fizetendő része)',
+                value: formatHUF(monthSummary.overdueTotal),
+                emphasis: monthSummary.overdueTotal > 0,
+              },
+            ]}
+          >
+            <p className="text-[13px] leading-relaxed text-[#6E6A82]">
+              {utilitySplitEnabled ? (
+                <>
+                  Miért térnek el az összegek? A „Te fizettél” és a „{utilityLabels.counterpartyLabel}{' '}
+                  fizetett” a ténylegesen kifizetett teljes összegeket mutatja. A tartozás viszont csak a
+                  megosztás szerinti rész: közös költségnél a számla fele, magánköltségnél a teljes összeg
+                  (ha a másik fizette ki). A legelső összeg a két irány nettója, ezért kisebb lehet a
+                  részösszegeknél. A Készültség darabszám alapján számol, nem összegarányban.
+                </>
+              ) : (
+                <>
+                  A Készültség darabszám alapján számol (hány tétel van kifizetve az összesből), nem
+                  összegarányban — ezért térhet el a „Kifizetve” összeg arányától.
+                </>
+              )}
+            </p>
+          </InsightPanel>
+          <UtilitiesAiPanel selectedMonth={selectedMonth} selectedYear={selectedYear} />
+        </aside>
       </div>
-
-      <UtilitiesAiPanel selectedMonth={selectedMonth} selectedYear={selectedYear} />
-
-      <UtilitiesBillsTable
-        sortedBills={sortedBills}
-        filteredBills={filteredBills}
-        selectedMonth={selectedMonth}
-        selectedYear={selectedYear}
-        utilitySplitEnabled={utilitySplitEnabled}
-        utilityLabels={utilityLabels}
-        isReader={isReader}
-        onEditBill={onEditBill}
-        onRefresh={onRefresh}
-      />
     </div>
   );
 }

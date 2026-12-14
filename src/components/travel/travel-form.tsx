@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
 import { Controller } from 'react-hook-form';
-import { AccentPanel } from '@/components/design';
+import { SectionPanel } from '@/components/design';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FieldLabel } from '@/components/ui/FieldLabel';
@@ -26,8 +26,8 @@ type TravelFormProps = {
 };
 
 const selectClassName = classNames(
-  'flex h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-sm sm:h-10',
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40',
+  'flex h-11 w-full rounded-[10px] border border-[#E6E3F2] bg-white px-3 py-2 text-sm text-[#211D33] sm:h-10',
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D5DF6]/40',
 );
 
 function FormFieldPair({ left, right }: { left: ReactNode; right: ReactNode }) {
@@ -42,8 +42,8 @@ export function TravelForm({ form, isGenerating, onSubmit }: TravelFormProps) {
   const showCarFields = transportMode === 'car' || transportMode === 'mixed';
 
   return (
-    <AccentPanel
-      tone="ai"
+    <SectionPanel
+      tone="primary"
       icon={MapPinned}
       title="Utazás paraméterei"
       description="Úti cél, közlekedés, család és költségkeret — reális, piaci árakon alapuló terv"
@@ -126,7 +126,7 @@ export function TravelForm({ form, isGenerating, onSubmit }: TravelFormProps) {
                   </select>
                 )}
               />
-              <p className="text-xs text-muted-foreground md:min-h-[2.5rem] leading-relaxed">
+              <p className="text-[13px] leading-relaxed text-[#6E6A82] md:min-h-[2.5rem]">
                 {TRAVEL_TRANSPORT_OPTIONS.find((o) => o.value === transportMode)?.hint}
               </p>
             </div>
@@ -148,7 +148,7 @@ export function TravelForm({ form, isGenerating, onSubmit }: TravelFormProps) {
                   )}
                 />
               </div>
-              <p className="text-xs text-muted-foreground md:min-h-[2.5rem] leading-relaxed">
+              <p className="text-[13px] leading-relaxed text-[#6E6A82] md:min-h-[2.5rem]">
                 {transportAlreadyBooked
                   ? 'Csak helyszíni költségek kerülnek a tervbe.'
                   : 'A közlekedés költsége is beleszámít.'}
@@ -206,7 +206,7 @@ export function TravelForm({ form, isGenerating, onSubmit }: TravelFormProps) {
                   </select>
                 )}
               />
-              <p className="text-xs text-muted-foreground md:min-h-[2.5rem] leading-relaxed">
+              <p className="text-[13px] leading-relaxed text-[#6E6A82] md:min-h-[2.5rem]">
                 Hostel, apartman vagy hotel preferencia a költségbecsléshez.
               </p>
             </div>
@@ -228,7 +228,7 @@ export function TravelForm({ form, isGenerating, onSubmit }: TravelFormProps) {
                   )}
                 />
               </div>
-              <p className="text-xs text-muted-foreground md:min-h-[2.5rem] leading-relaxed">
+              <p className="text-[13px] leading-relaxed text-[#6E6A82] md:min-h-[2.5rem]">
                 {accommodationAlreadyBooked
                   ? 'A szállásköltség nem kerül a tervbe.'
                   : 'A szállás költsége is beleszámít.'}
@@ -244,6 +244,6 @@ export function TravelForm({ form, isGenerating, onSubmit }: TravelFormProps) {
           </Button>
         </div>
       </form>
-    </AccentPanel>
+    </SectionPanel>
   );
 }

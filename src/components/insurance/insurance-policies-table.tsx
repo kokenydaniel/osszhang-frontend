@@ -2,7 +2,7 @@
 
 import { Pencil, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { StatusPill } from '@/components/design';
+import { EntityCell, ProgressBar, StatusPill } from '@/components/design';
 import { AttachmentDocumentsCell } from '@/components/attachments/attachment-documents-cell';
 import { isPlatformFeatureEnabled } from '@/config/platform-feature-flags';
 import { canUseFeature } from '@/helpers/check-access';
@@ -14,10 +14,15 @@ import {
   policyStatusLabel,
 } from '@/calculations/insurance';
 import { paymentFrequencyLabel } from '@/helpers/insurance-budget';
+import {
+  computePolicyCoverage,
+  type InsurancePolicyWithCoverage,
+} from '@/calculations/insurance-coverage';
+import { coverageBarClass, policyPresentation } from './insurance-presentation';
 import type { InsurancePolicy } from '@/types/insurance';
 
 type InsurancePoliciesTableProps = {
-  policies: InsurancePolicy[];
+  policies: InsurancePolicyWithCoverage[];
   isReader?: boolean;
   onEdit: (policy: InsurancePolicy) => void;
   onViewDocuments: (policy: InsurancePolicy) => void;
@@ -50,24 +55,33 @@ export function InsurancePoliciesTable({
 
   return (
     <div className="overflow-x-auto -mx-1">
-      <table className="w-full text-sm border-collapse min-w-[720px]">
+      <table className="w-full text-sm border-collapse min-w-[760px]">
         <thead>
-          <tr className="text-left text-[0.65rem] uppercase tracking-wide text-muted-foreground border-b border-border">
+          <tr className="border-b border-[#E6E3F2] text-left text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
             <th className="py-2 px-2 font-medium">Név</th>
             <th className="py-2 px-2 font-medium">Biztosító</th>
             <th className="py-2 px-2 font-medium">Gyakoriság</th>
             <th className="py-2 px-2 font-medium text-right">Díj / érték</th>
             <th className="py-2 px-2 font-medium">Megújítás</th>
-            <th className="py-2 px-2 font-medium">Fedezet</th>
+            <th className="py-2 px-2 font-medium">Fedezet vége</th>
+            <th className="py-2 px-2 font-medium w-32">Fedezettség</th>
             <th className="py-2 px-2 font-medium">Állapot</th>
             <th className="py-2 px-2 font-medium text-center">Dokumentum</th>
             <th className="py-2 px-2 font-medium w-24" />
           </tr>
         </thead>
         <tbody>
-          {policies.map((p) => (
-            <tr key={p.id} className="border-b border-border/60 hover:bg-muted/30">
-              <td className="py-2.5 px-2 font-medium">{p.name}</td>
+          {policies.map((p) => {
+            const coverage = computePolicyCoverage(p);
+            return (
+            <tr key={p.id} className="border-b border-[#E6E3F2] hover:bg-[#EFEDFD]/50">
+              <td className="py-2.5 px-2">
+                <EntityCell
+                  icon={policyPresentation(p).icon}
+                  tone={policyPresentation(p).tone}
+                  title={p.name}
+                />
+              </td>
               <td className="py-2.5 px-2 text-muted-foreground">{p.insurer || '—'}</td>
               <td className="py-2.5 px-2 text-muted-foreground text-xs">
                 {p.premiumFree
@@ -88,6 +102,25 @@ export function InsurancePoliciesTable({
               </td>
               <td className="py-2.5 px-2 tabular-nums">{formatDate(p.renewalDate)}</td>
               <td className="py-2.5 px-2 tabular-nums">{formatDate(p.coveredUntil)}</td>
+              <td className="py-2.5 px-2">
+                {coverage.coverageAmount !== null && coverage.replacementValue !== null ? (
+                  <div className="flex flex-col gap-1">
+                    <span className="text-xs font-bold tabular-nums text-[#211D33]">
+                      {coverage.coveragePercent}%
+                    </span>
+                    <ProgressBar
+                      value={coverage.coverageAmount}
+                      max={coverage.replacementValue}
+                      size="md"
+                      barClassName={coverageBarClass(coverage.coveragePercent ?? 0)}
+                    />
+                  </div>
+                ) : (
+                  <StatusPill status="neutral" size="xs">
+                    Adat hiányzik
+                  </StatusPill>
+                )}
+              </td>
               <td className="py-2.5 px-2">
                 <StatusPill
                   status={
@@ -128,7 +161,8 @@ export function InsurancePoliciesTable({
                 ) : null}
               </td>
             </tr>
-          ))}
+            );
+          })}
         </tbody>
       </table>
     </div>

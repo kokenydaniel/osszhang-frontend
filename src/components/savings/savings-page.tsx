@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { PageHeader, MetricStrip } from '@/components/design';
-import { Plus } from 'lucide-react';
+import { HeroCard, MetricStrip, PageHeader, SectionPanel, SegmentedBar } from '@/components/design';
+import { PieChart, PiggyBank, Plus } from 'lucide-react';
 import { WalletSwitcherContainer as WalletSwitcher } from '@/components/layout/wallet-switcher-container';
 import { useSavingsPageData } from '@/hooks/useSavingsPageData';
 import { useNotificationStore } from '@/stores/useNotificationStore';
@@ -22,6 +22,8 @@ import { SavingsTaxPanel } from './savings-tax-panel';
 import { SavingsRealReturnPanel } from './savings-real-return-panel';
 import { SavingsAnnualPanel } from './savings-annual-panel';
 import { useExchangeRatesStore } from '@/stores/useExchangeRatesStore';
+import { computeSavingsHeroTotal } from '@/calculations/savings-insights';
+import { formatHUF } from '@/utils';
 
 type AssetKind = 'account' | 'goal' | 'investment';
 
@@ -38,6 +40,15 @@ export function SavingsPage() {
   const [editingInvestment, setEditingInvestment] = useState<Investment | null>(null);
 
   const ledgerAccount = ledgerAccountId !== null ? data.getAccountById(ledgerAccountId) : null;
+  const heroTotal = useMemo(
+    () =>
+      computeSavingsHeroTotal({
+        accounts: data.savings,
+        investments: data.investments,
+        exchangeRates,
+      }),
+    [data.savings, data.investments, exchangeRates],
+  );
   const pageReady = data.activeWalletId !== null && !data.loading;
 
   const openNewAsset = (kind: AssetKind = 'account') => {
@@ -90,11 +101,11 @@ export function SavingsPage() {
   };
 
   return (
-    <div className="flex flex-col gap-5 sm:gap-7 w-full max-w-[1320px] mx-auto pb-24 lg:pb-0">
+    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4 pb-24 lg:pb-0">
       <PageHeader
-        breadcrumbs={[{ label: 'Megtakarítások' }, { label: 'Széf' }]}
-        title="Megtakarítások · Széf"
-        description="Számlák, megtakarítási célok és vagyon — kasszánként."
+        breadcrumbs={[{ label: 'Pénzügyek' }, { label: 'Megtakarítások' }, { label: 'Széf' }]}
+        title="Megtakarítások"
+        description="Adóoptimalizálás, reálhozam, éves kiadások félretétele — számlák, megtakarítási célok és vagyon, kasszánként."
         meta={<WalletSwitcher />}
         actions={
           !data.isReader ? (
@@ -109,50 +120,135 @@ export function SavingsPage() {
         <SavingsPageSkeleton />
       ) : (
         <>
-          {/* Mobile: 2-column denser KPI grid (shared MetricStrip defaults to 1 column). */}
-          <div className="[&>*]:grid-cols-2 [&>*]:gap-2.5 sm:[&>*]:gap-3 lg:[&>*]:grid-cols-4 [&>*>*]:p-3 sm:[&>*>*]:p-4">
-            <MetricStrip items={data.savingsMetrics} columns={4} variant="separated" />
+          {/* Design: hero grid 1.4fr/1fr, solid purple hero + composition */}
+          <div className="grid items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
+            <HeroCard
+              label="Megtakarítás összesen"
+              value={formatHUF(heroTotal.totalHuf)}
+              icon={PiggyBank}
+              hint="Beszámító számlák + beszámító célok + beszámító befektetések, forintra számolva"
+              note={
+                heroTotal.excludedCount > 0 || heroTotal.missingFxCurrencies.length > 0 ? (
+                  <>
+                    {heroTotal.excludedCount > 0
+                      ? `A „nem számít bele” ${heroTotal.excludedCount} tétel (${formatHUF(heroTotal.excludedHuf)}) kimarad — így a vállalkozás pénze is, hacsak nincs beszámítva. `
+                      : null}
+                    {heroTotal.missingFxCurrencies.length > 0
+                      ? `Árfolyam hiányában kimaradt: ${heroTotal.missingFxCurrencies.join(', ')}.`
+                      : null}
+                  </>
+                ) : undefined
+              }
+              stats={[
+                {
+                  label: 'Számlák',
+                  value: formatHUF(heroTotal.accountsHuf),
+                  hint: `${heroTotal.countedAccountCount} beszámító számla`,
+                },
+                {
+                  label: 'Célok',
+                  value: formatHUF(heroTotal.goalsHuf),
+                  hint: `${heroTotal.countedGoalCount} beszámító cél`,
+                },
+                {
+                  label: 'Befektetések',
+                  value: formatHUF(heroTotal.investmentsHuf),
+                  hint: `${heroTotal.countedInvestmentCount} beszámító befektetés`,
+                },
+              ]}
+            />
+            <SectionPanel
+              title="Összetétel"
+              description="A beszámító tételek megoszlása"
+              icon={PieChart}
+            >
+              {heroTotal.totalHuf > 0 ? (
+                <SegmentedBar
+                  ariaLabel="A megtakarítás összetétele"
+                  segments={[
+                    {
+                      label: 'Számlák',
+                      value: Math.max(0, heroTotal.accountsHuf),
+                      valueLabel: formatHUF(heroTotal.accountsHuf),
+                    },
+                    {
+                      label: 'Célok',
+                      value: Math.max(0, heroTotal.goalsHuf),
+                      valueLabel: formatHUF(heroTotal.goalsHuf),
+                    },
+                    {
+                      label: 'Befektetések',
+                      value: Math.max(0, heroTotal.investmentsHuf),
+                      valueLabel: formatHUF(heroTotal.investmentsHuf),
+                    },
+                  ]}
+                />
+              ) : (
+                <p className="text-[13px] text-[#6E6A82]">
+                  Még nincs beszámító tétel — amint rögzítesz számlát, célt vagy befektetést,
+                  itt jelenik meg a megoszlás.
+                </p>
+              )}
+            </SectionPanel>
+          </div>
+
+          <div>
+            <MetricStrip
+              items={data.savingsMetrics}
+              columns={4}
+              variant="separated"
+              gridClassName="grid-cols-2 lg:grid-cols-4"
+            />
             {data.investments.length > 0 &&
             data.savingsMetrics.some((m) => m.label === 'Befektetési arány' && m.value === '0%') ? (
-              <p className="mt-2.5 rounded-lg border border-border bg-muted/30 px-3 py-2.5 text-xs leading-relaxed text-foreground/80">
+              <p className="mt-3 flex items-start gap-3 rounded-[10px] border border-[#F2DCAE] bg-[#FDF0DC] px-4 py-3 text-[13px] leading-relaxed text-[#211D33]">
                 A befektetési arány azért 0%, mert csak az összesítőbe számító befektetések
                 számítanak bele. A kártyákon kikapcsolt („nem számít az összesítőbe”) tételek
                 kimaradnak az arányból is — az egyenlegük a kártyán ettől még látható.
               </p>
             ) : null}
           </div>
-          <SavingsAccountsSection
-            personalAccounts={data.personalAccounts}
-            wifeAccounts={data.wifeAccounts}
-            separateOwner={data.separateOwner}
-            sumDisplayPersonalAccounts={data.sumDisplayPersonalAccounts}
-            sumDisplayWifeAccounts={data.sumDisplayWifeAccounts}
-            onAddAccount={data.isReader ? undefined : () => openNewAsset('account')}
-            {...accountCardProps}
-          />
-          <SavingsGoalsSection
-            goals={data.goals}
-            sumDisplayGoals={data.sumDisplayGoals}
-            onAddGoal={data.isReader ? undefined : () => openNewAsset('goal')}
-            {...goalCardProps}
-          />
-          <SavingsTaxPanel
-            accounts={data.savings}
-            exchangeRates={exchangeRates}
-            isReader={data.isReader}
-            onChanged={data.refresh}
-          />
-          <SavingsRealReturnPanel investments={data.investments} />
+
+          {/* Design: grid 1.65fr/1fr, main left, insight sidebar right */}
+          <div className="grid items-start gap-4 lg:grid-cols-[1.65fr_1fr]">
+            <div className="flex min-w-0 flex-col gap-6">
+              <SavingsAccountsSection
+                personalAccounts={data.personalAccounts}
+                wifeAccounts={data.wifeAccounts}
+                separateOwner={data.separateOwner}
+                sumDisplayPersonalAccounts={data.sumDisplayPersonalAccounts}
+                sumDisplayWifeAccounts={data.sumDisplayWifeAccounts}
+                onAddAccount={data.isReader ? undefined : () => openNewAsset('account')}
+                {...accountCardProps}
+              />
+              <SavingsGoalsSection
+                goals={data.goals}
+                sumDisplayGoals={data.sumDisplayGoals}
+                onAddGoal={data.isReader ? undefined : () => openNewAsset('goal')}
+                {...goalCardProps}
+              />
+              <SavingsInvestmentsSection
+                investments={data.investments}
+                sumDisplayAllInvestments={data.sumDisplayAllInvestments}
+                onAddInvestment={data.isReader ? undefined : () => openNewAsset('investment')}
+                {...investmentCardProps}
+              />
+            </div>
+            <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-[72px]">
+              <SavingsTaxPanel
+                accounts={data.savings}
+                exchangeRates={exchangeRates}
+                isReader={data.isReader}
+                onChanged={data.refresh}
+              />
+              <SavingsRealReturnPanel investments={data.investments} />
+            </aside>
+          </div>
+
           <SavingsAnnualPanel
             accounts={data.savings}
             exchangeRates={exchangeRates}
             year={data.selectedYear}
-          />
-          <SavingsInvestmentsSection
-            investments={data.investments}
-            sumDisplayAllInvestments={data.sumDisplayAllInvestments}
-            onAddInvestment={data.isReader ? undefined : () => openNewAsset('investment')}
-            {...investmentCardProps}
           />
         </>
       )}

@@ -1,7 +1,9 @@
 'use client';
 
 import { Pencil, Trash2 } from 'lucide-react';
+import classNames from 'classnames';
 import { Button } from '@/components/ui/button';
+import { ProgressBar, StatusPill } from '@/components/design';
 import { pocketMoneyCalculations } from '@/calculations/pocket-money';
 import type { PocketMoneyDisplayMember } from '@/types/pocket-money';
 import { PocketMoneyAvatar } from './pocket-money-avatar';
@@ -24,58 +26,72 @@ export function PocketMoneyMemberCard({
   onDelete,
 }: PocketMoneyMemberCardProps) {
   const m = member;
+  const spendingShare = pocketMoneyCalculations.memberSpendingShare(m);
+  const fmt = (amount: number) => pocketMoneyCalculations.formatAmount(amount, m.currency);
 
   return (
     <article
-      className={`group relative flex flex-col overflow-hidden rounded-3xl border-2 transition-all duration-300 ${
-        active
-          ? 'border-primary/50 bg-gradient-to-br from-primary/[0.06] via-card to-violet-500/[0.04] shadow-lg shadow-primary/10'
-          : 'border-border/80 bg-card hover:border-primary/25 hover:shadow-md'
-      }`}
+      className={classNames(
+        'flex flex-col overflow-hidden rounded-[10px] border bg-white transition-colors',
+        active ? 'border-[#6D5DF6] ring-1 ring-[#6D5DF6]' : 'border-[#E6E3F2] hover:border-[#6D5DF6]/50',
+      )}
     >
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-gradient-to-br from-primary/15 to-violet-400/10 blur-2xl opacity-80 group-hover:opacity-100 transition-opacity"
-      />
-
-      <button
-        type="button"
-        onClick={onSelect}
-        className="relative z-10 flex w-full flex-1 gap-4 p-5 pb-4 text-left"
-      >
-        <div className="min-w-0 flex-1 space-y-2.5">
-          <h3 className="text-base font-bold tracking-tight text-foreground truncate pr-1">{m.memberLabel}</h3>
-          <p className="text-[0.65rem] font-medium uppercase tracking-wide text-muted-foreground">
+      <button type="button" onClick={onSelect} aria-pressed={active} className="flex w-full flex-1 gap-4 p-[22px] pb-4 text-left max-sm:p-4 max-sm:pb-3">
+        <div className="min-w-0 flex-1">
+          <p className="flex flex-wrap items-center gap-2">
+            <span className="truncate text-[15px] font-bold text-[#211D33]">{m.memberLabel}</span>
+            <StatusPill status={m.balance < 0 ? 'danger' : active ? 'primary' : 'success'} dot>
+              {m.balance < 0 ? 'Mínuszban' : active ? 'Kiválasztva' : 'Rendben'}
+            </StatusPill>
+          </p>
+          <p className="mt-2 text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
             Egyenleg (összesen)
           </p>
           <p
-            className={`text-3xl font-extrabold tabular-nums leading-none tracking-tight ${
-              m.balance >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-destructive'
-            }`}
+            className={classNames(
+              'text-[28px] font-extrabold leading-tight tabular-nums',
+              m.balance >= 0 ? 'text-[#211D33]' : 'text-[#DE3B4B]',
+            )}
           >
-            {pocketMoneyCalculations.formatAmount(m.balance, m.currency)}
+            {fmt(m.balance)}
           </p>
-          <p className="text-[0.65rem] text-muted-foreground">
-            Hónap elején: {pocketMoneyCalculations.formatAmount(m.openingBalance, m.currency)}
-          </p>
-          <ul className="text-[0.7rem] text-muted-foreground space-y-0.5 leading-snug pt-1 border-t border-border/50">
-            <li className="text-[0.6rem] uppercase tracking-wide text-muted-foreground/80 pt-0.5">
-              Ebben a hónapban
-            </li>
-            <li>Kiosztva: {pocketMoneyCalculations.formatAmount(m.allowanceTotal, m.currency)}</li>
-            <li>Elköltve: {pocketMoneyCalculations.formatAmount(m.expenseTotal, m.currency)}</li>
+          <p className="text-xs text-[#6E6A82]">Hónap elején: {fmt(m.openingBalance)}</p>
+
+          {spendingShare !== null ? (
+            <div className="mt-3">
+              <ProgressBar value={spendingShare} max={100} size="md" tone="thresholds" />
+              <p className="mt-1 text-xs text-[#6E6A82]">
+                Havi költés a kiosztás {Math.round(spendingShare)}%-a
+              </p>
+            </div>
+          ) : null}
+
+          <dl className="mt-3 space-y-1 border-t border-[#E6E3F2] pt-3 text-[13px]">
+            <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">Ebben a hónapban</p>
+            <div className="flex justify-between gap-2">
+              <dt className="text-[#6E6A82]">Kiosztva</dt>
+              <dd className="font-semibold tabular-nums text-[#211D33]">{fmt(m.allowanceTotal)}</dd>
+            </div>
+            <div className="flex justify-between gap-2">
+              <dt className="text-[#6E6A82]">Elköltve</dt>
+              <dd className="font-semibold tabular-nums text-[#211D33]">{fmt(m.expenseTotal)}</dd>
+            </div>
             {m.adjustmentTotal > 0 ? (
-              <li>Korrekció: {pocketMoneyCalculations.formatAmount(m.adjustmentTotal, m.currency)}</li>
+              <div className="flex justify-between gap-2">
+                <dt className="text-[#6E6A82]">Korrekció</dt>
+                <dd className="font-semibold tabular-nums text-[#211D33]">{fmt(m.adjustmentTotal)}</dd>
+              </div>
             ) : null}
             {m.interestTotal > 0 ? (
-              <li className="text-violet-600 dark:text-violet-400">
-                Kamat: {pocketMoneyCalculations.formatAmount(m.interestTotal, m.currency)}
-              </li>
+              <div className="flex justify-between gap-2">
+                <dt className="text-[#6E6A82]">Kamat</dt>
+                <dd className="font-semibold tabular-nums text-[#5748D6]">{fmt(m.interestTotal)}</dd>
+              </div>
             ) : null}
-          </ul>
+          </dl>
         </div>
 
-        <div className="flex shrink-0 flex-col items-center justify-start pt-0.5">
+        <div className="flex shrink-0 flex-col items-center justify-start">
           <PocketMoneyAvatar
             iconId={m.icon}
             variant="sticker"
@@ -87,13 +103,13 @@ export function PocketMoneyMemberCard({
       </button>
 
       {canEdit && (onEdit || onDelete) ? (
-        <div className="relative z-10 flex items-center justify-end gap-1 border-t border-border/50 bg-muted/30 px-3 py-2">
+        <div className="flex items-center justify-end gap-1 border-t border-[#E6E3F2] bg-[#EFEDFD]/60 px-3 py-2">
           {onEdit ? (
             <Button
               type="button"
               variant="ghost"
               size="sm"
-              className="h-8 gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+              className="h-8 gap-1.5 text-xs text-[#6E6A82] hover:text-[#211D33]"
               onClick={(e) => {
                 e.stopPropagation();
                 onEdit();
@@ -108,7 +124,7 @@ export function PocketMoneyMemberCard({
               type="button"
               variant="ghost"
               size="sm"
-              className="h-8 gap-1.5 text-xs text-muted-foreground hover:text-destructive"
+              className="h-8 gap-1.5 text-xs text-[#6E6A82] hover:text-[#DE3B4B]"
               onClick={(e) => {
                 e.stopPropagation();
                 onDelete();

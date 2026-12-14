@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 import { Scale, Receipt, Info } from 'lucide-react';
-import { InsightBanner, ProgressBar, SectionPanel } from '@/components/design';
+import { InsightBanner, ProgressBar, SectionPanel, StatusPill } from '@/components/design';
 import { REVENUE_BASIS_LABELS } from '@/config/business-tax';
 import { formatAamLimitShort, getAamAnnualLimitHuf } from '@/config/aam-limits';
 import { businessCalculations } from '@/calculations/business';
@@ -44,20 +44,20 @@ export function BusinessAnnualTaxPanel({ selectedYear, orders, bizSettings }: Pr
         description={`Hivatalos értékhatár: ${formatAamLimitShort(limit)} (belföldi teljesítések)`}
         icon={Scale}
         tone={percent >= 100 ? 'warning' : percent >= 85 ? 'info' : 'primary'}
-        className="shadow-soft"
+       
       >
         <div className="space-y-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div>
-              <p className="text-2xl font-semibold tabular-nums text-foreground">{formatHUF(used)}</p>
+              <p className="text-[21px] font-extrabold tabular-nums text-[#211D33]">{formatHUF(used)}</p>
               <p className="text-xs text-muted-foreground mt-0.5">
                 Számított bevétel ({basisLabel}) · {revenue.orderCount} rendelés
               </p>
             </div>
             <div className="text-right">
-              <p className="text-sm font-medium text-foreground tabular-nums">
+              <StatusPill status={percent >= 100 ? 'danger' : percent >= 85 ? 'warning' : 'success'} dot>
                 {percent >= 100 ? 'Keret felett' : `${Math.round(percent)}%`}
-              </p>
+              </StatusPill>
               <p className="text-xs text-muted-foreground">
                 {percent >= 100
                   ? `+${formatHUF(used - limit)}`
@@ -72,7 +72,7 @@ export function BusinessAnnualTaxPanel({ selectedYear, orders, bizSettings }: Pr
             size="md"
             tone={usageBarTone(percent)}
             className={percent > 100 ? '[&>span]:!w-full' : undefined}
-            barStyle={percent > 100 ? { width: '100%', backgroundColor: 'var(--destructive, oklch(0.58 0.22 25))' } : undefined}
+            barStyle={percent > 100 ? { width: '100%', backgroundColor: '#DE3B4B' } : undefined}
           />
 
           {percent >= 100 ? (
@@ -118,10 +118,10 @@ export function BusinessAnnualTaxPanel({ selectedYear, orders, bizSettings }: Pr
         description="Nincs fix „AAM-szerű” plafon — az ÁFA és bevallások külön szabályok szerint"
         icon={Receipt}
         tone="info"
-        className="shadow-soft"
+       
       >
         <div className="space-y-3">
-          <p className="text-2xl font-semibold tabular-nums">{formatHUF(used)}</p>
+          <p className="text-[21px] font-extrabold tabular-nums text-[#211D33]">{formatHUF(used)}</p>
           <p className="text-sm text-muted-foreground">
             {basisLabel} · {revenue.orderCount} rendelés a {selectedYear}. évben.
           </p>
@@ -144,10 +144,10 @@ export function BusinessAnnualTaxPanel({ selectedYear, orders, bizSettings }: Pr
         description="Tájékoztató — a KATA új belépőknek megszűnt"
         icon={Scale}
         tone="info"
-        className="shadow-soft"
+       
       >
         <div className="space-y-3">
-          <p className="text-2xl font-semibold tabular-nums">{formatHUF(used)}</p>
+          <p className="text-[21px] font-extrabold tabular-nums text-[#211D33]">{formatHUF(used)}</p>
           <p className="text-xs text-muted-foreground leading-relaxed">
             KATA esetén fix havi adó volt a jellemző (nem AAM-szerű 20 milliós ÁFA-mentes keret). Új KATA indulás
             2022-től nem lehetséges; ha még jogosult vagy, a bevétel összesítő csak összehasonlításhoz szolgál —

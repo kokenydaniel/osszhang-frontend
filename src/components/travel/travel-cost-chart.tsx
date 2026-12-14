@@ -7,7 +7,7 @@ import type { AiTravelCostBreakdown } from '@/types/ai';
 import { travelCostChartData } from '@/calculations/travel';
 import { formatHUF } from '@/utils';
 
-const COLORS = ['#7c3aed', '#0ea5e9', '#10b981', '#f59e0b', '#f43f5e', '#64748b'];
+const COLORS = ['#6D5DF6', '#2E7CD6', '#1E9E6A', '#E8890C', '#DE3B4B', '#5748D6'];
 
 const INNER_RADIUS = 58;
 const OUTER_RADIUS = 80;
@@ -27,10 +27,10 @@ function DonutCenterLabel({ viewBox, total }: Pick<LabelProps, 'viewBox'> & { to
 
   return (
     <text x={cx} y={cy} textAnchor="middle" dominantBaseline="middle">
-      <tspan x={cx} dy="-0.6em" fill="var(--foreground)" fillOpacity={0.72} fontSize={11} fontWeight={600}>
+      <tspan x={cx} dy="-0.6em" fill="#6E6A82" fontSize={11} fontWeight={600}>
         Összesen
       </tspan>
-      <tspan x={cx} dy="1.35em" fill="var(--foreground)" fontSize={fontSize} fontWeight={600}>
+      <tspan x={cx} dy="1.35em" fill="#211D33" fontSize={fontSize} fontWeight={800}>
         {totalLabel}
       </tspan>
     </text>
@@ -59,11 +59,11 @@ export function TravelCostChart({ breakdown, total }: TravelCostChartProps) {
               formatter={(value) => formatHUF(Number(value ?? 0))}
               labelFormatter={(label) => String(label)}
               contentStyle={{
-                borderRadius: 8,
+                borderRadius: 10,
                 fontSize: 12,
-                border: '1px solid hsl(var(--border))',
-                backgroundColor: 'hsl(var(--card))',
-                color: 'hsl(var(--foreground))',
+                border: '1px solid #E6E3F2',
+                backgroundColor: '#FFFFFF',
+                color: '#211D33',
               }}
             />
             <Pie
@@ -98,13 +98,13 @@ export function TravelCostChart({ breakdown, total }: TravelCostChartProps) {
           return (
             <div key={row.key} className="flex min-w-0 flex-col gap-1.5">
               <div className="flex items-start justify-between gap-2 text-[0.8125rem]">
-                <span className="inline-flex min-w-0 flex-1 items-center gap-1.5 font-medium text-foreground">
+                <span className="inline-flex min-w-0 flex-1 items-center gap-1.5 font-bold text-[#211D33]">
                   <span className="mt-0.5 h-2 w-2 shrink-0 rounded-sm" style={{ backgroundColor: color }} />
                   <span className="leading-snug">{row.label}</span>
                 </span>
-                <span className="shrink-0 text-right font-semibold tabular-nums leading-snug text-foreground">
+                <span className="shrink-0 text-right font-extrabold tabular-nums leading-snug text-[#211D33]">
                   <span className="block">{percentage.toLocaleString('hu-HU')}%</span>
-                  <span className="block text-xs font-medium text-muted-foreground">{formatHUF(row.amount)}</span>
+                  <span className="block text-xs font-medium text-[#6E6A82]">{formatHUF(row.amount)}</span>
                 </span>
               </div>
               <ProgressBar value={row.amount} max={chartTotal} size="md" barStyle={{ backgroundColor: color }} />

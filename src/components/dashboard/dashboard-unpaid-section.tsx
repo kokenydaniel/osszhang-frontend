@@ -6,12 +6,13 @@ import { isDueOverdue } from '@/utils';
 import { Button } from '@/components/ui/button';
 import {
   DataTable,
-  Section,
-  StatusPill,
   EmptyState,
+  IconPod,
+  SectionPanel,
+  StatusPill,
   type DataTableColumn,
 } from '@/components/design';
-import { Check, Calendar, ReceiptText, Wallet } from 'lucide-react';
+import { Calendar, CalendarClock, Check, ReceiptText, Wallet } from 'lucide-react';
 import type { DashboardUnpaidItem } from '@/helpers/dashboard-types';
 
 type Props = {
@@ -24,10 +25,12 @@ type Props = {
 
 export function DashboardUnpaidSection({ unpaidItemsList, todayStr, exchangeRates, handlePayItem, isReader }: Props) {
   return (
-    <div className="lg:col-span-3">
-      <Section
+    <div className="min-w-0">
+      <SectionPanel
         title="Közelgő kifizetések"
         description={`${unpaidItemsList.length} tétel lejárt vagy esedékes a következő 3 napban`}
+        icon={CalendarClock}
+        tone="warning"
         action={
           unpaidItemsList.length > 0 ? (
             <StatusPill status="primary" dot>
@@ -49,23 +52,21 @@ export function DashboardUnpaidSection({ unpaidItemsList, todayStr, exchangeRate
             {unpaidItemsList.map((item) => {
               const overdue = isDueOverdue(item, todayStr);
               const Icon = item.type === 'bill' ? ReceiptText : Wallet;
-              const toneCls = overdue ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700';
+              const tone = overdue ? 'danger' : 'warning';
               return (
                 <li
                   key={`${item.type}-${item.id}`}
-                  className="rounded-lg border border-border bg-card px-3 py-2.5 shadow-soft"
+                  className="rounded-[10px] border border-[#E6E3F2] bg-white px-3 py-2.5"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
-                      <div className={classNames('flex h-8 w-8 shrink-0 items-center justify-center rounded-md', toneCls)}>
-                        <Icon size={13} strokeWidth={2.2} />
-                      </div>
+                      <IconPod icon={Icon} tone={tone} />
                       <div className="min-w-0">
-                        <div className="break-words text-sm font-medium text-foreground">{item.description}</div>
-                        <div className="mt-0.5 text-[0.7rem] text-muted-foreground">{item.category}</div>
+                        <div className="break-words text-sm font-bold text-[#211D33]">{item.description}</div>
+                        <div className="mt-0.5 text-xs text-[#6E6A82]">{item.category}</div>
                       </div>
                     </div>
-                    <span className="shrink-0 text-sm font-semibold tabular-nums text-foreground">
+                    <span className="shrink-0 text-sm font-bold tabular-nums text-[#211D33]">
                       {formatTransactionAmount(item.amount, item.currency, exchangeRates)}
                     </span>
                   </div>
@@ -73,19 +74,19 @@ export function DashboardUnpaidSection({ unpaidItemsList, todayStr, exchangeRate
                     <span
                       className={classNames(
                         'inline-flex items-center gap-1.5 text-xs tabular-nums',
-                        overdue ? 'font-medium text-rose-600' : 'text-muted-foreground',
+                        overdue ? 'font-bold text-[#DE3B4B]' : 'text-[#6E6A82]',
                       )}
                     >
                       <Calendar size={11} strokeWidth={2.2} />
                       {item.dueDate.replace(/-/g, '.')}
-                      <StatusPill status={overdue ? 'danger' : 'warning'} size="xs" dot>
-                        {overdue ? 'lejárt' : 'függőben'}
+                      <StatusPill status={overdue ? 'danger' : 'warning'} dot>
+                        {overdue ? 'Lejárt' : 'Függőben'}
                       </StatusPill>
                     </span>
                     {isReader ? null : (
                       <Button
                         variant="outline"
-                        className="min-h-11 min-w-11 gap-1.5 px-2.5 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-700"
+                        className="min-h-11 min-w-11 gap-1.5 px-2.5 text-[#177A4C] hover:bg-[#E7F6EE] hover:text-[#177A4C]"
                         onClick={() => handlePayItem(item)}
                         aria-label={`Kifizetve jelölés: ${item.description}`}
                         title="Kifizetve"
@@ -108,15 +109,13 @@ export function DashboardUnpaidSection({ unpaidItemsList, todayStr, exchangeRate
                 cell: (item) => {
                   const overdue = isDueOverdue(item, todayStr);
                   const Icon = item.type === 'bill' ? ReceiptText : Wallet;
-                  const toneCls = overdue ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700';
+                  const tone = overdue ? 'danger' : 'warning';
                   return (
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className={classNames('flex h-8 w-8 shrink-0 items-center justify-center rounded-md', toneCls)}>
-                        <Icon size={13} strokeWidth={2.2} />
-                      </div>
+                      <IconPod icon={Icon} tone={tone} />
                       <div className="min-w-0">
-                        <div className="font-medium text-sm text-foreground truncate">{item.description}</div>
-                        <div className="text-[0.7rem] text-muted-foreground mt-0.5">{item.category}</div>
+                        <div className="truncate text-sm font-bold text-[#211D33]">{item.description}</div>
+                        <div className="mt-0.5 text-xs text-[#6E6A82]">{item.category}</div>
                       </div>
                     </div>
                   );
@@ -132,12 +131,14 @@ export function DashboardUnpaidSection({ unpaidItemsList, todayStr, exchangeRate
                     <span
                       className={classNames(
                         'inline-flex items-center gap-1.5 text-xs tabular-nums',
-                        overdue ? 'text-rose-600 font-medium' : 'text-muted-foreground',
+                        overdue ? 'font-bold text-[#DE3B4B]' : 'text-[#6E6A82]',
                       )}
                     >
                       <Calendar size={11} strokeWidth={2.2} />
                       {item.dueDate.replace(/-/g, '.')}
-                      {overdue && <span className="text-[10px] uppercase tracking-wider">lejárt</span>}
+                      <StatusPill status={overdue ? 'danger' : 'warning'} dot>
+                        {overdue ? 'Lejárt' : 'Függőben'}
+                      </StatusPill>
                     </span>
                   );
                 },
@@ -148,7 +149,7 @@ export function DashboardUnpaidSection({ unpaidItemsList, todayStr, exchangeRate
                 align: 'right',
                 width: '24%',
                 cell: (item) => (
-                  <span className="text-sm font-semibold text-foreground tabular-nums">
+                  <span className="text-sm font-bold tabular-nums text-[#211D33]">
                     {formatTransactionAmount(item.amount, item.currency, exchangeRates)}
                   </span>
                 ),
@@ -164,7 +165,7 @@ export function DashboardUnpaidSection({ unpaidItemsList, todayStr, exchangeRate
                     variant="ghost"
                     size="icon-sm"
                     onClick={() => handlePayItem(item)}
-                    className="text-muted-foreground hover:text-emerald-600 hover:bg-emerald-50"
+                    className="text-[#6E6A82] hover:bg-[#E7F6EE] hover:text-[#177A4C]"
                     aria-label={`Kifizetve jelölés: ${item.description}`}
                     title="Kifizetve"
                   >
@@ -180,7 +181,7 @@ export function DashboardUnpaidSection({ unpaidItemsList, todayStr, exchangeRate
           </div>
           </>
         )}
-      </Section>
+      </SectionPanel>
     </div>
   );
 }
