@@ -130,7 +130,7 @@ export function useMetersPageData() {
       const meter = meters.find((m) => m.id === meterId);
       if (!meter) return;
 
-      const sorted = [...meter.readings].sort((a, b) => (a.date < b.date ? 1 : -1));
+      const sorted = [...meter.readings].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
       const latestReading = sorted[0];
       if (!latestReading) return;
 

@@ -38,10 +38,10 @@ export function ConfirmModal({
       overlayZIndex={overlayZIndex}
       dismissible={!confirmLoading}
     >
-      <div className="flex flex-col gap-4 py-1">
+      <div className="flex flex-col gap-4">
         <div className="flex gap-3 items-start">
           <div className={classNames(
-            'h-9 w-9 rounded-md flex items-center justify-center shrink-0',
+            'h-9 w-9 rounded-[10px] flex items-center justify-center shrink-0',
             type === 'danger' ? 'bg-rose-50 text-rose-600' : 'bg-amber-50 text-amber-700',
           )}>
             <AlertTriangle size={18} />

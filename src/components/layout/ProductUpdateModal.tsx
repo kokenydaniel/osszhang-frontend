@@ -116,11 +116,11 @@ export function ProductUpdateModal() {
             aria-modal="true"
             aria-labelledby="product-update-title"
           >
-            <div className="relative flex flex-col min-h-0 max-h-full overflow-hidden rounded-t-2xl sm:rounded-2xl bg-card border border-border shadow-2xl ring-1 ring-white/10">
+            <div className="relative flex flex-col min-h-0 max-h-full overflow-hidden rounded-t-[10px] sm:rounded-[10px] bg-white text-[#211D33] border border-[#E6E3F2] shadow-2xl">
               <Button
                 variant="ghost"
                 size="icon-sm"
-                className="absolute top-3 right-3 z-10 rounded-full bg-background/70 backdrop-blur-sm text-muted-foreground hover:text-foreground"
+                className="absolute top-3 right-3 z-10 rounded-[10px] bg-white/80 backdrop-blur-sm text-[#6E6A82] hover:text-[#211D33]"
                 onClick={() => void handleDismiss()}
                 aria-label="Bezárás"
               >
@@ -131,7 +131,7 @@ export function ProductUpdateModal() {
                 <ProductUpdatePreview update={update} embedded />
               </div>
 
-              <div className="shrink-0 border-t border-border/80 bg-muted/20 px-5 py-4 sm:px-6 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div className="shrink-0 border-t border-[#E6E3F2] bg-[#EFEDFD]/60 px-[22px] py-3.5 max-sm:px-4 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
                 <Button variant="ghost" onClick={() => void handleDismiss()} loading={dismissing}>
                   Később emlékeztess
                 </Button>

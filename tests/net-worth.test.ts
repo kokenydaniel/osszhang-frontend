@@ -193,6 +193,22 @@ describe('net worth breakdown', () => {
     expect(result.hasAnyData).toBe(false);
     expect(result.netWorth).toBe(0);
   });
+
+  it('liquid accounts and goals are split, so earmarked money is visible', () => {
+    const result = computeNetWorth(
+      input({
+        accounts: [
+          account({ id: 1, currentAmount: 400_000 }),
+          account({ id: 2, type: 'goal', institution: 'Nyaralás', currentAmount: 250_000 }),
+          account({ id: 3, type: 'goal', institution: 'Autó', currentAmount: 50_000, count_in_savings: false }),
+        ],
+      }),
+    );
+    expect(result.liquidAccountsTotal).toBe(400_000);
+    expect(result.goalsTotal).toBe(250_000);
+    expect(result.accountsTotal).toBe(650_000);
+    expect(result.netWorth).toBe(650_000);
+  });
 });
 
 describe('monthly movements', () => {
@@ -250,6 +266,8 @@ describe('monthly movements', () => {
   it('current month: savings + receivables + debt repaid, flagged-out excluded', () => {
     const months = computeNetWorthMovements({ ...data, year: 2026, month: 12 });
     const current = months[months.length - 1];
+    expect(current.savingsGrossPutAside).toBe(120_000);
+    expect(current.savingsWithdrawals).toBe(20_000);
     expect(current.savingsMovement).toBe(100_000);
     expect(current.receivablesMovement).toBe(30_000);
     expect(current.debtRepaid).toBe(40_000);
@@ -273,6 +291,9 @@ describe('emergency reserve and fund', () => {
       }),
     );
     expect(reserve).toMatchObject({ amount: 300_000, source: 'named' });
+    expect(reserve.components).toEqual([
+      { name: 'Vésztartalék', amount: 300_000, kind: 'goal' },
+    ]);
   });
 
   it('otherwise liquid non-goal accounts; goal money is earmarked', () => {
@@ -286,6 +307,11 @@ describe('emergency reserve and fund', () => {
       }),
     );
     expect(reserve).toMatchObject({ amount: 500_000, source: 'liquid-accounts' });
+    // Every liquid account behind the figure is listed; the goal and
+    // the flagged-out account are not part of the reserve.
+    expect(reserve.components).toEqual([
+      { name: 'Bankszámla', amount: 500_000, kind: 'account' },
+    ]);
   });
 
   it('months covered, target and missing amount', () => {
@@ -304,13 +330,61 @@ describe('emergency reserve and fund', () => {
 });
 
 describe('savings rate', () => {
-  it('net put aside over income received', () => {
-    expect(computeSavingsRate({ netPutAside: 120_000, incomeReceived: 800_000 }).percent).toBe(15);
+  it('headline is gross set aside over income; net is shown alongside', () => {
+    const rate = computeSavingsRate({
+      grossPutAside: 150_000,
+      withdrawals: 30_000,
+      incomeReceived: 800_000,
+    });
+    expect(rate.netPutAside).toBe(120_000);
+    expect(rate.grossPercent).toBe(18.8);
+    expect(rate.netPercent).toBe(15);
   });
 
-  it('withdrawal month is a negative rate; no income is unknown', () => {
-    expect(computeSavingsRate({ netPutAside: -40_000, incomeReceived: 800_000 }).percent).toBe(-5);
-    expect(computeSavingsRate({ netPutAside: 40_000, incomeReceived: 0 }).percent).toBeNull();
+  it('quoted shape: large set-aside paid back out is not "0,2% saved"', () => {
+    // Net +1 749 on 1 146 121 income read as 0,2% under the old
+    // net-only rate even though 300 000 was set aside in the month.
+    const rate = computeSavingsRate({
+      grossPutAside: 300_000,
+      withdrawals: 298_251,
+      incomeReceived: 1_146_121,
+    });
+    expect(rate.netPutAside).toBe(1_749);
+    expect(rate.netPercent).toBe(0.2);
+    expect(rate.grossPercent).toBe(26.2);
+  });
+
+  it('internal transfer inflates gross and withdrawals, never the net', () => {
+    const before = computeSavingsRate({
+      grossPutAside: 100_000,
+      withdrawals: 0,
+      incomeReceived: 800_000,
+    });
+    const afterTransfer = computeSavingsRate({
+      grossPutAside: 100_000 + 200_000,
+      withdrawals: 200_000,
+      incomeReceived: 800_000,
+    });
+    expect(afterTransfer.netPutAside).toBe(before.netPutAside);
+    expect(afterTransfer.netPercent).toBe(before.netPercent);
+    expect(afterTransfer.grossPercent).toBeGreaterThan(before.grossPercent ?? 0);
+  });
+
+  it('withdrawal month: gross still positive, net rate negative; no income is unknown', () => {
+    const rate = computeSavingsRate({
+      grossPutAside: 10_000,
+      withdrawals: 50_000,
+      incomeReceived: 800_000,
+    });
+    expect(rate.grossPercent).toBe(1.3);
+    expect(rate.netPercent).toBe(-5);
+    const noIncome = computeSavingsRate({
+      grossPutAside: 40_000,
+      withdrawals: 0,
+      incomeReceived: 0,
+    });
+    expect(noIncome.grossPercent).toBeNull();
+    expect(noIncome.netPercent).toBeNull();
   });
 });
 
@@ -450,7 +524,10 @@ describe('aggregator', () => {
     expect(result.currentMonthMovement.savingsMovement).toBe(900_000);
     expect(result.reserve.source).toBe('named');
     expect(result.emergency.monthsCovered).toBe(3);
-    expect(result.savingsRate.percent).toBe(100);
+    expect(result.savingsRate.grossPutAside).toBe(900_000);
+    expect(result.savingsRate.withdrawals).toBe(0);
+    expect(result.savingsRate.grossPercent).toBe(100);
+    expect(result.savingsRate.netPercent).toBe(100);
     expect(result.goalOrder[0].status).toBe('next');
     expect(result.stressTest.survives).toBe(true);
   });

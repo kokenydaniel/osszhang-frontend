@@ -58,6 +58,25 @@ export type BusinessVatEstimate = {
   grossTotal: number;
 };
 
+/** Payment dimension of an order, derived from paidDate + state. */
+export type OrderPaymentKind = 'paid' | 'pending' | 'parked';
+
+export type OrderPaymentFilter = 'all' | 'paid' | 'pending';
+
+export interface OrderStatusFilter {
+  payment: OrderPaymentFilter;
+  /** Workflow status (orderStatus); null = every workflow status. */
+  workflow: string | null;
+  /** Shown when an order has no orderStatus yet (first configured status). */
+  fallbackStatus: string;
+}
+
+export interface OrderStatusFilterCounts {
+  payment: Record<OrderPaymentFilter, number>;
+  /** Configured statuses first (in configured order), then legacy ones. */
+  workflow: Array<{ status: string; count: number }>;
+}
+
 export const businessCalculations = {
   orderCountsAsTaxRevenue,
   computeAnnualRevenue: computeAnnualTaxRevenue,
@@ -169,6 +188,91 @@ Adataim:
 
   deriveOrderState(paidDate: string | null): 'RENDBEN' | 'KINT' {
     return paidDate ? 'RENDBEN' : 'KINT';
+  },
+
+  /** Workflow status label: the stored orderStatus, else the fallback. */
+  orderWorkflowStatus(order: Pick<BusinessOrder, 'orderStatus'>, fallbackStatus: string): string {
+    return order.orderStatus?.trim() || fallbackStatus;
+  },
+
+  /**
+   * Paid when a paid date is recorded or the state already says RENDBEN
+   * (either signal alone is enough, they can drift on imported rows);
+   * KINT_PARKOL stays visibly parked instead of plain pending.
+   */
+  orderPaymentKind(order: Pick<BusinessOrder, 'paidDate' | 'state'>): OrderPaymentKind {
+    if (order.paidDate || order.state === 'RENDBEN') return 'paid';
+    if (order.state === 'KINT_PARKOL') return 'parked';
+    return 'pending';
+  },
+
+  /** Newest order date first; same-day ties break by id descending. */
+  sortOrdersNewest(orders: BusinessOrder[]): BusinessOrder[] {
+    return [...orders].sort(
+      (a, b) => compareDates(b.date, a.date) || b.id - a.id,
+    );
+  },
+
+  /** Orders matching both status dimensions, newest first. */
+  filterOrdersByStatus(orders: BusinessOrder[], filter: OrderStatusFilter): BusinessOrder[] {
+    const matches = orders.filter((order) => {
+      if (filter.payment !== 'all') {
+        const paid = businessCalculations.orderPaymentKind(order) === 'paid';
+        if (filter.payment === 'paid' ? !paid : paid) return false;
+      }
+      if (
+        filter.workflow !== null &&
+        businessCalculations.orderWorkflowStatus(order, filter.fallbackStatus) !== filter.workflow
+      ) {
+        return false;
+      }
+      return true;
+    });
+    return businessCalculations.sortOrdersNewest(matches);
+  },
+
+  /**
+   * Chip counts for the status filters. Each dimension counts within
+   * the other dimension's current selection, so a chip's number is
+   * exactly how many orders picking it would show.
+   */
+  orderStatusFilterCounts(
+    orders: BusinessOrder[],
+    configuredStatuses: string[],
+    filter: OrderStatusFilter,
+  ): OrderStatusFilterCounts {
+    const inWorkflow = (order: BusinessOrder) =>
+      filter.workflow === null ||
+      businessCalculations.orderWorkflowStatus(order, filter.fallbackStatus) === filter.workflow;
+    const inPayment = (order: BusinessOrder) => {
+      if (filter.payment === 'all') return true;
+      const paid = businessCalculations.orderPaymentKind(order) === 'paid';
+      return filter.payment === 'paid' ? paid : !paid;
+    };
+
+    const payment: Record<OrderPaymentFilter, number> = { all: 0, paid: 0, pending: 0 };
+    for (const order of orders) {
+      if (!inWorkflow(order)) continue;
+      payment.all += 1;
+      if (businessCalculations.orderPaymentKind(order) === 'paid') payment.paid += 1;
+      else payment.pending += 1;
+    }
+
+    const workflowCounts = new Map<string, number>();
+    for (const status of configuredStatuses) {
+      const label = status.trim();
+      if (label && !workflowCounts.has(label)) workflowCounts.set(label, 0);
+    }
+    for (const order of orders) {
+      const label = businessCalculations.orderWorkflowStatus(order, filter.fallbackStatus);
+      if (!workflowCounts.has(label)) workflowCounts.set(label, 0);
+      if (inPayment(order)) workflowCounts.set(label, (workflowCounts.get(label) ?? 0) + 1);
+    }
+
+    return {
+      payment,
+      workflow: [...workflowCounts.entries()].map(([status, count]) => ({ status, count })),
+    };
   },
 
   buildMonthlyMetrics(

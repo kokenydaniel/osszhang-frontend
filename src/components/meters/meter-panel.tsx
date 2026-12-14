@@ -138,10 +138,10 @@ export function MeterPanel({
 
   const yearReadings = meter.readings
     .filter((r: MeterReading) => r.year === selectedYear)
-    .sort((a, b) => compareDates(b.date, a.date));
+    .sort((a, b) => compareDates(b.date, a.date) || b.id - a.id);
   const otherReadings = meter.readings
     .filter((r: MeterReading) => r.year !== selectedYear)
-    .sort((a, b) => compareDates(b.date, a.date));
+    .sort((a, b) => compareDates(b.date, a.date) || b.id - a.id);
   const displayReadings = showFullHistory ? [...yearReadings, ...otherReadings] : yearReadings;
 
   const currentVal = parseFloat(calcValue);

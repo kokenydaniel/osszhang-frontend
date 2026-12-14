@@ -41,7 +41,11 @@ export interface NetWorthInput {
 }
 
 export interface NetWorthBreakdown {
-  /** Counted savings accounts + goals, HUF. */
+  /** Counted non-goal savings accounts, HUF (the liquid part). */
+  liquidAccountsTotal: number;
+  /** Counted savings goals, HUF (earmarked, not freely spendable). */
+  goalsTotal: number;
+  /** liquidAccountsTotal + goalsTotal. */
   accountsTotal: number;
   /** Counted investments at current value, HUF. */
   investmentsTotal: number;
@@ -109,10 +113,13 @@ export function computeNetWorth(input: NetWorthInput): NetWorthBreakdown {
   const countedInvestments = input.investments.filter((inv) => inv.countInSavings !== false);
   const excludedInvestments = input.investments.filter((inv) => inv.countInSavings === false);
 
-  const accountsTotal = countedAccounts.reduce(
-    (sum, acc) => sum + accountBalanceHuf(acc, rates),
-    0,
-  );
+  const liquidAccountsTotal = countedAccounts
+    .filter((acc) => acc.type !== 'goal')
+    .reduce((sum, acc) => sum + accountBalanceHuf(acc, rates), 0);
+  const goalsTotal = countedAccounts
+    .filter((acc) => acc.type === 'goal')
+    .reduce((sum, acc) => sum + accountBalanceHuf(acc, rates), 0);
+  const accountsTotal = liquidAccountsTotal + goalsTotal;
   const investmentsTotal = countedInvestments.reduce(
     (sum, inv) => sum + investmentValueHuf(inv),
     0,
@@ -132,6 +139,8 @@ export function computeNetWorth(input: NetWorthInput): NetWorthBreakdown {
   const assetsTotal = accountsTotal + investmentsTotal + receivablesTotal;
 
   return {
+    liquidAccountsTotal: roundFt(liquidAccountsTotal),
+    goalsTotal: roundFt(goalsTotal),
     accountsTotal: roundFt(accountsTotal),
     investmentsTotal: roundFt(investmentsTotal),
     receivablesTotal: roundFt(receivablesTotal),
@@ -164,7 +173,11 @@ export function computeNetWorth(input: NetWorthInput): NetWorthBreakdown {
 export interface NetWorthMovementMonth {
   year: number;
   month: number;
-  /** Net put on / taken off counted accounts and goals that month. */
+  /** Positive ledger entries on counted accounts/goals (gross set aside). */
+  savingsGrossPutAside: number;
+  /** Negative ledger entries on counted accounts/goals, as a positive sum. */
+  savingsWithdrawals: number;
+  /** Gross set aside − withdrawals (net put on / taken off). */
   savingsMovement: number;
   /** Lent − repaid that month (money out to others is still an asset). */
   receivablesMovement: number;
@@ -203,6 +216,8 @@ export function computeNetWorthMovements(
     return {
       year,
       month,
+      savingsGrossPutAside: 0,
+      savingsWithdrawals: 0,
       savingsMovement: 0,
       receivablesMovement: 0,
       debtRepaid: 0,
@@ -219,7 +234,10 @@ export function computeNetWorthMovements(
     for (const entry of account.ledger ?? []) {
       const bucket = bucketFor(entry.date);
       if (!bucket) continue;
-      bucket.savingsMovement += toHuf(entry.amount, account.currency, rates);
+      const amountHuf = toHuf(entry.amount, account.currency, rates);
+      bucket.savingsMovement += amountHuf;
+      if (amountHuf > 0) bucket.savingsGrossPutAside += amountHuf;
+      if (amountHuf < 0) bucket.savingsWithdrawals += -amountHuf;
       bucket.hasMovements = true;
     }
   }
@@ -242,6 +260,8 @@ export function computeNetWorthMovements(
   }
 
   for (const bucket of months) {
+    bucket.savingsGrossPutAside = roundFt(bucket.savingsGrossPutAside);
+    bucket.savingsWithdrawals = roundFt(bucket.savingsWithdrawals);
     bucket.savingsMovement = roundFt(bucket.savingsMovement);
     bucket.receivablesMovement = roundFt(bucket.receivablesMovement);
     bucket.debtRepaid = roundFt(bucket.debtRepaid);
@@ -267,6 +287,10 @@ export interface EmergencyReserve {
   source: ReserveSource;
   /** Names behind the figure, so the UI can show exactly what it is. */
   accountNames: string[];
+  /** Every record behind the figure with its balance, so the UI can
+   * show the components instead of one unexplained total. The reserve
+   * is a subset of the net-worth accounts, never money on top of it. */
+  components: { name: string; amount: number; kind: 'account' | 'goal' }[];
 }
 
 export function computeEmergencyReserve(input: NetWorthInput): EmergencyReserve {
@@ -276,11 +300,18 @@ export function computeEmergencyReserve(input: NetWorthInput): EmergencyReserve 
     normalizeForMatch(acc.institution).includes('vesztartalek'),
   );
   const pool = named.length > 0 ? named : counted.filter((acc) => acc.type === 'account');
-  if (pool.length === 0) return { amount: 0, source: 'none', accountNames: [] };
+  if (pool.length === 0) {
+    return { amount: 0, source: 'none', accountNames: [], components: [] };
+  }
   return {
     amount: roundFt(pool.reduce((sum, acc) => sum + accountBalanceHuf(acc, rates), 0)),
     source: named.length > 0 ? 'named' : 'liquid-accounts',
     accountNames: pool.map((acc) => acc.institution),
+    components: pool.map((acc) => ({
+      name: acc.institution,
+      amount: roundFt(accountBalanceHuf(acc, rates)),
+      kind: acc.type === 'goal' ? ('goal' as const) : ('account' as const),
+    })),
   };
 }
 
@@ -333,24 +364,47 @@ export function computeEmergencyFund(params: {
 // ---------------------------------------------------------------------------
 
 export interface SavingsRate {
-  /** Net put aside on counted accounts/goals in the month. */
+  /** Positive entries on counted accounts/goals in the month. */
+  grossPutAside: number;
+  /** Negative entries on counted accounts/goals, as a positive sum. */
+  withdrawals: number;
+  /** grossPutAside − withdrawals: what actually stayed put aside. */
   netPutAside: number;
   /** Income actually received in the month. */
   incomeReceived: number;
+  /**
+   * Headline rate: grossPutAside / incomeReceived as % (1 decimal);
+   * null without income. Gross is the headline because a month where
+   * a lot was set aside and a goal was then paid out of savings is
+   * not a "saved almost nothing" month — the old net-only rate read
+   * 0,2% for exactly that shape. The caveat is shown with it: a
+   * transfer between two counted accounts inflates gross and
+   * withdrawals by the same amount, so the net figures below are the
+   * ones that are immune to internal transfers.
+   */
+  grossPercent: number | null;
   /** netPutAside / incomeReceived as % (1 decimal); null without income. */
-  percent: number | null;
+  netPercent: number | null;
 }
 
 export function computeSavingsRate(params: {
-  netPutAside: number;
+  grossPutAside: number;
+  withdrawals: number;
   incomeReceived: number;
 }): SavingsRate {
   const income = Math.max(0, params.incomeReceived);
+  const gross = Math.max(0, params.grossPutAside);
+  const withdrawals = Math.max(0, params.withdrawals);
+  const net = gross - withdrawals;
+  const percent = (part: number): number | null =>
+    income > 0 ? Math.round((part / income) * 1000) / 10 : null;
   return {
-    netPutAside: roundFt(params.netPutAside),
+    grossPutAside: roundFt(gross),
+    withdrawals: roundFt(withdrawals),
+    netPutAside: roundFt(net),
     incomeReceived: roundFt(income),
-    percent:
-      income > 0 ? Math.round((params.netPutAside / income) * 1000) / 10 : null,
+    grossPercent: percent(gross),
+    netPercent: percent(net),
   };
 }
 
@@ -597,7 +651,8 @@ export function computeDashboardNetWorth(
     reserve,
     emergency,
     savingsRate: computeSavingsRate({
-      netPutAside: currentMonthMovement.savingsMovement,
+      grossPutAside: currentMonthMovement.savingsGrossPutAside,
+      withdrawals: currentMonthMovement.savingsWithdrawals,
       incomeReceived: input.incomeReceived,
     }),
     goalOrder: computeGoalOrder({

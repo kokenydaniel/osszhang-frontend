@@ -65,7 +65,7 @@ export function UpgradeModal() {
       size="sm"
     >
       <div className="flex flex-col gap-5">
-        <Card className="rounded-xl bg-muted/20 shadow-none p-4 space-y-4 border border-border">
+        <Card className="rounded-[10px] bg-[#FAF9FF] shadow-none p-4 space-y-4 border border-[#E6E3F2]">
           <div className="min-w-0">
             <p className="text-sm font-semibold text-foreground">{tierName} csomag</p>
             <p className="text-lg font-bold text-foreground tabular-nums mt-0.5">

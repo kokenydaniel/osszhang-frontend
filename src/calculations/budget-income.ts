@@ -69,13 +69,20 @@ export const budgetIncomeCalculations = {
       });
     }
 
-    items.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+    // Newest first like every recorded list; same-date ties by larger id.
+    items.sort(
+      (a, b) =>
+        b.dueDate.localeCompare(a.dueDate) ||
+        Number(b.transactionId) - Number(a.transactionId) ||
+        String(b.transactionId).localeCompare(String(a.transactionId), 'hu'),
+    );
 
     const totalMissed = items.reduce((sum, item) => sum + item.amount, 0);
     if (totalMissed <= 0) return null;
 
-    const first = items[0];
-    const last = items[items.length - 1];
+    // Period label still reads oldest – newest.
+    const first = items[items.length - 1];
+    const last = items[0];
     const periodLabel =
       items.length === 1 ? first.monthLabel : `${first.monthLabel} – ${last.monthLabel}`;
     const headlineDescription =

@@ -195,6 +195,25 @@ describe('month-end forecast', () => {
     expect(computeMonthEndForecast({ expenses, year: 2027, month: 1, today: TODAY })).toBeNull();
   });
 
+  it('unpaid reserves leave the month-end balance, like in liquidity', () => {
+    const base = {
+      expenses,
+      bills,
+      year: 2026,
+      month: 12,
+      today: TODAY,
+      balance: 742318,
+      expectedIncomeRemaining: 210000,
+      exchangeRates: RATES,
+    };
+    const without = computeMonthEndForecast(base);
+    const withReserves = computeMonthEndForecast({ ...base, unpaidReserves: 120000 });
+    expect(withReserves!.unpaidReserves).toBe(120000);
+    expect(withReserves!.projectedMonthEndBalance).toBe(
+      (without!.projectedMonthEndBalance ?? 0) - 120000,
+    );
+  });
+
   it('committed variable items floor the projection when pace is low', () => {
     const early = computeMonthEndForecast({
       expenses: [tx({ id: 1, category: 'Szórakozás', description: 'Koncert', amount: 90000, dueDate: '2026-12-28' })],
@@ -353,18 +372,18 @@ describe('category frame learning', () => {
 });
 
 describe('merchant breakdown', () => {
-  it('groups by reason case-insensitively, shares, chronological entries', () => {
+  it('groups by reason case-insensitively, shares, newest-first entries', () => {
     const breakdown = computeMerchantBreakdown(expenses[2].subItems ?? []);
     expect(breakdown.totalSpent).toBe(62900);
     expect(breakdown.merchants.map((m) => m.merchant)).toEqual(['ALDI', 'Lidl', 'Tesco']);
     expect(breakdown.merchants[0].amount).toBe(28420); // ALDI + Aldi merged
     expect(breakdown.merchants[0].sharePercent).toBe(45.2);
-    expect(breakdown.merchants[0].entries.map((e) => e.date)).toEqual(['2026-12-02', '2026-12-13']);
+    expect(breakdown.merchants[0].entries.map((e) => e.date)).toEqual(['2026-12-13', '2026-12-02']);
     expect(breakdown.chronologicalEntries.map((e) => e.date)).toEqual([
-      '2026-12-02',
-      '2026-12-05',
-      '2026-12-11',
       '2026-12-13',
+      '2026-12-11',
+      '2026-12-05',
+      '2026-12-02',
     ]);
   });
 

@@ -65,25 +65,47 @@ export function DashboardPage() {
         />
       ) : null,
       travel_plans: <DashboardTravelWidget key="travel_plans" />,
+      // The balance/pending/remaining/overdue and wealth/debt figures
+      // now live once in the decision section above, so these strips
+      // are collapsible detail instead of a second copy on screen.
+      // Nothing is removed: business/rezsi figures only exist here.
       primary_metrics:
         state.primaryMetrics.length > 0 ? (
-          <MetricStrip
+          <details
             key="primary_metrics"
-            items={state.primaryMetrics}
-            columns={4}
-            variant="separated"
-            gridClassName="grid-cols-2 lg:grid-cols-4"
-          />
+            className="rounded-[10px] border border-border bg-card px-[22px] py-2 max-sm:px-4"
+          >
+            <summary className="flex min-h-11 cursor-pointer items-center text-sm font-bold text-foreground">
+              További mutatók · egyenleg, fizetendő, marad, lejárt
+            </summary>
+            <div className="pb-3">
+              <MetricStrip
+                items={state.primaryMetrics}
+                columns={4}
+                variant="separated"
+                gridClassName="grid-cols-2 lg:grid-cols-4"
+              />
+            </div>
+          </details>
         ) : null,
       secondary_metrics:
         state.secondaryMetrics.length > 0 ? (
-          <MetricStrip
+          <details
             key="secondary_metrics"
-            items={state.secondaryMetrics}
-            columns={Math.min(4, Math.max(2, state.secondaryMetrics.length)) as 2 | 3 | 4}
-            variant="separated"
-            gridClassName="grid-cols-2 lg:grid-cols-4"
-          />
+            className="rounded-[10px] border border-border bg-card px-[22px] py-2 max-sm:px-4"
+          >
+            <summary className="flex min-h-11 cursor-pointer items-center text-sm font-bold text-foreground">
+              További mutatók · vagyon, vállalkozás, rezsi, tartozások
+            </summary>
+            <div className="pb-3">
+              <MetricStrip
+                items={state.secondaryMetrics}
+                columns={Math.min(4, Math.max(2, state.secondaryMetrics.length)) as 2 | 3 | 4}
+                variant="separated"
+                gridClassName="grid-cols-2 lg:grid-cols-4"
+              />
+            </div>
+          </details>
         ) : null,
       main_grid: (
         <div
@@ -144,14 +166,19 @@ export function DashboardPage() {
       .map((id) => ({ id, node: widgets[id] }))
       .filter((entry): entry is { id: DashboardWidgetId; node: ReactNode } => entry.node != null);
 
-    // New design first: the net-worth section (KPI strip, purple hero
-    // + sidebar, goal/stress panels) sits directly under the page
-    // header. The saved widget order only governs the existing
-    // widgets below it, so a custom order (alerts/AI/travel first)
-    // can no longer push the hero below the fold. Every widget and
-    // the saved order itself are preserved.
+    // Decision section first: még elkölthető/forecast/liquidity,
+    // fizetendők, net worth, emergency + set-aside, goal order. The
+    // saved widget order only governs the existing widgets below it,
+    // so a custom order (alerts/AI/travel first) can no longer push
+    // the decision figures below the fold. Every widget and the saved
+    // order itself are preserved.
     const netWorthSection = (
-      <DashboardNetWorthSection key="net_worth" canUse={state.canUse} />
+      <DashboardNetWorthSection
+        key="net_worth"
+        canUse={state.canUse}
+        unpaidItems={state.unpaidItemsList}
+        todayStr={state.todayStr}
+      />
     );
     return [netWorthSection, ...ordered.map((entry) => entry.node)];
   }, [state, showAiBriefing, showAiCfo]);
@@ -173,7 +200,7 @@ export function DashboardPage() {
         title="Irányítópult"
         description={
           <span className="flex flex-col gap-0.5">
-            <span>Hol tartunk összesen – vagyon, tartalék, célok, stresszteszt</span>
+            <span>Még elkölthető, fizetendők, vagyon és tartalék – minden szám egyszer, a képletével</span>
             <span className="inline-flex flex-wrap items-center gap-2">
               <GreetingIcon size={14} className="shrink-0 text-[#5748D6]" />
               <span>

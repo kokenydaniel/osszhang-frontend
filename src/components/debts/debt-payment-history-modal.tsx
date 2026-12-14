@@ -54,15 +54,17 @@ export function DebtPaymentHistoryModal({
   const { requestDelete, ConfirmDeleteModal } = useConfirmDelete();
   const [deletingKey, setDeletingKey] = useState<string | null>(null);
 
-  // Chronological by payment date (period start when no day was recorded),
-  // oldest first — same order everywhere recorded items are listed.
+  // Newest first by payment date (period start when no day was recorded),
+  // ties by later period — same order everywhere recorded items are listed.
   const payments = useMemo(
     () =>
       debt
         ? resolveInstallmentPayments(debt)
             .slice()
-            .sort((a, b) =>
-              (a.paidAt ?? `${a.period}-01`).localeCompare(b.paidAt ?? `${b.period}-01`),
+            .sort(
+              (a, b) =>
+                (b.paidAt ?? `${b.period}-01`).localeCompare(a.paidAt ?? `${a.period}-01`) ||
+                b.period.localeCompare(a.period),
             )
         : [],
     [debt],
