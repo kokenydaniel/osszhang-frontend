@@ -133,7 +133,7 @@ function percentLabel(value: number | null): string | undefined {
 export function BudgetFixedVariablePanel({ split }: { split: FixedVariableSplit }) {
   return (
     <InsightPanel
-      title="Elemzések és javaslatok"
+      title="Fix és változó kiadások"
       description={undefined}
       icon={Scale}
       className="shadow-soft"

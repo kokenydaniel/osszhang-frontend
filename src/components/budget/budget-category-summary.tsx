@@ -2,7 +2,7 @@ import classNames from 'classnames';
 import { calcPercent, formatHUF } from '@/utils';
 import { HELP } from '@/config/help';
 import { ProgressBar, SectionPanel } from '@/components/design';
-import { Tag } from 'lucide-react';
+import { budgetCategoryIcon } from './category-icon';
 
 type CategoryRow = { name: string; value: number };
 
@@ -31,6 +31,7 @@ export function BudgetCategorySummary({
         <>
           {categoryData.map((c, i) => {
             const color = categoryColor?.(c.name);
+            const Icon = budgetCategoryIcon(c.name);
             return (
             <div
               key={c.name}
@@ -41,7 +42,7 @@ export function BudgetCategorySummary({
                   <span
                     className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#EFEDFD] text-[#5748D6]"
                     style={color ? { color } : undefined}
-                  ><Tag size={18} /></span>
+                  ><Icon size={18} /></span>
                   <span className="truncate">{c.name}</span>
                 </span>
                 <b className="shrink-0 whitespace-nowrap tabular-nums text-[#211D33]">

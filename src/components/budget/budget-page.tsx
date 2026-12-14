@@ -547,7 +547,7 @@ export function BudgetPage() {
     ...data.reserves.filter((t) => t.paidDate).map((t) => ({ id: `res-${t.id}`, date: t.paidDate!.slice(0, 10), label: t.description, detail: 'átvezetés · mozgás', amount: -Math.round(toHuf(Math.abs(t.amount), t.currency, exchangeRates)) })),
     ...data.expenses.flatMap((t) => [
       ...(t.paidDate && !t.isBudget ? [{ id: `exp-${t.id}`, date: t.paidDate.slice(0, 10), label: t.description, detail: `${t.category} · kifizetve`, amount: -Math.round(toHuf(Math.abs(t.amount), t.currency, exchangeRates)) }] : []),
-      ...(t.subItems ?? []).map((e) => ({ id: `led-${t.id}-${e.id}`, date: e.date.slice(0, 10), label: e.reason, detail: `${t.category} · költésnapló`, amount: -Math.round(toHuf(e.amount, t.currency, exchangeRates)) })),
+      ...(t.subItems ?? []).map((e) => ({ id: `led-${t.id}-${e.id}`, date: e.date.slice(0, 10), label: e.reason, detail: `${t.category} · költésnapló`, amount: Math.round(budgetCalculations.ledgerMovementAmount(t, e.amount, exchangeRates)) })),
     ]),
     ...data.monthlyBills.filter((b) => b.paidDate).map((b) => ({ id: `bill-${b.id}`, date: b.paidDate!.slice(0, 10), label: b.type, detail: 'Rezsi · kifizetve', amount: -Math.round(data.getBillPaidPortion(b)) })),
   ].sort((a, b) => a.date.localeCompare(b.date) || a.label.localeCompare(b.label, 'hu'));
@@ -668,7 +668,7 @@ export function BudgetPage() {
                 type="expense" includeBills />
               <BudgetMovementsPanel items={movements} />
             </div>
-            <aside className="flex min-w-0 flex-col gap-4">
+            <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-[72px] lg:max-h-[calc(100vh-88px)] lg:overflow-y-auto lg:pb-1 lg:pr-1">
               <BudgetCategorySummary categoryData={data.categoryData} totalProjectedExpense={data.totalProjectedExpense} categoryColor={data.categoryColor} />
               <BudgetUpcomingDuesPanel items={insights.upcoming} today={todayDate()} />
               <BudgetPaymentPriorityDesignPanel items={insights.upcoming} />
