@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { PageHeader, MetricStrip, SegmentedControl, ModulePageSkeleton } from '@/components/design';
+import { HeroCard, PageHeader, MetricStrip, SegmentedControl, ModulePageSkeleton } from '@/components/design';
 import { BarChart3, CalendarDays, Copy, Plus } from 'lucide-react';
 import { useBudgetYearData } from '@/hooks/useBudgetYearData';
 import { BudgetYearTab } from './budget-year-tab';
@@ -29,7 +29,21 @@ import { canEditHousehold } from '@/utils/household-role';
 import { isImpersonating } from '@/helpers/impersonation-session';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useExchangeRatesStore } from '@/stores/useExchangeRatesStore';
-import { today as todayDate } from '@/utils';
+import { formatHUF, hasSettlementDate, isDueOverdue, today as todayDate } from '@/utils';
+import { toHuf } from '@/utils/money';
+import { budgetCalculations } from '@/calculations/budget';
+import { savingsCalculations } from '@/calculations/savings';
+import {
+  computeDailyAllowance,
+  computeFixedVariableSplit,
+  computeLiquidityCalendar,
+  computeMonthEndForecast,
+  computePlannedPaidExpected,
+  computeStillSpendable,
+  computeSubscriptions,
+  suggestCategoryFrames,
+  type CategoryFrameHistoryMonth,
+} from '@/calculations/budget-insights';
 import type { CashTransaction } from '@/types';
 import { BudgetBalancePanel } from './budget-balance-panel';
 import { BudgetMissedIncomeBanner } from './budget-missed-income-banner';
@@ -42,6 +56,15 @@ import {
 } from './budget-transaction-modal';
 import { BudgetLedgerModal, type BudgetLedgerModalTarget } from './budget-ledger-modal';
 import { BudgetPageGridSkeleton } from './budget-page-skeleton';
+import {
+  BudgetFixedVariablePanel,
+  BudgetFrameSuggestionsPanel,
+  BudgetLiquidityPanel,
+  BudgetPlannedPaidStrip,
+  BudgetSubscriptionsPanel,
+  BudgetUpcomingDuesPanel,
+  type UpcomingDueItem,
+} from './budget-design-panels';
 
 export function BudgetPage() {
   const { addNotification } = useNotificationStore();
@@ -55,6 +78,7 @@ export function BudgetPage() {
   const [txModal, setTxModal] = useState<BudgetTxModalTarget | null>(null);
   const [ledgerModal, setLedgerModal] = useState<BudgetLedgerModalTarget | null>(null);
   const [activeView, setActiveView] = useState<'month' | 'year'>('month');
+  const [previousMonths, setPreviousMonths] = useState<{ key: string; months: CashTransaction[][] }>({ key: '', months: [] });
 
   const manualBalanceNum = Number(manualBalanceInput) || 0;
   const exchangeRates = useExchangeRatesStore((s) => s.rates);
@@ -74,6 +98,184 @@ export function BudgetPage() {
     () => (ledgerModal ? data.getLedgerItems(ledgerModal.txId) : undefined),
     [data, ledgerModal],
   );
+
+  // Previous two months (same wallet) only for the frame-learning
+  // suggestion; the store itself holds just the selected month.
+  useEffect(() => {
+    if (activeView !== 'month' || data.activeWalletId === null) return;
+    let cancelled = false;
+    const periods = [2, 1].map((back) => {
+      const d = new Date(Date.UTC(data.selectedYear, data.selectedMonth - 1 - back, 1));
+      return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1 };
+    });
+    const key = `${data.activeWalletId}-${data.selectedYear}-${data.selectedMonth}`;
+    void Promise.all(
+      periods.map((period) =>
+        budgetClient.getForPeriod(data.activeWalletId!, period.month, period.year),
+      ),
+    ).then((results) => {
+      if (cancelled) return;
+      setPreviousMonths({
+        key,
+        months: results.map((res) =>
+          res && res[0] === StatusCodes.Http200 ? res[1].transactions : [],
+        ),
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeView, data.activeWalletId, data.selectedMonth, data.selectedYear]);
+
+  const insights = useMemo(() => {
+    const input = {
+      expenses: data.expenses,
+      bills: data.monthlyBills,
+      getBillObligationPortion: data.getBillPortion,
+      getBillPaidPortion: data.getBillPaidPortion,
+      exchangeRates,
+    };
+    const totals = computePlannedPaidExpected({ ...input, incomes: data.incomes });
+    const reservesTotal = budgetCalculations.calculateReservesTotal(data.reserves, exchangeRates);
+    // balance - stillExpected - reservesTotal: identical to "Marad"
+    // (budgetCashflow.disposableRemaining), just labelled for spending.
+    const stillSpendable = computeStillSpendable({
+      balance: manualBalanceNum,
+      stillExpected: totals.stillExpected,
+      reservesTotal,
+    });
+    const daily = computeDailyAllowance({
+      stillSpendable,
+      year: data.selectedYear,
+      month: data.selectedMonth,
+    });
+    const forecast = computeMonthEndForecast({
+      ...input,
+      year: data.selectedYear,
+      month: data.selectedMonth,
+      balance: manualBalanceNum,
+      expectedIncomeRemaining: totals.income?.stillExpected ?? 0,
+    });
+    const split = computeFixedVariableSplit({ ...input, income: data.totalProjectedIncome });
+    const liquidity = computeLiquidityCalendar({
+      ...input,
+      balance: manualBalanceNum,
+      year: data.selectedYear,
+      month: data.selectedMonth,
+      incomes: data.incomes,
+      reserves: data.reserves,
+    });
+    const subscriptions = computeSubscriptions(input);
+
+    const today = todayDate();
+    const upcoming: UpcomingDueItem[] = [];
+    for (const tx of data.expenses) {
+      if (tx.isSavingsGoal) {
+        const remaining = tx.amount - savingsCalculations.goalActual(tx.subItems);
+        if (remaining > 0) {
+          upcoming.push({
+            id: `goal-${tx.id}`,
+            label: tx.description,
+            category: tx.category,
+            dueDate: tx.dueDate,
+            amount: Math.round(toHuf(remaining, tx.currency, exchangeRates)),
+            overdue: tx.dueDate < today,
+            kindLabel: 'megtakarítási cél',
+          });
+        }
+        continue;
+      }
+      // Envelope remainders have no single due payment; they are in the
+      // strip/liquidity projection, not this due list.
+      if (tx.isBudget || hasSettlementDate(tx.paidDate)) continue;
+      upcoming.push({
+        id: `tx-${tx.id}`,
+        label: tx.description,
+        category: tx.category,
+        dueDate: tx.dueDate,
+        amount: Math.round(toHuf(tx.amount, tx.currency, exchangeRates)),
+        overdue: isDueOverdue(tx, today),
+      });
+    }
+    for (const bill of data.monthlyBills) {
+      if (hasSettlementDate(bill.paidDate)) continue;
+      const portion = data.getBillPortion(bill);
+      if (portion <= 0) continue;
+      upcoming.push({
+        id: `bill-${bill.id}`,
+        label: bill.type,
+        category: 'Rezsi',
+        dueDate: bill.dueDate,
+        amount: Math.round(portion),
+        overdue: isDueOverdue(bill, today),
+        kindLabel: 'rezsi',
+      });
+    }
+    for (const reserve of data.reserves) {
+      if (hasSettlementDate(reserve.paidDate)) continue;
+      upcoming.push({
+        id: `reserve-${reserve.id}`,
+        label: reserve.description,
+        category: reserve.category,
+        dueDate: reserve.dueDate,
+        amount: Math.round(Math.abs(toHuf(reserve.amount, reserve.currency, exchangeRates))),
+        overdue: isDueOverdue(reserve, today),
+        kindLabel: 'tartalék',
+      });
+    }
+    upcoming.sort(
+      (a, b) => a.dueDate.localeCompare(b.dueDate) || a.label.localeCompare(b.label, 'hu'),
+    );
+
+    const envelopeHistory = (txs: CashTransaction[], category: string): CategoryFrameHistoryMonth => {
+      const rows = txs.filter(
+        (t) => t.type === 'expense' && t.isBudget && !t.isReserve && t.category === category,
+      );
+      return {
+        frame: rows.reduce((sum, t) => sum + toHuf(t.amount, t.currency, exchangeRates), 0),
+        spent: rows.reduce(
+          (sum, t) => sum + budgetCalculations.ledgerSpentAmount(t, exchangeRates, t.currency),
+          0,
+        ),
+      };
+    };
+    const envelopeCategories = [
+      ...new Set(
+        data.expenses
+          .filter((t) => t.type === 'expense' && t.isBudget && !t.isReserve)
+          .map((t) => t.category),
+      ),
+    ];
+    const frameSuggestions = suggestCategoryFrames(
+      envelopeCategories.map((category) => {
+        const current = envelopeHistory(data.expenses, category);
+        return {
+          category,
+          currentFrame: current.frame,
+          history: [
+            ...(previousMonths.key ===
+            `${data.activeWalletId}-${data.selectedYear}-${data.selectedMonth}`
+              ? previousMonths.months.map((txs) => envelopeHistory(txs, category))
+              : []),
+            current,
+          ],
+        };
+      }),
+    );
+
+    return {
+      totals,
+      reservesTotal,
+      stillSpendable,
+      daily,
+      forecast,
+      split,
+      liquidity,
+      subscriptions,
+      upcoming,
+      frameSuggestions,
+    };
+  }, [data, exchangeRates, manualBalanceNum, previousMonths]);
 
   const feedCommon = {
     categories: data.categories,
@@ -381,6 +583,58 @@ export function BudgetPage() {
 
       {activeView === 'month' ? (
         <>
+          {!data.isLoading ? (
+            <>
+              <HeroCard
+                label="Még elkölthető"
+                value={formatHUF(insights.stillSpendable.amount)}
+                negative={insights.stillSpendable.isNegative}
+                hint="Egyenleg − még várható kiadás − tartalékok (= Marad)"
+                note={
+                  insights.stillSpendable.isNegative ? (
+                    <span className="font-medium text-rose-600">
+                      Az egyenleg {formatHUF(insights.stillSpendable.shortfall)} összeggel nem
+                      fedezi a még várható kiadásokat és tartalékokat.
+                    </span>
+                  ) : insights.forecast ? (
+                    <>
+                      Hónap végi előrejelzés a jelenlegi költési ütemmel: vetített egyenleg{' '}
+                      {insights.forecast.projectedMonthEndBalance !== null
+                        ? formatHUF(insights.forecast.projectedMonthEndBalance)
+                        : '—'}
+                      {insights.forecast.projectedOverPlanned > 0
+                        ? `, a kiadás ${formatHUF(insights.forecast.projectedOverPlanned)} összeggel a tervezett felett alakulhat.`
+                        : ', a kiadás a tervezeten belül alakulhat.'}
+                    </>
+                  ) : (
+                    'Költési ütem előrejelzés csak az aktuális hónapra készül.'
+                  )
+                }
+                stats={[
+                  {
+                    label: 'Napi keret',
+                    value:
+                      insights.daily.dailyAmount !== null
+                        ? formatHUF(insights.daily.dailyAmount)
+                        : '—',
+                    hint:
+                      insights.daily.daysRemaining > 0
+                        ? `${insights.daily.daysRemaining} napra elosztva`
+                        : 'a hónap lezárult',
+                  },
+                  {
+                    label: 'Még várható kiadás',
+                    value: formatHUF(insights.totals.stillExpected),
+                    tone: insights.totals.stillExpected > 0 ? 'warning' : 'success',
+                  },
+                  ...(insights.reservesTotal > 0
+                    ? [{ label: 'Tartalékok', value: formatHUF(Math.round(insights.reservesTotal)) }]
+                    : []),
+                ]}
+              />
+              <BudgetPlannedPaidStrip totals={insights.totals} />
+            </>
+          ) : null}
           <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-4">
             {!isImpersonating() ? (
               <div className="lg:sticky lg:top-20 lg:self-start">
@@ -422,13 +676,31 @@ export function BudgetPage() {
           />
 
           {!data.isLoading ? (
+            <>
+              <div
+                className={
+                  insights.subscriptions.items.length > 0
+                    ? 'grid grid-cols-1 lg:grid-cols-2 gap-4 items-start'
+                    : undefined
+                }
+              >
+                <BudgetFixedVariablePanel split={insights.split} />
+                <BudgetSubscriptionsPanel summary={insights.subscriptions} />
+              </div>
+              <BudgetFrameSuggestionsPanel suggestions={insights.frameSuggestions} />
+              <BudgetLiquidityPanel calendar={insights.liquidity} />
+            </>
+          ) : null}
+
+          {!data.isLoading ? (
             <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6">
-              <div className="lg:sticky lg:top-20 lg:self-start">
+              <div className="flex flex-col gap-6">
                 <BudgetCategorySummary
                   categoryData={data.categoryData}
                   totalProjectedExpense={data.totalProjectedExpense}
                   categoryColor={data.categoryColor}
                 />
+                <BudgetUpcomingDuesPanel items={insights.upcoming} today={todayDate()} />
               </div>
 
               <div className="flex flex-col gap-5 sm:gap-7">
