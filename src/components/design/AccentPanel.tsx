@@ -89,21 +89,18 @@ export function AccentPanel({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
       className={classNames(
-        'relative overflow-hidden rounded-lg border border-border bg-card before:absolute before:inset-0 before:pointer-events-none',
-        glow ? 'shadow-glow' : 'shadow-soft',
-        s.mesh,
+        'relative overflow-hidden rounded-2xl border border-[#F2DCAE] bg-[#FDF0DC]',
         className,
       )}
     >
-      <div className={classNames('relative bg-gradient-to-br to-transparent', s.surface)}>
-        <div className="flex gap-4 p-5">
-          <div className={classNames('w-[3px] shrink-0 rounded-full', s.bar)} />
+      <div className="relative">
+        <div className="flex gap-3 px-4 py-3.5">
           <div className="flex-1 min-w-0">
             <div className="flex items-start justify-between gap-3 mb-2">
               <div className="flex items-start gap-3 min-w-0">
                 {Icon && (
-                  <div className={classNames('flex h-9 w-9 shrink-0 items-center justify-center rounded-md shadow-sm', s.iconBg)}>
-                    <Icon size={16} strokeWidth={2.2} />
+                  <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#FDF0DC] text-[#9A5F04]">
+                    <Icon size={18} strokeWidth={2} />
                   </div>
                 )}
                 <div className="min-w-0 flex-1">

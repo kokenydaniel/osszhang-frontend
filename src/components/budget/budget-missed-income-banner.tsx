@@ -14,7 +14,7 @@ export function BudgetMissedIncomeBanner({ summary }: BudgetMissedIncomeBannerPr
 
   return (
     <AccentPanel
-      tone="danger"
+      tone="warning"
       icon={AlertTriangle}
       title={
         <span>
@@ -50,7 +50,7 @@ export function DashboardMissedIncomeBanner({ summary }: BudgetMissedIncomeBanne
 
   return (
     <AccentPanel
-      tone="danger"
+      tone="warning"
       icon={AlertTriangle}
       title="Elmaradt bevétel"
       description={`${summary.headlineDescription} Összesen: ${formatHUF(summary.totalMissed)}.`}

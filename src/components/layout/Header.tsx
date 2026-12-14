@@ -73,7 +73,7 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
     : 'ÖS';
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-1.5 border-b border-border bg-background px-2 shadow-[0_1px_0_oklch(0.20_0.02_265/0.02)] sm:gap-3 sm:px-4 md:px-6">
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-1.5 bg-[#F7F8FA] px-2 sm:gap-3 sm:px-4 lg:px-[26px]">
       <p className="min-w-0 flex-1 truncate text-sm font-semibold tracking-tight text-foreground lg:hidden">
         {getPageTitle(pathname)}
       </p>
@@ -82,7 +82,7 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
 
 
       {showMonthPicker && (
-      <div className="relative flex h-11 max-h-11 lg:h-9 lg:max-h-9 shrink-0 items-center self-center rounded-md border border-border bg-card">
+      <div className="relative flex shrink-0 items-center self-center gap-2 rounded-full border border-[#E6E3F2] bg-white px-2.5 py-1.5 font-bold">
         <Button
           variant="ghost"
           size="icon-sm"

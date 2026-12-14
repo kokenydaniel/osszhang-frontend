@@ -45,32 +45,32 @@
 
 :root {
     color-scheme: light;
-    --background: oklch(0.985 0.003 250);
-    --foreground: oklch(0.20 0.02 265);
+    --background: #F7F8FA;
+    --foreground: #211D33;
 
     --card: oklch(1 0 0);
-    --card-foreground: oklch(0.20 0.02 265);
+    --card-foreground: #211D33;
 
     --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.20 0.02 265);
+    --popover-foreground: #211D33;
 
-    --primary: oklch(0.56 0.24 275);
+    --primary: #6D5DF6;
     --primary-foreground: oklch(0.99 0.002 250);
 
     --secondary: oklch(0.965 0.005 250);
     --secondary-foreground: oklch(0.30 0.015 260);
 
     --muted: oklch(0.965 0.005 250);
-    --muted-foreground: oklch(0.455 0.012 260);
+    --muted-foreground: #6E6A82;
 
-    --accent: oklch(0.96 0.022 280);
-    --accent-foreground: oklch(0.38 0.20 275);
+    --accent: #EFEDFD;
+    --accent-foreground: #5748D6;
 
     --destructive: oklch(0.55 0.23 25);
 
-    --border: oklch(0.91 0.005 255);
+    --border: #E6E3F2;
     --input: oklch(0.97 0.004 250);
-    --ring: oklch(0.56 0.24 275);
+    --ring: #6D5DF6;
 
     --chart-1: oklch(0.56 0.24 275);
     --chart-2: oklch(0.62 0.16 200);
@@ -78,7 +78,7 @@
     --chart-4: oklch(0.72 0.16 60);
     --chart-5: oklch(0.62 0.22 25);
 
-    --radius: 0.625rem;
+    --radius: 0.625rem; /* design card radius: 10px */
 
     --sidebar: oklch(0.978 0.004 250);
     --sidebar-foreground: oklch(0.30 0.015 260);
@@ -138,21 +138,22 @@
     display: flex;
     align-items: center;
     gap: 0.625rem;
-    padding: 0.5rem 0.75rem;
-    border-radius: 0.5rem;
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--muted-foreground);
+    padding: 10px 12px;
+    margin-bottom: 2px;
+    border-radius: 11px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #4A4E55;
     transition: background-color 0.15s ease, color 0.15s ease;
 }
 .nav-item:hover {
-    background: var(--sidebar-accent);
+    background: #F4F2FE;
     color: var(--foreground);
 }
 .nav-item.active {
-    background: linear-gradient(90deg, oklch(0.56 0.24 275 / 0.16), oklch(0.56 0.24 275 / 0.05));
-    color: var(--foreground);
-    font-weight: 600;
+    background: #EFEDFD;
+    color: #211D33;
+    font-weight: 700;
 }
 .nav-item:focus-visible {
     outline: 2px solid var(--ring);
@@ -160,18 +161,6 @@
 }
 @media (hover: none) {
     .nav-item { min-height: 2.75rem; }
-}
-.nav-item.active::before {
-    content: '';
-    position: absolute;
-    left: 0.1875rem;
-    top: 50%;
-    transform: translateY(-50%);
-    height: 1.25rem;
-    width: 0.1875rem;
-    border-radius: 0 999px 999px 0;
-    background: var(--primary);
-    box-shadow: 0 0 8px oklch(0.56 0.24 275 / 0.5);
 }
 .nav-item.active .nav-icon {
     color: var(--primary);

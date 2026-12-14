@@ -24,14 +24,10 @@ export function PageHeader({ breadcrumbs, title, description, actions, meta, cla
       initial={{ opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-      className={classNames('relative mb-1 flex scroll-mt-20 flex-col gap-3 border-b border-border pb-4 sm:pb-5', className)}
+      className={classNames('relative flex scroll-mt-20 flex-col gap-3', className)}
     >
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -top-2 -left-2 h-16 w-16 rounded-full bg-primary/8 blur-2xl"
-      />
-      {breadcrumbs && breadcrumbs.length > 0 && (
-        <nav aria-label="Morzsamenü" className="relative flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+            {breadcrumbs && breadcrumbs.length > 0 && (
+        <nav aria-label="Morzsamenü" className="relative flex flex-wrap items-center gap-1.5 text-[13px] text-[#6E6A82]">
           {breadcrumbs.map((b, i) => (
             <span key={i} className="inline-flex items-center gap-1.5">
               {i > 0 && <Slash size={11} className="text-border" />}
@@ -46,11 +42,11 @@ export function PageHeader({ breadcrumbs, title, description, actions, meta, cla
       )}
       <div className="relative flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 flex-1">
-          <h1 className="text-2xl leading-[1.15] font-semibold tracking-tight text-foreground sm:text-[1.875rem] sm:leading-[1.1]">
+          <h1 className="text-[26px] font-bold leading-tight text-[#211D33]">
             {title}
           </h1>
           {description && (
-            <div className="mt-1.5 max-w-2xl text-sm leading-relaxed text-foreground/70">{description}</div>
+            <div className="mt-0.5 max-w-2xl text-sm text-[#6E6A82]">{description}</div>
           )}
         </div>
         {(actions || meta) && (

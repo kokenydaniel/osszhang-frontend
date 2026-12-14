@@ -37,27 +37,27 @@ export function SectionPanel({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
       className={classNames(
-        'rounded-lg border border-border bg-card shadow-sm overflow-hidden',
+        'rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4',
         className,
       )}
     >
-      <header className="flex flex-col gap-3 border-b border-border px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+      <header className="mb-1.5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3 min-w-0">
           {icon && <IconPod icon={icon} tone={tone} size="sm" />}
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="inline-flex items-center gap-1.5 text-sm font-semibold tracking-tight text-foreground">
+              <h2 className="inline-flex items-center gap-2 text-[17px] font-bold leading-tight text-[#211D33]">
                 {title}
                 {info && <InfoTooltip content={info} />}
               </h2>
               {badge}
             </div>
-            {description && <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>}
+            {description && <p className="mb-3 mt-1 text-[13px] text-[#6E6A82]">{description}</p>}
           </div>
         </div>
         {action}
       </header>
-      <div className={classNames(!noPadding && 'p-5')}>{children}</div>
+      <div className={classNames(noPadding && '-mx-[22px] -mb-[22px] max-sm:-mx-4 max-sm:-mb-4')}>{children}</div>
     </motion.section>
   );
 }

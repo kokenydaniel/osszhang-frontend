@@ -213,10 +213,10 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
         className={classNames(
           'fixed lg:sticky top-0 left-0 z-50 flex h-dvh flex-col pb-[env(safe-area-inset-bottom)] lg:pb-0',
           'border-r border-border bg-sidebar transition-[width,transform] duration-200 ease-out',
-          collapsed ? 'lg:w-[68px]' : 'w-[220px]',
+          collapsed ? 'lg:w-[68px]' : 'w-[224px]',
           mobileOpen
-            ? 'w-[min(280px,85vw)] translate-x-0 shadow-xl lg:w-[220px] lg:shadow-none'
-            : 'w-[220px] -translate-x-full lg:translate-x-0',
+            ? 'w-[min(280px,85vw)] translate-x-0 shadow-xl lg:w-[224px] lg:shadow-none'
+            : 'w-[224px] -translate-x-full lg:translate-x-0',
         )}
       >
         <div
@@ -229,7 +229,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
             <Command size={14} className="text-primary-foreground" strokeWidth={2.5} />
           </div>
           {showLabels && (
-            <span className="ml-2.5 truncate text-sm font-semibold tracking-tight text-foreground">
+            <span className="ml-[9px] truncate text-[19px] font-extrabold text-[#211D33]">
               {appName}
             </span>
           )}
@@ -286,7 +286,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
                         tierLocked && 'opacity-90',
                       )}
                     >
-                      <Icon size={16} strokeWidth={2} className="nav-icon shrink-0" />
+                      <Icon size={18} strokeWidth={2} className="nav-icon shrink-0" />
                       {showLabels && (
                         <span className="truncate flex-1">{item.label}</span>
                       )}

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { HeroCard, PageHeader, MetricStrip, SegmentedControl, ModulePageSkeleton } from '@/components/design';
-import { BarChart3, CalendarDays, Copy, Plus } from 'lucide-react';
+import { BarChart3, CalendarDays, Copy, Plus, Sparkles } from 'lucide-react';
 import { useBudgetYearData } from '@/hooks/useBudgetYearData';
 import { BudgetYearTab } from './budget-year-tab';
 import { WalletSwitcherContainer as WalletSwitcher } from '@/components/layout/wallet-switcher-container';
@@ -60,6 +60,8 @@ import {
   BudgetFixedVariablePanel,
   BudgetFrameSuggestionsPanel,
   BudgetLiquidityPanel,
+  BudgetMovementsPanel,
+  BudgetPaymentPriorityDesignPanel,
   BudgetPlannedPaidStrip,
   BudgetSubscriptionsPanel,
   BudgetUpcomingDuesPanel,
@@ -531,16 +533,25 @@ export function BudgetPage() {
     }
   }
 
+  const savingsRate = data.totalProjectedIncome > 0
+    ? Math.round((insights.reservesTotal / data.totalProjectedIncome) * 100) : null;
   const kpiMetrics = [
-    ...data.cashflowMetrics.map((metric) =>
-      metric.label === 'Marad'
-        ? { ...metric, hint: REMAINING_FORMULA }
-        : metric.label === 'Fizetendő'
-          ? { ...metric, hint: 'Még fizetendő kiadás ebben a hónapban' }
-          : metric,
-    ),
-    ...data.summaryMetrics,
+    { label: 'Fizetendő', value: formatHUF(insights.totals.stillExpected), hint: `${insights.upcoming.length} tétel hátra` },
+    { label: 'Marad', value: formatHUF(insights.stillSpendable.amount), hint: 'egyenleg − fizetendők − tartalékok' },
+    { label: 'Lejárt', value: formatHUF(data.budgetCashflow.overdueTotal), hint: `${insights.upcoming.filter((i) => i.overdue).length} tétel`, tone: data.budgetCashflow.overdueTotal > 0 ? 'danger' as const : 'default' as const },
+    { label: 'Befolyt bevétel', value: formatHUF(data.totalIncomeReceived), hint: `várható még ${formatHUF(insights.totals.income?.stillExpected ?? 0)}` },
+    { label: 'Megtakarítási arány', value: savingsRate === null ? '—' : `${savingsRate}%`, hint: `${formatHUF(Math.round(insights.reservesTotal))} a ${formatHUF(data.totalProjectedIncome)} bevételből` },
   ];
+  const movements = [
+    ...data.incomes.filter((t) => t.paidDate).map((t) => ({ id: `inc-${t.id}`, date: t.paidDate!.slice(0, 10), label: t.description, detail: 'bevétel · mozgás', amount: Math.round(toHuf(Math.abs(t.amount), t.currency, exchangeRates)) })),
+    ...data.reserves.filter((t) => t.paidDate).map((t) => ({ id: `res-${t.id}`, date: t.paidDate!.slice(0, 10), label: t.description, detail: 'átvezetés · mozgás', amount: -Math.round(toHuf(Math.abs(t.amount), t.currency, exchangeRates)) })),
+    ...data.expenses.flatMap((t) => [
+      ...(t.paidDate && !t.isBudget ? [{ id: `exp-${t.id}`, date: t.paidDate.slice(0, 10), label: t.description, detail: `${t.category} · kifizetve`, amount: -Math.round(toHuf(Math.abs(t.amount), t.currency, exchangeRates)) }] : []),
+      ...(t.subItems ?? []).map((e) => ({ id: `led-${t.id}-${e.id}`, date: e.date.slice(0, 10), label: e.reason, detail: `${t.category} · költésnapló`, amount: -Math.round(toHuf(e.amount, t.currency, exchangeRates)) })),
+    ]),
+    ...data.monthlyBills.filter((b) => b.paidDate).map((b) => ({ id: `bill-${b.id}`, date: b.paidDate!.slice(0, 10), label: b.type, detail: 'Rezsi · kifizetve', amount: -Math.round(data.getBillPaidPortion(b)) })),
+  ].sort((a, b) => a.date.localeCompare(b.date) || a.label.localeCompare(b.label, 'hu'));
+  const monthName = ['január','február','március','április','május','június','július','augusztus','szeptember','október','november','december'][data.selectedMonth - 1];
 
   const clonePreviousMonth = () => {
     if (data.activeWalletId === null) return;
@@ -552,234 +563,124 @@ export function BudgetPage() {
   };
 
   return (
-    <div className="flex flex-col gap-5 sm:gap-7 w-full max-w-[1320px] mx-auto">
+    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4">
       <PageHeader
-        breadcrumbs={[{ label: 'Pénzügyek' }, { label: 'Költségvetés' }]}
-        title="Cashflow"
-        description="Bevételek, kiadások és tárgyhavi rezsi — egy nézetben."
-        meta={<WalletSwitcher />}
+        breadcrumbs={[{ label: 'Pénzügyek / Költségvetés' }]}
+        title="Költségvetés"
+        description="Mi van ebben a hónapban, mennyi maradt, mit kell fizetni"
         actions={
-          <div className="flex w-full min-w-0 flex-col items-stretch gap-3 sm:w-auto">
-            <SegmentedControl
-              layoutId="budget-view-tabs"
-              equalWidth
-              nowrap
-              className="w-full sm:w-auto"
-              value={activeView}
-              onChange={(value) => setActiveView(value as 'month' | 'year')}
-              options={[
-                { value: 'month', label: 'Aktuális hónap', icon: CalendarDays },
-                { value: 'year', label: 'Éves nézet', icon: BarChart3 },
-              ]}
-            />
-            {activeView === 'month' && !data.isReader ? (
-              <div className="flex w-full flex-row items-center gap-2">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="min-h-11 flex-1 min-w-0 justify-center sm:flex-none"
-                  loading={cloning}
-                  disabled={data.isLoading}
-                  onClick={clonePreviousMonth}
-                  aria-label="Előző hónap tételeinek másolása az aktuális hónapba"
-                  title="Az előző hónap tételeit másolja át az aktuális hónapba"
-                >
-                  {!cloning && <Copy size={13} />} {cloning ? 'Másolás…' : 'Előző hónap másolása'}
-                </Button>
-                <Button
-                  size="sm"
-                  className="min-h-11 flex-1 min-w-0 justify-center sm:flex-none"
-                  disabled={data.isLoading}
-                  onClick={() => setTxModal({ mode: 'create', defaultType: 'expense' })}
-                >
-                  <Plus size={13} /> Új tétel
-                </Button>
-              </div>
-            ) : null}
-          </div>
+          <SegmentedControl
+            layoutId="budget-view-tabs" equalWidth nowrap className="w-full sm:w-auto"
+            value={activeView} onChange={(value) => setActiveView(value as 'month' | 'year')}
+            options={[
+              { value: 'month', label: 'Aktuális hónap', icon: CalendarDays },
+              { value: 'year', label: 'Éves nézet', icon: BarChart3 },
+            ]}
+          />
         }
       />
+      {activeView === 'month' && !data.isReader ? (
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Button variant="outline" loading={cloning} disabled={data.isLoading} onClick={clonePreviousMonth}
+            aria-label="Előző hónap tételeinek másolása az aktuális hónapba">
+            {!cloning && <Copy size={16} />} {cloning ? 'Másolás…' : 'Előző hónap másolása'}
+          </Button>
+          <Button disabled={data.isLoading} onClick={() => setTxModal({ mode: 'create', defaultType: 'expense' })}>
+            <Plus size={16} /> Új tétel
+          </Button>
+          <WalletSwitcher />
+          <span className="text-[13px] text-[#6E6A82]">Külföldi pénznemű tétel eredetiben látszik, az összesítők forintra számolnak élő árfolyamon.</span>
+        </div>
+      ) : null}
 
       {activeView === 'month' ? (
-        /* Design layout: main column (hero, strip, KPIs, items, insight
-           panels) left ~2/3, sidebar (balance, category summary, upcoming
-           dues, analyses/priority) right ~1/3, sticky on desktop. On
-           mobile the wrappers are `contents`, so the order-* classes give
-           one sensible column: hero, balance, strip, KPIs, alert, items,
-           then the sidebar panels and insight panels. */
-        <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
-          <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-5">
-            {!data.isLoading ? (
-              <>
-                <div className="order-1 min-w-0 lg:order-none">
-                  <HeroCard
-                    label="Még elkölthető"
-                    value={formatHUF(insights.stillSpendable.amount)}
-                    negative={insights.stillSpendable.isNegative}
-                    hint={REMAINING_FORMULA}
-                    note={
-                      insights.stillSpendable.isNegative ? (
-                        <span className="font-medium text-rose-600">
-                          Az egyenleg {formatHUF(insights.stillSpendable.shortfall)} összeggel nem
-                          fedezi a még fizetendő kiadásokat és tartalékokat.
-                        </span>
-                      ) : insights.forecast ? (
-                        <>
-                          Hónap végi előrejelzés a jelenlegi költési ütemmel: vetített egyenleg{' '}
-                          {insights.forecast.projectedMonthEndBalance !== null
-                            ? formatHUF(insights.forecast.projectedMonthEndBalance)
-                            : '—'}
-                          {insights.forecast.projectedOverPlanned > 0
-                            ? `, a kiadás ${formatHUF(insights.forecast.projectedOverPlanned)} összeggel a tervezett felett alakulhat.`
-                            : ', a kiadás a tervezeten belül alakulhat.'}
-                        </>
-                      ) : (
-                        'Költési ütem előrejelzés csak az aktuális hónapra készül.'
-                      )
-                    }
-                    stats={[
-                      {
-                        label: 'Napi keret',
-                        value:
-                          insights.daily.dailyAmount !== null
-                            ? formatHUF(insights.daily.dailyAmount)
-                            : '—',
-                        hint:
-                          insights.daily.daysRemaining > 0
-                            ? `${insights.daily.daysRemaining} napra elosztva`
-                            : 'a hónap lezárult',
-                      },
-                      {
-                        label: 'Még fizetendő kiadás',
-                        value: formatHUF(insights.totals.stillExpected),
-                        tone: insights.totals.stillExpected > 0 ? 'warning' : 'success',
-                      },
-                      ...(insights.reservesTotal > 0
-                        ? [{ label: 'Tartalékok', value: formatHUF(Math.round(insights.reservesTotal)) }]
-                        : []),
-                    ]}
-                  />
-                </div>
-                <div className="order-3 min-w-0 lg:order-none">
-                  <BudgetPlannedPaidStrip totals={insights.totals} />
-                </div>
-              </>
-            ) : null}
-
-            <div className="order-4 min-w-0 lg:order-none">
-              <MetricStrip
-                items={kpiMetrics}
-                columns={4}
-                variant="separated"
-                gridClassName="grid-cols-2 md:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4"
-              />
-            </div>
-
-            <p className="order-5 -mt-1 text-xs text-muted-foreground lg:order-none">
-              Külföldi pénznemű tételeknél az összeg eredeti valutában marad; a fenti mutatók és a lista forintra
-              számolnak az élő árfolyamon.
-            </p>
-
-            <div className="order-6 min-w-0 empty:hidden lg:order-none">
-              <BudgetMissedIncomeBanner summary={data.missedIncomeSummary} />
-            </div>
-
-            {!data.isLoading ? (
-              <>
-                <div className="order-7 min-w-0 lg:order-none">
-                  <BudgetTransactionFeed
-                    {...feedCommon}
-                    items={data.incomes}
-                    title="Bevételek"
-                    type="income"
-                  />
-                </div>
-                {data.reserves.length > 0 ? (
-                  <div className="order-8 min-w-0 lg:order-none">
-                    <BudgetTransactionFeed
-                      {...feedCommon}
-                      items={data.reserves}
-                      title="Tartalékok"
-                      type="expense"
-                    />
-                  </div>
-                ) : null}
-                <div className="order-9 min-w-0 lg:order-none">
-                  <BudgetTransactionFeed
-                    {...feedCommon}
-                    items={data.expenses}
-                    title="Kiadások"
-                    type="expense"
-                    includeBills
-                  />
-                </div>
-
-                <div className="order-10 min-w-0 lg:order-none">
-                  <BudgetFixedVariablePanel split={insights.split} />
-                </div>
-                {insights.subscriptions.items.length > 0 ? (
-                  <div className="order-11 min-w-0 lg:order-none">
-                    <BudgetSubscriptionsPanel summary={insights.subscriptions} />
-                  </div>
-                ) : null}
-                {insights.frameSuggestions.length > 0 ? (
-                  <div className="order-12 min-w-0 lg:order-none">
-                    <BudgetFrameSuggestionsPanel suggestions={insights.frameSuggestions} />
-                  </div>
-                ) : null}
-                <div className="order-13 min-w-0 lg:order-none">
-                  <BudgetLiquidityPanel calendar={insights.liquidity} />
-                </div>
-              </>
-            ) : (
-              <div className="order-7 min-w-0 lg:order-none">
-                <BudgetPageGridSkeleton />
+        data.isLoading ? <BudgetPageGridSkeleton /> : (
+        <div className="flex flex-col gap-4">
+          {/* Design: hero grid 1.4fr/1fr */}
+          <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+            <HeroCard
+              label="Még elkölthető ebben a hónapban"
+              value={formatHUF(insights.stillSpendable.amount)}
+              negative={insights.stillSpendable.isNegative}
+              hint={`${REMAINING_FORMULA}${insights.daily.dailyAmount !== null ? ` · napi kb. ${formatHUF(insights.daily.dailyAmount)} a hónap végéig (${insights.daily.daysRemaining} nap)` : ''}`}
+            >
+              <div className="mb-1.5 mt-2.5 h-2.5 overflow-hidden rounded-full bg-white/30">
+                <i className="block h-full rounded-full bg-white" style={{ width: `${insights.totals.planned > 0 ? Math.min(100, (insights.totals.paid / insights.totals.planned) * 100) : 0}%` }} />
               </div>
-            )}
+              <div className="flex flex-wrap justify-between gap-2.5 text-[13px]">
+                <span>Kifizetve eddig: {formatHUF(insights.totals.paid)}</span>
+                <span>Tervezett kiadás: {formatHUF(insights.totals.planned)}</span>
+              </div>
+              {insights.forecast ? (
+                <>
+                  <div className="mt-3 flex flex-wrap justify-between gap-2.5 border-t border-white/35 pt-3 text-[13px]">
+                    <span>Várható hónap végi marad jelenlegi ütemmel</span>
+                    <b>{insights.forecast.projectedMonthEndBalance !== null ? formatHUF(insights.forecast.projectedMonthEndBalance) : '—'}</b>
+                  </div>
+                  <div className="mt-0.5 text-[13px] text-[#E4E0FF]">
+                    {insights.forecast.projectedOverPlanned > 0
+                      ? `A kiadás várható túllépése miatt kb. ${formatHUF(insights.forecast.projectedOverPlanned)} összeggel kevesebb a tervezettnél.`
+                      : 'A kiadás a tervezeten belül alakulhat.'}
+                  </div>
+                </>
+              ) : insights.stillSpendable.isNegative ? (
+                <div className="mt-3 border-t border-white/35 pt-3 text-[13px]">Az egyenleg {formatHUF(insights.stillSpendable.shortfall)} összeggel nem fedezi a még fizetendő kiadásokat és tartalékokat.</div>
+              ) : null}
+            </HeroCard>
+            {!isImpersonating() ? (
+              <BudgetBalancePanel
+                manualBalance={manualBalanceInput}
+                onManualBalanceChange={(v) => { setManualBalanceInput(v); setBalanceSaved(false); }}
+                balanceSaving={balanceSaving} balanceSaved={balanceSaved}
+                onSave={() => void handleManualBalanceSave()} isReader={data.isReader}
+                remainingLabel={formatHUF(insights.stillSpendable.amount)}
+              />
+            ) : null}
           </div>
 
-          <aside className="contents lg:sticky lg:top-20 lg:flex lg:max-h-[calc(100vh-6rem)] lg:min-w-0 lg:flex-col lg:gap-5 lg:overflow-y-auto lg:pb-1 lg:pr-1">
-            {!isImpersonating() ? (
-              <div className="order-2 min-w-0 lg:order-none">
-                <BudgetBalancePanel
-                  manualBalance={manualBalanceInput}
-                  onManualBalanceChange={(v) => {
-                    setManualBalanceInput(v);
-                    setBalanceSaved(false);
-                  }}
-                  balanceSaving={balanceSaving}
-                  balanceSaved={balanceSaved}
-                  onSave={() => void handleManualBalanceSave()}
-                  isReader={data.isReader}
-                />
+          {insights.forecast && insights.forecast.projectedOverPlanned > 0 ? (
+            <div className="flex items-start gap-3 rounded-2xl border border-[#F2DCAE] bg-[#FDF0DC] px-4 py-3.5">
+              <span className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#FDF0DC] text-[#9A5F04]"><Sparkles size={18} /></span>
+              <div>
+                <b>Elemzés: a kiadás a jelenlegi ütemmel {formatHUF(insights.forecast.projectedOverPlanned)} összeggel a tervezett fölé mehet.</b>
+                <div className="text-[13px] text-[#6E6A82]">Napi kb. {insights.daily.dailyAmount !== null ? formatHUF(insights.daily.dailyAmount) : '—'} fér bele a még elkölthető keretbe a hónap végéig.</div>
               </div>
-            ) : null}
-
-            {!data.isLoading ? (
-              <>
-                <div className="order-14 min-w-0 lg:order-none">
-                  <BudgetCategorySummary
-                    categoryData={data.categoryData}
-                    totalProjectedExpense={data.totalProjectedExpense}
-                    categoryColor={data.categoryColor}
-                  />
-                </div>
-                <div className="order-15 min-w-0 lg:order-none">
-                  <BudgetUpcomingDuesPanel items={insights.upcoming} today={todayDate()} />
-                </div>
-              </>
-            ) : null}
-
-            <div className="order-16 min-w-0 lg:order-none">
-              <BudgetMonthInsightsSection
-                year={data.selectedYear}
-                month={data.selectedMonth}
-                walletId={data.activeWalletId}
-                aiOverspend={data.aiOverspend}
-              />
             </div>
-          </aside>
+          ) : null}
+          <BudgetMissedIncomeBanner summary={data.missedIncomeSummary} />
+
+          <BudgetPlannedPaidStrip totals={insights.totals} />
+          <MetricStrip items={kpiMetrics} columns={5} variant="separated" gridClassName="grid-cols-2 lg:grid-cols-5" />
+          <details className="rounded-[10px] border border-[#E6E3F2] bg-white px-[22px] py-3">
+            <summary className="cursor-pointer text-sm font-bold">További mutatók</summary>
+            <div className="mt-3"><MetricStrip items={data.summaryMetrics} columns={5} variant="separated" gridClassName="grid-cols-2 lg:grid-cols-5" /></div>
+          </details>
+
+          {/* Design: grid 1.65fr/1fr, main left, sidebar right */}
+          <div className="grid items-start gap-4 lg:grid-cols-[1.65fr_1fr]">
+            <div className="flex min-w-0 flex-col gap-4">
+              <BudgetTransactionFeed {...feedCommon} items={data.incomes} title="Bevételek" subtitle="Befolyt és várható bevételek ebben a hónapban." type="income" />
+              {data.reserves.length > 0 ? (
+                <BudgetTransactionFeed {...feedCommon} items={data.reserves} title="Tartalékok" subtitle="Félretétel átvezetés: nem kiadás, a vagyon megmarad, csak áthelyeződik." type="expense" />
+              ) : null}
+              <BudgetTransactionFeed {...feedCommon} items={data.expenses} title="Kiadások kategóriánként"
+                subtitle="Minden kategória összecsukható: kategóriaösszeg, keret, kifizetett és még fizetendő rész, alatta minden tétel dátummal és státusszal. A rezsi, tartozás és biztosítás tételek a saját moduljukból jönnek, de csak egyszer számolódnak."
+                type="expense" includeBills />
+              <BudgetMovementsPanel items={movements} />
+            </div>
+            <aside className="flex min-w-0 flex-col gap-4">
+              <BudgetCategorySummary categoryData={data.categoryData} totalProjectedExpense={data.totalProjectedExpense} categoryColor={data.categoryColor} />
+              <BudgetUpcomingDuesPanel items={insights.upcoming} today={todayDate()} />
+              <BudgetPaymentPriorityDesignPanel items={insights.upcoming} />
+              <BudgetFixedVariablePanel split={insights.split} />
+              {insights.frameSuggestions.length > 0 ? <BudgetFrameSuggestionsPanel suggestions={insights.frameSuggestions} /> : null}
+              <BudgetLiquidityPanel calendar={insights.liquidity} monthLabel={monthName} />
+              {insights.subscriptions.items.length > 0 ? <BudgetSubscriptionsPanel summary={insights.subscriptions} /> : null}
+              <BudgetMonthInsightsSection year={data.selectedYear} month={data.selectedMonth} walletId={data.activeWalletId} aiOverspend={data.aiOverspend} />
+            </aside>
+          </div>
         </div>
+        )
       ) : yearData.loading ? (
         <ModulePageSkeleton />
       ) : (
