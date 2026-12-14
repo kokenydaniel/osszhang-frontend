@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Settings, LogOut, ChevronDown, Menu, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Settings, LogOut, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { formatMonthYear, shortMonthName } from '@/utils';
 import config from '@/config/config';
 import { useLogout } from '@/hooks/useLogout';
@@ -52,7 +52,7 @@ function getPageTitle(pathname: string) {
   return match?.[1] ?? config.branding.appName;
 }
 
-export function Header({ pathname, month, year, onMonthChange, onYearChange, user, onMobileMenuToggle }: HeaderProps) {
+export function Header({ pathname, month, year, onMonthChange, onYearChange, user }: HeaderProps) {
   const router = useRouter();
   const { logout } = useLogout();
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -74,17 +74,6 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
 
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-1.5 border-b border-border bg-background px-2 shadow-[0_1px_0_oklch(0.20_0.02_265/0.02)] sm:gap-3 sm:px-4 md:px-6">
-      <Button
-        variant="ghost"
-        size="icon"
-        className="hidden h-11 w-11 shrink-0 text-foreground/75 landscape:lg:flex"
-        onClick={onMobileMenuToggle}
-        id="mobile-menu-btn"
-        aria-label="Menü megnyitása"
-      >
-        <Menu size={20} />
-      </Button>
-
       <p className="min-w-0 flex-1 truncate text-sm font-semibold tracking-tight text-foreground landscape:lg:flex-none">
         {getPageTitle(pathname)}
       </p>
