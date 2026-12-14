@@ -25,11 +25,14 @@ import {
   DueDateCell,
   ProgressBar,
   RowActions,
+  StatusBadge,
+  SubEnvelopeAccordion,
   type DataTableColumn,
 } from '@/components/design';
 import {
   AlertCircle,
   ArrowDownRight,
+  ChevronDown,
   ArrowUpRight,
   Building2,
   CheckCircle,
@@ -43,6 +46,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { isExternallyManagedBudgetRow, mapTransactionsToGroupedFeed, type BudgetTableItem } from '@/helpers/budget-feed';
+import { computeMerchantBreakdown, paymentTimingBadge } from '@/calculations/budget-insights';
 
 export type BudgetTransactionFeedProps = {
   items: CashTransaction[];
@@ -69,6 +73,11 @@ export type BudgetTransactionFeedProps = {
   exchangeRates?: Record<string, number>;
 };
 
+function yesterdayDate(): string {
+  const [y, m, d] = todayDate().split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
+}
+
 export function BudgetTransactionFeed({
   items,
   title,
@@ -91,6 +100,15 @@ export function BudgetTransactionFeed({
   exchangeRates = { HUF: 1 },
 }: BudgetTransactionFeedProps) {
   const [dateModalTx, setDateModalTx] = useState<CashTransaction | null>(null);
+  const [openEnvelopeIds, setOpenEnvelopeIds] = useState<ReadonlySet<string>>(new Set());
+  const toggleEnvelope = (id: number | string, open?: boolean) =>
+    setOpenEnvelopeIds((prev) => {
+      const next = new Set(prev);
+      const key = String(id);
+      if (open ?? !next.has(key)) next.add(key);
+      else next.delete(key);
+      return next;
+    });
   const [selectedDate, setSelectedDate] = useState<string>(todayDate());
 
   const openDateModal = (tx: CashTransaction) => {
@@ -120,6 +138,41 @@ export function BudgetTransactionFeed({
   const flatItems = Object.entries(grouped).flatMap(([cat, list]) =>
     list.map((item) => ({ ...item, _category: cat })),
   );
+
+  const isEnvelopeRow = (t: BudgetTableItem) => Boolean(t.isBudget && !t.isSavingsGoal && !t.isBill);
+  const renderEnvelopeAccordion = (t: BudgetTableItem) => (
+    <SubEnvelopeAccordion
+      breakdown={computeMerchantBreakdown(t.subItems ?? [], {
+        currency: t.currency,
+        exchangeRates,
+      })}
+      frameAmount={toHuf(t.amount, t.currency, exchangeRates)}
+      spentAmount={budgetCalculations.ledgerSpentAmount(
+        t as unknown as CashTransaction,
+        exchangeRates ?? {},
+        t.currency,
+      )}
+      open={openEnvelopeIds.has(String(t.id))}
+      onOpenChange={(open) => toggleEnvelope(t.id, open)}
+      onAdd={isReader ? undefined : () => onOpenLedger(t.id)}
+    />
+  );
+  const timingBadge = (t: BudgetTableItem) => {
+    const badge = paymentTimingBadge(t.dueDate, t.paidDate);
+    if (!badge || !t.paidDate) return null;
+    const settledLabel = type === 'income' ? 'Beérkezett' : 'Kifizetve';
+    return (
+      <StatusBadge
+        className="whitespace-normal text-center leading-tight"
+        kind={badge.kind}
+        label={
+          badge.kind === 'on-time'
+            ? badge.label
+            : `${settledLabel}: ${formatDate(t.paidDate)} · ${badge.label}`
+        }
+      />
+    );
+  };
 
   const columns: DataTableColumn<BudgetTableItem & { _category: string }>[] = [
     {
@@ -202,19 +255,45 @@ export function BudgetTransactionFeed({
             <ProgressBar value={spent} max={t.amount} size="md" tone="thresholds" />
           </>
         );
-        if (isReader) {
-          return <div className="flex flex-col gap-1 w-full opacity-80">{content}</div>;
-        }
-        return (
+        const envelopeToggle = (
           <button
+            type="button"
+            aria-expanded={openEnvelopeIds.has(String(t.id))}
             onClick={(e) => {
               e.stopPropagation();
-              onOpenLedger(t.id);
+              toggleEnvelope(t.id);
             }}
-            className="flex flex-col gap-1 w-full text-left group/budget"
+            className="hidden min-h-11 items-center gap-1 self-start text-[0.65rem] font-medium text-primary hover:underline lg:inline-flex"
           >
-            {content}
+            <ChevronDown
+              size={11}
+              aria-hidden
+              className={openEnvelopeIds.has(String(t.id)) ? 'rotate-180 transition-transform' : 'transition-transform'}
+            />
+            Hely szerinti bontás
           </button>
+        );
+        if (isReader) {
+          return (
+            <div className="flex flex-col gap-1 w-full opacity-80">
+              {content}
+              {envelopeToggle}
+            </div>
+          );
+        }
+        return (
+          <div className="flex flex-col gap-1 w-full">
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenLedger(t.id);
+              }}
+              className="flex flex-col gap-1 w-full text-left group/budget"
+            >
+              {content}
+            </button>
+            {envelopeToggle}
+          </div>
         );
       },
     },
@@ -318,9 +397,12 @@ export function BudgetTransactionFeed({
         if (t.isBill) {
           const settled = hasSettlementDate(t.paidDate);
           return (
-            <StatusPill status={settled ? 'success' : 'warning'} size="xs" dot>
-              {settled ? 'kész' : 'függőben'}
-            </StatusPill>
+            <span className="inline-flex flex-col items-center gap-1">
+              <StatusPill status={settled ? 'success' : 'warning'} size="xs" dot>
+                {settled ? 'kész' : 'függőben'}
+              </StatusPill>
+              {timingBadge(t)}
+            </span>
           );
         }
         const settled = hasSettlementDate(t.paidDate);
@@ -331,6 +413,7 @@ export function BudgetTransactionFeed({
             ? 'Lejárt — kattints kifizetettként jelöléshez'
             : 'Függőben — kattints kifizetettként jelöléshez';
         return (
+          <span className="inline-flex flex-col items-center gap-1">
           <StatusToggleButton
             status={settled ? 'success' : isOverdue ? 'danger' : 'warning'}
             title={statusLabel}
@@ -354,6 +437,8 @@ export function BudgetTransactionFeed({
               </>
             )}
           </StatusToggleButton>
+          {timingBadge(t)}
+          </span>
         );
       },
     },
@@ -419,6 +504,7 @@ export function BudgetTransactionFeed({
                       {t.isBudget ? (
                         <div className="mt-1.5 [&_button]:min-h-11">{columns[2].cell(t, rowIndex)}</div>
                       ) : null}
+                      {isEnvelopeRow(t) ? <div className="mt-2">{renderEnvelopeAccordion(t)}</div> : null}
                       {/* Egysoros műveletsáv: határidő + státusz balra, szerkesztés/törlés jobbra. */}
                       <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 [&_button]:min-h-11">
                         {columns[1].cell(t, rowIndex)}
@@ -496,13 +582,16 @@ export function BudgetTransactionFeed({
           );
         }}
         minWidth="650px"
+        renderExpandedRow={(t) =>
+          isEnvelopeRow(t) && openEnvelopeIds.has(String(t.id)) ? renderEnvelopeAccordion(t) : null
+        }
       />
       </div>
 
       <Modal
         isOpen={dateModalTx !== null}
         onClose={() => setDateModalTx(null)}
-        title={type === 'income' ? 'Beérkezés dátuma' : 'Kifizetés dátuma'}
+        title={type === 'income' ? 'Mikor érkezett be?' : 'Mikor fizetted be?'}
         description={dateModalTx ? `„${dateModalTx.description}" tétel igazolása` : undefined}
         size="sm"
       >
@@ -521,11 +610,20 @@ export function BudgetTransactionFeed({
                 <Button
                   type="button"
                   size="xs"
-                  variant="secondary"
+                  variant={selectedDate === todayDate() ? 'default' : 'secondary'}
                   onClick={() => setSelectedDate(todayDate())}
                   className="text-[0.7rem] min-h-11 font-normal"
                 >
                   Ma ({formatDate(todayDate())})
+                </Button>
+                <Button
+                  type="button"
+                  size="xs"
+                  variant={selectedDate === yesterdayDate() ? 'default' : 'secondary'}
+                  onClick={() => setSelectedDate(yesterdayDate())}
+                  className="text-[0.7rem] min-h-11 font-normal"
+                >
+                  Tegnap ({formatDate(yesterdayDate())})
                 </Button>
                 {dateModalTx.dueDate && (
                   <Button

@@ -26,6 +26,8 @@ interface DataTableProps<T> {
   className?: string;
   minWidth?: string;
   rowClassName?: (row: T, index: number) => string;
+  /** Optional full-width detail row under a row (e.g. sub-envelope accordion); return null for none. */
+  renderExpandedRow?: (row: T, index: number) => React.ReactNode;
   dense?: boolean;
   /** Accessible name for the table. */
   ariaLabel?: string;
@@ -42,6 +44,7 @@ export function DataTable<T>({
   className,
   minWidth = '700px',
   rowClassName,
+  renderExpandedRow,
   dense,
   ariaLabel,
 }: DataTableProps<T>) {
@@ -111,9 +114,11 @@ export function DataTable<T>({
                     </td>
                   </tr>
                 )}
-                {grp.rows.map(({ row, idx }) => (
+                {grp.rows.map(({ row, idx }) => {
+                  const expandedRow = renderExpandedRow?.(row, idx);
+                  return (
+                  <React.Fragment key={rowKey(row, idx)}>
                   <motion.tr
-                    key={rowKey(row, idx)}
                     initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.18, delay: Math.min(idx * 0.015, 0.2), ease: [0.22, 1, 0.36, 1] }}
@@ -137,7 +142,16 @@ export function DataTable<T>({
                       </td>
                     ))}
                   </motion.tr>
-                ))}
+                  {expandedRow ? (
+                    <tr>
+                      <td colSpan={columns.length} className="!px-5 !py-3">
+                        {expandedRow}
+                      </td>
+                    </tr>
+                  ) : null}
+                  </React.Fragment>
+                  );
+                })}
               </React.Fragment>
             ))}
           </tbody>

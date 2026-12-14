@@ -191,6 +191,10 @@ export function BudgetBalancePanel({
           </span>
         ) : null}
       </div>
+      <p className="mt-2 border-t border-primary/15 pt-2 text-[0.65rem] leading-relaxed text-muted-foreground">
+        Kézzel megadott egyenleg
+        <span className="block">MBH szinkron nincs összekapcsolva</span>
+      </p>
     </motion.div>
   );
 }
