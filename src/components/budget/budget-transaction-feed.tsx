@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import classNames from 'classnames';
-import { Check, ChevronDown, MoreHorizontal, Pencil, PiggyBank, Plus, Trash2 } from 'lucide-react';
+import { Check, MoreHorizontal, Pencil, PiggyBank, Plus, Trash2 } from 'lucide-react';
 import { budgetCategoryIcon } from './category-icon';
 import { formatHUF, formatDate, isDueOverdue, hasSettlementDate, today as todayDate } from '@/utils';
 import { formatTransactionAmount, toHuf } from '@/utils/money';
@@ -18,7 +18,7 @@ import { parseRentalIncomeId } from '@/helpers/rental-budget';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/Modal';
 import { DatePicker } from '@/components/ui/DatePicker';
-import { EmptyState, ProgressBar, StatusBadge, StatusPill, SubEnvelopeAccordion } from '@/components/design';
+import { EmptyState, ProgressBar, StatusBadge, StatusPill, SubEnvelopeAccordion, SummaryHeader } from '@/components/design';
 
 export type BillPayerOption = { value: NonNullable<UtilityBill['paidBy']>; label: string };
 
@@ -383,7 +383,7 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
     const nameBlock = (
       <>
         <span className="flex flex-wrap items-center gap-2">
-          <b className="min-w-0 break-words text-[15px] leading-snug text-[#211D33]">{t.description}</b>
+          <b className="min-w-0 break-normal text-[15px] leading-snug text-[#211D33] [overflow-wrap:normal] hyphens-none">{t.description}</b>
           {t.isBill ? <span className="rounded-full bg-[#f3f4f6] px-2 py-px text-[11px] font-bold text-[#4b5563]">rezsi</span> : null}
           {t.isSavingsGoal ? <span className="rounded-full bg-[#f3f4f6] px-2 py-px text-[11px] font-bold text-[#4b5563]">cél</span> : null}
           {external ? <span className="rounded-full bg-[#f3f4f6] px-2 py-px text-[11px] font-bold text-[#4b5563]" title="A saját moduljából jön, csak egyszer számolva">szinkron</span> : null}
@@ -421,23 +421,22 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
             {done ? <Check size={14} strokeWidth={3} /> : null}
           </span>
         </button>
-        <div className="min-w-0 flex-1">
-          <div className="flex min-w-0 items-start gap-1">
+        <div className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:gap-x-3">
+          <div className="min-w-0 sm:flex-1">
             {rowTap ? (
               <button
                 type="button"
                 aria-label={rowTapLabel}
                 onClick={rowTap}
-                className="min-h-11 min-w-0 flex-1 rounded-[8px] px-1 py-1 text-left hover:bg-[#F4F2FE]"
+                className="min-h-11 w-full min-w-0 rounded-[8px] px-1 py-1 text-left hover:bg-[#F4F2FE]"
               >
                 {nameBlock}
               </button>
             ) : (
-              <div className="min-h-11 min-w-0 flex-1 px-1 py-1">{nameBlock}</div>
+              <div className="min-h-11 min-w-0 px-1 py-1">{nameBlock}</div>
             )}
-            {menuItems.length > 0 ? rowMenu(t.id, t.description, menuItems) : null}
           </div>
-          <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 px-1 sm:shrink-0 sm:flex-nowrap">
             {t.isSavingsGoal && !goalPaid && !isReader ? (
               <Button type="button" size="sm" variant="outline" className="min-h-11" onClick={() => onOpenGoalPayment(t as unknown as CashTransaction)}>
                 {goalActual > 0 ? 'További befizetés' : 'Befizetés'}
@@ -452,13 +451,14 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
                 type="button"
                 aria-label={rowTapLabel}
                 onClick={rowTap}
-                className="ml-auto inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-[8px] px-1 text-right text-[15px] font-bold tabular-nums text-[#211D33] hover:bg-[#F4F2FE] sm:min-w-[104px] sm:justify-end"
+                className="ml-auto inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-[8px] px-1 text-right text-[15px] font-bold tabular-nums text-[#211D33] hover:bg-[#F4F2FE] sm:ml-0 sm:min-w-[104px] sm:justify-end"
               >
                 {signed}
               </button>
             ) : (
-              <b className="ml-auto inline-flex min-h-11 shrink-0 items-center whitespace-nowrap px-1 text-right text-[15px] tabular-nums text-[#211D33] sm:min-w-[104px] sm:justify-end">{signed}</b>
+              <b className="ml-auto inline-flex min-h-11 shrink-0 items-center whitespace-nowrap px-1 text-right text-[15px] tabular-nums text-[#211D33] sm:ml-0 sm:min-w-[104px] sm:justify-end">{signed}</b>
             )}
+            {menuItems.length > 0 ? rowMenu(t.id, t.description, menuItems) : null}
           </div>
         </div>
       </div>
@@ -497,23 +497,31 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
 
   return (
     <section className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4" aria-label={title}>
-      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+      <div className="flex min-w-0 flex-col gap-y-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3">
         {groupedView ? (
-          <h2 className="min-w-0 flex-1 break-words text-[17px] font-bold leading-tight text-[#211D33]">{title}</h2>
+          <>
+            <h2 className="min-w-0 break-normal text-[17px] font-bold leading-tight text-[#211D33] [overflow-wrap:normal] hyphens-none sm:flex-1">{title}</h2>
+            <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 sm:contents">
+              <StatusPill status={statusTone}>{statusLabel}</StatusPill>
+              <b className="ml-auto shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#211D33] sm:ml-0">{totalLabel ?? formatHUF(Math.round(total))}</b>
+            </span>
+          </>
         ) : (
           <button
             type="button"
             aria-expanded={openGroups.has('__section__')}
             onClick={() => toggleGroup('__section__')}
-            className="flex min-h-11 min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 text-left"
+            className="flex min-h-11 w-full min-w-0 items-center text-left"
           >
-            <span className="min-w-0 break-words text-[17px] font-bold leading-tight text-[#211D33]">{title}</span>
-            <StatusPill status={statusTone}>{statusLabel}</StatusPill>
-            <ChevronDown size={18} aria-hidden className={classNames('shrink-0 text-[#6E6A82] transition-transform', openGroups.has('__section__') && 'rotate-180')} />
+            <SummaryHeader
+              title={title}
+              pills={<StatusPill status={statusTone}>{statusLabel}</StatusPill>}
+              amount={<b className="text-[15px] text-[#211D33]">{totalLabel ?? formatHUF(Math.round(total))}</b>}
+              open={openGroups.has('__section__')}
+              chevronSize={18}
+            />
           </button>
         )}
-        {groupedView ? <StatusPill status={statusTone}>{statusLabel}</StatusPill> : null}
-        <b className="shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#211D33]">{totalLabel ?? formatHUF(Math.round(total))}</b>
       </div>
       {flat.length > 0 ? (
         <button
@@ -538,12 +546,16 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
             const Icon = budgetCategoryIcon(group);
             return (
               <div key={group} className="border-b border-[#E6E3F2] py-3.5 last:border-0">
-                <button type="button" aria-expanded={openGroups.has(group)} onClick={() => toggleGroup(group)} className="flex min-h-11 w-full cursor-pointer flex-wrap items-center gap-x-2.5 gap-y-1 text-left">
-                  <span className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#EFEDFD] text-[#5748D6]"><Icon size={18} /></span>
-                  <span className="min-w-0 flex-1 break-words font-bold text-[#211D33]">{group}</span>
-                  <StatusPill status={percentPill(pct)}>{pct}%</StatusPill>
-                  <b className="shrink-0 whitespace-nowrap tabular-nums text-[#211D33]">{formatHUF(Math.round(allEnvelopes ? paid : groupTotal))}</b>
-                  <ChevronDown size={16} aria-hidden className={classNames('shrink-0 text-[#6E6A82] transition-transform', openGroups.has(group) && 'rotate-180')} />
+                <button type="button" aria-expanded={openGroups.has(group)} onClick={() => toggleGroup(group)} className="flex min-h-11 w-full cursor-pointer items-center text-left">
+                  <SummaryHeader
+                    icon={<span className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#EFEDFD] text-[#5748D6]"><Icon size={18} /></span>}
+                    title={group}
+                    titleClassName="text-base text-[#211D33]"
+                    pills={<StatusPill status={percentPill(pct)}>{pct}%</StatusPill>}
+                    amount={<b className="text-[#211D33]">{formatHUF(Math.round(allEnvelopes ? paid : groupTotal))}</b>}
+                    open={openGroups.has(group)}
+                    chevronSize={16}
+                  />
                 </button>
                 {openGroups.has(group) ? (
                   <>

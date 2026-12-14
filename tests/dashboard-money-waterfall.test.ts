@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   computeDashboardMoneyWaterfall,
   dashboardBalanceSource,
-  withDashboardBankBalance,
 } from '@/helpers/dashboard-calculations';
 import type { CashTransaction, UtilityBill } from '@/types';
 import type { BankSyncStatus } from '@/types/bank';
@@ -271,38 +270,5 @@ describe('dashboardBalanceSource', () => {
         1,
       ).hint,
     ).toContain('nincs beállítva');
-  });
-});
-
-describe('withDashboardBankBalance', () => {
-  it('re-points balance and még elkölthető at the bank balance by the same delta', () => {
-    const metrics = withDashboardBankBalance(
-      [
-        { label: 'Aktuális egyenleg', value: '400 000 Ft', hint: 'banki szinkron ellenőrzése…' },
-        { label: 'Még elkölthető', value: '100 000 Ft', hint: 'egyenleg − fizetendő − tartalék' },
-      ],
-      { manualBalance: 400_000, disposableRemaining: 100_000 },
-      {
-        status: bankStatus({
-          status: 'connected',
-          connection: {
-            aspspName: 'Teszt Bank',
-            consentValidUntil: null,
-            lastSyncedAt: null,
-            bankBalance: 412_500,
-            currency: 'HUF',
-            manualOverride: false,
-            effectiveBalance: 412_500,
-            manualBalance: 400_000,
-            difference: 12_500,
-          },
-        }),
-        loading: false,
-      },
-    );
-    expect(metrics[0].label).toContain('Teszt Bank');
-    expect(String(metrics[0].value)).toContain('412');
-    expect(String(metrics[1].value)).toContain('112');
-    expect(metrics[1].hint).toContain('banki egyenleg');
   });
 });

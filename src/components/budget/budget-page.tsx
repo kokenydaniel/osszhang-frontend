@@ -746,8 +746,8 @@ export function BudgetPage() {
               </div>
               {insights.forecast ? (
                 <>
-                  <div className="mt-3 flex flex-wrap justify-between gap-2.5 border-t border-white/35 pt-3 text-[13px]">
-                    <span>Várható hónap végi marad jelenlegi ütemmel</span>
+                  <div className="mt-3 flex flex-col gap-y-0.5 border-t border-white/35 pt-3 text-[13px] sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between sm:gap-x-2.5">
+                    <span className="min-w-0 break-normal [overflow-wrap:normal] hyphens-none sm:flex-1">Várható hónap végi marad jelenlegi ütemmel</span>
                     <b className="shrink-0 whitespace-nowrap tabular-nums">{insights.forecast.projectedMonthEndBalance !== null ? formatHUF(insights.forecast.projectedMonthEndBalance) : '—'}</b>
                   </div>
                   <div className="mt-0.5 text-[13px] text-[#E4E0FF]">
@@ -787,7 +787,7 @@ export function BudgetPage() {
           <MetricStrip items={kpiMetrics} columns={5} variant="separated" gridClassName="grid-cols-2 min-[900px]:grid-cols-3 lg:grid-cols-5" />
           <details className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4">
             <summary className="flex min-h-11 cursor-pointer items-center text-sm font-bold">További mutatók</summary>
-            <div className="mt-3"><MetricStrip items={data.summaryMetrics} columns={5} variant="separated" gridClassName="grid-cols-2 min-[900px]:grid-cols-3 lg:grid-cols-5" /></div>
+            <div className="mt-3"><MetricStrip items={data.summaryMetrics} columns={2} variant="separated" gridClassName="grid-cols-2 md:grid-cols-3" /></div>
           </details>
 
           {/* Design: grid 1.65fr/1fr, main left, sidebar right */}

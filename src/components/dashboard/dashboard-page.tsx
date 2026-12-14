@@ -4,7 +4,6 @@ import { useMemo, type ReactNode } from 'react';
 import classNames from 'classnames';
 import { formatDisplayInitials, formatDisplayName, formatGivenName } from '@/utils/person-name';
 import { PageHeader, MetricStrip, ModulePageSkeleton } from '@/components/design';
-import { withDashboardBankBalance } from '@/helpers/dashboard-calculations';
 import { useDashboardBankStatus } from './dashboard-bank-balance';
 import { DashboardCollapsiblePanel } from './dashboard-collapsible-panel';
 import {
@@ -33,15 +32,9 @@ export function DashboardPage() {
   const { GreetingIcon } = state;
   const showAiCfo = canLoadDashboardAiCfo(user);
   const showAiBriefing = canShowDashboardAiBriefing(user);
-  // Live bank-sync status, shared by the decision section and the metric
-  // strip so the whole dashboard names the same balance source. Refetched
-  // when the active wallet changes.
+  // Live bank-sync status for the decision section, so it names the
+  // same balance source as the budget page. Refetched on wallet change.
   const bankState = useDashboardBankStatus(true, state.activeWalletId);
-  const primaryMetrics = withDashboardBankBalance(
-    state.primaryMetrics,
-    state.dashboardBalance,
-    bankState,
-  );
 
   const orderedWidgets = useMemo(() => {
     const widgets: Record<DashboardWidgetId, ReactNode | null> = {
@@ -76,29 +69,11 @@ export function DashboardPage() {
         />
       ) : null,
       travel_plans: <DashboardTravelWidget key="travel_plans" />,
-      // The balance/pending/remaining/overdue and wealth/debt figures
-      // now live once in the decision section above, so these strips
-      // are collapsible detail instead of a second copy on screen.
-      // Nothing is removed: business/rezsi figures only exist here.
-      primary_metrics:
-        primaryMetrics.length > 0 ? (
-          <DashboardCollapsiblePanel
-            key="primary_metrics"
-            id="primary-metrics"
-            title="További mutatók"
-            summary={
-              primaryMetrics.find((metric) => metric.label === 'Még elkölthető')?.value
-            }
-            description="Egyenleg, fizetendő, még elkölthető, lejárt"
-          >
-            <MetricStrip
-              items={primaryMetrics}
-              columns={4}
-              variant="separated"
-              gridClassName="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
-            />
-          </DashboardCollapsiblePanel>
-        ) : null,
+      // Balance/pending/remaining/overdue and wealth/debt figures
+      // live once in the decision section above; the old primary
+      // "További mutatók" strip only repeated them, so it is gone.
+      // The id stays so saved widget orders keep resolving.
+      primary_metrics: null,
       secondary_metrics:
         state.secondaryMetrics.length > 0 ? (
           <DashboardCollapsiblePanel
@@ -110,13 +85,13 @@ export function DashboardPage() {
                 ? `${state.secondaryMetrics[0].label}: ${String(state.secondaryMetrics[0].value)}`
                 : undefined
             }
-            description="Vagyon, vállalkozás, rezsi, tartozások"
+            description="Vállalkozás és rezsi — ami a döntési számokban nincs benne"
           >
             <MetricStrip
               items={state.secondaryMetrics}
               columns={Math.min(4, Math.max(2, state.secondaryMetrics.length)) as 2 | 3 | 4}
               variant="separated"
-              gridClassName="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
+              gridClassName="grid-cols-2 lg:grid-cols-4"
             />
           </DashboardCollapsiblePanel>
         ) : null,
@@ -197,7 +172,7 @@ export function DashboardPage() {
       />
     );
     return [netWorthSection, ...ordered.map((entry) => entry.node)];
-  }, [state, showAiBriefing, showAiCfo, bankState, primaryMetrics]);
+  }, [state, showAiBriefing, showAiCfo, bankState]);
 
   const contentReady = isDashboardContentReady({
     financialDataReady: state.financialDataReady,

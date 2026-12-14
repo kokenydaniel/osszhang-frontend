@@ -57,8 +57,8 @@ export function useBusinessPageData() {
 
   const aiAdvice = useMemo(() => businessCalculations.buildFallbackAdvice(yearStats), [yearStats]);
   const monthlyMetrics = useMemo(
-    () => businessCalculations.buildMonthlyMetrics(filteredOrders, yearStats.chartData, selectedMonth),
-    [filteredOrders, selectedMonth, yearStats.chartData],
+    () => businessCalculations.buildMonthlyMetrics(filteredOrders),
+    [filteredOrders],
   );
   const annualTaxRevenue = useMemo(
     () => businessCalculations.computeAnnualRevenue(orders, selectedYear, bizOptions),
@@ -66,14 +66,8 @@ export function useBusinessPageData() {
   );
 
   const summaryMetrics = useMemo(
-    () =>
-      businessCalculations.buildSummaryMetrics(
-        yearStats,
-        selectedYear,
-        annualTaxRevenue,
-        bizOptions.tax_regime,
-      ),
-    [annualTaxRevenue, bizOptions.tax_regime, selectedYear, yearStats],
+    () => businessCalculations.buildSummaryMetrics(yearStats),
+    [yearStats],
   );
 
   const saveOrder = useCallback(

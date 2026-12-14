@@ -106,18 +106,22 @@ export function BudgetUpcomingDuesPanel({ items, today }: { items: UpcomingDueIt
       ) : (
         <ul className="flex flex-col divide-y divide-border">
           {items.map((item) => (
-            <li key={item.id} className="flex items-center gap-3 border-b border-[#E6E3F2] py-[11px] last:border-0">
-              <span className={item.overdue ? 'flex h-[46px] w-[46px] shrink-0 flex-col items-center justify-center rounded-[13px] bg-[#FDEBEC] font-extrabold leading-[1.05] text-[#B42332]' : 'flex h-[46px] w-[46px] shrink-0 flex-col items-center justify-center rounded-[13px] bg-[#EFEDFD] font-extrabold leading-[1.05] text-[#5748D6]'}>
-                {Number(item.dueDate.slice(8,10))}<small className="text-[10px] font-bold uppercase">{['jan','febr','márc','ápr','máj','jún','júl','aug','szept','okt','nov','dec'][Number(item.dueDate.slice(5,7))-1]}</small>
-              </span>
-              <span className="min-w-0 flex-1">
-                <b className="block break-words text-[15px] leading-snug text-[#211D33]">{item.label}</b>
-                <span className="flex flex-wrap items-center gap-1.5 text-[13px] text-[#6E6A82]">
-                  {item.overdue ? 'lejárt' : item.dueDate===today ? 'ma esedékes' : formatDate(item.dueDate)} · {item.category}{item.kindLabel ? ` · ${item.kindLabel}` : ''} · push emlékeztető megy
-                  {item.overdue ? <StatusBadge kind="overdue" /> : null}
+            <li key={item.id} className="flex flex-col gap-y-1.5 border-b border-[#E6E3F2] py-[11px] last:border-0 sm:flex-row sm:items-center sm:gap-x-3 sm:gap-y-0">
+              <span className="flex min-w-0 items-center gap-3 sm:flex-1">
+                <span className={item.overdue ? 'flex h-[46px] w-[46px] shrink-0 flex-col items-center justify-center rounded-[13px] bg-[#FDEBEC] font-extrabold leading-[1.05] text-[#B42332]' : 'flex h-[46px] w-[46px] shrink-0 flex-col items-center justify-center rounded-[13px] bg-[#EFEDFD] font-extrabold leading-[1.05] text-[#5748D6]'}>
+                  {Number(item.dueDate.slice(8,10))}<small className="text-[10px] font-bold uppercase">{['jan','febr','márc','ápr','máj','jún','júl','aug','szept','okt','nov','dec'][Number(item.dueDate.slice(5,7))-1]}</small>
+                </span>
+                <span className="min-w-0 flex-1">
+                  <b className="block break-normal text-[15px] leading-snug text-[#211D33] [overflow-wrap:normal] hyphens-none">{item.label}</b>
+                  <span className="block break-normal text-[13px] text-[#6E6A82] [overflow-wrap:normal] hyphens-none">
+                    {item.overdue ? 'lejárt' : item.dueDate===today ? 'ma esedékes' : formatDate(item.dueDate)} · {item.category}{item.kindLabel ? ` · ${item.kindLabel}` : ''} · push emlékeztető megy
+                  </span>
                 </span>
               </span>
-              <b className="shrink-0 whitespace-nowrap tabular-nums text-[#211D33]">{formatHUF(item.amount)}</b>
+              <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 pl-[58px] sm:contents sm:pl-0">
+                {item.overdue ? <StatusBadge kind="overdue" /> : null}
+                <b className="ml-auto shrink-0 whitespace-nowrap tabular-nums text-[#211D33] sm:ml-0">{formatHUF(item.amount)}</b>
+              </span>
             </li>
           ))}
         </ul>
@@ -173,9 +177,9 @@ export function BudgetFixedVariablePanel({ split }: { split: FixedVariableSplit 
       />
       <dl className="mt-3 flex flex-col divide-y divide-[#E6E3F2]">
         {rows.map((row) => (
-          <div key={row.label} className="flex items-baseline justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
-            <dt className="min-w-0 text-[13px] leading-snug text-[#6E6A82]">{row.label}</dt>
-            <dd className="flex shrink-0 flex-col items-end gap-0.5 text-sm font-semibold tabular-nums text-[#211D33]">
+          <div key={row.label} className="flex flex-col gap-y-1 py-2.5 first:pt-0 last:pb-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-x-4">
+            <dt className="min-w-0 break-normal text-[13px] leading-snug text-[#6E6A82] [overflow-wrap:normal] hyphens-none sm:flex-1">{row.label}</dt>
+            <dd className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-sm font-semibold tabular-nums text-[#211D33] sm:flex-col sm:flex-nowrap sm:items-end">
               <span className="whitespace-nowrap">kifizetve {formatHUF(row.paid)}</span>
               <span className="whitespace-nowrap">még várható {formatHUF(row.stillExpected)}</span>
             </dd>
@@ -216,16 +220,16 @@ export function BudgetSubscriptionsPanel({ summary }: { summary: SubscriptionsSu
             key={`${item.id}-${item.name}`}
             className="flex min-w-0 flex-col gap-1 border-b border-[#E6E3F2] py-2.5 text-sm last:border-0 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
           >
-            <span className="min-w-0">
-              <span className="block break-words text-[#211D33]">{item.name}</span>
-              <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[0.65rem] text-muted-foreground">
+            <span className="min-w-0 sm:flex-1">
+              <span className="block break-normal text-[#211D33] [overflow-wrap:normal] hyphens-none">{item.name}</span>
+              <span className="mt-0.5 block break-normal text-[0.65rem] text-muted-foreground [overflow-wrap:normal] hyphens-none">
                 {item.category}
                 {item.dueDate ? ` · ${formatDate(item.dueDate)}` : ''}
-                <StatusBadge kind={item.isPaid ? 'paid' : 'pending'} />
               </span>
             </span>
-            <span className="shrink-0 text-right">
-              <span className="whitespace-nowrap tabular-nums text-[#211D33]">{formatHUF(item.monthlyAmount)}/hó · <b>{formatHUF(item.yearlyAmount)}/év</b></span>
+            <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 sm:shrink-0 sm:flex-nowrap">
+              <StatusBadge kind={item.isPaid ? 'paid' : 'pending'} />
+              <span className="ml-auto whitespace-nowrap tabular-nums text-[#211D33] sm:ml-0">{formatHUF(item.monthlyAmount)}/hó · <b>{formatHUF(item.yearlyAmount)}/év</b></span>
             </span>
           </li>
         ))}
@@ -286,9 +290,12 @@ export function BudgetPaymentPriorityDesignPanel({ items }: { items: UpcomingDue
       <p className="mb-2 text-[13px] text-[#6E6A82]">Esedékes tételek rangsora: lejárt és hitel elöl, opcionális hátul.</p>
       {ranked.length===0 ? <p className="text-[13px] text-[#6E6A82]">Nincs fizetendő tétel.</p> : (
         <ul>{ranked.map((item,i)=>(
-          <li key={item.id} className="flex items-center justify-between gap-3 border-b border-[#E6E3F2] py-[7px] text-sm last:border-0">
-            <span className="min-w-0 break-words">{i+1}. {item.label} {item.overdue ? <StatusBadge kind="overdue" /> : null}</span>
-            <b className="shrink-0 whitespace-nowrap tabular-nums">{formatHUF(item.amount)}</b>
+          <li key={item.id} className="flex flex-col gap-y-1 border-b border-[#E6E3F2] py-[7px] text-sm last:border-0 sm:flex-row sm:items-center sm:gap-x-3">
+            <span className="min-w-0 break-normal [overflow-wrap:normal] hyphens-none sm:flex-1">{i+1}. {item.label}</span>
+            <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 sm:contents">
+              {item.overdue ? <StatusBadge kind="overdue" /> : null}
+              <b className="ml-auto shrink-0 whitespace-nowrap tabular-nums sm:ml-0">{formatHUF(item.amount)}</b>
+            </span>
           </li>))}</ul>
       )}
     </BudgetCollapsibleSection>
@@ -302,12 +309,14 @@ export function BudgetMovementsPanel({ items }: { items: BudgetMovementItem[] })
     <BudgetCollapsibleSection storageKey="movements" title="Részletes költések és mozgások" icon={History} statusLabel={`${items.length} mozgás`}>
       <p className="mb-2 text-[13px] text-[#6E6A82]">Legújabb elöl, dátum szerint – azonos napon a később rögzített tétel kerül előbbre.</p>
       {items.length===0 ? <p className="text-[13px] text-[#6E6A82]">Még nincs rögzített mozgás ebben a hónapban.</p> : items.map((item)=>(
-        <div key={item.id} className="flex min-w-0 items-start gap-3 border-b border-[#E6E3F2] py-2.5 last:border-0 max-sm:gap-2">
-          <span className="w-[52px] shrink-0 rounded-[11px] border border-[#E6E3F2] bg-[#FAF9FF] py-[5px] text-center text-[13px] font-extrabold leading-[1.15]">
-            {Number(item.date.slice(8,10))}<small className="block text-[10px] font-bold uppercase text-[#6E6A82]">{months[Number(item.date.slice(5,7))-1]}</small>
+        <div key={item.id} className="flex min-w-0 flex-col gap-y-1 border-b border-[#E6E3F2] py-2.5 last:border-0 sm:flex-row sm:items-start sm:gap-x-3">
+          <span className="flex min-w-0 items-start gap-3 max-sm:gap-2 sm:flex-1">
+            <span className="w-[52px] shrink-0 rounded-[11px] border border-[#E6E3F2] bg-[#FAF9FF] py-[5px] text-center text-[13px] font-extrabold leading-[1.15]">
+              {Number(item.date.slice(8,10))}<small className="block text-[10px] font-bold uppercase text-[#6E6A82]">{months[Number(item.date.slice(5,7))-1]}</small>
+            </span>
+            <span className="min-w-0 flex-1"><b className="block break-normal text-[15px] leading-snug [overflow-wrap:normal] hyphens-none">{item.label}</b><span className="block break-normal text-[13px] text-[#6E6A82] [overflow-wrap:normal] hyphens-none">{item.detail}</span></span>
           </span>
-          <span className="min-w-0 flex-1"><b className="block break-words text-[15px] leading-snug">{item.label}</b><span className="block break-words text-[13px] text-[#6E6A82]">{item.detail}</span></span>
-          <b className={item.amount>=0?'shrink-0 whitespace-nowrap tabular-nums text-[#177A4C]':'shrink-0 whitespace-nowrap tabular-nums text-[#DE3B4B]'}>{item.amount>=0?'+':'−'}{formatHUF(Math.abs(item.amount))}</b>
+          <b className={item.amount>=0?'shrink-0 whitespace-nowrap tabular-nums text-[#177A4C] max-sm:self-end':'shrink-0 whitespace-nowrap tabular-nums text-[#DE3B4B] max-sm:self-end'}>{item.amount>=0?'+':'−'}{formatHUF(Math.abs(item.amount))}</b>
         </div>
       ))}
     </BudgetCollapsibleSection>

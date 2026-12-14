@@ -2,10 +2,11 @@
 
 import { useState } from 'react';
 import classNames from 'classnames';
-import { ChevronDown, Pencil } from 'lucide-react';
+import { Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ProgressBar } from './ProgressBar';
 import { StatusPill } from './StatusPill';
+import { SummaryHeader } from './summary-header';
 import { formatDate, formatHUF } from '@/utils';
 import type { MerchantBreakdown, MerchantEntry } from '@/calculations/budget-insights';
 
@@ -78,18 +79,26 @@ export function SubEnvelopeAccordion({
           e.stopPropagation();
           toggle();
         }}
-        className="flex min-h-11 min-w-0 flex-1 flex-wrap items-center justify-between gap-2.5 text-left"
+        className="flex min-h-11 min-w-0 flex-1 items-center text-left"
       >
-        <span className="flex min-w-0 flex-1 items-center gap-2 font-bold text-[#211D33]">
-          <span className="truncate">{title}</span>
-          <StatusPill status="primary">saját költésnapló</StatusPill>
-        </span>
-        <span className="flex min-w-0 flex-wrap items-center justify-end gap-2">
-          <b className="tabular-nums text-[#211D33]">{formatAmount(spent)}</b>
-          {frameAmount !== undefined ? <span className="text-[13px] text-[#6E6A82]">/ keret {formatAmount(frameAmount)}</span> : null}
-          {frameAmount ? <StatusPill status={spent/frameAmount>=0.9?'danger':spent/frameAmount>=0.7?'warning':spent/frameAmount>=0.5?'info':'success'}>{Math.round((spent/frameAmount)*100)}%</StatusPill> : null}
-          <ChevronDown size={16} aria-hidden className={classNames('shrink-0 text-[#6E6A82] transition-transform', open && 'rotate-180')} />
-        </span>
+        <SummaryHeader
+          title={title}
+          titleClassName="text-base text-[#211D33]"
+          pills={
+            <>
+              <StatusPill status="primary">saját költésnapló</StatusPill>
+              {frameAmount ? <StatusPill status={spent/frameAmount>=0.9?'danger':spent/frameAmount>=0.7?'warning':spent/frameAmount>=0.5?'info':'success'}>{Math.round((spent/frameAmount)*100)}%</StatusPill> : null}
+            </>
+          }
+          amount={
+            <span className="whitespace-normal text-right">
+              <b className="text-[#211D33]">{formatAmount(spent)}</b>
+              {frameAmount !== undefined ? <span className="text-[13px] text-[#6E6A82]"> / keret {formatAmount(frameAmount)}</span> : null}
+            </span>
+          }
+          open={open}
+          chevronSize={16}
+        />
       </button>
       {actions}
       {onEdit ? (

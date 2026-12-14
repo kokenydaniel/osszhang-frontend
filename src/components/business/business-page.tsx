@@ -159,10 +159,6 @@ export function BusinessPage() {
                   }}
                 />
               </div>
-              <div className="flex flex-wrap justify-between gap-2.5 text-[13px]">
-                <span>Beérkezett: {formatHUF(monthSummary.paidTotal)}</span>
-                <span>Havi forgalom: {formatHUF(monthSummary.total)}</span>
-              </div>
             </HeroCard>
           ) : null}
 
@@ -206,7 +202,7 @@ export function BusinessPage() {
               items={activeTab === 'monthly' ? data.monthlyMetrics : data.summaryMetrics}
               columns={4}
               variant="separated"
-              gridClassName="grid-cols-1 sm:grid-cols-2 md:grid-cols-4"
+              gridClassName="grid-cols-2 md:grid-cols-4"
             />
           ) : null}
 

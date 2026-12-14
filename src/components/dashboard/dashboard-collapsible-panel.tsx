@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import classNames from 'classnames';
-import { ChevronDown, ChevronUp, type LucideIcon } from 'lucide-react';
-import { IconPod, type IconPodTone } from '@/components/design';
+import type { LucideIcon } from 'lucide-react';
+import { IconPod, SummaryHeader, type IconPodTone } from '@/components/design';
 
 /**
  * Dashboard-only collapsible shells. Secondary panels start collapsed
@@ -84,30 +84,21 @@ export function DashboardCollapsiblePanel({
         onClick={toggle}
         aria-expanded={open}
         aria-controls={contentId}
-        className="grid min-h-11 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-3 text-left hover:bg-[#F4F2FE] sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:px-[22px]"
+        className="flex min-h-11 w-full min-w-0 items-center px-4 py-3 text-left hover:bg-[#F4F2FE] sm:px-[22px]"
       >
-        <span className="flex min-w-0 items-center gap-3">
-          {icon ? <IconPod icon={icon} tone={tone} size="sm" /> : null}
-          <span className="flex min-w-0 flex-wrap items-center gap-2">
-            <span className="min-w-0 break-words text-[17px] font-bold leading-tight text-[#211D33]">
-              {title}
-            </span>
-            {badge}
-          </span>
-        </span>
-        {summary ? (
-          <span
-            className={classNames(
-              'col-span-2 min-w-0 break-words text-base font-extrabold leading-tight tabular-nums text-[#211D33] [overflow-wrap:anywhere] sm:col-span-1 sm:pl-0 sm:text-right',
-              icon ? 'pl-11' : 'pl-0',
-            )}
-          >
-            {summary}
-          </span>
-        ) : null}
-        <span className="col-start-2 row-start-1 justify-self-end text-[#6E6A82] sm:col-start-3">
-          {open ? <ChevronUp size={18} aria-hidden /> : <ChevronDown size={18} aria-hidden />}
-        </span>
+        <SummaryHeader
+          icon={icon ? <IconPod icon={icon} tone={tone} size="sm" /> : undefined}
+          title={title}
+          pills={badge}
+          amount={
+            summary ? (
+              <span className="text-base font-extrabold leading-tight text-[#211D33]">
+                {summary}
+              </span>
+            ) : undefined
+          }
+          open={open}
+        />
       </button>
       {open ? (
         <div id={contentId} className="min-w-0 border-t border-[#E6E3F2] p-4 sm:p-[22px]">
@@ -150,14 +141,15 @@ export function DashboardHowItWorks({
         onClick={toggle}
         aria-expanded={open}
         aria-controls={contentId}
-        className="flex min-h-11 w-full items-center justify-between gap-3 text-left text-[13px] font-bold"
+        className="flex min-h-11 w-full items-center text-left text-[13px] font-bold"
       >
-        <span className="min-w-0 break-words">{summary}</span>
-        {open ? (
-          <ChevronUp size={16} aria-hidden className="shrink-0" />
-        ) : (
-          <ChevronDown size={16} aria-hidden className="shrink-0" />
-        )}
+        <SummaryHeader
+          title={summary}
+          titleClassName="text-[13px] text-inherit"
+          open={open}
+          chevronSize={16}
+          chevronClassName={onDark ? 'text-white' : undefined}
+        />
       </button>
       {open ? (
         <div

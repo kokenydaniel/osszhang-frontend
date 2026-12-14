@@ -14,6 +14,7 @@ import {
   DataTable,
   StatusPill,
   EmptyState,
+  SummaryHeader,
   type DataTableColumn,
 } from '@/components/design';
 import {
@@ -385,40 +386,44 @@ export function MeterPanel({
             onClick={toggleOpen}
             aria-expanded={open}
             aria-label={`${meter.name} részleteinek ${open ? 'összecsukása' : 'megnyitása'}`}
-            className="flex min-h-11 w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 p-4 text-left hover:bg-[#F4F2FE] sm:px-5"
+            className="flex min-h-11 w-full min-w-0 items-center p-4 text-left hover:bg-[#F4F2FE] sm:px-5"
           >
-            <span className={classNames('flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px]', iconBg)}>
-              <Icon size={18} strokeWidth={2} />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block break-words text-base font-semibold leading-tight tracking-tight text-foreground">
-                {meter.name}
-              </span>
-              <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
-                <span className="font-medium">{unit}</span>
-                <span className="text-border">·</span>
-                <span className="inline-flex items-center gap-1">
-                  <MapPin size={10} strokeWidth={2.2} /> {meter.location}
+            <SummaryHeader
+              icon={
+                <span className={classNames('flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px]', iconBg)}>
+                  <Icon size={18} strokeWidth={2} />
                 </span>
-              </span>
-            </span>
-            <StatusPill status={recordedThisMonth ? 'success' : 'warning'} dot>
-              {recordedThisMonth ? 'Tárgyhavi megvan' : 'Leolvasás hiányzik'}
-            </StatusPill>
-            <b className="shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#211D33]">
-              {latestReading ? (
-                <>
-                  {formatNumber(latestReading.value)}
-                  <span className="ml-1 text-xs font-semibold text-[#6E6A82]">{unit}</span>
-                </>
-              ) : (
-                '—'
-              )}
-            </b>
-            <ChevronDown
-              size={16}
-              aria-hidden
-              className={classNames('shrink-0 text-[#6E6A82] transition-transform', open && 'rotate-180')}
+              }
+              title={meter.name}
+              titleClassName="text-base tracking-tight text-foreground"
+              subtitle={
+                <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
+                  <span className="font-medium">{unit}</span>
+                  <span className="text-border">·</span>
+                  <span className="inline-flex items-center gap-1">
+                    <MapPin size={10} strokeWidth={2.2} /> {meter.location}
+                  </span>
+                </span>
+              }
+              pills={
+                <StatusPill status={recordedThisMonth ? 'success' : 'warning'} dot>
+                  {recordedThisMonth ? 'Tárgyhavi megvan' : 'Leolvasás hiányzik'}
+                </StatusPill>
+              }
+              amount={
+                <b className="text-[15px] text-[#211D33]">
+                  {latestReading ? (
+                    <>
+                      {formatNumber(latestReading.value)}
+                      <span className="ml-1 text-xs font-semibold text-[#6E6A82]">{unit}</span>
+                    </>
+                  ) : (
+                    '—'
+                  )}
+                </b>
+              }
+              open={open}
+              chevronSize={16}
             />
           </button>
           {open && !isReader ? (

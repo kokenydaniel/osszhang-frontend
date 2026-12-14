@@ -15,6 +15,7 @@ import {
   ProgressBar,
   StatusBadge,
   StatusPill,
+  SummaryHeader,
 } from '@/components/design';
 import { debtPresentation, debtProgressBarClass } from './debt-presentation';
 import {
@@ -24,7 +25,6 @@ import {
   History,
   Edit3,
   Trash2,
-  ChevronDown,
 } from 'lucide-react';
 import { resolveInstallmentPayments, resolveLastInstallmentPaidAt } from '@/helpers/debt-installment-payments';
 import { debtStatusBadge } from '@/calculations/debt-cost';
@@ -169,18 +169,20 @@ export function DebtsTable({
       aria-label={title}
       className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4"
     >
-      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-        <h2 className="min-w-0 flex-1 break-words text-[17px] font-bold leading-tight text-[#211D33]">
+      <div className="flex min-w-0 flex-col gap-y-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3">
+        <h2 className="min-w-0 break-normal text-[17px] font-bold leading-tight text-[#211D33] [overflow-wrap:normal] hyphens-none sm:flex-1">
           {title}
         </h2>
-        <StatusPill status={isCompleted ? 'success' : debtsWithPayoff.length > 0 ? 'warning' : 'success'}>
-          {isCompleted ? 'rendezve' : debtsWithPayoff.length > 0 ? 'fizetendő' : 'nincs tartozás'}
-        </StatusPill>
-        {!isCompleted && debtsWithPayoff.length > 0 ? (
-          <b className="shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#211D33]">
-            {formatHUF(totalDebt)}
-          </b>
-        ) : null}
+        <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 sm:contents">
+          <StatusPill status={isCompleted ? 'success' : debtsWithPayoff.length > 0 ? 'warning' : 'success'}>
+            {isCompleted ? 'rendezve' : debtsWithPayoff.length > 0 ? 'fizetendő' : 'nincs tartozás'}
+          </StatusPill>
+          {!isCompleted && debtsWithPayoff.length > 0 ? (
+            <b className="ml-auto shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#211D33] sm:ml-0">
+              {formatHUF(totalDebt)}
+            </b>
+          ) : null}
+        </span>
       </div>
       {sortedDebts.length > 0 ? (
         <button
@@ -233,30 +235,24 @@ export function DebtsTable({
                     type="button"
                     aria-expanded={open}
                     onClick={() => toggleDebt(d.id)}
-                    className="flex min-h-11 w-full min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 py-1 text-left"
+                    className="flex min-h-11 w-full min-w-0 items-center py-1 text-left"
                   >
-                    <span className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#EFEDFD] text-[#5748D6]">
-                      <Icon size={18} aria-hidden />
-                    </span>
-                    <span className="min-w-0 flex-1 break-words font-bold text-[#211D33]">
-                      {d.name}
-                    </span>
-                    <StatusBadge kind={badge.kind} label={badge.label} />
-                    <b
-                      className={classNames(
-                        'shrink-0 whitespace-nowrap tabular-nums',
-                        d.remaining <= 0 ? 'text-[#177A4C]' : 'text-[#211D33]',
-                      )}
-                    >
-                      {formatHUF(d.remaining)}
-                    </b>
-                    <ChevronDown
-                      size={16}
-                      aria-hidden
-                      className={classNames(
-                        'shrink-0 text-[#6E6A82] transition-transform',
-                        open && 'rotate-180',
-                      )}
+                    <SummaryHeader
+                      icon={
+                        <span className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#EFEDFD] text-[#5748D6]">
+                          <Icon size={18} aria-hidden />
+                        </span>
+                      }
+                      title={d.name}
+                      titleClassName="text-base text-[#211D33]"
+                      pills={<StatusBadge kind={badge.kind} label={badge.label} />}
+                      amount={
+                        <b className={d.remaining <= 0 ? 'text-[#177A4C]' : 'text-[#211D33]'}>
+                          {formatHUF(d.remaining)}
+                        </b>
+                      }
+                      open={open}
+                      chevronSize={16}
                     />
                   </button>
                   {open ? (

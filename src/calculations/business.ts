@@ -1,4 +1,3 @@
-import type { TaxRegime } from '@/config/business-tax';
 import type { BusinessSettings } from '@/settings/business';
 import type { BusinessOrder } from '@/types/business';
 import {
@@ -6,16 +5,12 @@ import {
   orderCountsAsTaxRevenue,
   type AnnualTaxRevenueResult,
 } from '@/utils/business-tax-revenue';
-import { compareDates, formatHUF } from '@/utils';
+import { compareDates } from '@/utils';
 import { HELP } from '@/config/help';
 import type { MetricItem } from '@/components/design';
 import {
-  AlertCircle,
-  Banknote,
   CheckCircle,
-  List,
   ShoppingBag,
-  TrendingUp,
 } from 'lucide-react';
 
 export interface BusinessFetchOptions {
@@ -275,106 +270,38 @@ Adataim:
     };
   },
 
-  buildMonthlyMetrics(
-    filteredOrders: BusinessOrder[],
-    chartData: BusinessChartPoint[],
-    selectedMonth: number,
-  ): MetricItem[] {
-    const monthSummary = businessCalculations.summarizeOrders(filteredOrders);
-    const totalMonthlyIncome = monthSummary.total;
-    const totalMonthlyPaid = monthSummary.paidTotal;
-    const totalMonthlyPending = monthSummary.pendingTotal;
-
-    const monthlySparkline = chartData
-      .slice(Math.max(0, selectedMonth - 6), selectedMonth)
-      .map((point) => point.bevetel + point.kintlevoseg);
-    const incomeSparkline = chartData.slice(Math.max(0, selectedMonth - 6), selectedMonth).map((point) => point.bevetel);
-    const pendingSparkline = chartData.slice(Math.max(0, selectedMonth - 6), selectedMonth).map((point) => point.kintlevoseg);
-
+  /**
+   * KPI strip under the monthly hero. Havi forgalom / beérkezett /
+   * kintlévőség are the hero value and its stats, so they are not
+   * repeated here; konverzió is the only figure shown nowhere else
+   * on the monthly tab.
+   */
+  buildMonthlyMetrics(filteredOrders: BusinessOrder[]): MetricItem[] {
+    const paidCount = filteredOrders.filter((order) => order.state === 'RENDBEN').length;
     return [
-      {
-        label: 'Havi forgalom',
-        value: formatHUF(totalMonthlyIncome),
-        info: HELP.business.monthlyRevenue,
-        hint: `${filteredOrders.length} rendelés`,
-        icon: TrendingUp,
-        tone: 'primary',
-        emphasis: true,
-        sparkline: monthlySparkline.length > 1 ? monthlySparkline : undefined,
-      },
-      {
-        label: 'Beérkezett',
-        value: formatHUF(totalMonthlyPaid),
-        info: HELP.business.paid,
-        hint: 'Kifizetve / lekönyvelve',
-        icon: CheckCircle,
-        tone: 'success',
-        sparkline: incomeSparkline.length > 1 ? incomeSparkline : undefined,
-      },
-      {
-        label: 'Kintlévőség',
-        value: formatHUF(totalMonthlyPending),
-        info: HELP.business.pending,
-        hint: 'Még nem teljesült',
-        icon: AlertCircle,
-        tone: totalMonthlyPending > 0 ? 'warning' : 'default',
-        sparkline: pendingSparkline.length > 1 ? pendingSparkline : undefined,
-      },
       {
         label: 'Konverzió',
         value:
           filteredOrders.length > 0
-            ? `${Math.round((filteredOrders.filter((order) => order.state === 'RENDBEN').length / filteredOrders.length) * 100)}%`
+            ? `${Math.round((paidCount / filteredOrders.length) * 100)}%`
             : '—',
         info: HELP.business.conversion,
-        hint: `${filteredOrders.filter((order) => order.state === 'RENDBEN').length}/${filteredOrders.length} fizetve`,
+        hint: `${paidCount}/${filteredOrders.length} fizetve`,
         icon: CheckCircle,
         tone: 'info',
       },
     ];
   },
 
-  buildSummaryMetrics(
-    stats: BusinessYearStats,
-    selectedYear: number,
-    taxRevenue?: AnnualTaxRevenueResult | null,
-    taxRegime?: TaxRegime,
-  ): MetricItem[] {
-    const yearlyTotalsSpark = stats.chartData.map((point) => point.bevetel + point.kintlevoseg);
-    const isAam = taxRegime === 'aam' && taxRevenue != null;
-
-    const primaryMetric: MetricItem = isAam
-      ? {
-          label: 'AAM bevétel',
-          value: formatHUF(taxRevenue.total),
-          info: 'Bizonylatos tételek összege — ez számít az AAM kerethez (Számlázz-hoz közel).',
-          hint: `${taxRevenue.orderCount} tétel · összes rendelés ${formatHUF(taxRevenue.totalAllOrdersNet)}`,
-          icon: TrendingUp,
-          tone: 'primary',
-          emphasis: true,
-          sparkline: yearlyTotalsSpark,
-        }
-      : {
-          label: 'YTD forgalom',
-          value: formatHUF(stats.totalYTD),
-          info: HELP.business.ytd,
-          hint: `${selectedYear} év · minden rögzített rendelés`,
-          icon: TrendingUp,
-          tone: 'primary',
-          emphasis: true,
-          sparkline: yearlyTotalsSpark,
-        };
-
+  /**
+   * KPI strip under the yearly hero. AAM/YTD forgalom is the hero
+   * value (and the annual tax panel / cashflow chart total), AOV is
+   * the hero's "Átlagos rendelés", csatornák száma is a hero stat and
+   * "Nincs bizonylat" is in the AAM reconciliation panel, so none of
+   * them repeat here; top csatorna is the only remaining figure.
+   */
+  buildSummaryMetrics(stats: BusinessYearStats): MetricItem[] {
     return [
-      primaryMetric,
-      {
-        label: 'AOV',
-        value: formatHUF(stats.aov),
-        info: HELP.business.aov,
-        hint: 'Átlagos rendelési érték',
-        icon: Banknote,
-        tone: 'info',
-      },
       {
         label: 'Top csatorna',
         value: stats.topChannel,
@@ -383,23 +310,6 @@ Adataim:
         icon: ShoppingBag,
         tone: 'success',
       },
-      isAam && taxRevenue.totalExcludedNet > 0
-        ? {
-            label: 'Nincs bizonylat',
-            value: formatHUF(taxRevenue.totalExcludedNet),
-            info: 'Rendelések összege, amelyek kimaradtak az AAM bevételből (nincs jelölés / érvényes számla).',
-            hint: `${taxRevenue.skippedCount} tétel`,
-            icon: AlertCircle,
-            tone: 'warning',
-          }
-        : {
-            label: 'Csatornák',
-            value: String(stats.channelData.length),
-            info: HELP.business.channelCount,
-            hint: 'Aktív értékesítési csatorna',
-            icon: List,
-            tone: 'default',
-          },
     ];
   }
 };

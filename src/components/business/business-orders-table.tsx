@@ -5,7 +5,7 @@ import classNames from 'classnames';
 import { formatHUF, formatDate } from '@/utils';
 import { BusinessOrder } from '@/types';
 import { Button } from '@/components/ui/button';
-import { EmptyState, EntityCell, RowActions, StatusPill } from '@/components/design';
+import { EmptyState, IconPod, RowActions, StatusPill, SummaryHeader } from '@/components/design';
 import { OptionsSelect } from '@/components/ui/OptionsSelect';
 import { resolveOrderStatusTone } from '@/settings/business';
 import {
@@ -17,7 +17,6 @@ import {
   Plus,
   FileText,
   CheckCircle,
-  ChevronDown,
   ClipboardList,
   Clock,
   CreditCard,
@@ -306,47 +305,43 @@ export function BusinessOrdersTable({
                 key={order.id}
                 className="@container min-w-0 overflow-hidden rounded-[10px] border border-[#E6E3F2] bg-white"
               >
-                {/* Compact summary row: customer + date, amount, payment
-                    pill, process pill, chevron. The date sits under the
-                    name so the two pills fit one line at 360px; wide
-                    rows collapse to a single line (container query, so
-                    the sidebar/aside layout does not squeeze the name).
+                {/* Compact summary row: mobile row 1 is icon + customer
+                    name (full width, wraps at word boundaries) with the
+                    date under it; row 2 is payment pill + process pill +
+                    amount + chevron. Desktop (sm+) is a single row.
                     Tap expands the details. */}
                 <button
                   type="button"
                   onClick={() => toggleOrder(order.id)}
                   aria-expanded={open}
                   aria-controls={detailsId}
-                  className="grid min-h-11 w-full min-w-0 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-1.5 px-3 py-2.5 text-left hover:bg-[#F4F2FE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/35 sm:px-4 @[620px]:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto]"
+                  className="flex min-h-11 w-full min-w-0 items-center px-3 py-2.5 text-left hover:bg-[#F4F2FE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/35 sm:px-4"
                 >
-                  <EntityCell
-                    icon={visual.icon}
-                    tone={visual.tone}
+                  <SummaryHeader
+                    icon={<IconPod icon={visual.icon} tone={visual.tone} size="sm" />}
                     title={order.customerName}
-                    subtitle={formatDate(order.date)}
-                    className="min-w-0 @[620px]:order-1"
+                    titleClassName="text-sm text-[#211D33]"
+                    subtitle={<span className="text-xs leading-snug">{formatDate(order.date)}</span>}
+                    pills={
+                      <>
+                        <PaymentPill order={order} compact className="shrink-0" />
+                        <StatusPill
+                          status={workflowTone}
+                          className="min-w-0 max-w-[11rem] sm:max-w-[14rem]"
+                        >
+                          <ClipboardList aria-hidden />
+                          {workflowLabel}
+                        </StatusPill>
+                      </>
+                    }
+                    amount={
+                      <span className="text-[15px] font-extrabold text-[#211D33]">
+                        {formatHUF(order.amount)}
+                      </span>
+                    }
+                    open={open}
+                    chevronSize={18}
                   />
-                  <span className="shrink-0 whitespace-nowrap text-[15px] font-extrabold tabular-nums text-[#211D33] @[620px]:order-2">
-                    {formatHUF(order.amount)}
-                  </span>
-                  <ChevronDown
-                    size={18}
-                    aria-hidden
-                    className={classNames(
-                      'shrink-0 justify-self-end text-[#6E6A82] transition-transform @[620px]:order-5',
-                      open && 'rotate-180',
-                    )}
-                  />
-                  <span className="col-span-3 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5 @[620px]:contents">
-                    <PaymentPill order={order} compact className="shrink-0 @[620px]:order-3" />
-                    <StatusPill
-                      status={workflowTone}
-                      className="min-w-0 max-w-[11rem] @[620px]:order-4 @[620px]:max-w-[14rem]"
-                    >
-                      <ClipboardList aria-hidden />
-                      {workflowLabel}
-                    </StatusPill>
-                  </span>
                 </button>
 
                 {open ? (
