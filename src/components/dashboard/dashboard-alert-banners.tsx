@@ -116,9 +116,9 @@ export function DashboardAlertBanners({
   }
 
   return (
-    <div className="flex flex-col gap-3 sm:gap-4">
+    <div className="flex flex-col gap-4">
       {showFinancialRow ? (
-        <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {expectedInflows && expectedInflows.lines.length >= 2 ? (
             <DashboardExpectedInflowsSummary summary={expectedInflows} />
           ) : null}
@@ -139,7 +139,7 @@ export function DashboardAlertBanners({
       ) : null}
 
       {hasSecondary ? (
-        <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {showMissingMeters && (
             <AccentPanel
               tone="danger"
@@ -149,7 +149,7 @@ export function DashboardAlertBanners({
               action={
                 <Link
                   href="/meters"
-                  className="text-xs font-medium text-primary hover:underline shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 px-2 -my-2"
+                  className="text-xs font-bold text-[#5748D6] hover:underline shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 px-2 -my-2"
                 >
                   Mérőórák <ChevronRight size={11} />
                 </Link>
@@ -157,9 +157,9 @@ export function DashboardAlertBanners({
             >
               <ul className="space-y-1.5 mt-2">
                 {missingMeters.map((m) => (
-                  <li key={m.id} className="text-foreground/80 flex items-start gap-2 text-sm">
-                    <span className="mt-1 h-1.5 w-1.5 rounded-full bg-rose-500 shrink-0" />
-                    <span><b className="font-medium text-foreground">{m.name}</b> ({m.location || 'Nincs helyszín'})</span>
+                  <li key={m.id} className="flex items-start gap-2 text-sm text-[#211D33]">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#DE3B4B]" />
+                    <span><b className="font-bold text-[#211D33]">{m.name}</b> ({m.location || 'Nincs helyszín'})</span>
                   </li>
                 ))}
               </ul>
@@ -174,7 +174,7 @@ export function DashboardAlertBanners({
               action={
                 <Link
                   href="/utilities"
-                  className="text-xs font-medium text-primary hover:underline shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 px-2 -my-2"
+                  className="text-xs font-bold text-[#5748D6] hover:underline shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 px-2 -my-2"
                 >
                   Rezsi <ChevronRight size={11} />
                 </Link>

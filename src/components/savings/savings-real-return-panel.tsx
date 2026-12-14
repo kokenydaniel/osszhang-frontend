@@ -2,8 +2,8 @@
 
 import { useMemo } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { TrendingUp } from 'lucide-react';
-import { EmptyState, InsightPanel } from '@/components/design';
+import { TrendingDown, TrendingUp } from 'lucide-react';
+import { EmptyState, IconPod, InsightPanel, StatusPill } from '@/components/design';
 import { Input } from '@/components/ui/input';
 import { computeRealReturn } from '@/calculations/savings-insights';
 import { DEFAULT_INFLATION_ASSUMPTION_PERCENT } from '@/config/finance-insights';
@@ -37,7 +37,7 @@ export function SavingsRealReturnPanel({ investments }: { investments: Investmen
       description="Nominális kamat mínusz feltételezett infláció — ennyivel nő a pénzed vásárlóereje."
       icon={TrendingUp}
       action={
-        <label className="flex items-center gap-2 text-xs text-muted-foreground">
+        <label className="flex items-center gap-2 text-[13px] text-[#6E6A82]">
           Feltételezett infláció
           <span className="flex items-center gap-1">
             <Input
@@ -73,31 +73,31 @@ export function SavingsRealReturnPanel({ investments }: { investments: Investmen
           {result.weightedNominalPercent !== null &&
           result.weightedRealPercent !== null ? (
             <div className="grid grid-cols-3 gap-2 text-center">
-              <div className="rounded-lg border border-border bg-muted/20 px-2 py-3">
-                <p className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
+              <div className="rounded-[10px] border border-[#E6E3F2] bg-white px-2 py-3">
+                <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
                   Nominális (súlyozott)
                 </p>
-                <p className="mt-1 text-base font-bold tabular-nums text-foreground">
+                <p className="mt-1 text-[21px] font-extrabold tabular-nums text-[#211D33]">
                   {formatPercent(result.weightedNominalPercent)}
                 </p>
               </div>
-              <div className="rounded-lg border border-border bg-muted/20 px-2 py-3">
-                <p className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
+              <div className="rounded-[10px] border border-[#E6E3F2] bg-white px-2 py-3">
+                <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
                   Infláció (feltételezett)
                 </p>
-                <p className="mt-1 text-base font-bold tabular-nums text-foreground">
+                <p className="mt-1 text-[21px] font-extrabold tabular-nums text-[#211D33]">
                   {formatPercent(result.inflationAssumptionPercent)}
                 </p>
               </div>
-              <div className="rounded-lg border border-primary/30 bg-primary/[0.04] px-2 py-3">
-                <p className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
+              <div className="rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD] px-2 py-3">
+                <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
                   Reálhozam
                 </p>
                 <p
                   className={
                     result.weightedRealPercent >= 0
-                      ? 'mt-1 text-base font-bold tabular-nums text-primary'
-                      : 'mt-1 text-base font-bold tabular-nums text-rose-600'
+                      ? 'mt-1 text-[21px] font-extrabold tabular-nums text-[#5748D6]'
+                      : 'mt-1 text-[21px] font-extrabold tabular-nums text-[#DE3B4B]'
                   }
                 >
                   {formatPercent(result.weightedRealPercent)}
@@ -105,30 +105,30 @@ export function SavingsRealReturnPanel({ investments }: { investments: Investmen
               </div>
             </div>
           ) : null}
-          <ul className="flex flex-col divide-y divide-border">
+          <ul className="flex flex-col divide-y divide-[#E6E3F2]">
             {result.rows.map((row) => (
               <li
                 key={row.investmentId}
-                className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 py-2 text-xs"
+                className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-2.5 text-[13px]"
               >
-                <span className="min-w-0 font-medium text-foreground">
-                  {row.name}
-                  <span className="ml-1.5 font-normal text-muted-foreground">
-                    {formatHUF(row.principalHuf)} tőke
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <IconPod
+                    icon={row.realPercent >= 0 ? TrendingUp : TrendingDown}
+                    tone={row.realPercent >= 0 ? 'success' : 'danger'}
+                  />
+                  <span className="min-w-0 font-bold text-[#211D33]">
+                    {row.name}
+                    <span className="ml-1.5 font-normal text-[#6E6A82]">
+                      {formatHUF(row.principalHuf)} tőke
+                    </span>
                   </span>
                 </span>
-                <span className="tabular-nums text-muted-foreground">
+                <span className="flex items-center gap-2 tabular-nums text-[#6E6A82]">
                   {formatPercent(row.nominalPercent)} −{' '}
-                  {formatPercent(result.inflationAssumptionPercent)} ={' '}
-                  <span
-                    className={
-                      row.realPercent >= 0
-                        ? 'font-semibold text-foreground'
-                        : 'font-semibold text-rose-600'
-                    }
-                  >
+                  {formatPercent(result.inflationAssumptionPercent)} =
+                  <StatusPill status={row.realPercent >= 0 ? 'success' : 'danger'}>
                     {formatPercent(row.realPercent)} reál
-                  </span>
+                  </StatusPill>
                 </span>
               </li>
             ))}

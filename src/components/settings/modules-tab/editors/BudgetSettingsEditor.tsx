@@ -7,7 +7,7 @@ import { HELP } from '@/config/help';
 import type { BudgetSettings, HouseholdCurrency } from '@/settings/budget';
 
 const selectClass =
-  'h-9 w-full rounded-md border border-border bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none';
+  'h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none';
 
 export function BudgetSettingsEditor({
   value,
@@ -49,10 +49,10 @@ export function BudgetSettingsEditor({
         </select>
       </FormField>
 
-      <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3">
+      <div className="flex items-center justify-between gap-3 rounded-lg border border-[#E6E3F2] bg-white px-4 py-3">
         <div>
-          <p className="text-sm font-medium text-foreground">Kimaradt bevétel figyelmeztetés</p>
-          <p className="text-xs text-muted-foreground mt-0.5">
+          <p className="text-sm font-medium text-[#211D33]">Kimaradt bevétel figyelmeztetés</p>
+          <p className="text-xs text-[#6E6A82] mt-0.5">
             Dashboardon és a költségvetésben jelzi, ha elmaradt a várható bevétel.
           </p>
         </div>

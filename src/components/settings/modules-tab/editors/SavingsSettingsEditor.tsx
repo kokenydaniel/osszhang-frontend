@@ -39,14 +39,14 @@ function StringListEditor({
     <Card>
       <CardContent className="space-y-3 pt-4">
         <div>
-          <h5 className="text-sm font-semibold text-foreground">{title}</h5>
-          <p className="text-xs text-muted-foreground mt-1">{description}</p>
+          <h5 className="text-sm font-semibold text-[#211D33]">{title}</h5>
+          <p className="text-xs text-[#6E6A82] mt-1">{description}</p>
         </div>
         <div className="flex flex-wrap gap-1.5 min-h-[2rem]">
               {items.map((item) => (
-                <span key={item} className="inline-flex min-h-11 items-center gap-1 rounded-md border border-border bg-muted/30 pl-2.5 pr-0.5 py-0.5 text-xs font-medium sm:min-h-0 sm:py-1">
+                <span key={item} className="inline-flex min-h-11 items-center gap-1 rounded-md border border-[#E6E3F2] bg-[#EFEDFD]/60 pl-2.5 pr-0.5 py-0.5 text-xs font-medium sm:min-h-0 sm:py-1">
                   {item}
-                  <Button type="button" variant="ghost" size="icon-xs" className="min-h-11 min-w-11 hover:bg-transparent text-muted-foreground hover:text-destructive sm:min-h-6 sm:min-w-6" aria-label={`${item} törlése`} onClick={() => onChange(items.filter((x) => x !== item))}>
+                  <Button type="button" variant="ghost" size="icon-xs" className="min-h-11 min-w-11 hover:bg-transparent text-[#6E6A82] hover:text-destructive sm:min-h-6 sm:min-w-6" aria-label={`${item} törlése`} onClick={() => onChange(items.filter((x) => x !== item))}>
                     <X size={12} />
                   </Button>
                 </span>
@@ -89,7 +89,7 @@ export function SavingsSettingsEditor({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <FormField label="Alapértelmezett tulajdonos" info={HELP.savings.owner}>
           <select
-            className="h-9 w-full rounded-md border border-border bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
+            className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
             value={value.default_owner}
             onChange={(e) => onChange({ ...value, default_owner: e.target.value })}
             disabled={value.owners.length === 0}
@@ -111,7 +111,7 @@ export function SavingsSettingsEditor({
         </FormField>
       </div>
 
-      <p className="text-xs text-muted-foreground rounded-lg border border-border bg-muted/15 px-3 py-2">
+      <p className="text-xs text-[#6E6A82] rounded-lg border border-[#E6E3F2] bg-[#EFEDFD]/60 px-3 py-2">
         Az alapértelmezett pénznemet a Költségvetés modul beállításainál állítod (HUF / EUR / USD). Itt azt listázod,
         mely pénznemek választhatók új megtakarítási számlánál.
       </p>
@@ -127,8 +127,8 @@ export function SavingsSettingsEditor({
       <Card variant="muted" className="p-0">
         <CardContent className="flex items-center justify-between gap-3 py-3">
           <div>
-            <p className="text-sm font-medium text-foreground">Új tételek a megtakarítás összesítésben</p>
-            <p className="text-xs text-muted-foreground mt-0.5">Alapértelmezés szerint be legyen kapcsolva új számláknál.</p>
+            <p className="text-sm font-medium text-[#211D33]">Új tételek a megtakarítás összesítésben</p>
+            <p className="text-xs text-[#6E6A82] mt-0.5">Alapértelmezés szerint be legyen kapcsolva új számláknál.</p>
           </div>
           <Switch
             checked={value.default_count_in_savings}

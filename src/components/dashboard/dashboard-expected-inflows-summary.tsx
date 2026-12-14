@@ -41,15 +41,15 @@ export function DashboardExpectedInflowsSummary({ summary }: Props) {
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
         <div>
-          <p className="text-[0.65rem] font-medium uppercase tracking-wider text-muted-foreground">
+          <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
             Nettó (kerekítve)
           </p>
           <p
             className={classNames(
-              'tabular-nums text-2xl sm:text-3xl font-bold tracking-tight',
-              netExpected > 0 && 'text-emerald-600 dark:text-emerald-400',
-              netExpected < 0 && 'text-amber-700 dark:text-amber-400',
-              netExpected === 0 && 'text-foreground',
+              'text-[21px] font-extrabold tabular-nums',
+              netExpected > 0 && 'text-[#177A4C]',
+              netExpected < 0 && 'text-[#9A5F04]',
+              netExpected === 0 && 'text-[#211D33]',
             )}
           >
             {formatHUF(netExpected)}
@@ -62,19 +62,19 @@ export function DashboardExpectedInflowsSummary({ summary }: Props) {
               <Link
                 href={line.href}
                 className={classNames(
-                  'flex min-h-11 flex-col justify-center gap-0.5 rounded-lg border px-3 py-2 text-left transition-colors hover:bg-card/80',
+                  'flex min-h-11 flex-col justify-center gap-0.5 rounded-[10px] border bg-white px-3 py-2 text-left transition-colors hover:bg-[#FAF9FF]',
                   line.amount > 0
-                    ? 'border-emerald-500/25 bg-emerald-500/5'
-                    : 'border-amber-500/25 bg-amber-500/5',
+                    ? 'border-[#BFE6D2]'
+                    : 'border-[#F2DCAE]',
                 )}
               >
-                <span className="text-[0.65rem] font-medium text-muted-foreground leading-tight">
+                <span className="text-xs font-bold leading-tight text-[#6E6A82]">
                   {line.label}
                 </span>
                 <span
                   className={classNames(
-                    'text-sm font-semibold tabular-nums inline-flex items-center gap-1',
-                    line.amount > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-800 dark:text-amber-400',
+                    'inline-flex items-center gap-1 text-sm font-bold tabular-nums',
+                    line.amount > 0 ? 'text-[#177A4C]' : 'text-[#9A5F04]',
                   )}
                 >
                   {formatSignedHuf(line.amount)}

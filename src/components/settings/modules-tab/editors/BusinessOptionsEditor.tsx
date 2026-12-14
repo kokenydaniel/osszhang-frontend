@@ -77,24 +77,24 @@ export function BusinessOptionsEditor({
       {GROUPS.map((group) => (
         <div
           key={group.key}
-          className="rounded-xl border border-border bg-card p-5 space-y-4 shadow-sm"
+          className="rounded-[10px] border border-[#E6E3F2] bg-white p-5 space-y-4"
         >
           <div>
-            <h4 className="text-sm font-semibold text-foreground">{group.title}</h4>
-            <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{group.description}</p>
+            <h4 className="text-sm font-semibold text-[#211D33]">{group.title}</h4>
+            <p className="text-xs text-[#6E6A82] mt-1 leading-relaxed">{group.description}</p>
           </div>
           <div className="flex flex-wrap gap-1.5 min-h-[2rem]">
             {value[group.key].map((item) => (
               <span
                 key={item}
-                className="inline-flex min-h-11 items-center gap-1 rounded-md border border-border bg-card pl-2.5 pr-0.5 py-0.5 text-xs font-medium sm:min-h-0 sm:py-1"
+                className="inline-flex min-h-11 items-center gap-1 rounded-md border border-[#E6E3F2] bg-white pl-2.5 pr-0.5 py-0.5 text-xs font-medium sm:min-h-0 sm:py-1"
               >
                 {item}
                 {value[group.key].length > 1 && (
                   <button
                     type="button"
                     onClick={() => removeItem(group.key, item)}
-                    className="flex min-h-11 min-w-11 items-center justify-center rounded text-muted-foreground hover:bg-destructive/10 hover:text-destructive sm:min-h-6 sm:min-w-6"
+                    className="flex min-h-11 min-w-11 items-center justify-center rounded text-[#6E6A82] hover:bg-destructive/10 hover:text-destructive sm:min-h-6 sm:min-w-6"
                     aria-label={`${item} törlése`}
                   >
                     <X size={12} />
@@ -124,10 +124,10 @@ export function BusinessOptionsEditor({
       ))}
     </div>
 
-    <div className="rounded-xl border border-border bg-card p-5 space-y-3">
+    <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-5 space-y-3">
       <div>
-        <h4 className="text-sm font-semibold text-foreground">Rendelés státuszok</h4>
-        <p className="text-xs text-muted-foreground mt-1">
+        <h4 className="text-sm font-semibold text-[#211D33]">Rendelés státuszok</h4>
+        <p className="text-xs text-[#6E6A82] mt-1">
           Státuszok és színeik a rendeléslistában. Új státusznál alapértelmezetten szürke.
         </p>
       </div>
@@ -137,7 +137,7 @@ export function BusinessOptionsEditor({
           return (
             <div
               key={status}
-              className="grid grid-cols-[minmax(0,1fr)_8.5rem_auto] items-center gap-2 rounded-lg border border-border bg-muted/10 px-3 py-2"
+              className="grid grid-cols-[minmax(0,1fr)_8.5rem_auto] items-center gap-2 rounded-lg border border-[#E6E3F2] bg-[#EFEDFD]/60 px-3 py-2"
             >
               <StatusPill status={tone} size="xs" dot>
                 {status}
@@ -151,7 +151,7 @@ export function BusinessOptionsEditor({
                 <button
                   type="button"
                   onClick={() => updateStatuses(value.order_statuses.filter((s) => s !== status))}
-                  className="flex min-h-11 min-w-11 items-center justify-center rounded text-muted-foreground hover:bg-destructive/10 hover:text-destructive sm:min-h-7 sm:min-w-7"
+                  className="flex min-h-11 min-w-11 items-center justify-center rounded text-[#6E6A82] hover:bg-destructive/10 hover:text-destructive sm:min-h-7 sm:min-w-7"
                   aria-label={`${status} törlése`}
                 >
                   <X size={14} />

@@ -1,19 +1,27 @@
 'use client';
 
 import { useState } from 'react';
-import { Calendar, Pencil, Shield, Clock, CheckCircle2 } from 'lucide-react';
+import { Calendar, Pencil, Clock, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { StatusPill } from '@/components/design';
-import { insuranceCalculations, isPolicyEffectivelyActive } from '@/calculations/insurance';
+import { IconPod, ProgressBar, StatusPill } from '@/components/design';
+import {
+  insuranceCalculations,
+  isPolicyEffectivelyActive,
+  policyStatusLabel,
+} from '@/calculations/insurance';
+import {
+  computePolicyCoverage,
+  type InsurancePolicyWithCoverage,
+} from '@/calculations/insurance-coverage';
+import { coverageBarClass, policyPresentation } from './insurance-presentation';
 import { paymentFrequencyLabel } from '@/helpers/insurance-budget';
 import { isPlatformFeatureEnabled } from '@/config/platform-feature-flags';
 import { canUseFeature } from '@/helpers/check-access';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { InsurancePolicyAttachments } from './insurance-policy-attachments';
-import type { InsurancePolicy } from '@/types/insurance';
 
 type InsurancePolicyCardProps = {
-  policy: InsurancePolicy;
+  policy: InsurancePolicyWithCoverage;
   canEdit?: boolean;
   onEdit?: () => void;
   onAttachmentCountChange?: (policyId: number, count: number) => void;
@@ -29,8 +37,8 @@ function formatYearMonth(ym: string): string {
   return `${y}.${m}`;
 }
 
-function recentPaidPeriods(paidBudgetPeriods: string[], limit = 6): string[] {
-  return [...paidBudgetPeriods].sort().reverse().slice(0, limit);
+function chronologicalPaidPeriods(paidBudgetPeriods: string[]): string[] {
+  return [...paidBudgetPeriods].sort();
 }
 
 export function InsurancePolicyCard({
@@ -48,8 +56,8 @@ export function InsurancePolicyCard({
   const [docsOpen, setDocsOpen] = useState(false);
 
   const hasPaidHistory = p.budgetSyncEnabled && !p.premiumFree && p.paidBudgetPeriods?.length > 0;
-  const recentPaid = hasPaidHistory ? recentPaidPeriods(p.paidBudgetPeriods) : [];
-  const hasMorePaid = hasPaidHistory && p.paidBudgetPeriods.length > 6;
+  const paidPeriods = hasPaidHistory ? chronologicalPaidPeriods(p.paidBudgetPeriods) : [];
+  const coverage = computePolicyCoverage(p);
 
   const contractStartLabel =
     p.budgetStartYear && p.budgetStartMonth
@@ -58,24 +66,23 @@ export function InsurancePolicyCard({
 
   return (
     <article
-      className={`relative flex flex-col rounded-2xl border-2 p-5 transition-shadow hover:shadow-md ${active
-          ? 'border-sky-500/25 bg-gradient-to-br from-sky-500/[0.04] to-card'
-          : 'border-border/70 bg-muted/20 opacity-90'
-        }`}
+      className={`relative flex flex-col rounded-[10px] border border-[#E6E3F2] p-[22px] max-sm:p-4 ${
+        active ? 'bg-white' : 'bg-[#F7F8FA] opacity-90'
+      }`}
     >
       <div className="flex items-start justify-between gap-3 mb-3">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-500/12 text-sky-600 border border-sky-500/20">
-            <Shield size={18} />
-          </span>
+          <IconPod icon={policyPresentation(p).icon} tone={policyPresentation(p).tone} />
           <div className="min-w-0">
-            <h3 className="font-bold text-foreground truncate">{p.name}</h3>
-            <p className="text-sm text-muted-foreground truncate">{p.insurer || '—'}</p>
+            <h3 className="font-bold text-[#211D33] truncate">{p.name}</h3>
+            <p className="text-sm text-[#6E6A82] truncate">{p.insurer || '—'}</p>
           </div>
         </div>
         <div className="flex flex-col items-end gap-1 shrink-0">
-          <StatusPill status={p.isActive ? 'success' : 'neutral'}>
-            {p.isActive ? 'Aktív' : 'Megszűnt'}
+          <StatusPill
+            status={active ? 'success' : policyStatusLabel(p) === 'Lejárt' ? 'warning' : 'neutral'}
+          >
+            {policyStatusLabel(p)}
           </StatusPill>
           {p.premiumFree ? (
             <StatusPill status="info" size="xs">
@@ -123,21 +130,45 @@ export function InsurancePolicyCard({
         )}
       </dl>
 
-      <div className="border-t border-border/50 pt-2.5 mb-2.5 space-y-1.5">
-        <p className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
+      {coverage.coverageAmount !== null && coverage.replacementValue !== null ? (
+        <div className="mb-3">
+          <div className="mb-1 flex items-baseline justify-between gap-2 text-[13px]">
+            <span className="text-[#6E6A82]">Fedezet / pótlási érték</span>
+            <span className="font-bold tabular-nums text-[#211D33]">
+              {coverage.coveragePercent}%
+            </span>
+          </div>
+          <ProgressBar
+            value={coverage.coverageAmount}
+            max={coverage.replacementValue}
+            size="md"
+            barClassName={coverageBarClass(coverage.coveragePercent ?? 0)}
+          />
+          <p className="mt-1 text-[13px] tabular-nums text-[#6E6A82]">
+            {insuranceCalculations.formatPremium(coverage.coverageAmount, p.currency)} /{' '}
+            {insuranceCalculations.formatPremium(coverage.replacementValue, p.currency)}
+            {coverage.gapHuf !== null && coverage.gapHuf > 0
+              ? ` · rés: ${insuranceCalculations.formatPremium(coverage.gapHuf, 'HUF')}`
+              : ''}
+          </p>
+        </div>
+      ) : null}
+
+      <div className="border-t border-[#E6E3F2] pt-2.5 mb-2.5 space-y-1.5">
+        <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82] mb-1.5">
           Szerződés érvényessége
         </p>
         <div className="flex flex-col gap-1 text-xs">
           {contractStartLabel ? (
             <div className="flex items-center gap-1.5 text-muted-foreground">
-              <Calendar size={11} className="shrink-0 text-sky-500" />
+              <Calendar size={11} className="shrink-0 text-[#5748D6]" />
               <span>
                 Kezdete: <strong className="text-foreground">{contractStartLabel}</strong>
               </span>
             </div>
           ) : null}
           <div className="flex items-center gap-1.5 text-muted-foreground">
-            <Clock size={11} className="shrink-0 text-amber-500" />
+            <Clock size={11} className="shrink-0 text-[#9A5F04]" />
             <span>
               Fedezet vége:{' '}
               <strong className={p.coveredUntil && p.coveredUntil < new Date().toISOString().slice(0, 10) ? 'text-rose-600' : 'text-foreground'}>
@@ -146,7 +177,7 @@ export function InsurancePolicyCard({
             </span>
           </div>
           <div className="flex items-center gap-1.5 text-muted-foreground">
-            <Calendar size={11} className="shrink-0 text-emerald-500" />
+            <Calendar size={11} className="shrink-0 text-[#177A4C]" />
             <span>
               Következő megújítás: <strong className="text-foreground">{formatDate(p.renewalDate)}</strong>
             </span>
@@ -155,46 +186,41 @@ export function InsurancePolicyCard({
       </div>
 
       {hasPaidHistory ? (
-        <div className="border-t border-border/50 pt-2.5 mb-2.5">
+        <div className="border-t border-[#E6E3F2] pt-2.5 mb-2.5">
           <p className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
             Befizetések ({p.paidBudgetPeriods.length} db)
           </p>
           <div className="flex flex-wrap gap-1">
-            {recentPaid.map((ym) => (
+            {paidPeriods.map((ym) => (
               <span
                 key={ym}
-                className="inline-flex items-center gap-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 px-1.5 py-0.5 text-[0.65rem] font-medium tabular-nums"
+                className="inline-flex items-center gap-0.5 rounded-full bg-[#E7F6EE] px-2 py-0.5 text-xs font-bold tabular-nums text-[#177A4C]"
                 title={`${formatYearMonth(ym)} — ${insuranceCalculations.formatPremium(p.paymentAmount, p.currency)}`}
               >
                 <CheckCircle2 size={9} />
                 {formatYearMonth(ym)}
               </span>
             ))}
-            {hasMorePaid && (
-              <span className="text-[0.65rem] text-muted-foreground/70 self-center ml-0.5">
-                +{p.paidBudgetPeriods.length - 6} további
-              </span>
-            )}
           </div>
           <p className="text-[0.65rem] text-muted-foreground/70 mt-1">
             {paymentFrequencyLabel(p.paymentFrequency)} · {insuranceCalculations.formatPremium(p.paymentAmount, p.currency)} / alkalom
           </p>
         </div>
       ) : p.budgetSyncEnabled && !p.premiumFree ? (
-        <p className="text-[0.65rem] text-sky-600 dark:text-sky-400 mb-2">
+        <p className="text-[13px] text-[#5748D6] mb-2">
           Költségvetésben szinkron ({paymentFrequencyLabel(p.paymentFrequency)}) — még nincs rögzített befizetés
         </p>
       ) : null}
 
       {p.notes ? (
-        <p className="text-xs text-muted-foreground leading-relaxed border-t border-border/50 pt-3 mb-3 line-clamp-3">
+        <p className="text-[13px] text-[#6E6A82] leading-relaxed border-t border-[#E6E3F2] pt-3 mb-3">
           {p.notes}
         </p>
       ) : null}
 
       {attachmentsEnabled ? (
         <details
-          className="border-t border-border/50 pt-3 mb-2 group"
+          className="border-t border-[#E6E3F2] pt-3 mb-2 group"
           open={docsOpen}
           onToggle={(e) => setDocsOpen((e.target as HTMLDetailsElement).open)}
         >
@@ -219,7 +245,7 @@ export function InsurancePolicyCard({
       ) : null}
 
       {canEdit && onEdit ? (
-        <div className="mt-auto pt-2 border-t border-border/50 flex justify-end">
+        <div className="mt-auto pt-2 border-t border-[#E6E3F2] flex justify-end">
           <Button
             type="button"
             variant="ghost"

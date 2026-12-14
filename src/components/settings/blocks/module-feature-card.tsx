@@ -2,14 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import { ChevronDown, ChevronUp, Clock, FlaskConical, Sparkles } from 'lucide-react';
-import { motion } from 'motion/react';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
 import { TierBadge } from '@/components/subscription/TierBadge';
 import classNames from 'classnames';
 
 function softComingSoonIconClass(iconClassName?: string): string {
-  const base = 'border shadow-sm';
+  const base = 'border';
   if (!iconClassName) {
     return `${base} bg-sky-100 text-sky-700 border-sky-200/90`;
   }
@@ -46,47 +45,40 @@ function ModuleComingSoonCard({
   iconClassName?: string;
 }) {
   return (
-    <article className="group relative isolate flex flex-col overflow-hidden rounded-2xl border border-sky-200/90 bg-white shadow-soft">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-gradient-to-br from-sky-50/90 via-white to-white"
-      />
-
-      <div className="relative z-[1] p-4 sm:p-6">
+    <article className="flex flex-col overflow-hidden rounded-[10px] border border-[#E6E3F2] bg-white">
+      <div className="p-[22px] max-sm:p-4">
         <div className="flex gap-4 sm:gap-5">
-          <motion.div
-            animate={{ y: [0, -6, 0] }}
-            transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+          <div
             className={classNames(
-              'flex h-[3.75rem] w-[3.75rem] shrink-0 items-center justify-center rounded-2xl [&_svg]:h-[1.35rem] [&_svg]:w-[1.35rem] [&_svg]:shrink-0',
+              'flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] [&_svg]:h-[18px] [&_svg]:w-[18px] [&_svg]:shrink-0',
               softComingSoonIconClass(iconClassName),
             )}
           >
             {icon}
-          </motion.div>
+          </div>
 
           <div className="min-w-0 flex-1 pt-0.5">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-              <h4 className="text-base font-semibold tracking-tight text-slate-900">{title}</h4>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-wider text-sky-800">
+              <h4 className="text-[15px] font-bold text-[#211D33]">{title}</h4>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F1FC] px-[9px] py-[2px] text-xs font-bold text-[#1F5FA8]">
                 <Clock size={11} strokeWidth={2.5} />
                 Hamarosan
               </span>
             </div>
-            <p className="mt-2.5 text-sm leading-relaxed text-slate-600">{description}</p>
-            <p className="mt-3 text-sm font-medium text-slate-800">
+            <p className="mt-2 text-[13px] leading-relaxed text-[#6E6A82]">{description}</p>
+            <p className="mt-3 text-sm font-semibold text-[#211D33]">
               Dolgozunk rajta — hamarosan elérhető lesz.
             </p>
           </div>
         </div>
       </div>
 
-      <div className="relative z-[1] border-t border-sky-100 bg-sky-50/70 px-4 py-3.5 sm:px-6">
+      <div className="border-t border-[#E6E3F2] bg-[#EFEDFD]/60 px-[22px] py-3.5 max-sm:px-4">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-sky-200/80 bg-white text-sky-600 shadow-sm">
+          <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-white text-[#5748D6]">
             <Sparkles size={13} strokeWidth={2.3} />
           </div>
-          <p className="text-xs font-medium text-slate-700 sm:text-sm">
+          <p className="text-[13px] font-semibold text-[#211D33]">
             Új modul — értesítünk, amint használható
           </p>
         </div>
@@ -147,20 +139,20 @@ export function ModuleFeatureCard({
   return (
     <article
       className={classNames(
-        'flex flex-col rounded-xl border transition-all duration-200 overflow-hidden',
+        'flex flex-col overflow-hidden rounded-[10px] border bg-white transition-colors duration-200',
         enabled
-          ? 'border-primary/30 bg-card shadow-sm ring-1 ring-primary/10'
-          : 'border-border bg-muted/10',
-        platformPreview && 'ring-2 ring-amber-500/45 border-amber-600/50 bg-amber-500/[0.04] dark:ring-amber-400/50 dark:border-amber-400/45',
+          ? 'border-[#6D5DF6]/50 ring-1 ring-[#6D5DF6]/30'
+          : 'border-[#E6E3F2]',
+        platformPreview && 'border-[#E8890C]/60 ring-2 ring-[#E8890C]/40',
       )}
     >
-      <div className="flex gap-3 p-4 sm:gap-4 sm:p-6">
+      <div className="flex gap-3 p-[22px] max-sm:p-4 sm:gap-4">
         <div
           className={classNames(
-            'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl shadow-sm sm:h-12 sm:w-12',
+            'flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] [&_svg]:h-[18px] [&_svg]:w-[18px]',
             enabled
-              ? iconClassName ?? 'bg-primary/10 text-primary border border-primary/20'
-              : 'bg-muted text-muted-foreground border border-border',
+              ? iconClassName ?? 'bg-[#EFEDFD] text-[#5748D6]'
+              : 'bg-[#EFEDFD] text-[#6E6A82]',
           )}
         >
           {icon}
@@ -169,33 +161,33 @@ export function ModuleFeatureCard({
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <h4 className="text-base font-semibold text-foreground leading-snug">{title}</h4>
+                <h4 className="text-[15px] font-bold leading-snug text-[#211D33]">{title}</h4>
                 <span
                   className={classNames(
-                    'text-[0.6rem] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border',
+                    'rounded-full px-[9px] py-[2px] text-xs font-bold',
                     enabled
-                      ? 'border-primary/30 bg-primary/10 text-primary'
-                      : 'border-border bg-muted text-muted-foreground',
+                      ? 'bg-[#EFEDFD] text-[#5748D6]'
+                      : 'bg-[#EFEDFD] text-[#6E6A82]',
                   )}
                 >
                   {enabled ? 'Be' : 'Ki'}
                 </span>
                 {platformPreview ? (
-                  <span className="inline-flex items-center gap-1 text-[0.65rem] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border border-amber-700/55 bg-amber-500 text-amber-950 shadow-sm dark:border-amber-300/55 dark:bg-amber-400 dark:text-amber-950">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#FDF0DC] px-[9px] py-[2px] text-xs font-bold text-[#9A5F04]">
                     <FlaskConical size={10} strokeWidth={2.5} />
                     Fejlesztés alatt
                   </span>
                 ) : null}
                 {tierBadge ? <TierBadge tier={tierBadge} /> : null}
               </div>
-              <p className="text-sm text-muted-foreground mt-2 leading-relaxed max-w-prose">{description}</p>
+              <p className="mt-2 max-w-prose text-[13px] leading-relaxed text-[#6E6A82]">{description}</p>
               {!enabled && (
-                <p className="text-xs text-muted-foreground mt-2 italic">
+                <p className="mt-2 text-xs italic text-[#6E6A82]">
                   Ki van kapcsolva — nem jelenik meg a menüben és a kapcsolódó beállítások rejtve maradnak.
                 </p>
               )}
               {enabled && hasSettings && !expanded && (
-                <p className="text-xs text-muted-foreground mt-2">
+                <p className="mt-2 text-xs text-[#6E6A82]">
                   A modul beállításai összecsukva — nyisd ki alul, ha szerkeszteni szeretnéd.
                 </p>
               )}
@@ -213,13 +205,13 @@ export function ModuleFeatureCard({
       </div>
 
       {showSettingsPanel ? (
-        <div className="border-t border-border bg-muted/20 px-3.5 pb-4 pt-4 sm:px-6 space-y-4 [&_input]:min-h-11 sm:[&_input]:min-h-9 [&_select]:min-h-11 sm:[&_select]:min-h-9">{children}</div>
+        <div className="space-y-4 border-t border-[#E6E3F2] bg-[#EFEDFD]/40 px-[22px] pb-4 pt-4 max-sm:px-4 [&_input]:min-h-11 sm:[&_input]:min-h-9 [&_select]:min-h-11 sm:[&_select]:min-h-9">{children}</div>
       ) : null}
 
       {showExpandControl || footer ? (
         <div
           className={classNames(
-            'border-t border-border bg-muted/10 px-4 py-3.5 sm:px-6 sm:py-4 flex flex-col gap-3',
+            'flex flex-col gap-3 border-t border-[#E6E3F2] px-[22px] py-3.5 max-sm:px-4',
             showSettingsPanel && 'pt-3',
           )}
         >

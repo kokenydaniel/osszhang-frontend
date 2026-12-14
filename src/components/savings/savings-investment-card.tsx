@@ -2,11 +2,11 @@
 
 import { useState } from 'react';
 import classNames from 'classnames';
-import { motion } from 'motion/react';
-import { ChevronDown, Sparkles, Trash2, Pencil, X, Settings2 } from 'lucide-react';
+import { ChevronDown, Trash2, Pencil, X, Settings2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { StatusPill, MiniSwitch, ObjectDetails, type DetailGroup, metricLabelClassName } from '@/components/design';
+import { IconPod, StatusPill, MiniSwitch, ObjectDetails, type DetailGroup, metricLabelClassName } from '@/components/design';
+import { savingsItemIcon } from './savings-item-icon';
 import { formatHUF, formatDate } from '@/utils';
 import { savingsCalculations } from '@/calculations/savings';
 import { SAVINGS_INCLUDE_IN_SUMMARY_SWITCH } from './savings-ui';
@@ -45,6 +45,8 @@ export function SavingsInvestmentCard({
   const [detailsOpen, setDetailsOpen] = useState(false);
 
   const { totalValue, accruedInterest, daysPassed } = getInvestmentValue(inv);
+  const itemIcon = savingsItemIcon(inv.name, 'investment');
+  const counted = inv.countInSavings !== false;
   const supplementalRows = savingsCalculations.getInvestmentCardSupplementalRows(inv);
 
   const startEditValue = () => {
@@ -87,23 +89,23 @@ export function SavingsInvestmentCard({
             <span
               className={
                 row.amount < 0
-                  ? 'text-rose-600 dark:text-rose-400'
+                  ? 'text-[#DE3B4B]'
                   : row.label.includes('Lejárat')
-                    ? 'text-amber-800 dark:text-amber-300'
-                    : 'text-emerald-700 dark:text-emerald-400'
+                    ? 'text-[#9A5F04]'
+                    : 'text-[#177A4C]'
               }
             >
               {row.label === 'Következő kamat' && row.amount > 0 ? '+' : ''}
               {formatHUF(row.amount)}
             </span>
           ) : (
-            <span className="text-muted-foreground text-xs">{row.hint}</span>
+            <span className="text-[13px] text-[#6E6A82]">{row.hint}</span>
           ),
         })),
         {
           label: `Hozam (${daysPassed} nap)`,
           value: (
-            <span className={accruedInterest >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}>
+            <span className={accruedInterest >= 0 ? 'text-[#177A4C]' : 'text-[#DE3B4B]'}>
               {accruedInterest >= 0 ? '+' : ''}
               {formatHUF(accruedInterest)}
             </span>
@@ -114,21 +116,13 @@ export function SavingsInvestmentCard({
   ];
 
   return (
-    <motion.div
-      layout={false}
-      whileHover={{ y: -2 }}
-      className={classNames(
-        'rounded-lg border border-border bg-card p-4 sm:p-5 flex flex-col gap-3 sm:gap-4 transition-shadow shadow-soft hover:shadow-lift',
-      )}
-    >
+    <article className="flex flex-col gap-4 rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-gradient-to-br from-emerald-400 to-teal-500 text-white shadow-sm">
-            <Sparkles size={15} strokeWidth={2.2} />
-          </div>
+          <IconPod icon={itemIcon.icon} tone={itemIcon.tone} />
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-foreground tracking-tight break-words">{inv.name}</p>
-            <p className="text-xs text-muted-foreground">
+            <p className="break-words text-[15px] font-bold text-[#211D33]">{inv.name}</p>
+            <p className="text-[13px] text-[#6E6A82]">
               {inv.owner} · {inv.type === 'bond' ? 'Állampapír' : inv.type}
             </p>
           </div>
@@ -139,7 +133,7 @@ export function SavingsInvestmentCard({
               <button
                 type="button"
                 onClick={() => onEditDetails(inv)}
-                className="flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                className="flex min-h-11 min-w-11 items-center justify-center rounded-[8px] text-[#6E6A82] transition-colors hover:bg-[#EFEDFD] hover:text-[#211D33]"
                 aria-label={`${inv.name} részletes szerkesztése`}
               >
                 <Settings2 size={13} />
@@ -154,7 +148,7 @@ export function SavingsInvestmentCard({
                   onConfirm: () => deleteInvestment(inv.id),
                 })
               }
-              className="flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
+              className="flex min-h-11 min-w-11 items-center justify-center rounded-[8px] text-[#6E6A82] transition-colors hover:bg-[#FDEBEC] hover:text-[#B42332]"
               aria-label={`${inv.name} befektetés törlése`}
             >
               <Trash2 size={13} />
@@ -171,7 +165,7 @@ export function SavingsInvestmentCard({
           {!editingValue && !isReader ? (
             <button
               onClick={startEditValue}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-primary hover:bg-primary/10 transition-colors sm:min-h-7"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-[8px] px-2 text-xs font-bold text-[#5748D6] transition-colors hover:bg-[#EFEDFD] sm:min-h-7"
               aria-label={`${inv.name} aktuális értékének szerkesztése`}
             >
               <Pencil size={9} /> Szerkeszt
@@ -204,28 +198,27 @@ export function SavingsInvestmentCard({
               className={classNames(
                 'text-xl sm:text-2xl font-semibold tabular-nums tracking-tight leading-none break-words',
                 accruedInterest < 0
-                  ? 'text-rose-600 dark:text-rose-400'
-                  : 'text-emerald-700 dark:text-emerald-400',
+                  ? 'text-[#DE3B4B]'
+                  : 'text-[#177A4C]',
               )}
             >
               {formatHUF(totalValue)}
             </p>
             {inv.currentValue ? (
-              <StatusPill status="success" size="xs">
-                MÁK valós
-              </StatusPill>
+              <StatusPill status="success">MÁK valós</StatusPill>
             ) : (
-              <StatusPill status="neutral" size="xs">
-                Becsült
-              </StatusPill>
+              <StatusPill status="neutral">Becsült</StatusPill>
             )}
+            <StatusPill status={counted ? 'success' : 'neutral'} dot>
+              {counted ? 'Számít a megtakarításba' : 'Nem számít bele'}
+            </StatusPill>
           </div>
         )}
       </div>
 
       <button
         type="button"
-        className="flex min-h-11 items-center justify-between gap-2 rounded-md border border-border px-3 text-xs font-medium text-foreground sm:hidden"
+        className="flex min-h-11 items-center justify-between gap-2 rounded-[8px] border border-[#E6E3F2] px-3 text-xs font-bold text-[#211D33] sm:hidden"
         onClick={() => setDetailsOpen((open) => !open)}
         aria-expanded={detailsOpen}
       >
@@ -236,11 +229,11 @@ export function SavingsInvestmentCard({
         groups={detailGroups}
         columns={2}
         compact
-        className={classNames('pt-3 border-t border-border', detailsOpen ? 'block' : 'hidden sm:block')}
+        className={classNames('border-t border-[#E6E3F2] pt-3', detailsOpen ? 'block' : 'hidden sm:block')}
       />
 
       {editingPayout ? (
-        <div className="rounded-md border border-border bg-muted/30 px-3 py-2.5 space-y-2">
+        <div className="space-y-2 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] px-3 py-2.5">
           <Input
             type="number"
             value={payoutAmount}
@@ -265,20 +258,20 @@ export function SavingsInvestmentCard({
         </div>
       ) : null}
 
-      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-2 border-t border-border">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-[#E6E3F2] pt-3">
         <MiniSwitch
-          checked={inv.countInSavings !== false}
+          checked={counted}
           onChange={(checked) => void updateInvestment(inv.id, { countInSavings: checked })}
           label={SAVINGS_INCLUDE_IN_SUMMARY_SWITCH.label}
           title={SAVINGS_INCLUDE_IN_SUMMARY_SWITCH.title}
           tone="success"
           disabled={isReader}
         />
-        <span className="text-xs text-muted-foreground tabular-nums">
+        <span className="text-[13px] tabular-nums text-[#6E6A82]">
           Vásárlás: {formatDate(inv.purchaseDate)}
           {inv.maturityDate ? ` · Lejárat: ${formatDate(inv.maturityDate)}` : ''}
         </span>
       </div>
-    </motion.div>
+    </article>
   );
 }

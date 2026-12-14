@@ -14,6 +14,7 @@ import {
   simulateAmortisation,
   simulateExtraPayment,
 } from '@/calculations/debt-cost';
+import { debtsCalculations } from '@/calculations/debts';
 import {
   computeCoverageSummary,
   computePolicyCoverage,
@@ -258,6 +259,17 @@ describe('debt true cost', () => {
     expect(sim?.newMonths).toBeGreaterThan(0);
   });
 
+  it('monthly minimum counts active debts only, not paid-off instalments', () => {
+    const active = debt({});
+    const paidOff = debt({ id: 2, paidAmount: 1_200_000, minimumPayment: 50_000 });
+    const summary = debtsCalculations.buildSummaryMetrics(
+      [active, paidOff],
+      debtsCalculations.enrichWithPayoff([active]),
+    );
+    expect(summary.monthlyMinimum).toBe(100_000);
+    expect(summary.totalPaid).toBe(1_400_000);
+  });
+
   it('status badge follows instalment history and due day', () => {
     expect(debtStatusBadge(debt({ paidAmount: 1_200_000 }), TODAY, []).kind).toBe('paid');
     expect(debtStatusBadge(debt({}), TODAY, ['2026-12']).label).toContain('fizetve');
@@ -332,6 +344,8 @@ describe('insurance coverage', () => {
       RATES,
     );
     expect(summary.totalGapHuf).toBe(10_000_000);
+    expect(summary.totalEnteredCoverageHuf).toBe(40_000_000);
+    expect(summary.enteredCoverageCount).toBe(1);
     expect(summary.fullyKnownCount).toBe(1);
     expect(summary.underinsured).toHaveLength(1);
     expect(summary.missingData).toHaveLength(1);

@@ -17,10 +17,10 @@ export function UtilitiesSettingsEditor({
 }) {
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3">
+      <div className="flex items-center justify-between gap-3 rounded-lg border border-[#E6E3F2] bg-white px-4 py-3">
         <div>
-          <p className="text-sm font-medium text-foreground">Előző hónap sablonjainak másolása</p>
-          <p className="text-xs text-muted-foreground mt-0.5">Új hónapnál alapból másolja a rezsi sablon tételeket.</p>
+          <p className="text-sm font-medium text-[#211D33]">Előző hónap sablonjainak másolása</p>
+          <p className="text-xs text-[#6E6A82] mt-0.5">Új hónapnál alapból másolja a rezsi sablon tételeket.</p>
         </div>
         <Switch
           checked={value.clone_from_previous_month}
@@ -28,10 +28,10 @@ export function UtilitiesSettingsEditor({
         />
       </div>
 
-      <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3">
+      <div className="flex items-center justify-between gap-3 rounded-lg border border-[#E6E3F2] bg-white px-4 py-3">
         <div>
-          <p className="text-sm font-medium text-foreground">Elszámolás javaslat</p>
-          <p className="text-xs text-muted-foreground mt-0.5">Havi elszámolásnál automatikus javaslat megjelenítése.</p>
+          <p className="text-sm font-medium text-[#211D33]">Elszámolás javaslat</p>
+          <p className="text-xs text-[#6E6A82] mt-0.5">Havi elszámolásnál automatikus javaslat megjelenítése.</p>
         </div>
         <Switch
           checked={value.settlement_auto_suggest}
@@ -41,7 +41,7 @@ export function UtilitiesSettingsEditor({
 
       <FormField label="Alap fizető" info="Új rezsi tételnél előre kiválasztott háztartási tag.">
         <select
-          className="h-9 w-full rounded-md border border-border bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
+          className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
           value={value.default_payer_user_id ?? ''}
           onChange={(e) =>
             onChange({

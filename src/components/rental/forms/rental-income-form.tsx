@@ -27,10 +27,10 @@ export function RentalIncomeForm({
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">Időszak: <strong>{periodLabel}</strong></p>
+      <p className="text-sm text-[#6E6A82]">Időszak: <strong>{periodLabel}</strong></p>
       <FormField label="Ingatlan" required>
         <select
-          className="h-9 w-full rounded-md border border-border bg-input px-3 text-sm"
+          className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-3 text-sm"
           value={values.rentalPropertyId}
           onChange={(e) => onChange({ rentalPropertyId: e.target.value })}
           disabled={isEdit}
@@ -79,7 +79,7 @@ export function RentalIncomeForm({
       </div>
       <FormField label="Pénznem">
         <select
-          className="h-9 w-full rounded-md border border-border bg-input px-3 text-sm"
+          className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-3 text-sm"
           value={values.currency}
           onChange={(e) => onChange({ currency: e.target.value })}
         >

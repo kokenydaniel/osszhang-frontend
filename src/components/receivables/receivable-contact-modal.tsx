@@ -63,7 +63,7 @@ export function ReceivableContactModal({ open, contact, onClose, onSaved }: Rece
         </FormField>
         <FormField label="Megjegyzés (opcionális)">
           <textarea
-            className="min-h-[72px] w-full rounded-md border border-border bg-input px-3 py-2 text-sm"
+            className="min-h-[72px] w-full rounded-md border border-[#E6E3F2] bg-input px-3 py-2 text-sm"
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="Pl. közös vásárlás, lakbér előleg…"

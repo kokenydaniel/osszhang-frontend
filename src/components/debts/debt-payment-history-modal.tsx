@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { Modal } from '@/components/ui/Modal';
 import { EmptyState } from '@/components/design';
 import { Button } from '@/components/ui/button';
-import { formatHUF, formatDate, sortByEntryDateDesc } from '@/utils';
+import { formatHUF, formatDate } from '@/utils';
 import { debtsClient } from '@/lib/api-client';
 import { StatusCodes } from '@/types/api';
 import { useNotificationStore } from '@/stores/useNotificationStore';
@@ -54,10 +54,16 @@ export function DebtPaymentHistoryModal({
   const { requestDelete, ConfirmDeleteModal } = useConfirmDelete();
   const [deletingKey, setDeletingKey] = useState<string | null>(null);
 
+  // Chronological by payment date (period start when no day was recorded),
+  // oldest first — same order everywhere recorded items are listed.
   const payments = useMemo(
     () =>
       debt
-        ? sortByEntryDateDesc(resolveInstallmentPayments(debt), (row) => row.paidAt ?? `${row.period}-01`)
+        ? resolveInstallmentPayments(debt)
+            .slice()
+            .sort((a, b) =>
+              (a.paidAt ?? `${a.period}-01`).localeCompare(b.paidAt ?? `${b.period}-01`),
+            )
         : [],
     [debt],
   );
@@ -111,7 +117,7 @@ export function DebtPaymentHistoryModal({
         animateContent={false}
       >
         {missed.length > 0 ? (
-          <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 dark:bg-amber-500/15 p-3.5 mb-4 text-foreground flex items-start gap-2.5">
+          <div className="mb-4 flex items-start gap-2.5 rounded-[10px] border border-[#E6E3F2] bg-[#FDF0DC] p-3.5 text-[#211D33]">
             <AlertCircle className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <div className="min-w-0 flex-1">
               <p className="text-xs font-semibold text-foreground">
@@ -138,7 +144,7 @@ export function DebtPaymentHistoryModal({
             {payments.map((row, index) => {
               const key = paymentKey(row, index);
               return (
-                <li key={key} className="rounded-lg border border-border bg-card p-4">
+                <li key={key} className="rounded-[10px] border border-[#E6E3F2] bg-white p-4">
                   <div className="flex items-start justify-between gap-3">
                     <span className="font-medium text-foreground">
                       {formatShortPeriodLabel(row.period)}

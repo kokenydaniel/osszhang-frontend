@@ -2,14 +2,15 @@
 
 import classNames from 'classnames';
 import { formatCompactThousands, formatHUF } from '@/utils';
-import { Button } from '@/components/ui/button';
 import { HELP } from '@/config/help';
-import { AccentPanel, InsightPanel, SectionPanel, SegmentedBar } from '@/components/design';
+import { SectionPanel, StatusPill } from '@/components/design';
+import { Button } from '@/components/ui/button';
+import { BusinessChannelPanel } from './business-channel-panel';
 import { TierGatedAiPanel } from '@/components/subscription/TierGatedAiPanel';
 import { TierGatedButton } from '@/components/subscription/TierGatedButton';
 import { ResponsiveContainer, BarChart, CartesianGrid, XAxis, YAxis, Tooltip, Bar, Legend } from 'recharts';
 import { aiFeatureLabel } from '@/config/ai-features';
-import { RefreshCw, Cpu, BarChart3, PieChart } from 'lucide-react';
+import { RefreshCw, Cpu, BarChart3 } from 'lucide-react';
 import { BusinessAnnualTaxPanel } from '@/components/business/business-annual-tax-panel';
 import type { BusinessSettings } from '@/settings/business';
 import type { BusinessOrder } from '@/types/business';
@@ -62,7 +63,7 @@ export function BusinessSummaryTab({
   const aiTitle = `${businessName} — ${aiFeatureLabel('business_revenue_analysis')}`;
 
   return (
-    <div className="flex flex-col gap-7">
+    <div className="flex flex-col gap-4">
       <BusinessAnnualTaxPanel
         selectedYear={selectedYear}
         orders={orders}
@@ -75,7 +76,6 @@ export function BusinessSummaryTab({
         title={aiTitle}
         titleInfo={HELP.business.aiStrategist}
         description="Személyre szabott növekedési stratégia"
-        glow
         action={
           <TierGatedButton
             feature="ai"
@@ -90,13 +90,11 @@ export function BusinessSummaryTab({
           </TierGatedButton>
         }
       >
-        <AccentPanel
-          tone="ai"
-          icon={Cpu}
+        <SectionPanel
           title={aiTitle}
-          titleInfo={HELP.business.aiStrategist}
           description="Személyre szabott növekedési stratégia"
-          glow
+          icon={Cpu}
+          tone="primary"
           action={
             <Button variant="ghost" size="xs" onClick={requestAiAdvice} disabled={isAiLoading}>
               <RefreshCw size={11} className={classNames(isAiLoading && 'animate-spin')} />
@@ -104,32 +102,36 @@ export function BusinessSummaryTab({
             </Button>
           }
         >
-          {isAiLoading ? 'Az adatok elemzése és a stratégia generálása folyamatban…' : realAiAdvice || aiAdvice}
-        </AccentPanel>
+          <p className="text-sm leading-relaxed text-[#211D33]">
+            {isAiLoading
+              ? 'Az adatok elemzése és a stratégia generálása folyamatban…'
+              : realAiAdvice || aiAdvice}
+          </p>
+          <p className="mt-2 text-xs text-[#6E6A82]">{HELP.business.aiStrategist}</p>
+        </SectionPanel>
       </TierGatedAiPanel>
 
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-        <div className="lg:col-span-3">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.65fr_1fr]">
+        <div className="min-w-0">
           <SectionPanel
             title={`Havi cashflow · ${selectedYear}`}
             description="Bevétel és kintlévőség havi bontásban"
             icon={BarChart3}
             tone="primary"
-            noPadding
-            className="shadow-soft"
+            badge={<StatusPill status="primary">{formatHUF(totalYTD)}</StatusPill>}
           >
-            <div className="p-4">
+            <div>
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="oklch(0.92 0.004 250)" />
-                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: 'oklch(0.50 0.012 260)', fontSize: 11 }} />
-                  <YAxis axisLine={false} tickLine={false} tickFormatter={formatCompactThousands} tick={{ fill: 'oklch(0.50 0.012 260)', fontSize: 11 }} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E6E3F2" />
+                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#6E6A82', fontSize: 11 }} />
+                  <YAxis axisLine={false} tickLine={false} tickFormatter={formatCompactThousands} tick={{ fill: '#6E6A82', fontSize: 11 }} />
                   <Tooltip
-                    cursor={{ fill: 'oklch(0.965 0.005 250)' }}
+                    cursor={{ fill: '#EFEDFD' }}
                     content={({ active, payload, label }) => {
                       if (active && payload && payload.length) {
                         return (
-                          <div className="rounded-md bg-popover border border-border px-3 py-2 shadow-md">
+                          <div className="rounded-[10px] border border-[#E6E3F2] bg-white px-3 py-2">
                             <p className="text-[0.65rem] font-medium text-muted-foreground uppercase tracking-wider mb-1.5">
                               {label} havi mérleg
                             </p>
@@ -141,7 +143,7 @@ export function BusinessSummaryTab({
                                     <span
                                       className={classNames(
                                         'font-semibold tabular-nums',
-                                        meta.isBevetel ? 'text-primary' : 'text-rose-600',
+                                        meta.isBevetel ? 'text-[#5748D6]' : 'text-[#DE3B4B]',
                                       )}
                                     >
                                       {formatHUF(Number(p.value) || 0)}
@@ -156,39 +158,22 @@ export function BusinessSummaryTab({
                     }}
                   />
                   <Legend verticalAlign="top" align="right" wrapperStyle={{ paddingBottom: 12, fontSize: 11 }} />
-                  <Bar dataKey="bevetel" fill="oklch(0.55 0.22 275)" name="Bevétel" radius={[3, 3, 0, 0]} />
-                  <Bar dataKey="kintlevoseg" fill="oklch(0.62 0.22 25)" name="Kintlévőség" radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="bevetel" fill="#6D5DF6" name="Bevétel" radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="kintlevoseg" fill="#DE3B4B" name="Kintlévőség" radius={[3, 3, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </SectionPanel>
         </div>
 
-        <div className="lg:col-span-2">
-          <InsightPanel
-            title="Csatorna megoszlás"
-            description={`${selectedYear} év · súlyozva`}
-            icon={PieChart}
-            tone="info"
-            className="shadow-soft h-full"
-          >
-            {channelData.length === 0 ? (
-              <p className="text-sm text-muted-foreground text-center py-6">Még nincs rendelési adat.</p>
-            ) : (
-              <SegmentedBar
-                ariaLabel="Csatorna megoszlás"
-                segments={[...channelData]
-                  .sort((a, b) => b.value - a.value)
-                  .map((c) => ({
-                    label: c.name,
-                    value: c.value,
-                    valueLabel: formatHUF(c.value),
-                    hint: `${pieTotal > 0 ? Math.round((c.value / pieTotal) * 100) : 0}%`,
-                  }))}
-              />
-            )}
-          </InsightPanel>
-        </div>
+        <BusinessChannelPanel
+          title="Csatorna megoszlás"
+          description={`${selectedYear} év · rendelésösszeg szerint`}
+          channels={channelData}
+          total={pieTotal}
+          emptyText="Még nincs rendelési adat."
+          className="h-full"
+        />
       </div>
     </div>
   );

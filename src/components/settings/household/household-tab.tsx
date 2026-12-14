@@ -244,12 +244,12 @@ export function SettingsHouseholdTab() {
       )}
 
       {isAdmin && (
-        <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-4">
           <SettingsBlock
             title="Háztartás neve"
             description="Ez a megjelenő név az egész család számára."
             icon={Home}
-            toneClassName="bg-primary/10 text-primary"
+            toneClassName="bg-[#EFEDFD] text-[#5748D6]"
             footer={
               <Button type="submit" form="household-name-form" disabled={isNameSaving}>
                 <Save size={13} />
@@ -273,7 +273,7 @@ export function SettingsHouseholdTab() {
 
       <SettingsDivider label="Család" />
 
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-4">
         <SettingsSectionHeading
           title="Családtagok"
           description={
@@ -323,7 +323,7 @@ export function SettingsHouseholdTab() {
                           };
                           void updateRole();
                         }}
-                        className="h-11 w-full max-w-full rounded-lg border border-border bg-input px-2.5 text-sm font-medium appearance-none focus:border-ring outline-none sm:h-9 sm:text-xs"
+                        className="h-11 w-full max-w-full rounded-lg border border-[#E6E3F2] bg-input px-2.5 text-sm font-medium appearance-none focus:border-ring outline-none sm:h-9 sm:text-xs"
                         aria-label={`${formatDisplayName(member.first_name, member.last_name)} szerepköre`}
                       >
                         <option value="admin">Admin</option>
@@ -333,7 +333,7 @@ export function SettingsHouseholdTab() {
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        className="min-h-11 min-w-11 text-muted-foreground hover:text-destructive sm:min-h-8 sm:min-w-8"
+                        className="min-h-11 min-w-11 text-[#6E6A82] hover:text-destructive sm:min-h-8 sm:min-w-8"
                         aria-label={`${formatDisplayName(member.first_name, member.last_name)} fiókjának törlése`}
                         onClick={() =>
                           requestDelete({
@@ -387,7 +387,7 @@ export function SettingsHouseholdTab() {
           title="Új családtag"
           description="Felhasználónév + ideiglenes jelszó — első belépéskor kötelező új jelszót választania."
           icon={UserPlus}
-          toneClassName="bg-emerald-500/10 text-emerald-600"
+          toneClassName="bg-[#E7F6EE] text-[#177A4C]"
           footer={
             <Button type="submit" form="new-member-form" loading={isMemberCreating} disabled={isMemberCreating}>
               <UserPlus size={13} /> {isMemberCreating ? 'Létrehozás…' : 'Fiók létrehozása'}
@@ -432,7 +432,7 @@ export function SettingsHouseholdTab() {
                 <div className="relative">
                   <Lock
                     size={14}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6E6A82] pointer-events-none"
                   />
                   <Input
                     type="password"
@@ -447,7 +447,7 @@ export function SettingsHouseholdTab() {
               <div className="sm:col-span-2">
                 <FormField label="Szerepkör" info={HELP.settings.inviteRole}>
                   <select
-                    className="h-11 w-full rounded-md border border-border bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none sm:h-9"
+                    className="h-11 w-full rounded-md border border-[#E6E3F2] bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none sm:h-9"
                     value={newMemberData.role}
                     onChange={(e) =>
                       setNewMemberData({ ...newMemberData, role: e.target.value as 'admin' | 'editor' | 'reader' })
@@ -460,7 +460,7 @@ export function SettingsHouseholdTab() {
                 </FormField>
               </div>
             </div>
-            <div className="space-y-2 pt-2 border-t border-border">
+            <div className="space-y-2 pt-2 border-t border-[#E6E3F2]">
               <FieldLabel info={HELP.settings.invitePermissions}>Alapértelmezett modul jogosultságok</FieldLabel>
               <div className="flex flex-wrap gap-1.5">
                 {activeAssignablePermissions.map((mod) => {

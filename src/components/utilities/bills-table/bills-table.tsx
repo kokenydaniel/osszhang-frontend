@@ -2,7 +2,7 @@
 
 import React from 'react';
 
-import { formatHUF, today, hasSettlementDate } from '@/utils';
+import { formatDate, formatHUF, today, hasSettlementDate } from '@/utils';
 import { HELP } from '@/config/help';
 import { utilitiesCalculations } from '@/calculations/utilities';
 import { utilitiesClient } from '@/lib/api-client';
@@ -14,7 +14,7 @@ import { useConfirmDelete } from '@/hooks/useConfirmDelete';
 import { BillRowActions } from './bill-row-actions';
 import {
   DataTable,
-  Section,
+  SectionPanel,
   StatusPill,
   StatusToggleButton,
   EmptyState,
@@ -32,6 +32,7 @@ import {
 } from 'lucide-react';
 import type { UtilityBill, UtilitySplitRule } from '@/types';
 import type { UtilitySplitLabels } from '@/calculations/utilities';
+import { utilityVisual } from '../utility-visual';
 
 interface BillsTableProps {
   sortedBills: UtilityBill[];
@@ -60,16 +61,30 @@ function getRuleBadge(rule: UtilitySplitRule, utilityLabels: UtilitySplitLabels)
   );
 }
 
-function billTone(
+function billStatusPill(
   bill: UtilityBill,
   utilitySplitEnabled: boolean,
   isOverdue: boolean,
-): 'success' | 'danger' | 'warning' {
-  return hasSettlementDate(bill.paidDate) || (utilitySplitEnabled && bill.paidBy)
-    ? 'success'
-    : isOverdue
-      ? 'danger'
-      : 'warning';
+) {
+  if (!utilitiesCalculations.isBillUnsettled(bill, utilitySplitEnabled)) {
+    return (
+      <StatusPill status="success" size="xs" dot>
+        Kifizetve{bill.paidDate ? ` · ${formatDate(bill.paidDate)}` : ''}
+      </StatusPill>
+    );
+  }
+  if (isOverdue) {
+    return (
+      <StatusPill status="danger" size="xs" dot>
+        Lejárt
+      </StatusPill>
+    );
+  }
+  return (
+    <StatusPill status="warning" size="xs" dot>
+      Függőben
+    </StatusPill>
+  );
 }
 
 export function UtilitiesBillsTable({
@@ -96,12 +111,18 @@ export function UtilitiesBillsTable({
       header: 'Tétel',
       width: '40%',
       cell: (row) => {
+        const visual = utilityVisual(row.type);
         return (
           <EntityCell
-            icon={Receipt}
-            tone={billTone(row, utilitySplitEnabled, billOverdue(row))}
+            icon={visual.icon}
+            tone={visual.tone}
             title={row.type}
-            subtitle={utilitySplitEnabled ? getRuleBadge(row.splitRule, utilityLabels) : undefined}
+            subtitle={
+              <span className="inline-flex flex-wrap items-center gap-1.5">
+                {billStatusPill(row, utilitySplitEnabled, billOverdue(row))}
+                {utilitySplitEnabled ? getRuleBadge(row.splitRule, utilityLabels) : null}
+              </span>
+            }
           />
         );
       },
@@ -164,10 +185,22 @@ export function UtilitiesBillsTable({
     },
   ];
 
+  const overdueCount = sortedBills.filter((bill) => billOverdue(bill)).length;
+
   return (
-    <Section
+    <SectionPanel
       title={`Számlák · ${selectedYear}. ${String(selectedMonth).padStart(2, '0')}.`}
-      description={`${filteredBills.length} rögzített tétel`}
+      description={`${filteredBills.length} rögzített tétel · határidő szerinti sorrendben`}
+      icon={Receipt}
+      badge={
+        overdueCount > 0 ? (
+          <StatusPill status="danger" dot>
+            {overdueCount} lejárt
+          </StatusPill>
+        ) : filteredBills.length > 0 ? (
+          <StatusPill status="primary">{filteredBills.length} tétel</StatusPill>
+        ) : undefined
+      }
     >
       {sortedBills.length === 0 ? (
         <EmptyState
@@ -181,20 +214,22 @@ export function UtilitiesBillsTable({
               A rejtett változat display:none, így nem fókuszálható és nem
               érhető el képernyőolvasóval sem; duplikált id nincs bennük. */}
           <ul className="flex flex-col gap-2 lg:hidden">
-            {sortedBills.map((bill) => (
+            {sortedBills.map((bill) => {
+              const visual = utilityVisual(bill.type);
+              return (
               <li
                 key={bill.id}
-                className="rounded-lg border border-border bg-card px-3 py-2.5 shadow-soft"
+                className="rounded-[10px] border border-[#E6E3F2] bg-white px-3.5 py-3"
               >
                 <div className="flex items-start justify-between gap-3">
                   <EntityCell
-                    icon={Receipt}
-                    tone={billTone(bill, utilitySplitEnabled, billOverdue(bill))}
+                    icon={visual.icon}
+                    tone={visual.tone}
                     title={bill.type}
                     wrap
                     className="min-w-0 flex-1"
                   />
-                  <span className="shrink-0 text-base font-semibold tabular-nums text-foreground">
+                  <span className="shrink-0 text-base font-extrabold tabular-nums text-[#211D33]">
                     {formatHUF(bill.total)}
                   </span>
                 </div>
@@ -203,6 +238,7 @@ export function UtilitiesBillsTable({
                     Határidő
                     <DueDateCell date={bill.dueDate} today={todayStr} overdue={billOverdue(bill)} />
                   </span>
+                  {billStatusPill(bill, utilitySplitEnabled, billOverdue(bill))}
                   {utilitySplitEnabled ? getRuleBadge(bill.splitRule, utilityLabels) : null}
                 </div>
                 {/* Egysoros műveletsáv: státusz balra, szerkesztés/törlés jobbra. */}
@@ -230,7 +266,8 @@ export function UtilitiesBillsTable({
                   ) : null}
                 </div>
               </li>
-            ))}
+              );
+            })}
           </ul>
           <div className="hidden lg:block">
             <DataTable columns={columns} data={sortedBills} rowKey={(row) => row.id} />
@@ -238,7 +275,7 @@ export function UtilitiesBillsTable({
         </>
       )}
       <ConfirmDeleteModal />
-    </Section>
+    </SectionPanel>
   );
 }
 

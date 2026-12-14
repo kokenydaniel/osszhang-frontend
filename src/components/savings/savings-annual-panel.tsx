@@ -3,7 +3,8 @@
 import { useMemo, useState } from 'react';
 import classNames from 'classnames';
 import { CalendarRange, ChevronDown } from 'lucide-react';
-import { EmptyState, InsightPanel, ProgressBar } from '@/components/design';
+import { EmptyState, IconPod, InsightPanel, ProgressBar, StatusPill } from '@/components/design';
+import { savingsItemIcon } from './savings-item-icon';
 import {
   buildMovementsByAccount,
   computeAnnualSetAside,
@@ -85,21 +86,21 @@ export function SavingsAnnualPanel({
         />
       ) : (
         <div className="flex flex-col gap-5">
-          <ul className="flex flex-col divide-y divide-border">
+          <ul className="flex flex-col divide-y divide-[#E6E3F2]">
             {annual.months.map((month) => (
               <li key={month.month} className="py-2">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-xs">
-                  <span className="font-medium text-foreground">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-[13px]">
+                  <span className="font-bold text-[#211D33]">
                     {MONTH_NAMES[month.month - 1]}
                   </span>
-                  <span className="tabular-nums text-muted-foreground">
+                  <span className="tabular-nums text-[#6E6A82]">
                     elrakva {formatHUF(month.depositedHuf)} · kivéve{' '}
                     {formatHUF(month.withdrawnHuf)} ·{' '}
                     <span
                       className={
                         month.netHuf >= 0
-                          ? 'font-semibold text-foreground'
-                          : 'font-semibold text-rose-600'
+                          ? 'font-bold text-[#211D33]'
+                          : 'font-bold text-[#DE3B4B]'
                       }
                     >
                       nettó {formatHUF(month.netHuf)}
@@ -109,7 +110,7 @@ export function SavingsAnnualPanel({
                 {month.withdrawals.length > 0 ? (
                   <ul className="mt-1 flex flex-col gap-0.5 pl-3">
                     {month.withdrawals.map((w, i) => (
-                      <li key={i} className="text-[0.7rem] text-muted-foreground">
+                      <li key={i} className="text-xs text-[#6E6A82]">
                         {formatDate(w.date)} · {w.accountName} · {w.reason} · −
                         {formatHUF(w.amountHuf)}
                       </li>
@@ -121,7 +122,7 @@ export function SavingsAnnualPanel({
           </ul>
 
           <div>
-            <p className="mb-2 text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
+            <p className="mb-2 text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
               Mozgások számlánként · dátum szerint
             </p>
             <div className="flex flex-col gap-2">
@@ -130,64 +131,72 @@ export function SavingsAnnualPanel({
                 return (
                   <div
                     key={group.accountId}
-                    className="rounded-lg border border-border bg-muted/20"
+                    className="rounded-[14px] border border-[#E6E3F2] bg-[#FCFBFF] px-3.5 py-3"
                   >
                     <button
                       type="button"
                       aria-expanded={open}
                       onClick={() => toggle(group.accountId)}
-                      className="flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-left"
+                      className="flex min-h-11 w-full items-center justify-between gap-3 text-left"
                     >
-                      <span className="inline-flex min-w-0 items-center gap-1.5 text-xs font-semibold text-foreground">
+                      <span className="inline-flex min-w-0 items-center gap-2.5 text-sm font-bold text-[#211D33]">
+                        <IconPod
+                          icon={savingsItemIcon(group.accountName, group.accountType).icon}
+                          tone={savingsItemIcon(group.accountName, group.accountType).tone}
+                        />
                         <ChevronDown
                           size={14}
                           aria-hidden
                           className={classNames(
-                            'shrink-0 text-primary transition-transform',
+                            'shrink-0 text-[#5748D6] transition-transform',
                             open && 'rotate-180',
                           )}
                         />
                         <span className="truncate">{group.accountName}</span>
-                        <span className="shrink-0 font-normal text-muted-foreground">
+                        <span className="shrink-0 font-normal text-[#6E6A82]">
                           {group.owner} · {group.entryCount} mozgás
                         </span>
                       </span>
                       <span
                         className={classNames(
-                          'shrink-0 text-xs font-semibold tabular-nums',
-                          group.netHuf >= 0 ? 'text-foreground' : 'text-rose-600',
+                          'shrink-0 text-sm font-bold tabular-nums',
+                          group.netHuf >= 0 ? 'text-[#211D33]' : 'text-[#DE3B4B]',
                         )}
                       >
                         {group.netHuf >= 0 ? '+' : '−'}
                         {formatHUF(Math.abs(group.netHuf))}
                       </span>
                     </button>
-                    <div className="px-3 pb-2">
+                    <div className="mt-2">
                       <ProgressBar
                         value={Math.abs(group.netHuf)}
                         max={maxAbsNet}
+                        size="md"
                         tone="primary"
                       />
                     </div>
                     {open ? (
-                      <ul className="flex flex-col divide-y divide-border border-t border-border px-3 py-1">
+                      <ul className="mt-2.5 flex flex-col divide-y divide-[#E6E3F2] border-t border-dashed border-[#E6E3F2] pt-1">
                         {group.entries.map((entry) => (
                           <li
                             key={entry.id}
-                            className="flex items-baseline justify-between gap-3 py-1.5 text-xs"
+                            className="flex items-center justify-between gap-3 py-1.5 text-[13px]"
                           >
-                            <span className="shrink-0 tabular-nums text-muted-foreground">
+                            <span className="w-[52px] shrink-0 rounded-[11px] border border-[#E6E3F2] bg-[#FAF9FF] px-1 py-1 text-center text-xs font-bold tabular-nums text-[#211D33]">
                               {formatDate(entry.date)}
                             </span>
-                            <span className="min-w-0 flex-1 truncate text-foreground">
+                            <span className="min-w-0 flex-1 truncate font-medium text-[#211D33]">
                               {entry.reason}
                             </span>
+                            <StatusPill status={entry.amountHuf >= 0 ? 'success' : 'danger'}>
+                              {entry.amountHuf >= 0 ? 'Befizetés' : 'Kivétel'}
+                            </StatusPill>
                             <span
                               className={classNames(
-                                'shrink-0 font-semibold tabular-nums',
+                                'shrink-0 font-bold tabular-nums',
                                 entry.amountHuf >= 0
-                                  ? 'text-emerald-600'
-                                  : 'text-rose-600',
+                                  ? 'text-[#177A4C]'
+                                  : 'text-[#DE3B4B]',
                               )}
                             >
                               {entry.amountHuf >= 0 ? '+' : '−'}

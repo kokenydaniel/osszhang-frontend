@@ -628,7 +628,7 @@ export function SettingsModulesTab() {
                 </>
               )}
             </p>
-            <label className="inline-flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium cursor-pointer">
+            <label className="inline-flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg border border-[#E6E3F2] bg-white px-3 py-2 text-sm font-medium cursor-pointer">
               <Switch
                 checked={previewAsRegularUser}
                 onCheckedChange={setPreviewAsRegularUser}
@@ -657,7 +657,7 @@ export function SettingsModulesTab() {
       )}
 
       {isAdmin && (
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 sm:gap-5 items-start">
+        <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
           <ModuleFeatureCard
             title="Költségvetés"
             description="Havi bevételek, kiadások és kategóriák — a pénzügyi alapmodul."
@@ -677,7 +677,7 @@ export function SettingsModulesTab() {
             </SettingsCollapsibleSection>
 
             <SettingsCollapsibleSection title="Kategóriák" description="Költségkategóriák és színeik.">
-            <p className="text-sm text-muted-foreground leading-relaxed">
+            <p className="text-sm text-[#6E6A82] leading-relaxed">
               A költségvetésben használt címkék — strukturálják a kiadásokat és bevételeket.
             </p>
             <BudgetCategoryColorsEditor
@@ -693,7 +693,7 @@ export function SettingsModulesTab() {
                   setNewCat('');
                 }
               }}
-              className="flex flex-col gap-2 sm:flex-row sm:items-end rounded-xl border border-dashed border-border bg-muted/20 p-4"
+              className="flex flex-col gap-2 sm:flex-row sm:items-end rounded-[10px] border border-dashed border-[#E6E3F2] bg-[#EFEDFD]/60 p-4"
             >
               <div className="flex-1">
                 <FormField label="Új kategória" info={HELP.settings.categoryName}>
@@ -701,7 +701,7 @@ export function SettingsModulesTab() {
                     value={newCat}
                     onChange={(e) => setNewCat(e.target.value)}
                     placeholder="pl. Élelmiszer, Rezsi, Autó…"
-                    className="w-full bg-card"
+                    className="w-full bg-white"
                   />
                 </FormField>
               </div>
@@ -825,12 +825,12 @@ export function SettingsModulesTab() {
                 {utilitySplitEnabled && utilitiesEnabled ? (
                   <FormField label="Elszámolási partner" info={HELP.settings.splitPartner}>
                     {utilityPartners.length === 0 ? (
-                      <p className="text-xs text-amber-800 dark:text-amber-200 bg-amber-500/10 border border-amber-500/25 rounded-lg px-3 py-2.5">
+                      <p className="rounded-[10px] border border-[#F0D9AE] bg-[#FDF0DC] px-3 py-2.5 text-xs text-[#9A5F04]">
                         Nincs más tag. Először hozz létre egy családtagot a Háztartás fülön.
                       </p>
                     ) : (
                       <select
-                        className="h-9 w-full rounded-md border border-border bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
+                        className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
                         value={utilitySplitPartnerId || ''}
                         onChange={(e) => setUtilitySplitPartnerId(e.target.value ? Number(e.target.value) : null)}
                       >
@@ -876,7 +876,7 @@ export function SettingsModulesTab() {
             platformPreview={metersProps.platformPreview}
             onToggle={metersProps.onToggle}
             icon={<Gauge size={22} strokeWidth={2} />}
-            iconClassName="bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30"
+            iconClassName="bg-[#FDF0DC] text-[#9A5F04] border border-amber-500/30"
             footer={
               <Button type="button" onClick={() => void handleMetersSave()} loading={isMetersSaving} disabled={isMetersSaving}>
                 <Save size={13} />
@@ -958,7 +958,7 @@ export function SettingsModulesTab() {
                   disabled={!businessEnabled}
                 />
                 {shopifyImportEnabled && businessEnabled && shopifyAllowed ? (
-                  <div className="grid grid-cols-1 gap-4 rounded-xl border border-border bg-muted/20 p-4">
+                  <div className="grid grid-cols-1 gap-4 rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD]/60 p-4">
                     <FormField label="Shopify bolt URL" info={HELP.settings.shopifyUrl}>
                       <Input
                         value={shopifyShopUrl}
@@ -978,7 +978,7 @@ export function SettingsModulesTab() {
                       <div className="relative">
                         <Lock
                           size={14}
-                          className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
+                          className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6E6A82] pointer-events-none"
                         />
                         <Input
                           type="password"
@@ -1005,7 +1005,7 @@ export function SettingsModulesTab() {
                       }
                     >
                       <select
-                        className="h-9 w-full rounded-md border border-border bg-input px-3 text-sm appearance-none focus:border-ring outline-none"
+                        className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-3 text-sm appearance-none focus:border-ring outline-none"
                         value={businessSettings.shopify_sync_schedule}
                         onChange={(e) =>
                           setBusinessSettings({
@@ -1040,7 +1040,7 @@ export function SettingsModulesTab() {
                   disabled={!businessEnabled}
                 />
                 {woocommerceImportEnabled && businessEnabled && woocommerceAllowed ? (
-                  <div className="grid grid-cols-1 gap-4 rounded-xl border border-border bg-muted/20 p-4">
+                  <div className="grid grid-cols-1 gap-4 rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD]/60 p-4">
                     <FormField label="Bolt URL">
                       <Input
                         value={woocommerceShopUrl}
@@ -1089,7 +1089,7 @@ export function SettingsModulesTab() {
                   disabled={!businessEnabled}
                 />
                 {unasImportEnabled && businessEnabled && unasAllowed ? (
-                  <div className="grid grid-cols-1 gap-4 rounded-xl border border-border bg-muted/20 p-4">
+                  <div className="grid grid-cols-1 gap-4 rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD]/60 p-4">
                     <FormField label="Bolt azonosító">
                       <Input value={unasShopId} onChange={(e) => setUnasShopId(e.target.value)} placeholder="UNAS shop ID" />
                     </FormField>
@@ -1124,7 +1124,7 @@ export function SettingsModulesTab() {
                 disabled={!businessEnabled}
               />
               {sumupImportEnabled && businessEnabled && sumupAllowed ? (
-                <div className="grid grid-cols-1 gap-4 rounded-xl border border-border bg-muted/20 p-4">
+                <div className="grid grid-cols-1 gap-4 rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD]/60 p-4">
                   <FormField label="Merchant kód" info={HELP.settings.sumupMerchantCode}>
                     <Input
                       value={sumupMerchantCode}
@@ -1146,7 +1146,7 @@ export function SettingsModulesTab() {
                       autoComplete="new-password"
                     />
                   </FormField>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-[#6E6A82]">
                     {businessSettings.sumup_last_synced_at
                       ? `Utolsó SumUp import: ${new Date(businessSettings.sumup_last_synced_at).toLocaleString('hu-HU')}`
                       : 'Import: Vállalkozás → Dokumentumok → Importálás SumUp-ból.'}
@@ -1180,7 +1180,7 @@ export function SettingsModulesTab() {
             platformPreview={pocketMoneyProps.platformPreview}
             onToggle={pocketMoneyProps.onToggle}
             icon={<Coins size={22} strokeWidth={2} />}
-            iconClassName="bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30"
+            iconClassName="bg-[#FDF0DC] text-[#9A5F04] border border-amber-500/30"
             footer={
               <Button
                 type="button"
@@ -1317,7 +1317,7 @@ export function SettingsModulesTab() {
                 Ez a modul a Pro csomag része.
               </InsightBanner>
             ) : (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-[#6E6A82]">
                 A Pénzügyek menüben jelenik meg. Nem keveredik a Tartozások modullal (amit te tartozol).
               </p>
             )}
@@ -1357,7 +1357,7 @@ export function SettingsModulesTab() {
                 Ez a modul a Premium csomag része.
               </InsightBanner>
             ) : (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-[#6E6A82]">
                 Az Okos eszközök menüben jelenik meg. A tagoknak külön jogosultságot kell adni a Háztartás fülön.
               </p>
             )}
@@ -1366,10 +1366,10 @@ export function SettingsModulesTab() {
       )}
 
       {isAdmin && (
-        <div className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-4">
+        <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-6 space-y-4">
           <div>
-            <h3 className="text-base font-semibold text-foreground">Vezérlőpult</h3>
-            <p className="text-sm text-muted-foreground mt-1">Widget sorrend és megjelenés — egész háztartásra érvényes.</p>
+            <h3 className="text-base font-semibold text-[#211D33]">Vezérlőpult</h3>
+            <p className="text-sm text-[#6E6A82] mt-1">Widget sorrend és megjelenés — egész háztartásra érvényes.</p>
           </div>
           <DashboardSettingsEditor value={dashboardSettings} onChange={setDashboardSettings} />
           <div className="flex justify-end pt-2">

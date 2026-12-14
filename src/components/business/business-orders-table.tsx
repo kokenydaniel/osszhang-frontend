@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { formatHUF, formatDate, sortByEntryDateDesc } from '@/utils';
+import { formatHUF, formatDate } from '@/utils';
 import { BusinessOrder } from '@/types';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,14 +14,8 @@ import {
 } from '@/components/design';
 import { OptionsSelect } from '@/components/ui/OptionsSelect';
 import { resolveOrderStatusTone } from '@/settings/business';
-import {
-  ShoppingBag,
-  Plus,
-  User,
-  Truck,
-  FileText,
-  Calendar,
-} from 'lucide-react';
+import { ShoppingBag, Plus, FileText, Calendar } from 'lucide-react';
+import { channelVisual } from './business-channel-visual';
 import type { useConfirmDelete } from '@/hooks/useConfirmDelete';
 import type { BusinessSettings } from '@/settings/business';
 
@@ -34,14 +28,6 @@ export type BusinessOrdersTableProps = {
   isReader: boolean;
   bizOptions: BusinessSettings;
 };
-
-function getChannelIcon(c: string) {
-  const l = c.toLowerCase();
-  if (l.includes('webshop') || l.includes('shopify')) return ShoppingBag;
-  if (l.includes('piac') || l.includes('mesk')) return Truck;
-  if (l.includes('privát')) return User;
-  return ShoppingBag;
-}
 
 export function BusinessOrdersTable({
   filteredOrders,
@@ -71,12 +57,11 @@ export function BusinessOrdersTable({
       header: 'Vevő',
       width: '24%',
       cell: (order) => {
-        const ChannelIcon = getChannelIcon(order.channel);
-        const tone = order.state === 'RENDBEN' ? 'success' : 'warning';
+        const visual = channelVisual(order.channel);
         return (
           <EntityCell
-            icon={ChannelIcon}
-            tone={tone}
+            icon={visual.icon}
+            tone={visual.tone}
             title={order.customerName}
             subtitle={
               order.shopifyOrderNumber ? (
@@ -91,16 +76,16 @@ export function BusinessOrdersTable({
       key: 'channel',
       header: 'Csatorna',
       width: '14%',
-      cell: (order) => <span className="text-xs text-foreground/85">{order.channel}</span>,
+      cell: (order) => <StatusPill status="primary" size="xs">{order.channel}</StatusPill>,
     },
     {
       key: 'payment',
       header: 'Fizetés',
       width: '16%',
       cell: (order) => (
-        <div className="text-xs">
-          <div className="text-foreground/85">{order.paymentMethod}</div>
-          <div className="text-muted-foreground text-[10px]">{order.provider}</div>
+        <div className="text-[13px]">
+          <div className="font-medium text-[#211D33]">{order.paymentMethod}</div>
+          <div className="text-xs text-[#6E6A82]">{order.provider}</div>
         </div>
       ),
     },
@@ -109,7 +94,7 @@ export function BusinessOrdersTable({
       header: 'Dátum',
       width: '12%',
       cell: (order) => (
-        <span className="inline-flex items-center gap-1 text-xs text-muted-foreground tabular-nums">
+        <span className="inline-flex items-center gap-1 text-[13px] text-[#6E6A82] tabular-nums">
           <Calendar size={11} strokeWidth={2.2} /> {formatDate(order.date)}
         </span>
       ),
@@ -120,9 +105,9 @@ export function BusinessOrdersTable({
       width: '10%',
       cell: (order) =>
         order.invoiceId ? (
-          <span className="inline-flex items-center gap-1 text-[0.7rem] font-mono bg-muted/60 text-foreground/75 px-1.5 py-0.5 rounded">
+          <StatusPill status="success" size="xs">
             <FileText size={10} strokeWidth={2.2} /> {order.invoiceId}
-          </span>
+          </StatusPill>
         ) : (
           <span className="text-xs text-muted-foreground/60">—</span>
         ),
@@ -133,7 +118,7 @@ export function BusinessOrdersTable({
       align: 'right',
       width: '12%',
       cell: (order) => (
-        <span className="text-sm font-semibold text-foreground tabular-nums">{formatHUF(order.amount)}</span>
+        <span className="text-sm font-extrabold text-[#211D33] tabular-nums">{formatHUF(order.amount)}</span>
       ),
     },
     {
@@ -157,7 +142,7 @@ export function BusinessOrdersTable({
             onChange={(status) => void handleStatusChange(order, status)}
             options={bizOptions.order_statuses}
             tone={tone}
-            className="h-8 min-w-[9rem] text-xs"
+            className="h-8 min-w-[7.5rem] text-xs"
             disabled={updatingId === order.id}
           />
         );
@@ -201,5 +186,17 @@ export function BusinessOrdersTable({
     );
   }
 
-  return <DataTable columns={orderColumns} data={sortByEntryDateDesc(filteredOrders, (o) => o.date, (o) => o.id)} rowKey={(o) => o.id} minWidth="900px" />;
+  const chronological = [...filteredOrders].sort(
+    (a, b) => a.date.localeCompare(b.date) || a.id - b.id,
+  );
+
+  return (
+    <DataTable
+      columns={orderColumns}
+      data={chronological}
+      rowKey={(o) => o.id}
+      minWidth="780px"
+      ariaLabel="Rendelések dátum szerinti sorrendben"
+    />
+  );
 }

@@ -7,6 +7,18 @@ function formatMoney(amount: number, currency: string): string {
   return formatCurrency(Math.round(amount), currency);
 }
 
+export type ReceivablesInsights = {
+  /** Visszakapott / összesen kiadott, 0–100 (%). Kiadvány nélkül 0. */
+  collectedShare: number;
+  settledCount: number;
+  contactCount: number;
+  entryCount: number;
+  /** Legnagyobb nyitott kintlévőség, ha van. */
+  largestOpen: { name: string; outstanding: number } | null;
+  /** Legrégebbi tétel dátuma nyitott személynél (esedékesség nincs rögzítve). */
+  oldestOpenEntryDate: string | null;
+};
+
 export const receivablesCalculations = {
   formatMoney,
   buildMetricStrip(summary: ReceivablesSummary, currency = 'HUF'): MetricItem[] {
@@ -40,6 +52,32 @@ export const receivablesCalculations = {
         tone: 'success',
       },
     ];
+  },
+
+  /** Egy személy visszafizetési aránya 0–100 (%); kiadvány nélkül rendezve 100, nyitva 0. */
+  repaidShare(contact: Pick<ReceivableContact, 'totalLent' | 'totalRepaid' | 'isSettled'>): number {
+    if (contact.totalLent <= 0) return contact.isSettled ? 100 : 0;
+    return Math.min(100, Math.max(0, (contact.totalRepaid / contact.totalLent) * 100));
+  },
+
+  buildInsights(contacts: ReceivableContact[], summary: ReceivablesSummary): ReceivablesInsights {
+    const open = contacts.filter((c) => !c.isSettled && c.outstanding > 0);
+    const largest = open.reduce<ReceivableContact | null>(
+      (best, c) => (best === null || c.outstanding > best.outstanding ? c : best),
+      null,
+    );
+    const openEntryDates = open.flatMap((c) => c.entries.map((e) => e.entryDate)).filter(Boolean);
+    return {
+      collectedShare:
+        summary.totalLent > 0
+          ? Math.min(100, Math.max(0, (summary.totalRepaid / summary.totalLent) * 100))
+          : 0,
+      settledCount: contacts.filter((c) => c.isSettled).length,
+      contactCount: summary.contactCount,
+      entryCount: contacts.reduce((sum, c) => sum + c.entries.length, 0),
+      largestOpen: largest ? { name: largest.name, outstanding: largest.outstanding } : null,
+      oldestOpenEntryDate: openEntryDates.length > 0 ? [...openEntryDates].sort()[0] : null,
+    };
   },
 
   sortContacts(contacts: ReceivableContact[]): ReceivableContact[] {

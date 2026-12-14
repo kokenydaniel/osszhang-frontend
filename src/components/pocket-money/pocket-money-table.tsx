@@ -1,19 +1,15 @@
 'use client';
 
-import {
-  DataTable,
-  EmptyState,
-  RowActions,
-  type DataTableColumn,
-} from '@/components/design';
+import { Coins, PiggyBank, ShoppingBag, SlidersHorizontal } from 'lucide-react';
+import classNames from 'classnames';
+import { EmptyState, IconPod, RowActions, StatusPill, type IconPodTone } from '@/components/design';
 import { pocketMoneyCalculations, POCKET_MONEY_ENTRY_LABELS } from '@/calculations/pocket-money';
-import type { PocketMoneyEntry } from '@/types/pocket-money';
+import type { PocketMoneyEntry, PocketMoneyEntryType, PocketMoneyRosterMember } from '@/types/pocket-money';
+import { formatTransactionAmount } from '@/utils/money';
+import { formatDate } from '@/utils/dates';
+import { sortByEntryDateDesc } from '@/utils';
 import { DEFAULT_POCKET_MONEY_ICON_ID } from '@/config/pocket-money-icons';
 import { findRosterMemberByKey } from '@/settings/pocket-money';
-import type { PocketMoneyRosterMember } from '@/types/pocket-money';
-import { Coins, Minus, Plus } from 'lucide-react';
-import { formatTransactionAmount } from '@/utils/money';
-import { sortByEntryDateDesc } from '@/utils';
 import { PocketMoneyAvatar } from './pocket-money-avatar';
 
 export type PocketMoneyTableProps = {
@@ -26,6 +22,15 @@ export type PocketMoneyTableProps = {
   requestDelete: (options: { title: string; message: string; onConfirm: () => void }) => void;
 };
 
+const TYPE_STYLE: Record<
+  PocketMoneyEntryType,
+  { icon: typeof PiggyBank; tone: IconPodTone; pill: 'success' | 'warning' | 'info' }
+> = {
+  allowance: { icon: PiggyBank, tone: 'success', pill: 'success' },
+  expense: { icon: ShoppingBag, tone: 'warning', pill: 'warning' },
+  adjustment: { icon: SlidersHorizontal, tone: 'info', pill: 'info' },
+};
+
 export function PocketMoneyTable({
   entries,
   roster,
@@ -35,98 +40,68 @@ export function PocketMoneyTable({
   onDelete,
   requestDelete,
 }: PocketMoneyTableProps) {
-  const columns: DataTableColumn<PocketMoneyEntry>[] = [
-    {
-      key: 'member',
-      header: 'Családtag',
-      width: '22%',
-      cell: (row) => {
+  if (entries.length === 0) {
+    return (
+      <div className="flex min-h-[220px] items-center justify-center">
+        <EmptyState
+          icon={Coins}
+          title="Nincs tétel"
+          description="Ebben a szűrésben nincs mozgás. Válassz másik családtagot, vagy add hozzá az első tételt."
+        />
+      </div>
+    );
+  }
+
+  const sorted = sortByEntryDateDesc(entries, (row) => row.entryDate, (row) => row.id);
+
+  return (
+    <ul className="divide-y divide-[#E6E3F2]">
+      {sorted.map((row) => {
+        const style = TYPE_STYLE[row.entryType];
         const rosterMember = findRosterMemberByKey(roster, row.memberUserId, row.memberLabel);
-        const iconId = rosterMember?.icon ?? DEFAULT_POCKET_MONEY_ICON_ID;
+        const signed = pocketMoneyCalculations.signedAmount(row);
+        const isNeg = signed < 0;
         return (
-          <div className="flex items-center gap-2 min-w-0">
+          <li key={row.id} className="flex flex-wrap items-center gap-3 py-3 first:pt-1 last:pb-0">
+            <IconPod icon={style.icon} tone={style.tone} />
             <PocketMoneyAvatar
-              iconId={iconId}
+              iconId={rosterMember?.icon ?? DEFAULT_POCKET_MONEY_ICON_ID}
               size="sm"
               stickerColor={rosterMember?.stickerColor}
               iconColor={rosterMember?.iconColor}
             />
-            <div className="min-w-0">
-              <p className="text-sm font-medium text-foreground truncate">{row.memberLabel}</p>
-              <p className="text-[0.7rem] text-muted-foreground truncate">{row.entryDate}</p>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-bold text-[#211D33]">{row.memberLabel}</p>
+              <p className="truncate text-xs text-[#6E6A82]">
+                {formatDate(row.entryDate)}
+                {row.note ? ` · ${row.note}` : ''}
+              </p>
             </div>
-          </div>
+            <StatusPill status={style.pill}>{POCKET_MONEY_ENTRY_LABELS[row.entryType]}</StatusPill>
+            <span
+              className={classNames(
+                'shrink-0 text-[15px] font-extrabold tabular-nums',
+                isNeg ? 'text-[#DE3B4B]' : 'text-[#177A4C]',
+              )}
+            >
+              {isNeg ? '−' : '+'}
+              {formatTransactionAmount(Math.abs(row.amount), row.currency, exchangeRates)}
+            </span>
+            {!isReader ? (
+              <RowActions
+                onEdit={() => onEdit(row)}
+                onDelete={() =>
+                  requestDelete({
+                    title: 'Tétel törlése',
+                    message: `Biztosan törlöd: „${row.memberLabel} – ${POCKET_MONEY_ENTRY_LABELS[row.entryType]}"?`,
+                    onConfirm: () => onDelete(row.id),
+                  })
+                }
+              />
+            ) : null}
+          </li>
         );
-      },
-    },
-    {
-      key: 'type',
-      header: 'Típus',
-      width: '18%',
-      cell: (row) => (
-        <span className="text-sm text-foreground">{POCKET_MONEY_ENTRY_LABELS[row.entryType]}</span>
-      ),
-    },
-    {
-      key: 'amount',
-      header: 'Összeg',
-      width: '16%',
-      cell: (row) => {
-        const signed = pocketMoneyCalculations.signedAmount(row);
-        const isNeg = signed < 0;
-        return (
-          <span
-            className={`text-sm font-semibold tabular-nums inline-flex items-center gap-1 ${
-              isNeg ? 'text-destructive' : 'text-emerald-600 dark:text-emerald-400'
-            }`}
-          >
-            {isNeg ? <Minus size={12} /> : <Plus size={12} />}
-            {formatTransactionAmount(Math.abs(row.amount), row.currency, exchangeRates)}
-          </span>
-        );
-      },
-    },
-    {
-      key: 'note',
-      header: 'Megjegyzés',
-      width: '28%',
-      cell: (row) => (
-        <span className="text-xs text-muted-foreground truncate block">{row.note || '—'}</span>
-      ),
-    },
-    {
-      key: 'actions',
-      header: '',
-      width: '10%',
-      cell: (row) =>
-        isReader ? null : (
-          <RowActions
-            onEdit={() => onEdit(row)}
-            onDelete={() =>
-              requestDelete({
-                title: 'Tétel törlése',
-                message: `Biztosan törlöd: „${row.memberLabel} – ${POCKET_MONEY_ENTRY_LABELS[row.entryType]}"?`,
-                onConfirm: () => onDelete(row.id),
-              })
-            }
-          />
-        ),
-    },
-  ];
-
-  return (
-    <div className="min-h-[220px]">
-      {entries.length === 0 ? (
-        <div className="flex min-h-[220px] items-center justify-center">
-          <EmptyState
-            icon={Coins}
-            title="Nincs tétel"
-            description="Ebben a szűrésben nincs mozgás. Válassz másik családtagot, vagy add hozzá az első tételt."
-          />
-        </div>
-      ) : (
-        <DataTable columns={columns} data={sortByEntryDateDesc(entries, (row) => row.entryDate, (row) => row.id)} rowKey={(row) => String(row.id)} />
-      )}
-    </div>
+      })}
+    </ul>
   );
 }

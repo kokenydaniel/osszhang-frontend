@@ -36,6 +36,16 @@ export type PocketMoneySummary = {
   memberCount: number;
 };
 
+export type PocketMoneyInsights = {
+  /** Tárgyhavi kiosztás + korrekció − költés. */
+  monthNet: number;
+  /** Tárgyhavi költés / kiosztás, 0–100 (%); kiosztás nélkül 0. */
+  spendingShare: number;
+  negativeCount: number;
+  /** Gyerekenkénti egyenleg nagyság szerint, a teljes egyenleghez mért aránnyal. */
+  perChild: { memberKey: string; memberLabel: string; balance: number; share: number }[];
+};
+
 export type PocketMoneyFormValues = {
   rosterMemberId: string;
   memberUserId: string;
@@ -230,6 +240,38 @@ export const pocketMoneyCalculations = {
         tone: 'default',
       },
     ];
+  },
+
+  buildInsights(
+    members: PocketMoneyDisplayMember[],
+    summary: PocketMoneySummary,
+  ): PocketMoneyInsights {
+    const total = members.reduce((sum, m) => sum + m.balance, 0);
+    return {
+      monthNet: summary.allowance - summary.expense,
+      spendingShare:
+        summary.allowance > 0
+          ? Math.min(100, Math.max(0, (summary.expense / summary.allowance) * 100))
+          : 0,
+      negativeCount: members.filter((m) => m.balance < 0).length,
+      perChild: [...members]
+        .sort((a, b) => b.balance - a.balance)
+        .map((m) => ({
+          memberKey: m.memberKey,
+          memberLabel: m.memberLabel,
+          balance: m.balance,
+          share: total > 0 ? Math.min(100, Math.max(0, (m.balance / total) * 100)) : 0,
+        })),
+    };
+  },
+
+  /** Egy gyerek tárgyhavi költési aránya a kiosztáshoz (+ korrekcióhoz) mérve, 0–100 (%). */
+  memberSpendingShare(
+    member: Pick<PocketMoneyDisplayMember, 'allowanceTotal' | 'adjustmentTotal' | 'expenseTotal'>,
+  ): number | null {
+    const frame = member.allowanceTotal + member.adjustmentTotal;
+    if (frame <= 0) return null;
+    return Math.min(100, Math.max(0, (member.expenseTotal / frame) * 100));
   },
 
   buildPayload(values: PocketMoneyFormValues): {

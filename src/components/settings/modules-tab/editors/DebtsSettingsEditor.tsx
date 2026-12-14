@@ -19,7 +19,7 @@ export function DebtsSettingsEditor({
     <div className="space-y-4">
       <FormField label="Alap stratégia" info={HELP.debts.strategy}>
         <select
-          className="h-9 w-full rounded-md border border-border bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
+          className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
           value={value.default_strategy}
           onChange={(e) => onChange({ ...value, default_strategy: e.target.value as DebtsSettings['default_strategy'] })}
         >
@@ -39,10 +39,10 @@ export function DebtsSettingsEditor({
         />
       </FormField>
 
-      <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3">
+      <div className="flex items-center justify-between gap-3 rounded-lg border border-[#E6E3F2] bg-white px-4 py-3">
         <div>
-          <p className="text-sm font-medium text-foreground">Törlesztés a költségvetésben</p>
-          <p className="text-xs text-muted-foreground mt-0.5">Fizetés rögzítésekor alapból jöjjön létre kiadás tétel.</p>
+          <p className="text-sm font-medium text-[#211D33]">Törlesztés a költségvetésben</p>
+          <p className="text-xs text-[#6E6A82] mt-0.5">Fizetés rögzítésekor alapból jöjjön létre kiadás tétel.</p>
         </div>
         <Switch
           checked={value.pay_add_to_budget_default}
@@ -95,14 +95,14 @@ export function DebtsSettingsEditor({
       </FormField>
 
       <div>
-        <h5 className="text-sm font-semibold text-foreground">Típus sablonok</h5>
-        <p className="text-xs text-muted-foreground mt-1">Gyors sablon új tartozásnál — név és alap kamat.</p>
+        <h5 className="text-sm font-semibold text-[#211D33]">Típus sablonok</h5>
+        <p className="text-xs text-[#6E6A82] mt-1">Gyors sablon új tartozásnál — név és alap kamat.</p>
       </div>
       <div className="space-y-2">
         {value.debt_type_templates.map((row, index) => (
           <div
             key={index}
-            className="grid grid-cols-1 sm:grid-cols-[1fr_120px_auto] gap-2 items-end rounded-xl border border-border bg-muted/10 p-3"
+            className="grid grid-cols-1 sm:grid-cols-[1fr_120px_auto] gap-2 items-end rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD]/60 p-3"
           >
             <FormField label="Megnevezés">
               <Input
@@ -136,7 +136,7 @@ export function DebtsSettingsEditor({
               type="button"
               variant="ghost"
               size="icon-sm"
-              className="text-muted-foreground hover:text-destructive"
+              className="text-[#6E6A82] hover:text-destructive"
               onClick={() =>
                 onChange({
                   ...value,

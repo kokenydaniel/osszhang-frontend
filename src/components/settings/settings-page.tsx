@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
-import { PageHeader } from '@/components/design';
+import { MetricStrip, PageHeader, type MetricItem } from '@/components/design';
 import { SettingsTopTabs } from '@/components/settings/blocks/settings-top-tabs';
 import { SettingsProfileTab } from '@/components/settings/profile/profile-tab';
 import { SettingsHouseholdTab } from '@/components/settings/household/household-tab';
@@ -11,7 +11,7 @@ import { SettingsModulesTab } from '@/components/settings/modules-tab/modules-ta
 import { SettingsDeleteHouseholdModal } from '@/components/settings/household/delete-household-modal';
 import { BillingSettings } from '@/components/settings/billing/billing-settings';
 import { useAuthStore } from '@/stores/useAuthStore';
-import { CreditCard, Home, LayoutGrid, User } from 'lucide-react';
+import { CreditCard, Home, LayoutGrid, ShieldCheck, User, Users } from 'lucide-react';
 
 export type SettingsTabId = 'profile' | 'household' | 'modules' | 'billing';
 const VALID_TABS: SettingsTabId[] = ['profile', 'household', 'modules', 'billing'];
@@ -30,6 +30,58 @@ export default function SettingsPage() {
     }
   }, [searchParams]);
 
+  const household = user?.household;
+  const enabledModuleCount = household
+    ? [
+        household.budget_enabled,
+        household.savings_enabled,
+        household.debts_enabled,
+        household.utilities_enabled,
+        household.meters_enabled,
+        household.business_enabled,
+        household.pocket_money_enabled,
+        household.insurance_enabled,
+        household.rental_enabled,
+        household.receivables_enabled,
+        household.travel_planner_enabled,
+        household.utility_split_enabled,
+      ].filter(Boolean).length
+    : null;
+  const roleLabel =
+    user?.role === 'admin' ? 'Adminisztrátor' : user?.role === 'editor' ? 'Szerkesztő' : user ? 'Olvasó' : '—';
+  const summaryMetrics: MetricItem[] = user
+    ? [
+        {
+          label: 'Háztartás',
+          value: household?.name ?? '—',
+          hint: 'az aktív háztartás neve',
+          icon: Home,
+          tone: 'primary',
+        },
+        {
+          label: 'Családtagok',
+          value: household?.users ? String(household.users.length) : '—',
+          hint: 'a háztartáshoz tartozók',
+          icon: Users,
+          tone: 'info',
+        },
+        {
+          label: 'Szerepköröd',
+          value: roleLabel,
+          hint: user.username ? `@${user.username}` : undefined,
+          icon: ShieldCheck,
+          tone: 'success',
+        },
+        {
+          label: 'Bekapcsolt modulok',
+          value: enabledModuleCount !== null ? String(enabledModuleCount) : '—',
+          hint: 'a Modulok fülön állítható',
+          icon: LayoutGrid,
+          tone: 'warning',
+        },
+      ]
+    : [];
+
   const settingsTabs = [
     { id: 'profile' as const, label: 'Profilom', icon: User, hint: 'Személyes adatok, jelszó, fiók törlése' },
     { id: 'household' as const, label: 'Háztartás', icon: Home, hint: 'Név, családtagok, jogosultságok' },
@@ -38,12 +90,16 @@ export default function SettingsPage() {
   ];
 
   return (
-    <div className="flex flex-col gap-5 sm:gap-7 w-full min-w-0 max-w-[1100px] mx-auto pb-28 lg:pb-0">
+    <div className="mx-auto flex w-full min-w-0 max-w-[1320px] flex-col gap-4 pb-28 lg:pb-0">
       <PageHeader
         breadcrumbs={[{ label: 'Rendszer' }, { label: 'Beállítások' }]}
         title="Beállítások"
         description="Profil, háztartás és modulok — minden egy helyen."
       />
+
+      {summaryMetrics.length > 0 ? (
+        <MetricStrip items={summaryMetrics} columns={4} variant="separated" />
+      ) : null}
 
       <SettingsTopTabs tabs={settingsTabs} active={activeTab} onChange={setActiveTab} />
 
@@ -54,7 +110,7 @@ export default function SettingsPage() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          className="flex flex-col gap-5 sm:gap-8 w-full"
+          className="flex w-full flex-col gap-4"
         >
           {activeTab === 'profile' && <SettingsProfileTab openDeleteModal={() => setIsDeleteModalOpen(true)} />}
           {activeTab === 'household' && <SettingsHouseholdTab />}

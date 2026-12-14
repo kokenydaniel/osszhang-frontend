@@ -33,7 +33,7 @@ export function InsuranceSettingsEditor({
       </FormField>
       <FormField label="Alapértelmezett pénznem">
         <select
-          className="h-9 w-full rounded-md border border-border bg-input px-3 text-sm"
+          className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-3 text-sm"
           value={value.default_currency}
           onChange={(e) => onChange({ ...value, default_currency: e.target.value })}
         >
@@ -68,7 +68,7 @@ export function InsuranceSettingsEditor({
           onChange={(e) => onChange({ ...value, payment_category_pattern: e.target.value })}
         />
       </FormField>
-      <div className="rounded-lg border border-border bg-muted/20 px-4 py-3">
+      <div className="rounded-lg border border-[#E6E3F2] bg-[#EFEDFD]/60 px-4 py-3">
         <MiniSwitch
           checked={value.budget_sync_default}
           onChange={(budget_sync_default) => onChange({ ...value, budget_sync_default })}

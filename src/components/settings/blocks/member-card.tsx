@@ -16,15 +16,15 @@ export function MemberCard({
   permissions: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden hover:border-primary/15 transition-colors">
-      <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5 bg-gradient-to-r from-primary/[0.04] to-transparent border-b border-border">
+    <div className="overflow-hidden rounded-[10px] border border-[#E6E3F2] bg-white transition-colors hover:border-[#6D5DF6]/50">
+      <div className="flex flex-col gap-3 p-[22px] max-sm:p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="h-12 w-12 shrink-0 rounded-xl bg-gradient-to-br from-primary to-violet-600 text-primary-foreground text-sm font-bold flex items-center justify-center shadow-md">
+          <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#6D5DF6] text-xs font-extrabold text-white">
             {initials}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-foreground flex flex-wrap items-center gap-2">{name}</p>
-            <p className="text-sm text-muted-foreground truncate mt-0.5">@{username}</p>
+            <p className="flex flex-wrap items-center gap-2 text-[15px] font-bold text-[#211D33]">{name}</p>
+            <p className="mt-0.5 truncate text-[13px] text-[#6E6A82]">@{username}</p>
             {badges && <div className="flex flex-wrap gap-1.5 mt-2">{badges}</div>}
           </div>
         </div>
@@ -34,8 +34,8 @@ export function MemberCard({
           </div>
         )}
       </div>
-      <div className="px-4 sm:px-5 py-4 bg-muted/10">
-        <p className="text-xs font-medium text-muted-foreground mb-2.5">Hozzáférés modulokhoz</p>
+      <div className="border-t border-[#E6E3F2] bg-[#EFEDFD]/60 px-[22px] py-4 max-sm:px-4">
+        <p className="mb-2.5 text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">Hozzáférés modulokhoz</p>
         <div className="flex flex-wrap gap-1.5">{permissions}</div>
       </div>
     </div>

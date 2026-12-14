@@ -5,7 +5,7 @@ import React, { useState, useCallback } from 'react';
 import { canLoadUtilityAnomalies } from '@/helpers/dashboard-access';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { HELP } from '@/config/help';
-import { AccentPanel } from '@/components/design';
+import { IconPod, InsightPanel } from '@/components/design';
 import { Button } from '@/components/ui/button';
 import { TierGatedAiPanel } from '@/components/subscription/TierGatedAiPanel';
 import { TierGatedButton } from '@/components/subscription/TierGatedButton';
@@ -60,11 +60,10 @@ export function UtilitiesAiPanel({ selectedMonth, selectedYear }: AiPanelProps) 
   if (!anomalies?.anomalies?.length) return null;
 
   return (
-    <AccentPanel
-      tone="ai"
+    <InsightPanel
+      tone="warning"
       icon={Sparkles}
       title="AI anomáliafigyelés"
-      titleInfo={HELP.utilities.aiAnomaly}
       description="A modell az alábbi szokatlan értékeket észlelte"
       action={
         <Button
@@ -79,11 +78,14 @@ export function UtilitiesAiPanel({ selectedMonth, selectedYear }: AiPanelProps) 
         </Button>
       }
     >
-      <ul className="space-y-1.5">
+      <ul className="flex flex-col">
         {anomalies.anomalies.map(
           (an: { meter_id: number; meter_name: string; actual: number; expected: number; reason: string }) => (
-            <li key={`${an.meter_id}-${an.actual}`} className="text-foreground/80 flex items-start gap-2">
-              <span className="mt-1 h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
+            <li
+              key={`${an.meter_id}-${an.actual}`}
+              className="flex items-start gap-2.5 border-b border-[#E6E3F2] py-2.5 text-sm last:border-0"
+            >
+              <IconPod icon={Sparkles} tone="warning" />
               <span>
                 <b className="font-medium text-foreground">{an.meter_name}</b>: {an.reason}{' '}
                 <span className="text-muted-foreground">
@@ -94,6 +96,7 @@ export function UtilitiesAiPanel({ selectedMonth, selectedYear }: AiPanelProps) 
           ),
         )}
       </ul>
-    </AccentPanel>
+      <p className="text-xs text-[#6E6A82]">{HELP.utilities.aiAnomaly}</p>
+    </InsightPanel>
   );
 }

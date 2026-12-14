@@ -31,7 +31,7 @@ export function PocketMoneyMembersPanel({
     <InsightPanel
       title="Családtagok egyenlege"
       icon={Users}
-      className="shadow-soft"
+     
       action={
         canEdit && onAddMember ? (
           <Button type="button" variant="outline" size="sm" onClick={onAddMember}>
@@ -70,7 +70,7 @@ export function PocketMoneyMembersPanel({
             />
           ))
         ) : (
-          <p className="text-sm text-muted-foreground col-span-full self-center px-1">
+          <p className="text-sm text-[#6E6A82] col-span-full self-center px-1">
             {canEdit
               ? 'Add hozzá a gyereket, majd rögzítsd az első zsebpénz tételt.'
               : 'Még nincs gyerek vagy tétel ebben a hónapban.'}
@@ -94,10 +94,10 @@ function FilterChip({
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
+      className={`rounded-full border px-[9px] py-[2px] text-xs font-bold min-h-8 transition-colors ${
         active
-          ? 'border-primary bg-primary text-primary-foreground shadow-sm'
-          : 'border-border bg-card text-muted-foreground hover:bg-muted'
+          ? 'border-[#6D5DF6] bg-[#6D5DF6] text-white'
+          : 'border-[#E6E3F2] bg-white text-[#6E6A82] hover:bg-[#EFEDFD]/60'
       }`}
     >
       {children}

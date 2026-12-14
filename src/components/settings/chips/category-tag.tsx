@@ -13,21 +13,21 @@ export function CategoryTag({
   onDelete: () => void;
 }) {
   return (
-    <div className="group flex items-center gap-2 rounded-lg border border-border bg-gradient-to-br from-card to-muted/20 px-3 py-2.5 text-sm shadow-sm hover:border-primary/25 hover:shadow-md transition-all">
+    <div className="group flex items-center gap-2 rounded-[10px] border border-[#E6E3F2] bg-white px-3 py-2.5 text-sm transition-colors hover:border-[#6D5DF6]/50">
       <span
         className={classNames(
-          'flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-xs font-bold',
-          !color && 'bg-primary/10 text-primary',
+          'flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] text-xs font-extrabold',
+          !color && 'bg-[#EFEDFD] text-[#5748D6]',
         )}
         style={color ? { backgroundColor: `${color}22`, color } : undefined}
       >
         {name.charAt(0).toUpperCase()}
       </span>
-      <span className="flex-1 truncate font-medium text-foreground">{name}</span>
+      <span className="flex-1 truncate font-semibold text-[#211D33]">{name}</span>
       <button
         type="button"
         onClick={onDelete}
-        className="-mr-1.5 flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive opacity-100 sm:min-h-7 sm:min-w-7 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+        className="-mr-1.5 flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-[10px] text-[#6E6A82] opacity-100 transition-opacity hover:bg-[#FDEBEC] hover:text-[#B42332] sm:min-h-7 sm:min-w-7 sm:opacity-0 sm:group-hover:opacity-100"
         aria-label={`${name} törlése`}
       >
         <Trash2 size={14} />

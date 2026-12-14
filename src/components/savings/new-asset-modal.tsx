@@ -119,7 +119,7 @@ function NewAccountForm({ savingsSettings, onSubmit, onCancel, saving }: NewAcco
         <div className="space-y-1.5">
           <FieldLabel info={HELP.savings.currency}>Pénznem</FieldLabel>
           <select
-            className="h-9 w-full rounded-md border border-border bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
+            className="h-9 w-full rounded-[8px] border border-[#E6E3F2] bg-white text-[#211D33] px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
             value={currency}
             onChange={(e) => setCurrency(e.target.value)}
           >
@@ -241,7 +241,7 @@ function NewInvestmentForm({ savingsSettings, onSubmit, onCancel, saving }: NewI
         <div className="space-y-1.5">
           <FieldLabel info={HELP.savings.invType}>Típus</FieldLabel>
           <select
-            className="h-9 w-full rounded-md border border-border bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
+            className="h-9 w-full rounded-[8px] border border-[#E6E3F2] bg-white text-[#211D33] px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
             value={type}
             onChange={(e) => setType(e.target.value)}
           >
@@ -279,15 +279,15 @@ function NewInvestmentForm({ savingsSettings, onSubmit, onCancel, saving }: NewI
           <DatePicker value={maturityDate} onChange={setMaturityDate} />
         </div>
       </div>
-      <div className="rounded-md border border-border bg-muted/30 p-3 space-y-2.5">
+      <div className="space-y-2.5 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-3">
         <FieldLabel info={HELP.savings.payoutAmount}>Kamatkifizetés (opcionális · pl. FixMÁP)</FieldLabel>
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <FieldLabel className="text-[0.7rem] text-muted-foreground" info={HELP.savings.payoutAmount}>Összeg (Ft)</FieldLabel>
+            <FieldLabel className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]" info={HELP.savings.payoutAmount}>Összeg (Ft)</FieldLabel>
             <Input type="number" placeholder="pl. 72 630" value={nextPayoutAmount} onChange={(e) => setNextPayoutAmount(e.target.value)} />
           </div>
           <div className="space-y-1.5">
-            <FieldLabel className="text-[0.7rem] text-muted-foreground" info={HELP.savings.payoutDate}>Dátum</FieldLabel>
+            <FieldLabel className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]" info={HELP.savings.payoutDate}>Dátum</FieldLabel>
             <DatePicker value={nextPayoutDate} onChange={setNextPayoutDate} />
           </div>
         </div>
@@ -318,7 +318,7 @@ export function OwnerSelector({ owners, value, onChange }: OwnerSelectorProps) {
   return (
     <>
       <select
-        className="h-9 w-full rounded-md border border-border bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
+        className="h-9 w-full rounded-[8px] border border-[#E6E3F2] bg-white text-[#211D33] px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
         value={owners.includes(value) ? value : 'custom'}
         onChange={(e) => onChange(e.target.value === 'custom' ? '' : e.target.value)}
       >

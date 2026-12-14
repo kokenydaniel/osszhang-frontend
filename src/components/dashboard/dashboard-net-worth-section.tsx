@@ -32,6 +32,7 @@ import { isSavingsGoalTransaction, type UtilityBill } from '@/types';
 import {
   DashboardGoalOrderPanel,
   DashboardLiquiditySummaryPanel,
+  DashboardNetWorthKpis,
   DashboardNetWorthEmpty,
   DashboardNetWorthHero,
   DashboardReceivablesNote,
@@ -225,23 +226,34 @@ export function DashboardNetWorthSection({ canUse }: { canUse: DashboardModuleAc
   ]);
 
   return (
-    <section aria-label="Nettó vagyon és tartalék" className="flex flex-col gap-4 sm:gap-6">
+    <section aria-label="Nettó vagyon és tartalék" className="flex flex-col gap-4">
       {data.breakdown.hasAnyData ? (
-        <DashboardNetWorthHero
-          data={data}
-          monthLabel={monthLabel}
-          excludedModules={excludedModules}
-        />
+        <>
+          <DashboardNetWorthKpis data={data} liquidity={liquidity} monthLabel={monthLabel} />
+          {/* Design: hero grid 1.4fr/1fr, net worth + savings short */}
+          <div className="grid items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
+            <DashboardNetWorthHero
+              data={data}
+              monthLabel={monthLabel}
+              excludedModules={excludedModules}
+            />
+            <DashboardSavingsSummaryPanel data={data} monthLabel={monthLabel} />
+          </div>
+        </>
       ) : (
         <DashboardNetWorthEmpty />
       )}
-      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
-        <DashboardSavingsSummaryPanel data={data} monthLabel={monthLabel} />
-        <DashboardGoalOrderPanel steps={data.goalOrder} />
-        <DashboardStressTestPanel data={data} monthLabel={monthLabel} />
-        <DashboardLiquiditySummaryPanel calendar={liquidity} monthLabel={monthLabel} />
+      {/* Design: grid 1.65fr/1fr, main left, analysis sidebar right */}
+      <div className="grid items-start gap-4 lg:grid-cols-[1.65fr_1fr]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <DashboardGoalOrderPanel steps={data.goalOrder} />
+          <DashboardLiquiditySummaryPanel calendar={liquidity} monthLabel={monthLabel} />
+        </div>
+        <aside className="flex min-w-0 flex-col gap-4">
+          <DashboardStressTestPanel data={data} monthLabel={monthLabel} />
+          <DashboardReceivablesNote total={data.breakdown.receivablesTotal} />
+        </aside>
       </div>
-      <DashboardReceivablesNote total={data.breakdown.receivablesTotal} />
     </section>
   );
 }

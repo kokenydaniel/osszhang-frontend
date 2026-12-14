@@ -1,8 +1,8 @@
 'use client';
 
-import { useCallback, useState } from 'react';
-import { PageHeader, MetricStrip, SegmentedControl, ModulePageSkeleton } from '@/components/design';
-import { List, BarChart3, FolderOpen } from 'lucide-react';
+import { useCallback, useMemo, useState } from 'react';
+import { PageHeader, MetricStrip, SegmentedControl, ModulePageSkeleton, HeroCard } from '@/components/design';
+import { List, BarChart3, FolderOpen, TrendingUp } from 'lucide-react';
 import { useBusinessPageData } from '@/hooks/useBusinessPageData';
 import { canEditHousehold } from '@/utils/household-role';
 import type { BusinessOrder } from '@/types/business';
@@ -16,6 +16,10 @@ import { canUseFeature } from '@/helpers/check-access';
 import { usePeriodStore } from '@/stores/usePeriodStore';
 import { useBusinessDocumentCoverage } from '@/hooks/useBusinessDocumentCoverage';
 import { BusinessDocumentCoverageAlert } from './business-document-coverage-alert';
+import { BusinessChannelPanel } from './business-channel-panel';
+import { businessCalculations } from '@/calculations/business';
+import { computeMonthlyTaxRevenue } from '@/utils/business-tax-revenue';
+import { formatHUF } from '@/utils';
 
 type OrderModalState = BusinessOrder | 'create' | null;
 
@@ -71,10 +75,36 @@ export function BusinessPage() {
     }
   }, [data]);
 
+  const monthSummary = useMemo(
+    () => businessCalculations.summarizeOrders(data.filteredOrders),
+    [data.filteredOrders],
+  );
+  const monthVat = useMemo(
+    () =>
+      businessCalculations.estimateVat(
+        computeMonthlyTaxRevenue(data.orders, data.selectedYear, data.selectedMonth, data.bizOptions)
+          .total,
+        data.bizOptions,
+      ),
+    [data.bizOptions, data.orders, data.selectedMonth, data.selectedYear],
+  );
+  const yearOrders = useMemo(
+    () => data.orders.filter((order) => order.date.startsWith(String(data.selectedYear))),
+    [data.orders, data.selectedYear],
+  );
+  const yearVat = useMemo(
+    () => businessCalculations.estimateVat(data.annualTaxRevenue.total, data.bizOptions),
+    [data.annualTaxRevenue.total, data.bizOptions],
+  );
+  const monthChannels = useMemo(
+    () => businessCalculations.channelBreakdown(data.filteredOrders),
+    [data.filteredOrders],
+  );
+
   const modalOrder = orderModal && orderModal !== 'create' ? orderModal : null;
 
   return (
-    <div className="flex flex-col gap-7 w-full max-w-[1320px] mx-auto">
+    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4">
       <PageHeader
         breadcrumbs={[{ label: 'Vállalkozás' }, { label: data.businessName }]}
         title={`${data.businessName} CRM`}
@@ -101,6 +131,76 @@ export function BusinessPage() {
             onJumpToMonth={handleJumpToMonth}
           />
 
+          {activeTab === 'monthly' ? (
+            <HeroCard
+              label={`Havi forgalom · ${data.selectedYear}. ${String(data.selectedMonth).padStart(2, '0')}.`}
+              value={formatHUF(monthSummary.total)}
+              icon={TrendingUp}
+              hint="A hónapra rögzített rendelések összege. Bevétel, nem nyereség: költségek nincsenek levonva."
+              stats={[
+                { label: 'Rendelések', value: String(monthSummary.count), hint: `${monthSummary.paidCount} fizetve` },
+                { label: 'Beérkezett', value: formatHUF(monthSummary.paidTotal) },
+                { label: 'Kintlévőség', value: formatHUF(monthSummary.pendingTotal) },
+                {
+                  label: 'ÁFA becslés',
+                  value: formatHUF(monthVat.vatAmount),
+                  hint:
+                    monthVat.vatPercent > 0
+                      ? `${monthVat.vatPercent}% · a bizonylatos bevétel alapján`
+                      : 'Adómentes / nem ÁFA-köteles beállítás',
+                },
+              ]}
+            >
+              <div className="mb-1.5 mt-2.5 h-2.5 overflow-hidden rounded-full bg-white/30" aria-hidden>
+                <i
+                  className="block h-full rounded-full bg-white"
+                  style={{
+                    width: `${monthSummary.total > 0 ? Math.min(100, (monthSummary.paidTotal / monthSummary.total) * 100) : 0}%`,
+                  }}
+                />
+              </div>
+              <div className="flex flex-wrap justify-between gap-2.5 text-[13px]">
+                <span>Beérkezett: {formatHUF(monthSummary.paidTotal)}</span>
+                <span>Havi forgalom: {formatHUF(monthSummary.total)}</span>
+              </div>
+            </HeroCard>
+          ) : null}
+
+          {activeTab === 'summary' ? (
+            <HeroCard
+              label={
+                data.bizOptions.tax_regime === 'aam'
+                  ? `AAM bevétel · ${data.selectedYear}`
+                  : `YTD forgalom · ${data.selectedYear}`
+              }
+              value={formatHUF(
+                data.bizOptions.tax_regime === 'aam' ? data.annualTaxRevenue.total : data.totalYTD,
+              )}
+              icon={TrendingUp}
+              hint={
+                data.bizOptions.tax_regime === 'aam'
+                  ? 'Bizonylatos tételek összege — ez számít az AAM kerethez. Bevétel, nem nyereség.'
+                  : 'Minden rögzített rendelés összege az évben. Bevétel, nem nyereség: költségek nincsenek levonva.'
+              }
+              stats={[
+                { label: 'Rendelések', value: String(yearOrders.length) },
+                {
+                  label: 'Átlagos rendelés',
+                  value: formatHUF(yearOrders.length > 0 ? data.totalYTD / yearOrders.length : 0),
+                },
+                { label: 'Csatornák', value: String(data.channelData.length) },
+                {
+                  label: 'ÁFA becslés',
+                  value: formatHUF(yearVat.vatAmount),
+                  hint:
+                    yearVat.vatPercent > 0
+                      ? `${yearVat.vatPercent}% · éves bizonylatos bevétel alapján`
+                      : 'Adómentes / nem ÁFA-köteles beállítás',
+                },
+              ]}
+            />
+          ) : null}
+
           {activeTab !== 'documents' ? (
             <MetricStrip
               items={activeTab === 'monthly' ? data.monthlyMetrics : data.summaryMetrics}
@@ -109,30 +209,40 @@ export function BusinessPage() {
             />
           ) : null}
 
-          {activeTab === 'monthly' ? (
-            <BusinessVatEstimatePanel
-              year={data.selectedYear}
-              month={data.selectedMonth}
-              orders={data.orders}
-              bizSettings={data.bizOptions}
-            />
-          ) : null}
-
           {activeTab === 'monthly' && (
-            <BusinessMonthlyTab
-              selectedMonth={data.selectedMonth}
-              selectedYear={data.selectedYear}
-              filteredOrders={data.filteredOrders}
-              shopifyImportEnabled={data.shopifyImportEnabled}
-              isSyncing={isSyncing}
-              syncShopify={handleSyncShopify}
-              openForm={openForm}
-              deleteOrder={data.deleteOrder}
-              updateOrderStatus={data.updateOrderStatus}
-              requestDelete={data.requestDelete}
-              isReader={data.isReader}
-              bizOptions={data.bizOptions}
-            />
+            <div className="grid items-start gap-4 lg:grid-cols-[1.65fr_1fr]">
+              <div className="min-w-0">
+                <BusinessMonthlyTab
+                  selectedMonth={data.selectedMonth}
+                  selectedYear={data.selectedYear}
+                  filteredOrders={data.filteredOrders}
+                  shopifyImportEnabled={data.shopifyImportEnabled}
+                  isSyncing={isSyncing}
+                  syncShopify={handleSyncShopify}
+                  openForm={openForm}
+                  deleteOrder={data.deleteOrder}
+                  updateOrderStatus={data.updateOrderStatus}
+                  requestDelete={data.requestDelete}
+                  isReader={data.isReader}
+                  bizOptions={data.bizOptions}
+                />
+              </div>
+              <aside className="flex min-w-0 flex-col gap-4">
+                <BusinessVatEstimatePanel
+                  year={data.selectedYear}
+                  month={data.selectedMonth}
+                  orders={data.orders}
+                  bizSettings={data.bizOptions}
+                />
+                <BusinessChannelPanel
+                  title="Csatorna megoszlás"
+                  description={`${data.selectedYear}. ${String(data.selectedMonth).padStart(2, '0')}. hónap · rendelésösszeg szerint`}
+                  channels={monthChannels}
+                  total={monthSummary.total}
+                  emptyText="Még nincs rendelés ebben a hónapban."
+                />
+              </aside>
+            </div>
           )}
           {activeTab === 'documents' && (
             <BusinessDocumentsTab

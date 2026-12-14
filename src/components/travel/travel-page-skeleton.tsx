@@ -2,13 +2,13 @@ import { SkeletonBlock, SkeletonCard, SkeletonTableSection } from '@/components/
 
 export function TravelPageSkeleton() {
   return (
-    <div className="flex flex-col gap-5 sm:gap-7 animate-in fade-in duration-200" role="status" aria-busy="true" aria-label="Utazástervező betöltése">
+    <div className="flex flex-col gap-4 animate-in fade-in duration-200" role="status" aria-busy="true" aria-label="Utazástervező betöltése">
       <SkeletonTableSection rows={2} />
 
-      <SkeletonCard className="!rounded-2xl">
-        <div className="p-4 sm:p-5 flex flex-col gap-4 sm:gap-5">
+      <SkeletonCard className="!rounded-[10px]">
+        <div className="flex flex-col gap-4 p-[22px] max-sm:p-4">
           <div className="flex items-start gap-3">
-            <SkeletonBlock className="h-10 w-10 rounded-xl shrink-0" />
+            <SkeletonBlock className="h-[34px] w-[34px] rounded-[11px] shrink-0" />
             <div className="flex-1 space-y-2">
               <SkeletonBlock className="h-4 w-40" />
               <SkeletonBlock className="h-3 w-full max-w-md" />

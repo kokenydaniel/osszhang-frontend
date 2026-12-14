@@ -17,10 +17,13 @@ import {
   EmptyState,
   HeroCard,
   InsightPanel,
+  MetricStrip,
   ProgressBar,
   SegmentedBar,
   Sparkline,
   StatusBadge,
+  StatusPill,
+  type MetricItem,
 } from '@/components/design';
 import { formatDate, formatHUF } from '@/utils';
 import type { LiquidityCalendar as LiquidityCalendarData } from '@/calculations/budget-insights';
@@ -51,6 +54,73 @@ function reserveSourceText(data: DashboardNetWorth): string {
     return `Külön vésztartalék nincs rögzítve, ezért a célhoz nem kötött számlák egyenlege számít: ${data.reserve.accountNames.join(', ')}.`;
   }
   return 'Nincs számla, amiből tartalék számolható lenne.';
+}
+
+/** Design KPI strip: net worth / reserve / savings rate / low point. */
+export function DashboardNetWorthKpis({
+  data,
+  liquidity,
+  monthLabel,
+}: {
+  data: DashboardNetWorth;
+  liquidity: LiquidityCalendarData | null;
+  monthLabel: string;
+}) {
+  const { breakdown, emergency, savingsRate, currentMonthMovement } = data;
+  const items: MetricItem[] = [
+    {
+      label: 'Nettó vagyon',
+      value: formatHUF(breakdown.netWorth),
+      hint: currentMonthMovement.hasMovements
+        ? `ingatlan nélkül · mozgás ${monthLabel}: ${signedHUF(currentMonthMovement.total)}`
+        : 'ingatlan nélkül',
+      tone: breakdown.netWorth < 0 ? 'danger' : 'primary',
+      emphasis: true,
+    },
+    {
+      label: 'Vésztartalék',
+      value: emergency.monthsCovered === null ? '—' : monthsHu(emergency.monthsCovered),
+      hint:
+        emergency.monthsCovered === null
+          ? 'fix kiadás nélkül nem számolható'
+          : `${formatHUF(emergency.reserve)} · cél ${emergency.targetMonths} hónap`,
+      tone:
+        emergency.monthsCovered === null
+          ? 'default'
+          : emergency.missingAmount === 0
+            ? 'success'
+            : emergency.monthsCovered >= 3
+              ? 'warning'
+              : 'danger',
+    },
+    {
+      label: 'Megtakarítási arány',
+      value: savingsRate.percent === null ? '—' : percentHu(savingsRate.percent),
+      hint:
+        savingsRate.percent === null
+          ? `${monthLabel}: nincs befolyt bevétel`
+          : `${signedHUF(savingsRate.netPutAside)} a ${formatHUF(savingsRate.incomeReceived)} bevételből`,
+      tone:
+        savingsRate.percent === null
+          ? 'default'
+          : savingsRate.percent >= 10
+            ? 'success'
+            : savingsRate.percent >= 0
+              ? 'warning'
+              : 'danger',
+    },
+    {
+      label: 'Következő mélypont',
+      value: liquidity ? formatDate(liquidity.lowestPoint.date) : '—',
+      hint: liquidity
+        ? `${formatHUF(liquidity.lowestPoint.balance)} vetített egyenleg`
+        : 'a Költségvetés modul adataiból számolódik',
+      tone: liquidity?.goesNegative ? 'danger' : 'info',
+    },
+  ];
+  return (
+    <MetricStrip items={items} columns={4} variant="separated" gridClassName="grid-cols-2 lg:grid-cols-4" />
+  );
 }
 
 /**
@@ -147,7 +217,7 @@ export function DashboardNetWorthHero({
         },
       ]}
     >
-      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-5">
+      <div className="mt-4 grid grid-cols-1 gap-4 rounded-[10px] bg-white p-[22px] text-[#211D33] max-sm:p-4 lg:grid-cols-5">
         <div className="lg:col-span-3">
           {breakdown.assetsTotal > 0 || breakdown.debtsTotal > 0 ? (
             <SegmentedBar
@@ -172,19 +242,19 @@ export function DashboardNetWorthHero({
                   label: 'Tartozások',
                   value: breakdown.debtsTotal,
                   valueLabel: `−${formatHUF(breakdown.debtsTotal)}`,
-                  colorClassName: 'bg-rose-400',
+                  colorClassName: 'bg-[#DE3B4B]',
                 },
               ]}
             />
           ) : (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-[13px] text-[#6E6A82]">
               Minden összetevő nulla — amint rögzítesz számlát, befektetést, kintlévőséget
               vagy tartozást, itt jelenik meg a bontás.
             </p>
           )}
         </div>
         <div className="lg:col-span-2">
-          <p className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
+          <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
             Havi nettó mozgás · utolsó {movements.length} hónap
           </p>
           {hasMovementHistory ? (
@@ -194,9 +264,11 @@ export function DashboardNetWorthHero({
                 width={220}
                 height={44}
                 className="mt-2 max-w-full"
+                stroke="#6D5DF6"
+                fill="#EFEDFD"
                 positive={currentMonthMovement.total >= 0}
               />
-              <p className="mt-1.5 text-xs text-muted-foreground">
+              <p className="mt-1.5 text-[13px] text-[#6E6A82]">
                 {monthLabel}: elrakva/kivéve {signedHUF(currentMonthMovement.savingsMovement)},
                 kintlévőség {signedHUF(currentMonthMovement.receivablesMovement)},
                 tartozásból visszafizetve {formatHUF(currentMonthMovement.debtRepaid)}.
@@ -205,16 +277,16 @@ export function DashboardNetWorthHero({
               </p>
             </>
           ) : (
-            <p className="mt-2 text-xs text-muted-foreground">
+            <p className="mt-2 text-[13px] text-[#6E6A82]">
               Nincs dátumozott mozgás rögzítve, ezért változást nem tudunk mutatni — a fenti
               összeg a jelenlegi állapot.
             </p>
           )}
         </div>
       </div>
-      <div className="mt-4 flex flex-col gap-1 border-t border-primary/15 pt-3">
+      <div className="mt-4 flex flex-col gap-1 border-t border-white/35 pt-3">
         {notes.map((note) => (
-          <p key={note} className="text-[0.65rem] text-muted-foreground">
+          <p key={note} className="text-[13px] text-[#E4E0FF]">
             {note}
           </p>
         ))}
@@ -247,7 +319,6 @@ export function DashboardSavingsSummaryPanel({
       title="Megtakarítás röviden"
       description={`${monthLabel} · a rögzített mozgások és bevételek alapján`}
       icon={PiggyBank}
-      className="shadow-soft"
       rows={[
         {
           label: 'Ebben a hónapban elrakva (nettó)',
@@ -289,12 +360,30 @@ export function DashboardSavingsSummaryPanel({
       ]}
       footer={
         emergency.percentOfTarget !== null ? (
-          <ProgressBar
-            value={Math.max(0, emergency.reserve)}
-            max={emergency.targetAmount ?? 0}
-            size="md"
-            tone="thresholds"
-          />
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[13px] text-[#6E6A82]">
+                Cél: {emergency.targetMonths} hónap · {formatHUF(emergency.targetAmount ?? 0)}
+              </span>
+              <StatusPill
+                status={
+                  emergency.percentOfTarget >= 100
+                    ? 'success'
+                    : emergency.percentOfTarget >= 50
+                      ? 'info'
+                      : 'warning'
+                }
+              >
+                {Math.round(emergency.percentOfTarget)}%-on állunk
+              </StatusPill>
+            </div>
+            <ProgressBar
+              value={Math.max(0, emergency.reserve)}
+              max={emergency.targetAmount ?? 0}
+              size="md"
+              tone="thresholds"
+            />
+          </div>
         ) : undefined
       }
     />
@@ -365,32 +454,31 @@ export function DashboardGoalOrderPanel({ steps }: { steps: GoalStep[] }) {
       title="Célok sorrendje a számok alapján"
       description="Vésztartalék, drága tartozás, adóoptimalizált befizetés, befektetés"
       icon={ListOrdered}
-      className="shadow-soft"
     >
-      <ol className="flex flex-col divide-y divide-border">
+      <ol className="flex flex-col divide-y divide-[#E6E3F2]">
         {steps.map((step, index) => (
           <li key={step.id} className="flex gap-3 py-3 first:pt-0 last:pb-0">
             <span
               aria-hidden
               className={classNames(
-                'flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold',
+                'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-extrabold',
                 step.status === 'done'
-                  ? 'bg-emerald-100 text-emerald-700'
+                  ? 'bg-[#1E9E6A] text-white'
                   : step.status === 'next'
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-muted text-muted-foreground',
+                    ? 'bg-[#6D5DF6] text-white'
+                    : 'bg-[#EFEDFD] text-[#5748D6]',
               )}
             >
               {step.status === 'done' ? <CheckCircle2 size={14} /> : index + 1}
             </span>
             <span className="min-w-0">
               <span className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-semibold text-foreground">
+                <span className="text-sm font-bold text-[#211D33]">
                   {GOAL_STEP_TITLES[step.id]}
                 </span>
                 {goalStepBadge(step)}
               </span>
-              <span className="mt-0.5 block text-xs text-muted-foreground">
+              <span className="mt-0.5 block text-[13px] text-[#6E6A82]">
                 {goalStepDetail(step)}
               </span>
             </span>
@@ -415,7 +503,6 @@ export function DashboardStressTestPanel({
       title="Stresszteszt"
       description={`Forgatókönyv: ${stressTest.months} hónapig nincs bevétel, a fix kiadások mennek tovább`}
       icon={ShieldAlert}
-      className="shadow-soft"
       badge={
         stressTest.survives === null ? undefined : stressTest.survives ? (
           <StatusBadge kind="paid" label="A tartalék fedezi" />
@@ -485,7 +572,6 @@ export function DashboardLiquiditySummaryPanel({
       title="Likviditás · legalacsonyabb pont"
       description={`${monthLabel} · vetített egyenleg a még várható tételekkel`}
       icon={CalendarRange}
-      className="shadow-soft"
       badge={
         calendar?.goesNegative ? (
           <StatusBadge kind="overdue" label="Mínuszba megy" />
@@ -518,11 +604,11 @@ export function DashboardLiquiditySummaryPanel({
       footer={
         calendar ? (
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <Icon size={13} aria-hidden className="text-primary" />
+            <Icon size={13} aria-hidden className="text-[#5748D6]" />
             {calendar.goesNegative
               ? `A vetítés szerint ${formatDate(calendar.lowestPoint.date)} körül mínuszba megy az egyenleg — egy fizetést érdemes későbbre időzíteni, vagy előbbre hozni egy bevételt.`
               : 'A vetítés szerint az egyenleg végig pozitív marad ebben a hónapban.'}
-            <Link href="/budget" className="font-medium text-primary hover:underline">
+            <Link href="/budget" className="font-bold text-[#5748D6] hover:underline">
               Napi likviditási naptár a Költségvetésben
             </Link>
           </span>
@@ -537,10 +623,15 @@ export function DashboardLiquiditySummaryPanel({
 export function DashboardReceivablesNote({ total }: { total: number }) {
   if (total <= 0) return null;
   return (
-    <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-      <HandCoins size={13} aria-hidden className="text-primary" />
-      Kintlévőségben {formatHUF(total)} van kint — ez a nettó vagyon része, de nem
-      azonnal elérhető pénz, ezért a vésztartalékba nem számít bele.
-    </p>
+    <div className="flex items-start gap-3 rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD] px-4 py-3 text-[13px] text-[#211D33]">
+      <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-white text-[#5748D6]">
+        <HandCoins size={18} aria-hidden />
+      </span>
+      <span>
+        <StatusPill status="primary">Kintlévőség: {formatHUF(total)}</StatusPill>{' '}
+        Ez a nettó vagyon része, de nem azonnal elérhető pénz, ezért a vésztartalékba
+        nem számít bele.
+      </span>
+    </div>
   );
 }

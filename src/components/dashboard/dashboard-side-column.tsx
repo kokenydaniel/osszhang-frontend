@@ -1,8 +1,7 @@
 import Link from 'next/link';
-import classNames from 'classnames';
 import { formatHUF, formatNumber } from '@/utils';
-import { Section, EmptyState, ProgressBar, DataList, DataRow } from '@/components/design';
-import { Zap, Droplets, Flame, ChevronRight, PiggyBank, Calendar, Sigma } from 'lucide-react';
+import { EmptyState, IconPod, ProgressBar, SectionPanel, StatusPill, type IconPodTone } from '@/components/design';
+import { Zap, Droplets, Flame, ChevronRight, PiggyBank, Calendar, Gauge, Landmark, type LucideIcon } from 'lucide-react';
 import type { Investment } from '@/types';
 import type { DashboardConsumptionItem, DashboardInvestmentPayout, DashboardModuleAccess } from '@/helpers/dashboard-types';
 
@@ -14,6 +13,12 @@ type Props = {
   showMetersConsumption?: boolean;
 };
 
+function consumptionIcon(name: string): { icon: LucideIcon; tone: IconPodTone; bar: string } {
+  if (name.includes('Villany')) return { icon: Zap, tone: 'warning', bar: 'bg-[#E8890C]' };
+  if (name.includes('Víz')) return { icon: Droplets, tone: 'info', bar: 'bg-[#2E7CD6]' };
+  return { icon: Flame, tone: 'danger', bar: 'bg-[#DE3B4B]' };
+}
+
 export function DashboardSideColumn({
   canUse,
   consumptionData,
@@ -23,43 +28,34 @@ export function DashboardSideColumn({
 }: Props) {
   const totalUpcomingPayouts = investmentPayouts.reduce((sum, payout) => sum + payout.amount, 0);
   return (
-    <div className={classNames('flex flex-col gap-6', canUse('budget') ? 'lg:col-span-2' : '')}>
+    <div className="flex min-w-0 flex-col gap-4">
       {showMetersConsumption && canUse('meters') && consumptionData.length > 0 && (
-        <Section
+        <SectionPanel
           title="Közműfogyasztás"
           description="Naptári hónapra felosztott értékek"
+          icon={Gauge}
           action={
-            <Link href="/meters" className="text-xs font-medium text-primary hover:underline shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 px-2 -my-2">
+            <Link href="/meters" className="-my-2 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-0.5 px-2 text-xs font-bold text-[#5748D6] hover:underline">
               Részletek <ChevronRight size={11} />
             </Link>
           }
         >
-          <div className="rounded-lg border border-border bg-card overflow-hidden shadow-soft">
-            {consumptionData.map((m, i) => {
-              const Icon = m.name.includes('Villany') ? Zap : m.name.includes('Víz') ? Droplets : Flame;
-              const iconBg = m.name.includes('Villany')
-                ? 'bg-gradient-to-br from-amber-400 to-orange-500'
-                : m.name.includes('Víz')
-                  ? 'bg-gradient-to-br from-sky-400 to-cyan-500'
-                  : 'bg-gradient-to-br from-rose-400 to-orange-500';
+          <div className="flex flex-col divide-y divide-[#E6E3F2]">
+            {consumptionData.map((m) => {
+              const itemIcon = consumptionIcon(m.name);
               const maxValue = Math.max(...consumptionData.map((c) => c.value ?? 0), 1);
               return (
                 <div
                   key={m.id}
-                  className={classNames(
-                    'flex items-center gap-3 px-4 py-3 group hover:bg-muted/30 transition-colors',
-                    i > 0 && 'border-t border-border',
-                  )}
+                  className="flex items-center gap-3 py-3 first:pt-0 last:pb-0"
                 >
-                  <div className={classNames('h-9 w-9 shrink-0 rounded-md flex items-center justify-center text-white shadow-sm', iconBg)}>
-                    <Icon size={14} strokeWidth={2.2} />
-                  </div>
+                  <IconPod icon={itemIcon.icon} tone={itemIcon.tone} />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between mb-1.5">
                       <div className="min-w-0 mr-2">
-                        <span className="text-xs font-medium text-foreground block truncate">{m.name}</span>
+                        <span className="block truncate text-sm font-bold text-[#211D33]">{m.name}</span>
                         {(m.location || m.isPartial || m.isEstimated) && (
-                          <span className="text-[0.65rem] text-muted-foreground truncate block">
+                          <span className="block truncate text-xs text-[#6E6A82]">
                             {[
                               m.location,
                               m.isProvisional
@@ -75,52 +71,40 @@ export function DashboardSideColumn({
                           </span>
                         )}
                       </div>
-                      <span className="text-sm font-semibold tabular-nums text-foreground shrink-0">
+                      <span className="shrink-0 text-sm font-bold tabular-nums text-[#211D33]">
                         {m.value === null
                           ? '—'
                           : `${m.isPartial || m.isEstimated ? '~' : ''}${formatNumber(m.value)}`}
                         {m.value !== null && (
-                          <span className="text-[0.65rem] font-normal text-muted-foreground ml-0.5">
+                          <span className="ml-0.5 text-xs font-normal text-[#6E6A82]">
                             {m.unit === 'm3' ? 'm³' : m.unit}
                           </span>
                         )}
                       </span>
                     </div>
-                    <ProgressBar
-                      value={m.value ?? 0}
-                      max={maxValue}
-                      barClassName={
-                        m.name.includes('Villany')
-                          ? 'bg-gradient-to-r from-amber-400 to-orange-500'
-                          : m.name.includes('Víz')
-                            ? 'bg-gradient-to-r from-sky-400 to-cyan-500'
-                            : 'bg-gradient-to-r from-rose-400 to-orange-500'
-                      }
-                    />
+                    <ProgressBar value={m.value ?? 0} max={maxValue} size="md" barClassName={itemIcon.bar} />
                   </div>
                 </div>
               );
             })}
           </div>
-        </Section>
+        </SectionPanel>
       )}
 
       {canUse('savings') && (
-        <Section
+        <SectionPanel
           title="Állampapír kifizetések"
           description="Soron következő kamatok"
-          action={
-            <span className="text-xs font-medium text-emerald-600 tabular-nums inline-flex items-center gap-1">
-              <Sigma size={12} aria-hidden /> {formatHUF(totalUpcomingPayouts)}
-            </span>
-          }
+          icon={PiggyBank}
+          tone="success"
+          action={<StatusPill status="success">{formatHUF(totalUpcomingPayouts)}</StatusPill>}
         >
           {investments.length === 0 ? (
             <EmptyState
               icon={PiggyBank}
               title="Nincs aktív állampapír"
               action={
-                <Link href="/budget" className="text-xs font-medium text-primary hover:underline inline-flex min-h-11 min-w-11 items-center justify-center px-2">
+                <Link href="/budget" className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-xs font-bold text-[#5748D6] hover:underline">
                   Befektetések <ChevronRight size={11} aria-hidden />
                 </Link>
               }
@@ -128,30 +112,27 @@ export function DashboardSideColumn({
           ) : investmentPayouts.length === 0 ? (
             <EmptyState icon={Calendar} title="Nincs ütemezett kifizetés" description="Nem ismert következő kamatkifizetési dátum." />
           ) : (
-            <DataList className="shadow-soft">
+            <ul className="flex flex-col divide-y divide-[#E6E3F2]">
               {investmentPayouts.slice(0, 4).map((p, idx) => (
-                <DataRow
-                  key={idx}
-                  leading={
-                    <div className="h-9 w-9 shrink-0 rounded-md bg-gradient-to-br from-emerald-400 to-teal-500 text-white flex items-center justify-center shadow-sm">
-                      <PiggyBank size={14} strokeWidth={2.2} />
-                    </div>
-                  }
-                  title={p.invName}
-                  subtitle={`${p.owner} · ${p.label}`}
-                  trailing={
-                    <div className="flex flex-col items-end gap-0.5">
-                      <div className="text-sm font-semibold text-emerald-600 tabular-nums">+{formatHUF(p.amount)}</div>
-                      <div className="text-[0.65rem] text-muted-foreground tabular-nums">
-                        {p.date ? p.date.replace(/-/g, '.') : 'Lejáratkor'}
-                      </div>
-                    </div>
-                  }
-                />
+                <li key={idx} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                  <IconPod icon={Landmark} tone="success" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-bold text-[#211D33]">{p.invName}</span>
+                    <span className="block truncate text-[13px] text-[#6E6A82]">
+                      {p.owner} · {p.label}
+                    </span>
+                  </span>
+                  <span className="flex shrink-0 flex-col items-end gap-1">
+                    <span className="text-sm font-bold tabular-nums text-[#177A4C]">+{formatHUF(p.amount)}</span>
+                    <StatusPill status="success">
+                      {p.date ? p.date.replace(/-/g, '.') : 'Lejáratkor'}
+                    </StatusPill>
+                  </span>
+                </li>
               ))}
-            </DataList>
+            </ul>
           )}
-        </Section>
+        </SectionPanel>
       )}
     </div>
   );

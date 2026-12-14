@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
-import { formatHUF, sortByEntryDateDesc } from '@/utils';
+import { formatHUF } from '@/utils';
 import { formatDate } from '@/utils/dates';
 import type { AnnualTaxRevenueResult } from '@/utils/business-tax-revenue';
 
@@ -13,14 +13,12 @@ type Props = {
 
 export function BusinessTaxRevenueBreakdown({ revenue, selectedYear }: Props) {
   const [open, setOpen] = useState(false);
-  const included = sortByEntryDateDesc(
-    revenue.lines.filter((l) => l.included),
-    (l) => l.date,
-    (l) => l.orderId,
-  );
+  const included = revenue.lines
+    .filter((l) => l.included)
+    .sort((a, b) => a.date.localeCompare(b.date) || a.orderId - b.orderId);
 
   return (
-    <div className="border-t border-border pt-3 space-y-3">
+    <div className="border-t border-[#E6E3F2] pt-3 space-y-3">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -34,9 +32,9 @@ export function BusinessTaxRevenueBreakdown({ revenue, selectedYear }: Props) {
       </button>
 
       {open ? (
-        <div className="rounded-lg border border-border overflow-hidden max-h-72 overflow-y-auto">
+        <div className="max-h-72 overflow-y-auto rounded-[10px] border border-[#E6E3F2] bg-white">
           <table className="w-full text-xs">
-            <thead className="bg-muted/50 sticky top-0">
+            <thead className="sticky top-0 bg-[#EFEDFD]">
               <tr className="text-left text-muted-foreground">
                 <th className="px-2 py-2 font-medium">Dátum</th>
                 <th className="px-2 py-2 font-medium">Ügyfél</th>
@@ -46,7 +44,7 @@ export function BusinessTaxRevenueBreakdown({ revenue, selectedYear }: Props) {
             </thead>
             <tbody>
               {included.map((line) => (
-                <tr key={line.orderId} className="border-t border-border/60">
+                <tr key={line.orderId} className="border-t border-[#E6E3F2]">
                   <td className="px-2 py-1.5 tabular-nums whitespace-nowrap">{formatDate(line.date)}</td>
                   <td className="px-2 py-1.5 max-w-[8rem] truncate" title={line.customerName}>
                     {line.customerName}
@@ -59,7 +57,7 @@ export function BusinessTaxRevenueBreakdown({ revenue, selectedYear }: Props) {
                 </tr>
               ))}
             </tbody>
-            <tfoot className="bg-muted/30 border-t border-border font-semibold">
+            <tfoot className="border-t border-[#E6E3F2] bg-[#EFEDFD]/60 font-semibold">
               <tr>
                 <td colSpan={3} className="px-2 py-2 text-right">
                   Összesen

@@ -34,23 +34,23 @@ export function SettingsTopTabs<T extends string>({
               onClick={() => onChange(tab.id as T)}
               aria-current={isActive ? 'page' : undefined}
               className={classNames(
-                'flex min-h-11 flex-col items-start gap-1 rounded-xl border px-3 py-2.5 text-left transition-colors',
+                'flex min-h-11 flex-col items-start gap-1 rounded-[10px] border px-3 py-2.5 text-left transition-colors',
                 isActive
-                  ? 'border-primary/50 bg-primary/10 text-foreground ring-1 ring-primary/30'
-                  : 'border-border bg-card text-foreground hover:bg-muted/40',
+                  ? 'border-[#6D5DF6] bg-[#EFEDFD] text-[#211D33] ring-1 ring-[#6D5DF6]'
+                  : 'border-[#E6E3F2] bg-white text-[#211D33] hover:bg-[#EFEDFD]/60',
               )}
             >
-              <span className="flex items-center gap-2 text-sm font-semibold">
+              <span className="flex items-center gap-2 text-sm font-bold">
                 <Icon
                   size={16}
                   strokeWidth={2.2}
-                  className={isActive ? 'text-primary' : 'text-muted-foreground'}
+                  className={isActive ? 'text-[#5748D6]' : 'text-[#6E6A82]'}
                   aria-hidden
                 />
                 {tab.label}
               </span>
               {tab.hint ? (
-                <span className="text-xs leading-snug text-muted-foreground">{tab.hint}</span>
+                <span className="text-xs leading-snug text-[#6E6A82]">{tab.hint}</span>
               ) : null}
             </button>
           );

@@ -10,16 +10,18 @@ import { AttachmentDocumentsCell } from '@/components/attachments/attachment-doc
 import { Button } from '@/components/ui/button';
 import {
   DataTable,
-  Section,
+  SectionPanel,
   EmptyState,
   EntityCell,
   ProgressBar,
   StatusBadge,
   type DataTableColumn,
 } from '@/components/design';
+import { debtPresentation, debtProgressBarClass } from './debt-presentation';
 import {
   Banknote,
-  CreditCard,
+  CheckCircle2,
+  Landmark,
   Sparkles,
   AlertTriangle,
   History,
@@ -83,14 +85,7 @@ export function DebtsTable({
   const progressOf = (d: DebtWithPayoff) =>
     d.targetAmount > 0 ? Math.min(100, (d.paidAmount / d.targetAmount) * 100) : 0;
 
-  const progressBarClassName = (progress: number) =>
-    progress >= 100
-      ? 'bg-emerald-500'
-      : progress >= 75
-        ? 'bg-gradient-to-r from-emerald-400 to-teal-500'
-        : progress >= 25
-          ? 'bg-gradient-to-r from-primary to-violet-500'
-          : 'bg-gradient-to-r from-rose-400 to-orange-500';
+  const progressBarClassName = debtProgressBarClass;
 
   // inline: mobil kártyán a „Lejár” címke sorában egy sorban fér el az érték.
   const payoffCell = (d: DebtWithPayoff, alignRight: boolean, inline = false) => {
@@ -150,8 +145,8 @@ export function DebtsTable({
         const paidOffAt = isCompleted ? resolveLastInstallmentPaidAt(d) : null;
         return (
         <EntityCell
-          icon={CreditCard}
-          tone={d.payoff.isUnderwater ? 'danger' : 'primary'}
+          icon={debtPresentation(d.name).icon}
+          tone={d.payoff.isUnderwater ? 'danger' : debtPresentation(d.name).tone}
           title={d.name}
           subtitle={
             <>
@@ -200,8 +195,8 @@ export function DebtsTable({
       cell: (d) => (
         <span
           className={classNames(
-            'text-sm font-semibold tabular-nums',
-            d.remaining <= 0 ? 'text-emerald-600' : 'text-foreground',
+            'text-sm font-bold tabular-nums',
+            d.remaining <= 0 ? 'text-[#177A4C]' : 'text-[#211D33]',
           )}
         >
           {formatHUF(d.remaining)}
@@ -315,7 +310,9 @@ export function DebtsTable({
   ];
 
   return (
-    <Section
+    <SectionPanel
+      icon={isCompleted ? CheckCircle2 : Landmark}
+      tone={isCompleted ? 'success' : 'primary'}
       title={
         isCompleted
           ? `Törlesztett tartozások · ${debtsWithPayoff.length}`
@@ -352,11 +349,11 @@ export function DebtsTable({
               const paidOffAt = isCompleted ? resolveLastInstallmentPaidAt(d) : null;
               const paymentCount = resolveInstallmentPayments(d).length;
               return (
-                <li key={d.id} className="rounded-lg border border-border bg-card px-3 py-2.5 shadow-soft">
+                <li key={d.id} className="rounded-[10px] border border-[#E6E3F2] bg-white px-3.5 py-3">
                   <div className="flex items-start justify-between gap-3">
                     <EntityCell
-                      icon={CreditCard}
-                      tone={d.payoff.isUnderwater ? 'danger' : 'primary'}
+                      icon={debtPresentation(d.name).icon}
+                      tone={d.payoff.isUnderwater ? 'danger' : debtPresentation(d.name).tone}
                       title={d.name}
                       wrap
                       className="min-w-0 flex-1"
@@ -373,7 +370,7 @@ export function DebtsTable({
                       <p
                         className={classNames(
                           'text-base font-semibold tabular-nums leading-tight',
-                          d.remaining <= 0 ? 'text-emerald-600' : 'text-foreground',
+                          d.remaining <= 0 ? 'text-[#177A4C]' : 'text-[#211D33]',
                         )}
                       >
                         {formatHUF(d.remaining)}
@@ -496,10 +493,10 @@ export function DebtsTable({
             })}
           </ul>
           <div className="hidden lg:block">
-            <DataTable columns={columns} data={sortedDebts} rowKey={(d) => d.id} minWidth="880px" />
+            <DataTable columns={columns} data={sortedDebts} rowKey={(d) => d.id} minWidth="740px" />
           </div>
         </>
       )}
-    </Section>
+    </SectionPanel>
   );
 }

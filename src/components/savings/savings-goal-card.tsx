@@ -1,10 +1,10 @@
 'use client';
 
-import classNames from 'classnames';
 import { History, Lock, MapPinned, Users } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { MiniSwitch, ProgressBar, metricLabelClassName } from '@/components/design';
+import { IconPod, MiniSwitch, ProgressBar, StatusPill, metricLabelClassName } from '@/components/design';
+import { savingsItemIcon } from './savings-item-icon';
 import { formatHUF } from '@/utils';
 import { savingsCalculations } from '@/calculations/savings';
 import { SAVINGS_INCLUDE_IN_SUMMARY_SWITCH } from './savings-ui';
@@ -23,18 +23,10 @@ type SavingsGoalCardProps = {
 
 function WalletBadge({ isShared, name }: { isShared: boolean; name: string }) {
   return (
-    <span
-      className={classNames(
-        'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide',
-        isShared
-          ? 'border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-400'
-          : 'border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-400',
-      )}
-    >
-      {isShared ? <Users size={11} /> : <Lock size={11} />}
-      {isShared ? 'Közös' : 'Privát'}
-      <span className="opacity-60 font-normal normal-case tracking-normal">· {name}</span>
-    </span>
+    <StatusPill status={isShared ? 'info' : 'primary'}>
+      {isShared ? <Users size={11} aria-hidden /> : <Lock size={11} aria-hidden />}
+      {isShared ? 'Közös' : 'Privát'} · {name}
+    </StatusPill>
   );
 }
 
@@ -59,33 +51,43 @@ export function SavingsGoalCard({
     selectedYear,
     selectedMonth,
   );
+  const itemIcon = savingsItemIcon(goal.institution, 'goal', goal.currency);
+  const counted = goal.count_in_savings !== false;
   const walletIsShared = goal.wallet?.isShared ?? goal.wallet?.is_shared ?? true;
   const walletName = goal.wallet?.name ?? 'Kassza';
 
   return (
-    <article className="rounded-lg border border-border bg-card p-4 sm:p-5 flex flex-col gap-3 sm:gap-4 shadow-soft">
+    <article className="flex flex-col gap-4 rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4">
       <div className="flex items-start justify-between gap-3">
-        <div className="space-y-2 min-w-0">
-          <h3 className="text-base font-semibold text-foreground tracking-tight break-words">{goal.institution}</h3>
-          <p className="text-xs text-muted-foreground break-words">
+        <div className="flex min-w-0 items-start gap-3">
+          <IconPod icon={itemIcon.icon} tone={itemIcon.tone} />
+          <div className="min-w-0 space-y-2">
+          <h3 className="break-words text-[15px] font-bold text-[#211D33]">{goal.institution}</h3>
+          <p className="break-words text-[13px] text-[#6E6A82]">
             {goal.owner} · {goal.currency}
           </p>
           {(goal.travelPlanId ?? goal.travel_plan_id) ? (
             <Link
               href="/tools/travel"
-              className="inline-flex min-h-11 items-center gap-1 text-xs font-medium text-primary hover:underline sm:min-h-0"
+              className="inline-flex min-h-11 items-center gap-1 text-xs font-bold text-[#5748D6] hover:underline sm:min-h-0"
             >
               <MapPinned size={12} /> Utazási terv
             </Link>
           ) : null}
-          <WalletBadge isShared={walletIsShared} name={walletName} />
+          <div className="flex flex-wrap items-center gap-1.5">
+            <WalletBadge isShared={walletIsShared} name={walletName} />
+            <StatusPill status={counted ? 'success' : 'neutral'} dot>
+              {counted ? 'Számít a megtakarításba' : 'Nem számít bele'}
+            </StatusPill>
+          </div>
+          </div>
         </div>
         {!isReader && (
           <Button
             type="button"
             variant="ghost"
             size="xs"
-            className="min-h-11 px-3 text-xs text-muted-foreground hover:text-destructive shrink-0 sm:min-h-7"
+            className="min-h-11 shrink-0 px-3 text-xs text-[#6E6A82] hover:text-[#B42332] sm:min-h-7"
             aria-label={`${goal.institution} cél törlése`}
             onClick={() =>
               requestDelete({
@@ -105,12 +107,15 @@ export function SavingsGoalCard({
           Aktuális összeg
         </span>
         <div className="flex items-end justify-between gap-3 mt-1">
-          <p className="text-xl sm:text-2xl font-semibold text-primary tabular-nums tracking-tight leading-none break-words">
+          <p className="break-words text-[21px] font-extrabold leading-tight tabular-nums text-[#211D33]">
             {formatHUF(saved)}
           </p>
-          <p className="text-xs text-muted-foreground tabular-nums pb-0.5">
-            / {formatHUF(goal.goalAmount)} · {Math.round(progress)}%
-          </p>
+          <span className="flex shrink-0 items-center gap-2 pb-0.5">
+            <span className="text-[13px] tabular-nums text-[#6E6A82]">/ {formatHUF(goal.goalAmount)}</span>
+            <StatusPill status={progress >= 100 ? 'success' : progress >= 50 ? 'info' : 'warning'}>
+              {progress >= 100 ? 'Teljesült' : `${Math.round(progress)}%`}
+            </StatusPill>
+          </span>
         </div>
         <div
           className="mt-3"
@@ -124,19 +129,19 @@ export function SavingsGoalCard({
         </div>
       </div>
 
-      <div className="space-y-1 text-sm">
-        <p className="text-muted-foreground">
-          Hátralévő: <span className="font-medium text-foreground tabular-nums">{formatHUF(remaining)}</span>
+      <div className="space-y-1 text-sm text-[#211D33]">
+        <p className="text-[#6E6A82]">
+          Hátralévő: <span className="font-bold text-[#211D33] tabular-nums">{formatHUF(remaining)}</span>
         </p>
-        {monthlyHint && <p className="text-foreground/90 leading-relaxed">{monthlyHint}</p>}
+        {monthlyHint && <p className="leading-relaxed text-[#211D33]">{monthlyHint}</p>}
         {goal.targetDate && !monthlyHint && (
-          <p className="text-muted-foreground">Határidő: {savingsCalculations.formatGoalDeadline(goal.targetDate)}</p>
+          <p className="text-[#6E6A82]">Határidő: {savingsCalculations.formatGoalDeadline(goal.targetDate)}</p>
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-1 border-t border-border/60">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-[#E6E3F2] pt-3">
         <MiniSwitch
-          checked={goal.count_in_savings !== false}
+          checked={counted}
           onChange={(checked) => void updateSavingsAccount(goal.id, { count_in_savings: checked })}
           label={SAVINGS_INCLUDE_IN_SUMMARY_SWITCH.label}
           title={SAVINGS_INCLUDE_IN_SUMMARY_SWITCH.title}

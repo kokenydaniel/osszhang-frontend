@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { AnimatePresence } from 'motion/react';
-import { AsyncStepProgress, PageHeader, EmptyState } from '@/components/design';
+import { AsyncStepProgress, PageHeader, EmptyState, HeroCard, IconPod, SectionPanel, StatusPill } from '@/components/design';
 import { TierGatedAiPanel } from '@/components/subscription/TierGatedAiPanel';
 import { buildTravelGenerationSteps } from '@/config/travel-generation-steps';
 import type { AsyncStepProgressStep } from '@/components/design/async-step-progress';
@@ -14,7 +14,9 @@ import { canAccessModule, canUseModuleWithTier } from '@/helpers/module-access';
 import { canEditHousehold } from '@/utils/household-role';
 import type { AiMeta, AiTravelPlan } from '@/types';
 import type { SavedTravelPlanRecord } from '@/types/travel';
-import { Lock, MapPinned } from 'lucide-react';
+import { Lock, MapPinned, Wallet } from 'lucide-react';
+import { formatHUF, sortByEntryDateDesc } from '@/utils';
+import { transportVisual } from './travel-visual';
 import { TravelForm } from './travel-form';
 import { TravelResult } from './travel-result';
 import { TravelHistoryPanel } from './travel-history-panel';
@@ -131,11 +133,17 @@ export function TravelPage() {
     });
   };
 
+  const latestSavedPlan = sortByEntryDateDesc(
+    savedPlans,
+    (saved) => saved.created_at ?? saved.target_date,
+    (saved) => saved.id,
+  )[0];
+
   if (!hasPermission) {
     const noModuleAccess = user && !canAccessModule(user, 'travel_planner');
 
     return (
-      <div className="flex flex-col gap-5 sm:gap-7 w-full max-w-[1320px] mx-auto pb-24 lg:pb-0">
+      <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4 pb-24 lg:pb-0">
         <PageHeader
           breadcrumbs={[{ label: 'Okos eszközök' }, { label: 'Utazástervező' }]}
           title="AI Utazástervező"
@@ -160,7 +168,7 @@ export function TravelPage() {
   }
 
   return (
-    <div className="flex flex-col gap-5 sm:gap-7 w-full max-w-[1320px] mx-auto pb-24 lg:pb-0">
+    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4 pb-24 lg:pb-0">
       <PageHeader
         breadcrumbs={[{ label: 'Okos eszközök' }, { label: 'Utazástervező' }]}
         title="AI Utazástervező"
@@ -176,21 +184,69 @@ export function TravelPage() {
         icon={MapPinned}
         title="Prémium utazástervezés"
         description="Determinisztikus minimum árak + AI program. Nem 5 000 Ft-os repülő — valós üzemanyag, jegy, szállás."
-        glow
       >
-        <div className="flex flex-col gap-5 sm:gap-7">
+        <div className="flex flex-col gap-4">
           {!initialLoaded ? (
             <TravelPageSkeleton />
           ) : (
             <>
-              <TravelHistoryPanel
-                plans={savedPlans}
-                loading={historyLoading}
-                onLoad={handleLoadHistory}
-                onDelete={handleDeletePlan}
-              />
+              {!plan && latestSavedPlan ? (
+                <HeroCard
+                  label={`Legutóbbi mentett terv · ${latestSavedPlan.destination}`}
+                  value={formatHUF(latestSavedPlan.total_estimated_cost)}
+                  icon={transportVisual(latestSavedPlan.transport_mode).icon}
+                  hint="A mentett terv becsült költsége. Új terv generálásával frissül; kifizetett részt nem tartalmaz."
+                  stats={[
+                    { label: 'Költségkeret', value: formatHUF(latestSavedPlan.total_budget) },
+                    {
+                      label: 'Keretből marad',
+                      value: formatHUF(latestSavedPlan.total_budget - latestSavedPlan.total_estimated_cost),
+                      hint:
+                        latestSavedPlan.total_budget >= latestSavedPlan.total_estimated_cost
+                          ? 'A becsült költség belefér a keretbe'
+                          : 'A becsült költség meghaladja a keretet',
+                    },
+                    { label: 'Napok', value: String(latestSavedPlan.duration_days) },
+                    { label: 'Utazók', value: `${latestSavedPlan.travelers_count} fő` },
+                    { label: 'Mentett tervek', value: String(savedPlans.length) },
+                  ]}
+                />
+              ) : null}
 
-              <TravelForm form={form} isGenerating={isGenerating} onSubmit={handleGenerate} />
+              {!plan && !latestSavedPlan && !historyLoading ? (
+                <SectionPanel
+                  title="Még nincs utazási terv"
+                  description="Add meg az úti célt és a költségkeretet — a terv becsült költsége és a keretből maradó rész itt jelenik meg."
+                  icon={MapPinned}
+                  badge={<StatusPill status="primary">Új terv</StatusPill>}
+                >
+                  <div className="flex items-center gap-3 text-sm text-[#6E6A82]">
+                    <IconPod icon={Wallet} tone="primary" />
+                    <span>
+                      Nincs mentett terv és megtakarítási cél sem kapcsolódik még utazáshoz, ezért itt
+                      nem mutatunk becsült összeget.
+                    </span>
+                  </div>
+                </SectionPanel>
+              ) : null}
+
+              {savedPlans.length > 0 || historyLoading ? (
+                <div className="grid items-start gap-4 lg:grid-cols-[1.65fr_1fr]">
+                  <div className="min-w-0">
+                    <TravelForm form={form} isGenerating={isGenerating} onSubmit={handleGenerate} />
+                  </div>
+                  <aside className="min-w-0">
+                    <TravelHistoryPanel
+                      plans={savedPlans}
+                      loading={historyLoading}
+                      onLoad={handleLoadHistory}
+                      onDelete={handleDeletePlan}
+                    />
+                  </aside>
+                </div>
+              ) : (
+                <TravelForm form={form} isGenerating={isGenerating} onSubmit={handleGenerate} />
+              )}
 
               <AnimatePresence>
                 {progressOpen && generationSteps.length > 0 ? (

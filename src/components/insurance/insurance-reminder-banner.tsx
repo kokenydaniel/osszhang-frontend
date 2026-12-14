@@ -25,11 +25,13 @@ export function InsuranceReminderBanner({ upcoming, reminderDays, action }: Insu
         A következő {reminderDays} napban esedékes események (beállítások szerint):
       </p>
       <ul className="list-disc pl-4 space-y-1 text-sm">
-        {upcoming.map((item) => (
+        {[...upcoming]
+          .sort((a, b) => a.date.localeCompare(b.date))
+          .map((item) => (
           <li key={`${item.policyId}-${item.kind}-${item.date}`}>
             {insuranceCalculations.formatReminderLine(item)}
           </li>
-        ))}
+          ))}
       </ul>
     </InsightBanner>
   );
