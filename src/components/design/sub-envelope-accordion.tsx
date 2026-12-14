@@ -11,12 +11,12 @@ import type { MerchantBreakdown } from '@/calculations/budget-insights';
 
 /**
  * Shared sub-envelope (alkeret) accordion: place/merchant breakdown with
- * share bars, then the chronological költésnapló entries, then an add
+ * share bars, then the newest-first költésnapló entries, then an add
  * action. Budget envelope rows are the first consumer; the same shape
  * serves savings-goal / pocket-money / travel sub-frames later.
  *
- * Data comes from `computeMerchantBreakdown` (entries already in date
- * order, refunds negative). Amounts are HUF unless `formatAmount` says
+ * Data comes from `computeMerchantBreakdown` (entries newest first,
+ * refunds negative). Amounts are HUF unless `formatAmount` says
  * otherwise. Controlled (`open` + `onOpenChange`) or uncontrolled.
  */
 export function SubEnvelopeAccordion({
@@ -55,7 +55,7 @@ export function SubEnvelopeAccordion({
   const spent = spentAmount ?? breakdown.totalSpent;
 
   return (
-    <div className={classNames('rounded-[14px] border border-[#E6E3F2] bg-[#FCFBFF] px-3.5 py-3', className)}>
+    <div className={classNames('rounded-[10px] border border-[#E6E3F2] bg-[#FCFBFF] px-3.5 py-3', className)}>
       <button
         type="button"
         aria-expanded={open}

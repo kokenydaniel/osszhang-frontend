@@ -145,7 +145,7 @@ export const rentalStore = create<RentalState>()(
           const exists = state.expenses.some((e) => e.id === expense.id);
           const expenses = exists
             ? state.expenses.map((e) => (e.id === expense.id ? expense : e))
-            : [expense, ...state.expenses].sort((a, b) => b.expenseDate.localeCompare(a.expenseDate));
+            : [expense, ...state.expenses].sort((a, b) => b.expenseDate.localeCompare(a.expenseDate) || b.id - a.id);
           return { expenses };
         }),
 

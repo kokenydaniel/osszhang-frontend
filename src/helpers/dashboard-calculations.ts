@@ -199,10 +199,10 @@ export function computeDashboardSnapshot(input: DashboardSnapshotInput) {
   if (input.canUse('budget')) {
     primaryMetrics.push(
       {
-        label: 'Egyenleg',
+        label: 'Kézi egyenleg',
         value: formatHUF(totalBalance),
         info: HELP.dashboard.balance,
-        hint: 'Jelenlegi keret',
+        hint: 'Kézi rögzítés, MBH nincs összekötve',
         icon: Wallet,
         tone: 'primary',
         emphasis: true,
@@ -218,10 +218,10 @@ export function computeDashboardSnapshot(input: DashboardSnapshotInput) {
         sparkline: sparklines.spending.length > 1 ? sparklines.spending : undefined,
       },
       {
-        label: 'Marad',
+        label: 'Még elkölthető',
         value: formatHUF(disposableRemaining),
         info: HELP.dashboard.remaining,
-        hint: 'Egyenleg − fizetendő',
+        hint: 'Kézi egyenleg − fizetendő − tartalék',
         icon: TrendingUp,
         tone: disposableRemaining >= 0 ? 'success' : 'danger',
       },
@@ -239,10 +239,10 @@ export function computeDashboardSnapshot(input: DashboardSnapshotInput) {
   const secondaryMetrics: MetricItem[] = [];
   if (input.canUse('savings')) {
     secondaryMetrics.push({
-      label: 'Vagyon',
+      label: 'Számlák és befektetések',
       value: formatHUF(totalSavings),
       info: HELP.dashboard.wealth,
-      hint: 'Számlák és állampapírok',
+      hint: 'Beszámító számlák, célok és befektetések',
       icon: PiggyBank,
       tone: 'primary',
       emphasis: true,

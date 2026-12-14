@@ -473,9 +473,13 @@ export interface MonthEndForecast {
   projectedOverPlanned: number;
   /** Projected spend still ahead: projectedTotalExpense - paidSoFar. */
   projectedRemainingSpend: number;
+  /** Unpaid reserves subtracted from the month-end balance (0 default). */
+  unpaidReserves: number;
   /**
-   * balance + expectedIncomeRemaining - projectedRemainingSpend.
-   * Null when no balance was given.
+   * balance + expectedIncomeRemaining - projectedRemainingSpend
+   * - unpaidReserves. Null when no balance was given. Unpaid reserves
+   * leave the balance on their due date (as in the liquidity
+   * calendar), so leaving them out would overstate month end.
    */
   projectedMonthEndBalance: number | null;
 }
@@ -491,6 +495,7 @@ export function computeMonthEndForecast(
     today?: string;
     balance?: number;
     expectedIncomeRemaining?: number;
+    unpaidReserves?: number;
     extraFixedKeywords?: readonly string[];
   },
 ): MonthEndForecast | null {
@@ -529,10 +534,16 @@ export function computeMonthEndForecast(
     projectedTotalExpense: roundFt(projectedTotalExpense),
     projectedOverPlanned: roundFt(projectedTotalExpense - totals.planned),
     projectedRemainingSpend: roundFt(projectedRemainingSpend),
+    unpaidReserves: roundFt(input.unpaidReserves ?? 0),
     projectedMonthEndBalance:
       input.balance === undefined
         ? null
-        : roundFt(input.balance + (input.expectedIncomeRemaining ?? 0) - projectedRemainingSpend),
+        : roundFt(
+            input.balance +
+              (input.expectedIncomeRemaining ?? 0) -
+              projectedRemainingSpend -
+              (input.unpaidReserves ?? 0),
+          ),
   };
 }
 
@@ -923,7 +934,7 @@ export interface MerchantGroup {
   /** % of total net spent, 1 decimal; null when total is not positive. */
   sharePercent: number | null;
   entryCount: number;
-  /** Chronological, oldest first (date order, never recording order). */
+  /** Newest first; same-date ties by larger (later-recorded) id. */
   entries: MerchantEntry[];
 }
 
@@ -932,7 +943,7 @@ export interface MerchantBreakdown {
   merchants: MerchantGroup[];
   totalSpent: number;
   entryCount: number;
-  /** Every entry, chronological, oldest first. */
+  /** Every entry, newest first; same-date ties by larger id. */
   chronologicalEntries: MerchantEntry[];
 }
 
@@ -941,7 +952,7 @@ export interface MerchantBreakdown {
  * field). Grouping is by the full reason text, case-insensitively
  * ("ALDI" and "Aldi" merge, first-seen spelling is displayed); there is
  * no separate place/note field to split on. Entries are always returned
- * in date order.
+ * newest first (same-date ties by larger id), like every recorded list.
  */
 export function computeMerchantBreakdown(
   entries: readonly LedgerEntry[],
@@ -954,17 +965,23 @@ export function computeMerchantBreakdown(
   const rates = options?.exchangeRates ?? { HUF: 1 };
   const unknownLabel = options?.unknownLabel ?? 'Ismeretlen hely';
 
-  const chronologicalEntries: MerchantEntry[] = entries
-    .map((entry) => ({
-      id: entry.id,
-      date: entry.date,
-      reason: entry.reason?.trim() || unknownLabel,
-      spentAmount: roundFt(toHuf(-entry.amount, options?.currency, rates)),
-    }))
-    .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+  const mappedEntries: MerchantEntry[] = entries.map((entry) => ({
+    id: entry.id,
+    date: entry.date,
+    reason: entry.reason?.trim() || unknownLabel,
+    spentAmount: roundFt(toHuf(-entry.amount, options?.currency, rates)),
+  }));
+  // Group in oldest-first order only so the displayed merchant spelling
+  // stays the first-seen one; every returned list is newest first.
+  const oldestFirst = [...mappedEntries].sort(
+    (a, b) => a.date.localeCompare(b.date) || a.id - b.id,
+  );
+  const chronologicalEntries = [...mappedEntries].sort(
+    (a, b) => b.date.localeCompare(a.date) || b.id - a.id,
+  );
 
   const groups = new Map<string, MerchantGroup>();
-  for (const entry of chronologicalEntries) {
+  for (const entry of oldestFirst) {
     const key = normalizeForMatch(entry.reason);
     const group = groups.get(key) ?? {
       merchant: entry.reason,
@@ -981,7 +998,13 @@ export function computeMerchantBreakdown(
 
   const totalSpent = chronologicalEntries.reduce((s, e) => s + e.spentAmount, 0);
   const merchants = [...groups.values()]
-    .map((group) => ({ ...group, sharePercent: percentOf(group.amount, totalSpent) }))
+    .map((group) => ({
+      ...group,
+      entries: [...group.entries].sort(
+        (a, b) => b.date.localeCompare(a.date) || b.id - a.id,
+      ),
+      sharePercent: percentOf(group.amount, totalSpent),
+    }))
     .sort((a, b) => b.amount - a.amount);
 
   return { merchants, totalSpent, entryCount: chronologicalEntries.length, chronologicalEntries };

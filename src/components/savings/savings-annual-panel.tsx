@@ -26,7 +26,7 @@ type SavingsAnnualPanelProps = {
 /**
  * Éves félretétel + egységes mozgások: monthly deposited/withdrawn/net
  * with every withdrawal reason, then each account/goal as a sub-envelope
- * with its chronological movements — same shape as elsewhere in the app.
+ * with its newest-first movements — same shape as elsewhere in the app.
  * Accounts switched off from the summary (e.g. business) are excluded.
  */
 export function SavingsAnnualPanel({
@@ -87,7 +87,7 @@ export function SavingsAnnualPanel({
       ) : (
         <div className="flex flex-col gap-5">
           <ul className="flex flex-col divide-y divide-[#E6E3F2]">
-            {annual.months.map((month) => (
+            {[...annual.months].reverse().map((month) => (
               <li key={month.month} className="py-2">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-[13px]">
                   <span className="font-bold text-[#211D33]">
@@ -109,8 +109,8 @@ export function SavingsAnnualPanel({
                 </div>
                 {month.withdrawals.length > 0 ? (
                   <ul className="mt-1 flex flex-col gap-0.5 pl-3">
-                    {month.withdrawals.map((w, i) => (
-                      <li key={i} className="text-xs text-[#6E6A82]">
+                    {month.withdrawals.map((w) => (
+                      <li key={w.id} className="text-xs text-[#6E6A82]">
                         {formatDate(w.date)} · {w.accountName} · {w.reason} · −
                         {formatHUF(w.amountHuf)}
                       </li>
@@ -131,7 +131,7 @@ export function SavingsAnnualPanel({
                 return (
                   <div
                     key={group.accountId}
-                    className="rounded-[14px] border border-[#E6E3F2] bg-[#FCFBFF] px-3.5 py-3"
+                    className="rounded-[10px] border border-[#E6E3F2] bg-[#FCFBFF] px-3.5 py-3"
                   >
                     <button
                       type="button"

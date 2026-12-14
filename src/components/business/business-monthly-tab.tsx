@@ -46,7 +46,7 @@ export function BusinessMonthlyTab({
   return (
     <SectionPanel
       title={`Rendelések · ${selectedYear}. ${String(selectedMonth).padStart(2, '0')}.`}
-      description="Rendelések dátum szerinti sorrendben — manuális rögzítés vagy opcionális Shopify import"
+      description="Rendelések legújabb elöl, státusz szerint szűrhetően — manuális rögzítés vagy opcionális Shopify import"
       icon={List}
       badge={<StatusPill status="primary">{filteredOrders.length} rendelés</StatusPill>}
       action={

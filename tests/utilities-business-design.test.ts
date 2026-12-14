@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { utilitiesCalculations } from '@/calculations/utilities';
 import { businessCalculations } from '@/calculations/business';
+import { compactUtilityPaidLabel } from '@/components/utilities/bill-payment-label';
 import type { UtilityBill } from '@/types/utilities';
 import type { BusinessOrder } from '@/types/business';
 
@@ -113,5 +114,81 @@ describe('business hero summary', () => {
     });
     expect(aam.vatAmount).toBe(0);
     expect(aam.vatPercent).toBe(0);
+  });
+});
+
+describe('utility paid badge label', () => {
+  it('compact late / early / on-time labels reuse paymentTimingBadge', () => {
+    expect(compactUtilityPaidLabel('2026-11-30', '2026-12-03')).toBe(
+      'Kifizetve: dec. 3. · 3 nap késéssel',
+    );
+    expect(compactUtilityPaidLabel('2026-12-05', '2026-12-03')).toBe(
+      'Kifizetve: dec. 3. · 2 nappal korábban',
+    );
+    expect(compactUtilityPaidLabel('2026-12-03', '2026-12-03')).toBe(
+      'Kifizetve: dec. 3. · határidőre',
+    );
+    expect(compactUtilityPaidLabel('2026-12-03', null)).toBeNull();
+  });
+});
+
+describe('business order status filters', () => {
+  const orders = [
+    order({ id: 1, date: '2026-12-05', orderStatus: 'Feldolgozás alatt', state: 'KINT' }),
+    order({ id: 2, date: '2026-12-10', orderStatus: 'Teljesítve', state: 'RENDBEN', paidDate: '2026-12-11' }),
+    order({ id: 3, date: '2026-12-10', orderStatus: '', state: 'KINT_PARKOL' }),
+    order({ id: 4, date: '2026-12-01', orderStatus: 'Régi státusz', state: 'KINT', paidDate: '2026-12-02' }),
+  ];
+  const statuses = ['Függőben', 'Feldolgozás alatt', 'Teljesítve'];
+  const base = { payment: 'all' as const, workflow: null, fallbackStatus: 'Függőben' };
+
+  it('payment kind uses paidDate or state, parked stays separate', () => {
+    expect(businessCalculations.orderPaymentKind(orders[1])).toBe('paid');
+    expect(businessCalculations.orderPaymentKind(orders[3])).toBe('paid');
+    expect(businessCalculations.orderPaymentKind(orders[2])).toBe('parked');
+    expect(businessCalculations.orderPaymentKind(orders[0])).toBe('pending');
+    expect(
+      businessCalculations.orderPaymentKind(order({ state: 'RENDBEN', paidDate: null })),
+    ).toBe('paid');
+  });
+
+  it('newest date first, same-day tie by id descending', () => {
+    expect(businessCalculations.sortOrdersNewest(orders).map((o) => o.id)).toEqual([3, 2, 1, 4]);
+    expect(
+      businessCalculations.filterOrdersByStatus(orders, { ...base, payment: 'pending' }).map((o) => o.id),
+    ).toEqual([3, 1]);
+    expect(
+      businessCalculations
+        .filterOrdersByStatus(orders, { ...base, payment: 'paid', workflow: 'Teljesítve' })
+        .map((o) => o.id),
+    ).toEqual([2]);
+  });
+
+  it('counts cross-filter and keep configured order plus legacy statuses', () => {
+    const all = businessCalculations.orderStatusFilterCounts(orders, statuses, base);
+    expect(all.payment).toEqual({ all: 4, paid: 2, pending: 2 });
+    expect(all.workflow).toEqual([
+      { status: 'Függőben', count: 1 },
+      { status: 'Feldolgozás alatt', count: 1 },
+      { status: 'Teljesítve', count: 1 },
+      { status: 'Régi státusz', count: 1 },
+    ]);
+
+    const paidOnly = businessCalculations.orderStatusFilterCounts(orders, statuses, {
+      ...base,
+      payment: 'paid',
+    });
+    expect(paidOnly.workflow).toEqual([
+      { status: 'Függőben', count: 0 },
+      { status: 'Feldolgozás alatt', count: 0 },
+      { status: 'Teljesítve', count: 1 },
+      { status: 'Régi státusz', count: 1 },
+    ]);
+
+    const inProgress = businessCalculations.orderStatusFilterCounts(orders, statuses, {
+      ...base,
+      workflow: 'Feldolgozás alatt',
+    });
+    expect(inProgress.payment).toEqual({ all: 1, paid: 0, pending: 1 });
   });
 });

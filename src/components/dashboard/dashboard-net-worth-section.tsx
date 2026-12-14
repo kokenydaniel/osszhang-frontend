@@ -16,8 +16,12 @@ import { useInsuranceBudgetPremiums } from '@/hooks/useInsuranceBudgetPremiums';
 import { useRentalBudgetIncomes } from '@/hooks/useRentalBudgetIncomes';
 import { budgetCalculations, dedupeDebtInstallmentExpenses } from '@/calculations/budget';
 import {
+  computeDailyAllowance,
   computeFixedVariableSplit,
   computeLiquidityCalendar,
+  computeMonthEndForecast,
+  computePlannedPaidExpected,
+  computeStillSpendable,
 } from '@/calculations/budget-insights';
 import { computeDashboardNetWorth } from '@/calculations/net-worth';
 import { utilitiesCalculations } from '@/calculations/utilities';
@@ -30,19 +34,23 @@ import { activeWalletManualBalance } from '@/utils/wallet-balance';
 import { formatMonthYear, today as todayDate } from '@/utils';
 import { isSavingsGoalTransaction, type UtilityBill } from '@/types';
 import {
+  DashboardDecisionPanel,
+  DashboardEmergencySavingsPanel,
   DashboardGoalOrderPanel,
-  DashboardLiquiditySummaryPanel,
-  DashboardNetWorthKpis,
   DashboardNetWorthEmpty,
-  DashboardNetWorthHero,
-  DashboardReceivablesNote,
-  DashboardSavingsSummaryPanel,
-  DashboardStressTestPanel,
+  DashboardNetWorthPanel,
+  DashboardUpcomingPanel,
+  type DashboardDecisionData,
 } from './dashboard-net-worth-panels';
+import type { DashboardUnpaidItem } from '@/helpers/dashboard-types';
 
 /**
- * Phase-4 dashboard section: net worth, emergency cover, savings rate,
- * goal order, stress test and the liquidity low point.
+ * Dashboard decision section, in decision order: még elkölthető with
+ * the month-end forecast and liquidity low, upcoming/overdue payments,
+ * net worth with its breakdown, emergency cover + set-aside rate, and
+ * the goal order. Each figure appears once, with its formula; the old
+ * KPI strip / hero / summary duplicates are gone and the remaining
+ * detail is in collapsible sections inside the panels.
  *
  * Data comes from the stores the dashboard already loads (see
  * `useDashboardPageData` / module-data-plan); nothing is fetched here
@@ -51,7 +59,16 @@ import {
  * The month figures follow the selected period, like every other
  * dashboard widget; the net-worth balances are the current ones.
  */
-export function DashboardNetWorthSection({ canUse }: { canUse: DashboardModuleAccess }) {
+export function DashboardNetWorthSection({
+  canUse,
+  unpaidItems,
+  todayStr,
+}: {
+  canUse: DashboardModuleAccess;
+  /** Same overdue + next-3-days list the unpaid widget below renders. */
+  unpaidItems: DashboardUnpaidItem[];
+  todayStr: string;
+}) {
   const user = useAuthStore((s) => s.user);
   const { selectedMonth, selectedYear } = usePeriodStore();
   const exchangeRates = useExchangeRatesStore((s) => s.rates);
@@ -128,7 +145,7 @@ export function DashboardNetWorthSection({ canUse }: { canUse: DashboardModuleAc
   const monthLabel = formatMonthYear(selectedMonth, selectedYear);
   const manualBalance = activeWalletManualBalance(user);
 
-  const { data, liquidity, excludedModules } = useMemo(() => {
+  const { data, decision, stillExpectedTotal, excludedModules } = useMemo(() => {
     const prefix = `${selectedYear}-${String(selectedMonth).padStart(2, '0')}`;
     const monthTransactions = transactions.filter((t) => t.dueDate.startsWith(prefix));
     const expenses = canUse('budget')
@@ -199,12 +216,70 @@ export function DashboardNetWorthSection({ canUse }: { canUse: DashboardModuleAc
         })
       : null;
 
+    // Decision figures from the same month composition as the budget
+    // page: még elkölthető = manual balance − still expected − all
+    // month reserves (the existing "Marad" formula), forecast and
+    // liquidity from budget-insights over the identical rows.
+    const plannedPaidExpected = canUse('budget')
+      ? computePlannedPaidExpected({
+          expenses,
+          bills: monthBills,
+          getBillObligationPortion,
+          getBillPaidPortion,
+          exchangeRates,
+          incomes,
+        })
+      : null;
+    const stillSpendable = plannedPaidExpected
+      ? computeStillSpendable({
+          balance: manualBalance,
+          stillExpected: plannedPaidExpected.stillExpected,
+          reservesTotal: budgetCalculations.calculateReservesTotal(reserves, exchangeRates),
+        })
+      : null;
+    const expectedIncomeRemaining = plannedPaidExpected?.income?.stillExpected ?? 0;
+    const forecast = canUse('budget')
+      ? computeMonthEndForecast({
+          expenses,
+          bills: monthBills,
+          getBillObligationPortion,
+          getBillPaidPortion,
+          exchangeRates,
+          year: selectedYear,
+          month: selectedMonth,
+          today: todayDate(),
+          balance: manualBalance,
+          expectedIncomeRemaining,
+          unpaidReserves: budgetCalculations.calculateUnpaidReserves(reserves, exchangeRates),
+        })
+      : null;
+    const decisionData: DashboardDecisionData | null = stillSpendable
+      ? {
+          monthLabel,
+          stillSpendable,
+          dailyAllowance: computeDailyAllowance({
+            stillSpendable,
+            year: selectedYear,
+            month: selectedMonth,
+            today: todayDate(),
+          }),
+          forecast,
+          expectedIncomeRemaining,
+          liquidity: liquidityCalendar,
+        }
+      : null;
+
     const excluded: string[] = [];
     if (!canUse('savings')) excluded.push('Megtakarítás');
     if (!canUse('debts')) excluded.push('Tartozások');
     if (!canUse('receivables')) excluded.push('Kintlévőség');
 
-    return { data: netWorth, liquidity: liquidityCalendar, excludedModules: excluded };
+    return {
+      data: netWorth,
+      decision: decisionData,
+      stillExpectedTotal: plannedPaidExpected?.stillExpected ?? 0,
+      excludedModules: excluded,
+    };
   }, [
     bills,
     canUse,
@@ -215,6 +290,7 @@ export function DashboardNetWorthSection({ canUse }: { canUse: DashboardModuleAc
     insurancePremiums,
     investments,
     manualBalance,
+    monthLabel,
     onHouseholdSide,
     receivableContacts,
     rentalIncomes,
@@ -226,34 +302,35 @@ export function DashboardNetWorthSection({ canUse }: { canUse: DashboardModuleAc
   ]);
 
   return (
-    <section aria-label="Nettó vagyon és tartalék" className="flex flex-col gap-4">
+    <section aria-label="Döntési számok, nettó vagyon és tartalék" className="flex flex-col gap-4">
+      {decision ? (
+        <div className="grid items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
+          <DashboardDecisionPanel data={decision} />
+          <DashboardUpcomingPanel
+            items={unpaidItems}
+            todayStr={todayStr}
+            exchangeRates={exchangeRates}
+            stillExpectedTotal={stillExpectedTotal}
+            monthLabel={monthLabel}
+          />
+        </div>
+      ) : null}
+
       {data.breakdown.hasAnyData ? (
-        <>
-          <DashboardNetWorthKpis data={data} liquidity={liquidity} monthLabel={monthLabel} />
-          {/* Design: hero grid 1.4fr/1fr, net worth + savings short */}
-          <div className="grid items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
-            <DashboardNetWorthHero
-              data={data}
-              monthLabel={monthLabel}
-              excludedModules={excludedModules}
-            />
-            <DashboardSavingsSummaryPanel data={data} monthLabel={monthLabel} />
-          </div>
-        </>
+        <div className="grid items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
+          <DashboardNetWorthPanel
+            data={data}
+            monthLabel={monthLabel}
+            excludedModules={excludedModules}
+            manualBalance={manualBalance}
+          />
+          <DashboardEmergencySavingsPanel data={data} monthLabel={monthLabel} />
+        </div>
       ) : (
         <DashboardNetWorthEmpty />
       )}
-      {/* Design: grid 1.65fr/1fr, main left, analysis sidebar right */}
-      <div className="grid items-start gap-4 lg:grid-cols-[1.65fr_1fr]">
-        <div className="flex min-w-0 flex-col gap-4">
-          <DashboardGoalOrderPanel steps={data.goalOrder} />
-          <DashboardLiquiditySummaryPanel calendar={liquidity} monthLabel={monthLabel} />
-        </div>
-        <aside className="flex min-w-0 flex-col gap-4">
-          <DashboardStressTestPanel data={data} monthLabel={monthLabel} />
-          <DashboardReceivablesNote total={data.breakdown.receivablesTotal} />
-        </aside>
-      </div>
+
+      <DashboardGoalOrderPanel steps={data.goalOrder} />
     </section>
   );
 }

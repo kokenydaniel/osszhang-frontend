@@ -172,18 +172,18 @@ describe('annual set-aside and movements', () => {
     expect(result.months[1].depositedHuf).toBe(50_000);
     expect(result.months[1].withdrawnHuf).toBe(30_000);
     expect(result.months[1].withdrawals).toEqual([
-      { date: '2026-02-05', accountName: 'Bank', reason: 'Autó javítás', amountHuf: 30_000 },
+      { id: 2, date: '2026-02-05', accountName: 'Bank', reason: 'Autó javítás', amountHuf: 30_000 },
     ]);
     expect(result.totalNetHuf).toBe(120_000);
   });
 
-  it('lists movements chronologically per account', () => {
+  it('lists movements newest first per account', () => {
     const groups = buildMovementsByAccount(accounts, 2026, RATES);
     expect(groups).toHaveLength(1);
     expect(groups[0].entries.map((e) => e.date)).toEqual([
-      '2026-01-05',
-      '2026-02-01',
       '2026-02-05',
+      '2026-02-01',
+      '2026-01-05',
     ]);
     expect(groups[0].netHuf).toBe(120_000);
   });

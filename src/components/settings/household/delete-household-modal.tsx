@@ -65,9 +65,9 @@ export function SettingsDeleteHouseholdModal({ isOpen, onClose }: SettingsDelete
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="max-w-md p-0 overflow-hidden border-destructive/20 gap-0">
-        <div className="bg-destructive/10 p-6 pb-4 border-b border-destructive/10 flex flex-col items-center text-center">
-          <div className="w-12 h-12 rounded-full bg-destructive/20 text-destructive flex items-center justify-center mb-4">
+      <DialogContent className="max-w-md p-0! overflow-hidden border-destructive/20 gap-0">
+        <div className="bg-destructive/10 px-[22px] pt-[22px] pb-4 max-sm:px-4 max-sm:pt-4 border-b border-destructive/10 flex flex-col items-center text-center">
+          <div className="w-12 h-12 rounded-[10px] bg-destructive/20 text-destructive flex items-center justify-center mb-4">
             <TriangleAlert size={24} />
           </div>
           <DialogHeader>
@@ -78,7 +78,7 @@ export function SettingsDeleteHouseholdModal({ isOpen, onClose }: SettingsDelete
           </DialogHeader>
         </div>
 
-        <div className="p-6 space-y-6 bg-background">
+        <div className="p-[22px] max-sm:p-4 space-y-6 bg-white">
           <div className="space-y-4">
             <p className="text-sm text-[#6E6A82] leading-relaxed">
               Minden adat, ami ehhez a háztartáshoz tartozik, azonnal törlődik az adatbázisunkból, beleértve:
@@ -91,7 +91,7 @@ export function SettingsDeleteHouseholdModal({ isOpen, onClose }: SettingsDelete
             </ul>
           </div>
 
-          <div className="space-y-3 rounded-lg border border-[#E6E3F2] bg-[#EFEDFD]/60 p-4">
+          <div className="space-y-3 rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD]/60 p-4">
             <label className="flex items-start gap-3 cursor-pointer">
               <input
                 type="checkbox"
@@ -124,7 +124,7 @@ export function SettingsDeleteHouseholdModal({ isOpen, onClose }: SettingsDelete
           </div>
         </div>
 
-        <DialogFooter className="p-4 bg-[#EFEDFD]/60 border-t border-[#E6E3F2] flex sm:justify-between items-center gap-2">
+        <DialogFooter className="mx-0! mb-0! px-[22px] py-3.5 max-sm:px-4 bg-[#EFEDFD]/60 border-t border-[#E6E3F2] rounded-b-[10px] flex sm:justify-between items-center gap-2">
           <Button variant="ghost" onClick={handleClose} disabled={isDeletingHousehold}>
             Mégsem, visszalépek
           </Button>

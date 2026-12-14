@@ -357,8 +357,8 @@ export function HouseholdOnboardingWizard() {
         aria-hidden
       />
 
-      <div className="relative z-10 w-full max-w-2xl flex flex-col max-h-[min(92dvh,880px)] rounded-2xl border border-border bg-card shadow-2xl ring-1 ring-primary/10 overflow-hidden">
-        <div className="shrink-0 border-b border-border bg-gradient-to-br from-primary/[0.08] via-card to-card px-6 py-5 relative">
+      <div className="relative z-10 w-full max-w-2xl flex flex-col max-h-[min(92dvh,880px)] rounded-[10px] border border-[#E6E3F2] bg-white text-[#211D33] shadow-2xl overflow-hidden">
+        <div className="shrink-0 border-b border-[#E6E3F2] bg-white px-[22px] py-4 max-sm:px-4 relative">
           <Button
             type="button"
             variant="ghost"
@@ -372,7 +372,7 @@ export function HouseholdOnboardingWizard() {
           </Button>
 
           <div className="flex items-start gap-3 pr-10">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] bg-[#6D5DF6] text-white">
               <Command size={20} strokeWidth={2.5} />
             </div>
             <div className="min-w-0 flex-1">
@@ -405,7 +405,7 @@ export function HouseholdOnboardingWizard() {
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 py-5 min-h-0">
+        <div className="flex-1 overflow-y-auto p-[22px] max-sm:p-4 min-h-0">
           <AnimatePresence mode="wait">
             <motion.div
               key={step}

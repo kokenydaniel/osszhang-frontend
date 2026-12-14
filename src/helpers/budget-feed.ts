@@ -48,18 +48,36 @@ function budgetRowIdKey(id: string | number): BudgetRowIdKey {
   return { prefix: match[1], numericId: Number(match[2]), raw: id };
 }
 
+/**
+ * Later-recorded first for movement ids like `inc-12`, `led-5-34`, `bill-7`:
+ * numeric segments compared from the last one (the entry id) backwards,
+ * then the raw id descending for determinism.
+ */
+export function compareRecordedIdDesc(a: string | number, b: string | number): number {
+  const segments = (id: string | number) =>
+    String(id).match(/\d+/g)?.map(Number) ?? [];
+  const aSegments = segments(a);
+  const bSegments = segments(b);
+  for (let i = 1; i <= Math.max(aSegments.length, bSegments.length); i += 1) {
+    const diff = (bSegments[bSegments.length - i] ?? 0) - (aSegments[aSegments.length - i] ?? 0);
+    if (diff !== 0) return diff;
+  }
+  return String(b).localeCompare(String(a), 'hu');
+}
+
 function compareBudgetRows(a: BudgetTableItem, b: BudgetTableItem): number {
   // dueDate is an ISO date string, so lexical order is chronological;
   // an empty dueDate sorts last under descending order.
   const byDueDate = b.dueDate.localeCompare(a.dueDate);
   if (byDueDate !== 0) return byDueDate;
 
+  // Same date: later-recorded (larger id) first.
   const aKey = budgetRowIdKey(a.id);
   const bKey = budgetRowIdKey(b.id);
-  const byPrefix = aKey.prefix.localeCompare(bKey.prefix, 'hu');
+  if (aKey.numericId !== bKey.numericId) return bKey.numericId - aKey.numericId;
+  const byPrefix = bKey.prefix.localeCompare(aKey.prefix, 'hu');
   if (byPrefix !== 0) return byPrefix;
-  if (aKey.numericId !== bKey.numericId) return aKey.numericId - bKey.numericId;
-  return aKey.raw.localeCompare(bKey.raw, 'hu');
+  return bKey.raw.localeCompare(aKey.raw, 'hu');
 }
 
 export function mapTransactionsToGroupedFeed(
@@ -118,7 +136,7 @@ export function mapTransactionsToGroupedFeed(
 
   // Deterministic order, independent of input/refetch order: groups follow
   // the configured category list (unknown categories afterwards, Hungarian
-  // alphabetical), rows are dueDate-descending with a stable id tie-break.
+  // alphabetical), rows are dueDate-descending, ties by larger id first.
   // Bills in the Rezsi group follow the same row rule via their bill- ids.
   const categoryIndex = new Map<string, number>();
   categories.forEach((category, index) => {

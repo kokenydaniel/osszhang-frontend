@@ -280,7 +280,7 @@ export interface BudgetMovementItem { id: string; date: string; label: string; d
 export function BudgetMovementsPanel({ items }: { items: BudgetMovementItem[] }) {
   const months=['jan','febr','márc','ápr','máj','jún','júl','aug','szept','okt','nov','dec'];
   return (
-    <InsightPanel title="Részletes költések és mozgások" description="Mindig dátum szerinti sorrendben – a rögzítés napja nem számít, csak a tétel dátuma." icon={History} className="shadow-none">
+    <InsightPanel title="Részletes költések és mozgások" description="Legújabb elöl, dátum szerint – azonos napon a később rögzített tétel kerül előbbre." icon={History} className="shadow-none">
       {items.length===0 ? <p className="text-[13px] text-[#6E6A82]">Még nincs rögzített mozgás ebben a hónapban.</p> : items.map((item)=>(
         <div key={item.id} className="flex items-center gap-3 border-b border-[#E6E3F2] py-2.5 last:border-0">
           <span className="w-[52px] shrink-0 rounded-[11px] border border-[#E6E3F2] bg-[#FAF9FF] py-[5px] text-center text-[13px] font-extrabold leading-[1.15]">
@@ -290,7 +290,7 @@ export function BudgetMovementsPanel({ items }: { items: BudgetMovementItem[] })
           <b className={item.amount>=0?'tabular-nums text-[#177A4C]':'tabular-nums text-[#DE3B4B]'}>{item.amount>=0?'+':'−'}{formatHUF(Math.abs(item.amount))}</b>
         </div>
       ))}
-      <div className="mt-3 rounded-xl bg-[#EFEDFD] px-3 py-[9px] text-[13px] font-semibold text-[#5748D6]">Mindig dátum szerinti sorrendben – a rögzítés napja nem számít, csak a tétel dátuma.</div>
+      <div className="mt-3 rounded-[10px] bg-[#EFEDFD] px-3 py-[9px] text-[13px] font-semibold text-[#5748D6]">Legújabb elöl, dátum szerint – azonos napon a később rögzített tétel kerül előbbre.</div>
     </InsightPanel>
   );
 }

@@ -220,7 +220,7 @@ export function computeRealReturn(
 
 // ---------------------------------------------------------------------------
 // Annual set-aside: monthly deposits / withdrawals / net from movements,
-// with every withdrawal reason, plus the unified chronological movements
+// with every withdrawal reason, plus the unified newest-first movements
 // list grouped by account (sub-envelope shape, savings semantics).
 // ---------------------------------------------------------------------------
 
@@ -229,8 +229,8 @@ export interface AnnualSetAsideMonth {
   depositedHuf: number;
   withdrawnHuf: number;
   netHuf: number;
-  /** Every withdrawal this month, chronological, with its reason. */
-  withdrawals: Array<{ date: string; accountName: string; reason: string; amountHuf: number }>;
+  /** Every withdrawal this month, newest first (ties by larger entry id), with its reason. */
+  withdrawals: Array<{ id: number; date: string; accountName: string; reason: string; amountHuf: number }>;
 }
 
 export interface AnnualSetAside {
@@ -270,6 +270,7 @@ export function computeAnnualSetAside(
       } else {
         month.withdrawnHuf += -amountHuf;
         month.withdrawals.push({
+          id: entry.id,
           date: entry.date,
           accountName: account.institution,
           reason: entry.reason,
@@ -283,7 +284,7 @@ export function computeAnnualSetAside(
     month.depositedHuf = Math.round(month.depositedHuf);
     month.withdrawnHuf = Math.round(month.withdrawnHuf);
     month.netHuf = month.depositedHuf - month.withdrawnHuf;
-    month.withdrawals.sort((a, b) => a.date.localeCompare(b.date));
+    month.withdrawals.sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
     for (const w of month.withdrawals) w.amountHuf = Math.round(w.amountHuf);
   }
 
@@ -319,13 +320,13 @@ export interface MovementsByAccount {
   /** Net of this account's movements in the year, HUF. */
   netHuf: number;
   entryCount: number;
-  /** Chronological, oldest first. */
+  /** Newest first; same-date ties by larger (later-recorded) id. */
   entries: MovementEntry[];
 }
 
 /**
  * Unified movements view: every counted account/goal as a sub-envelope
- * with its chronological movements for the year — same shape everywhere,
+ * with its newest-first movements for the year — same shape everywhere,
  * savings sign semantics (befizetés +, kivétel −).
  */
 export function buildMovementsByAccount(
@@ -345,7 +346,7 @@ export function buildMovementsByAccount(
           reason: entry.reason,
           amountHuf: Math.round(toHuf(entry.amount, account.currency, exchangeRates)),
         }))
-        .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+        .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
       return {
         accountId: account.id,
         accountName: account.institution,

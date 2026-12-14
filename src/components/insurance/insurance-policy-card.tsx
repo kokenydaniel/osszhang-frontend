@@ -37,8 +37,8 @@ function formatYearMonth(ym: string): string {
   return `${y}.${m}`;
 }
 
-function chronologicalPaidPeriods(paidBudgetPeriods: string[]): string[] {
-  return [...paidBudgetPeriods].sort();
+function newestFirstPaidPeriods(paidBudgetPeriods: string[]): string[] {
+  return [...paidBudgetPeriods].sort((a, b) => b.localeCompare(a));
 }
 
 export function InsurancePolicyCard({
@@ -56,7 +56,7 @@ export function InsurancePolicyCard({
   const [docsOpen, setDocsOpen] = useState(false);
 
   const hasPaidHistory = p.budgetSyncEnabled && !p.premiumFree && p.paidBudgetPeriods?.length > 0;
-  const paidPeriods = hasPaidHistory ? chronologicalPaidPeriods(p.paidBudgetPeriods) : [];
+  const paidPeriods = hasPaidHistory ? newestFirstPaidPeriods(p.paidBudgetPeriods) : [];
   const coverage = computePolicyCoverage(p);
 
   const contractStartLabel =

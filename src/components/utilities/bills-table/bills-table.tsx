@@ -1,20 +1,25 @@
 'use client';
 
 import React from 'react';
+import classNames from 'classnames';
 
-import { formatDate, formatHUF, today, hasSettlementDate } from '@/utils';
-import { HELP } from '@/config/help';
+import { formatHUF, today, hasSettlementDate } from '@/utils';
 import { utilitiesCalculations } from '@/calculations/utilities';
+import { paymentTimingBadge } from '@/calculations/budget-insights';
 import { utilitiesClient } from '@/lib/api-client';
 import { useUtilitiesStore } from '@/stores/utilitiesStore';
 import { StatusCodes } from '@/types/api';
+import { Button } from '@/components/ui/button';
 import { ClickableSelect } from '@/components/ui/clickable-select';
+import { DatePicker } from '@/components/ui/DatePicker';
 import { InfoTooltip } from '@/components/ui/InfoTooltip';
+import { Modal } from '@/components/ui/Modal';
 import { useConfirmDelete } from '@/hooks/useConfirmDelete';
 import { BillRowActions } from './bill-row-actions';
 import {
   DataTable,
   SectionPanel,
+  StatusBadge,
   StatusPill,
   StatusToggleButton,
   EmptyState,
@@ -23,6 +28,7 @@ import {
   type DataTableColumn,
 } from '@/components/design';
 import {
+  CalendarDays,
   CheckCircle,
   Clock,
   Receipt,
@@ -33,6 +39,7 @@ import {
 import type { UtilityBill, UtilitySplitRule } from '@/types';
 import type { UtilitySplitLabels } from '@/calculations/utilities';
 import { utilityVisual } from '../utility-visual';
+import { compactUtilityPaidLabel, shortUtilityDate } from '../bill-payment-label';
 
 interface BillsTableProps {
   sortedBills: UtilityBill[];
@@ -44,6 +51,22 @@ interface BillsTableProps {
   isReader: boolean;
   onEditBill: (bill: UtilityBill) => void;
   onRefresh: () => void;
+}
+
+type Payer = NonNullable<UtilityBill['paidBy']>;
+
+interface PaymentDraft {
+  bill: UtilityBill;
+  /** Who paid; null while the payer still has to be chosen (split mode). */
+  payer: Payer | null;
+  date: string;
+  /** True when the "Másik nap" date picker is the active choice. */
+  custom: boolean;
+}
+
+function yesterdayOf(todayStr: string): string {
+  const [y, m, d] = todayStr.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
 }
 
 function getRuleBadge(rule: UtilitySplitRule, utilityLabels: UtilitySplitLabels) {
@@ -61,29 +84,76 @@ function getRuleBadge(rule: UtilitySplitRule, utilityLabels: UtilitySplitLabels)
   );
 }
 
-function billStatusPill(
-  bill: UtilityBill,
-  utilitySplitEnabled: boolean,
-  isOverdue: boolean,
-) {
-  if (!utilitiesCalculations.isBillUnsettled(bill, utilitySplitEnabled)) {
-    return (
-      <StatusPill status="success" size="xs" dot>
-        Kifizetve{bill.paidDate ? ` · ${formatDate(bill.paidDate)}` : ''}
-      </StatusPill>
-    );
-  }
-  if (isOverdue) {
-    return (
-      <StatusPill status="danger" size="xs" dot>
-        Lejárt
-      </StatusPill>
-    );
-  }
+/**
+ * Row status line: payer + paid date stay visible on the row itself.
+ * Paid bills get the compact budget-style badge ("Kifizetve: dec. 3. ·
+ * 3 nap késéssel"); editors can tap it to change payer/date or unpay,
+ * readers only see it.
+ */
+function BillStatusLine({
+  bill,
+  utilitySplitEnabled,
+  utilityLabels,
+  isOverdue,
+  isReader,
+  pending,
+  onOpenPayment,
+}: {
+  bill: UtilityBill;
+  utilitySplitEnabled: boolean;
+  utilityLabels: UtilitySplitLabels;
+  isOverdue: boolean;
+  isReader: boolean;
+  pending: boolean;
+  onOpenPayment: (bill: UtilityBill) => void;
+}) {
+  const unsettled = utilitiesCalculations.isBillUnsettled(bill, utilitySplitEnabled);
+  const timing = paymentTimingBadge(bill.dueDate, bill.paidDate);
+  const paidLabel = compactUtilityPaidLabel(bill.dueDate, bill.paidDate);
+
+  const paidBadge = (
+    <StatusBadge
+      kind={timing?.kind ?? 'paid'}
+      label={paidLabel ?? 'Kifizetve · dátum nélkül'}
+    />
+  );
+
   return (
-    <StatusPill status="warning" size="xs" dot>
-      Függőben
-    </StatusPill>
+    <span className="inline-flex flex-wrap items-center gap-1.5">
+      {!unsettled ? (
+        isReader ? (
+          paidBadge
+        ) : (
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => onOpenPayment(bill)}
+            title={`${bill.type}: fizető és fizetési dátum módosítása`}
+            aria-label={`${bill.type}: fizető és fizetési dátum módosítása`}
+            className="inline-flex rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {paidBadge}
+          </button>
+        )
+      ) : isOverdue ? (
+        <StatusBadge kind="overdue" label="Lejárt" />
+      ) : (
+        <StatusBadge kind="pending" label="Függőben" />
+      )}
+      {bill.paidBy && (utilitySplitEnabled || hasSettlementDate(bill.paidDate)) ? (
+        <StatusPill status="neutral" size="xs">
+          <User size={9} strokeWidth={2.4} aria-hidden />{' '}
+          {utilitiesCalculations.payerSideLabel(bill.paidBy, utilityLabels)} fizette
+        </StatusPill>
+      ) : null}
+      {unsettled && hasSettlementDate(bill.paidDate) ? (
+        <StatusPill status="warning" size="xs">
+          <CalendarDays size={9} strokeWidth={2.4} aria-hidden /> {shortUtilityDate(bill.paidDate as string)} ·
+          fizető hiányzik
+        </StatusPill>
+      ) : null}
+      {utilitySplitEnabled ? getRuleBadge(bill.splitRule, utilityLabels) : null}
+    </span>
   );
 }
 
@@ -99,11 +169,111 @@ export function UtilitiesBillsTable({
   onRefresh,
 }: BillsTableProps) {
   const { requestDelete, ConfirmDeleteModal } = useConfirmDelete();
+  const patchBill = useUtilitiesStore((s) => s.patchBill);
   const todayStr = today();
   const { householdPayerLabel, partnerPayerLabel } = utilityLabels;
+  const [pendingId, setPendingId] = React.useState<number | null>(null);
+  const [paymentDraft, setPaymentDraft] = React.useState<PaymentDraft | null>(null);
 
   const billOverdue = (row: UtilityBill) =>
     utilitiesCalculations.isBillOverdue(row, { splitEnabled: utilitySplitEnabled, today: todayStr });
+
+  const updateBill = async (bill: UtilityBill, payload: Record<string, unknown>): Promise<boolean> => {
+    const previous = bill;
+    patchBill(bill.id, { ...bill, ...payload } as UtilityBill);
+    setPendingId(bill.id);
+    try {
+      const res = await utilitiesClient.update(bill.id, payload);
+      if (!res || res[0] !== StatusCodes.Http200) throw new Error('API Error');
+      patchBill(bill.id, res[1]);
+      return true;
+    } catch (error) {
+      patchBill(bill.id, previous);
+      console.error('[UtilitiesBillsTable] update failed', error);
+      return false;
+    } finally {
+      setPendingId(null);
+    }
+  };
+
+  /**
+   * Opens the budget-style "Mikor fizetted be?" modal. `payerOverride`
+   * carries the payer just picked in the row select (null = the
+   * "Fizetendő" choice, confirmed inside the modal); without it the
+   * bill's current payer/date are preselected for editing.
+   */
+  const openPayment = (bill: UtilityBill, payerOverride?: Payer | null) => {
+    if (isReader) return;
+    const date = hasSettlementDate(bill.paidDate) ? (bill.paidDate as string).slice(0, 10) : todayStr;
+    setPaymentDraft({
+      bill,
+      payer: payerOverride !== undefined ? payerOverride : bill.paidBy,
+      date,
+      custom: date !== todayStr && date !== yesterdayOf(todayStr),
+    });
+  };
+
+  const draftPending = paymentDraft !== null && pendingId === paymentDraft.bill.id;
+  const draftTiming = paymentDraft
+    ? paymentTimingBadge(paymentDraft.bill.dueDate, paymentDraft.date || null)
+    : null;
+  const draftPaidLabel = paymentDraft
+    ? compactUtilityPaidLabel(paymentDraft.bill.dueDate, paymentDraft.date || null)
+    : null;
+  const draftCanSave =
+    paymentDraft !== null &&
+    paymentDraft.date !== '' &&
+    (!utilitySplitEnabled || paymentDraft.payer !== null) &&
+    !draftPending;
+  const draftCanClear =
+    paymentDraft !== null &&
+    (paymentDraft.bill.paidBy !== null || hasSettlementDate(paymentDraft.bill.paidDate));
+
+  const savePayment = async () => {
+    if (!paymentDraft || !draftCanSave) return;
+    const payload: Record<string, unknown> = utilitySplitEnabled
+      ? { paidBy: paymentDraft.payer, paidDate: paymentDraft.date }
+      : { paidDate: paymentDraft.date };
+    if (await updateBill(paymentDraft.bill, payload)) setPaymentDraft(null);
+  };
+
+  const clearPayment = async () => {
+    if (!paymentDraft || draftPending) return;
+    // Split mode clears who paid together with the date (the payer is
+    // what settles the bill there); without split only the date clears,
+    // exactly as the old toggle behaved.
+    const payload: Record<string, unknown> = utilitySplitEnabled
+      ? { paidBy: null, paidDate: null }
+      : { paidDate: null };
+    if (await updateBill(paymentDraft.bill, payload)) setPaymentDraft(null);
+  };
+
+  const statusLine = (bill: UtilityBill) => (
+    <BillStatusLine
+      bill={bill}
+      utilitySplitEnabled={utilitySplitEnabled}
+      utilityLabels={utilityLabels}
+      isOverdue={billOverdue(bill)}
+      isReader={isReader}
+      pending={pendingId === bill.id}
+      onOpenPayment={(b) => openPayment(b)}
+    />
+  );
+
+  const statusCell = (bill: UtilityBill, touchTarget = false) => (
+    <BillStatusCell
+      bill={bill}
+      utilitySplitEnabled={utilitySplitEnabled}
+      isReader={isReader}
+      isOverdue={billOverdue(bill)}
+      pending={pendingId === bill.id}
+      householdPayerLabel={householdPayerLabel}
+      partnerPayerLabel={partnerPayerLabel}
+      utilityLabels={utilityLabels}
+      touchTarget={touchTarget}
+      onOpenPayment={openPayment}
+    />
+  );
 
   const columns: DataTableColumn<UtilityBill>[] = [
     {
@@ -117,12 +287,8 @@ export function UtilitiesBillsTable({
             icon={visual.icon}
             tone={visual.tone}
             title={row.type}
-            subtitle={
-              <span className="inline-flex flex-wrap items-center gap-1.5">
-                {billStatusPill(row, utilitySplitEnabled, billOverdue(row))}
-                {utilitySplitEnabled ? getRuleBadge(row.splitRule, utilityLabels) : null}
-              </span>
-            }
+            wrap
+            subtitle={statusLine(row)}
           />
         );
       },
@@ -148,7 +314,11 @@ export function UtilitiesBillsTable({
         <span className="inline-flex items-center justify-center gap-1 w-full">
           <span>{utilitySplitEnabled ? 'Fizette' : 'Státusz'}</span>
           <InfoTooltip
-            content={utilitySplitEnabled ? HELP.utilities.payerSelect : HELP.utilities.statusToggle}
+            content={
+              utilitySplitEnabled
+                ? 'Válaszd ki, ki fizette — utána megadhatod a fizetés napját (ma, tegnap vagy másik nap). Függőbenre állítva a felugró ablakban törölheted a kifizetést.'
+                : 'Kattints a státuszra: megadhatod, mikor fizetted be (ma, tegnap vagy másik nap), módosíthatod a dátumot, vagy visszaállíthatod fizetetlenre.'
+            }
             side="top"
             label={utilitySplitEnabled ? 'Fizette – kattintható' : 'Státusz – kattintható'}
           />
@@ -156,17 +326,7 @@ export function UtilitiesBillsTable({
       ),
       align: 'center',
       width: '18%',
-      cell: (row) => (
-        <BillStatusCell
-          bill={row}
-          utilitySplitEnabled={utilitySplitEnabled}
-          isReader={isReader}
-          todayStr={todayStr}
-          householdPayerLabel={householdPayerLabel}
-          partnerPayerLabel={partnerPayerLabel}
-          utilityLabels={utilityLabels}
-        />
-      ),
+      cell: (row) => statusCell(row),
     },
     {
       key: 'actions',
@@ -186,6 +346,7 @@ export function UtilitiesBillsTable({
   ];
 
   const overdueCount = sortedBills.filter((bill) => billOverdue(bill)).length;
+  const DraftIcon = paymentDraft ? utilityVisual(paymentDraft.bill.type).icon : Receipt;
 
   return (
     <SectionPanel
@@ -238,21 +399,11 @@ export function UtilitiesBillsTable({
                     Határidő
                     <DueDateCell date={bill.dueDate} today={todayStr} overdue={billOverdue(bill)} />
                   </span>
-                  {billStatusPill(bill, utilitySplitEnabled, billOverdue(bill))}
-                  {utilitySplitEnabled ? getRuleBadge(bill.splitRule, utilityLabels) : null}
+                  {statusLine(bill)}
                 </div>
                 {/* Egysoros műveletsáv: státusz balra, szerkesztés/törlés jobbra. */}
                 <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <BillStatusCell
-                    bill={bill}
-                    utilitySplitEnabled={utilitySplitEnabled}
-                    isReader={isReader}
-                    todayStr={todayStr}
-                    householdPayerLabel={householdPayerLabel}
-                    partnerPayerLabel={partnerPayerLabel}
-                    utilityLabels={utilityLabels}
-                    touchTarget
-                  />
+                  {statusCell(bill, true)}
                   {!isReader ? (
                     <div className="ml-auto">
                       <BillRowActions
@@ -275,6 +426,165 @@ export function UtilitiesBillsTable({
         </>
       )}
       <ConfirmDeleteModal />
+      <Modal
+        isOpen={paymentDraft !== null}
+        onClose={() => {
+          if (!draftPending) setPaymentDraft(null);
+        }}
+        title="Mikor fizetted be?"
+        description={
+          paymentDraft
+            ? `${paymentDraft.bill.type} · Határidő: ${shortUtilityDate(paymentDraft.bill.dueDate)}`
+            : undefined
+        }
+        icon={<DraftIcon size={18} aria-hidden />}
+        size="sm"
+      >
+        {paymentDraft && (
+          <div className="pt-1">
+            <div className="mb-3.5 flex items-center justify-between gap-3 rounded-[13px] border border-[#E6E3F2] bg-[#FAF9FF] px-3.5 py-3">
+              <span className="text-[13px] text-[#6E6A82]">Kifizetett összeg</span>
+              <b className="tabular-nums">{formatHUF(paymentDraft.bill.total)}</b>
+            </div>
+
+            {utilitySplitEnabled ? (
+              <fieldset className="mb-3.5">
+                <legend className="mb-1.5 text-[13px] font-semibold text-[#211D33]">Ki fizette?</legend>
+                <div className="flex flex-wrap gap-2">
+                  {(
+                    [
+                      { value: 'Mi' as Payer, label: householdPayerLabel, Icon: Users },
+                      { value: 'Ildi' as Payer, label: partnerPayerLabel, Icon: User },
+                    ]
+                  ).map(({ value, label, Icon }) => {
+                    const selected = paymentDraft.payer === value;
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        aria-pressed={selected}
+                        disabled={draftPending}
+                        onClick={() => setPaymentDraft({ ...paymentDraft, payer: value })}
+                        className={classNames(
+                          'inline-flex min-h-11 items-center gap-1.5 rounded-full px-[13px] py-1.5 text-[13px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-0',
+                          selected
+                            ? 'bg-[#6D5DF6] text-white'
+                            : 'bg-[#EFEDFD] text-[#5748D6] hover:bg-[#E3DEFC]',
+                        )}
+                      >
+                        <Icon size={13} strokeWidth={2.4} aria-hidden /> {label}
+                      </button>
+                    );
+                  })}
+                </div>
+                {paymentDraft.payer === null ? (
+                  <p className="mt-1.5 text-xs text-[#6E6A82]">
+                    Válaszd ki, ki fizette — vagy állítsd vissza fizetetlenre lent.
+                  </p>
+                ) : null}
+              </fieldset>
+            ) : null}
+
+            <div className="space-y-1.5">
+              <p className="text-[13px] font-semibold text-[#211D33]">Mikor?</p>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { label: 'Ma', date: todayStr, custom: false },
+                  { label: 'Tegnap', date: yesterdayOf(todayStr), custom: false },
+                ].map((q) => {
+                  const selected = !paymentDraft.custom && paymentDraft.date === q.date;
+                  return (
+                    <button
+                      key={q.label}
+                      type="button"
+                      aria-pressed={selected}
+                      disabled={draftPending}
+                      onClick={() =>
+                        setPaymentDraft({ ...paymentDraft, date: q.date, custom: false })
+                      }
+                      className={classNames(
+                        'min-h-11 rounded-full px-[13px] py-1.5 text-[13px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-0',
+                        selected
+                          ? 'bg-[#6D5DF6] text-white'
+                          : 'bg-[#EFEDFD] text-[#5748D6] hover:bg-[#E3DEFC]',
+                      )}
+                    >
+                      {q.label}
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  aria-pressed={paymentDraft.custom}
+                  aria-expanded={paymentDraft.custom}
+                  disabled={draftPending}
+                  onClick={() => setPaymentDraft({ ...paymentDraft, custom: true })}
+                  className={classNames(
+                    'inline-flex min-h-11 items-center gap-1.5 rounded-full px-[13px] py-1.5 text-[13px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-0',
+                    paymentDraft.custom
+                      ? 'bg-[#6D5DF6] text-white'
+                      : 'bg-[#EFEDFD] text-[#5748D6] hover:bg-[#E3DEFC]',
+                  )}
+                >
+                  <CalendarDays size={13} strokeWidth={2.4} aria-hidden /> Másik nap…
+                </button>
+              </div>
+              {paymentDraft.custom ? (
+                <DatePicker
+                  value={paymentDraft.date}
+                  onChange={(val) =>
+                    setPaymentDraft({ ...paymentDraft, date: val, custom: true })
+                  }
+                  placeholder="Válassz dátumot"
+                  disabled={draftPending}
+                />
+              ) : null}
+              {draftPaidLabel ? (
+                <p>
+                  <StatusBadge kind={draftTiming?.kind ?? 'paid'} label={draftPaidLabel} />
+                </p>
+              ) : (
+                <p className="text-xs text-[#6E6A82]">Válassz fizetési dátumot a mentéshez.</p>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={draftPending}
+                  onClick={() => setPaymentDraft(null)}
+                >
+                  Mégse
+                </Button>
+                {draftCanClear ? (
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="sm"
+                    className="text-xs"
+                    loading={draftPending}
+                    onClick={() => void clearPayment()}
+                  >
+                    Fizetetlenre állítás
+                  </Button>
+                ) : null}
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                disabled={!draftCanSave}
+                loading={draftPending}
+                onClick={() => void savePayment()}
+              >
+                Mentés
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
     </SectionPanel>
   );
 }
@@ -283,89 +593,95 @@ interface BillStatusCellProps {
   bill: UtilityBill;
   utilitySplitEnabled: boolean;
   isReader: boolean;
-  todayStr: string;
+  isOverdue: boolean;
+  pending: boolean;
   householdPayerLabel: string;
   partnerPayerLabel: string;
   utilityLabels: UtilitySplitLabels;
   /** Mobil kártyán legalább 44px magas érintőfelület. */
   touchTarget?: boolean;
+  onOpenPayment: (bill: UtilityBill, payerOverride?: Payer | null) => void;
 }
 
 function BillStatusCell({
   bill,
   utilitySplitEnabled,
   isReader,
-  todayStr,
+  isOverdue,
+  pending,
   householdPayerLabel,
   partnerPayerLabel,
   utilityLabels,
   touchTarget = false,
+  onOpenPayment,
 }: BillStatusCellProps) {
-  const patchBill = useUtilitiesStore((s) => s.patchBill);
-  const [pending, setPending] = React.useState(false);
-
-  const handleUpdate = async (payload: Record<string, unknown>) => {
-    const previous = bill;
-    const optimistic = { ...bill, ...payload } as UtilityBill;
-    patchBill(bill.id, optimistic);
-    setPending(true);
-    try {
-      const res = await utilitiesClient.update(bill.id, payload);
-      if (!res || res[0] !== StatusCodes.Http200) throw new Error('API Error');
-      patchBill(bill.id, res[1]);
-    } catch (error) {
-      patchBill(bill.id, previous);
-      console.error('[BillStatusCell] update failed', error);
-    } finally {
-      setPending(false);
-    }
-  };
-
-  const isOverdue = utilitiesCalculations.isBillOverdue(bill, { splitEnabled: utilitySplitEnabled, today: todayStr });
-
   if (utilitySplitEnabled) {
+    // Who paid stays the main control; picking/changing a payer (or
+    // "Fizetendő") opens the date modal instead of stamping today.
     return (
-      <ClickableSelect
-        value={bill.paidBy || 'Fizetendő'}
-        tone={bill.paidBy ? 'success' : 'warning'}
-        className={touchTarget ? 'min-h-11 px-3 [&>select]:min-h-11 [&>select]:text-sm' : undefined}
-        title={
-          bill.paidBy
-            ? `${bill.type}: ${utilitiesCalculations.payerSideLabel(bill.paidBy, utilityLabels)} fizette – koppints a módosításhoz`
-            : `${bill.type}: ki fizette? Válassz a legördülőből`
-        }
-        disabled={isReader || pending}
-        onChange={(val) => {
-          if (val === 'Fizetendő') void handleUpdate({ paidBy: null, paidDate: null });
-          else void handleUpdate({ paidBy: val, paidDate: today() });
-        }}
-        options={[
-          { value: 'Fizetendő', label: 'Függőben' },
-          { value: 'Mi', label: householdPayerLabel },
-          { value: 'Ildi', label: partnerPayerLabel },
-        ]}
-      />
+      <span className="inline-flex max-w-full flex-wrap items-center justify-center gap-1.5">
+        <ClickableSelect
+          value={bill.paidBy || 'Fizetendő'}
+          tone={bill.paidBy ? 'success' : 'warning'}
+          className={touchTarget ? 'min-h-11 px-3 [&>select]:min-h-11 [&>select]:text-sm' : undefined}
+          title={
+            bill.paidBy
+              ? `${bill.type}: ${utilitiesCalculations.payerSideLabel(bill.paidBy, utilityLabels)} fizette – koppints a módosításhoz`
+              : `${bill.type}: ki fizette? Válassz a legördülőből`
+          }
+          disabled={isReader || pending}
+          onChange={(val) => {
+            if (val === 'Fizetendő') onOpenPayment(bill, null);
+            else onOpenPayment(bill, val as Payer);
+          }}
+          options={[
+            { value: 'Fizetendő', label: 'Függőben' },
+            { value: 'Mi', label: householdPayerLabel },
+            { value: 'Ildi', label: partnerPayerLabel },
+          ]}
+        />
+        <button
+          type="button"
+          disabled={isReader || pending}
+          onClick={() => onOpenPayment(bill)}
+          title={
+            hasSettlementDate(bill.paidDate)
+              ? `${bill.type}: fizetési dátum módosítása`
+              : `${bill.type}: fizetési dátum megadása`
+          }
+          aria-label={
+            hasSettlementDate(bill.paidDate)
+              ? `${bill.type}: fizetési dátum módosítása`
+              : `${bill.type}: fizetési dátum megadása`
+          }
+          className={classNames(
+            'inline-flex items-center gap-1 rounded-lg border border-[#E6E3F2] bg-white px-2 text-xs font-semibold text-[#5748D6] transition-colors hover:bg-[#F4F2FE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 disabled:cursor-not-allowed disabled:opacity-60',
+            touchTarget ? 'min-h-11' : 'min-h-7',
+          )}
+        >
+          <CalendarDays size={12} strokeWidth={2.4} aria-hidden />
+          {hasSettlementDate(bill.paidDate) ? shortUtilityDate(bill.paidDate as string) : 'Dátum'}
+        </button>
+      </span>
     );
   }
 
+  const paid = hasSettlementDate(bill.paidDate);
   const toggle = (
     <StatusToggleButton
-      status={hasSettlementDate(bill.paidDate) ? 'success' : isOverdue ? 'danger' : 'warning'}
+      status={paid ? 'success' : isOverdue ? 'danger' : 'warning'}
       title={
-        hasSettlementDate(bill.paidDate)
-          ? `${bill.type}: kifizetve – koppints a visszaállításhoz`
+        paid
+          ? `${bill.type}: kifizetve – koppints a dátum módosításához vagy visszaállításhoz`
           : isOverdue
             ? `${bill.type}: lejárt – koppints, ha kifizetted`
             : `${bill.type}: várakozik – koppints, ha kifizetted`
       }
+      disabled={isReader}
       pending={pending}
-      onClick={() =>
-        void handleUpdate({
-          paidDate: hasSettlementDate(bill.paidDate) ? null : today(),
-        })
-      }
+      onClick={() => onOpenPayment(bill)}
     >
-      {hasSettlementDate(bill.paidDate) ? (
+      {paid ? (
         <>
           <CheckCircle size={9} /> Kifizetve
         </>

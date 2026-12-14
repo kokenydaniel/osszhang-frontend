@@ -184,9 +184,9 @@ export const help = {
     utilityTemplates:
       'Új hónap kitöltéséhez sablon: megnevezés, becsült összeg, esedékesség napja, megosztás. Üres lista = csak múlt havi másolás vagy kézi rögzítés.',
     payerSelect:
-      'Kattints a legördülőre: ki fizette a számlát? Függőbenre állítva törlődik a kifizetés.',
+      'Válaszd ki, ki fizette a számlát, majd add meg a fizetés napját is (ma, tegnap vagy másik nap). A soron látszik a fizető, a dátum és a késés/korábbi fizetés.',
     statusToggle:
-      'Kattints a státuszra: várakozik ↔ kész. A kifizetés napja automatikusan a mai dátum.',
+      'Kattints a státuszra, és add meg, mikor fizetted be (ma, tegnap vagy másik nap). Kifizetett tételnél a dátum módosítható vagy fizetetlenre állítható.',
     aiAnomaly:
       'Összeveti a korábbi hónapok fogyasztását/számláit — szokatlanul magas tételnél figyelmeztet.',
     billType: 'Közüzemi típus: villany, gáz, víz, szemét, egyéb.',

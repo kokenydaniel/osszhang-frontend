@@ -3,35 +3,47 @@
 import Link from 'next/link';
 import classNames from 'classnames';
 import {
-  CalendarRange,
+  CalendarClock,
   CheckCircle2,
-  HandCoins,
   Landmark,
   ListOrdered,
   PiggyBank,
-  ShieldAlert,
-  TrendingDown,
-  TrendingUp,
+  Wallet,
 } from 'lucide-react';
 import {
   EmptyState,
   HeroCard,
   InsightPanel,
-  MetricStrip,
   ProgressBar,
+  SectionPanel,
   SegmentedBar,
   Sparkline,
   StatusBadge,
   StatusPill,
-  type MetricItem,
 } from '@/components/design';
 import { formatDate, formatHUF } from '@/utils';
-import type { LiquidityCalendar as LiquidityCalendarData } from '@/calculations/budget-insights';
+import { toHuf } from '@/utils/money';
+import type {
+  DailyAllowance,
+  LiquidityCalendar as LiquidityCalendarData,
+  MonthEndForecast,
+  StillSpendable,
+} from '@/calculations/budget-insights';
 import {
   EXPENSIVE_DEBT_RATE_PERCENT,
   type DashboardNetWorth,
   type GoalStep,
 } from '@/calculations/net-worth';
+import type { DashboardUnpaidItem } from '@/helpers/dashboard-types';
+
+/**
+ * Dashboard decision panels. One figure, one place: the old layout
+ * repeated net worth / emergency / savings rate in a KPI strip, a
+ * hero and a summary panel, and balance/pending/remaining/overdue in
+ * two more metric strips. Now each number lives in exactly one panel
+ * with its formula as the subtitle, and the supporting detail sits in
+ * collapsible <details> so nothing is lost, just not shouted twice.
+ */
 
 function signedHUF(amount: number): string {
   if (amount === 0) return formatHUF(0);
@@ -46,252 +58,374 @@ function monthsHu(value: number): string {
   return `${String(value).replace('.', ',')} hónap`;
 }
 
-function reserveSourceText(data: DashboardNetWorth): string {
-  if (data.reserve.source === 'named') {
-    return `A vésztartaléknak nevezett tétel alapján: ${data.reserve.accountNames.join(', ')}.`;
-  }
-  if (data.reserve.source === 'liquid-accounts') {
-    return `Külön vésztartalék nincs rögzítve, ezért a célhoz nem kötött számlák egyenlege számít: ${data.reserve.accountNames.join(', ')}.`;
-  }
-  return 'Nincs számla, amiből tartalék számolható lenne.';
-}
-
-/** Design KPI strip: net worth / reserve / savings rate / low point. */
-export function DashboardNetWorthKpis({
-  data,
-  liquidity,
-  monthLabel,
+function Details({
+  summary,
+  children,
 }: {
-  data: DashboardNetWorth;
-  liquidity: LiquidityCalendarData | null;
-  monthLabel: string;
+  summary: string;
+  children: React.ReactNode;
 }) {
-  const { breakdown, emergency, savingsRate, currentMonthMovement } = data;
-  const items: MetricItem[] = [
-    {
-      label: 'Nettó vagyon',
-      value: formatHUF(breakdown.netWorth),
-      hint: currentMonthMovement.hasMovements
-        ? `ingatlan nélkül · mozgás ${monthLabel}: ${signedHUF(currentMonthMovement.total)}`
-        : 'ingatlan nélkül',
-      tone: breakdown.netWorth < 0 ? 'danger' : 'primary',
-      emphasis: true,
-    },
-    {
-      label: 'Vésztartalék',
-      value: emergency.monthsCovered === null ? '—' : monthsHu(emergency.monthsCovered),
-      hint:
-        emergency.monthsCovered === null
-          ? 'fix kiadás nélkül nem számolható'
-          : `${formatHUF(emergency.reserve)} · cél ${emergency.targetMonths} hónap`,
-      tone:
-        emergency.monthsCovered === null
-          ? 'default'
-          : emergency.missingAmount === 0
-            ? 'success'
-            : emergency.monthsCovered >= 3
-              ? 'warning'
-              : 'danger',
-    },
-    {
-      label: 'Megtakarítási arány',
-      value: savingsRate.percent === null ? '—' : percentHu(savingsRate.percent),
-      hint:
-        savingsRate.percent === null
-          ? `${monthLabel}: nincs befolyt bevétel`
-          : `${signedHUF(savingsRate.netPutAside)} a ${formatHUF(savingsRate.incomeReceived)} bevételből`,
-      tone:
-        savingsRate.percent === null
-          ? 'default'
-          : savingsRate.percent >= 10
-            ? 'success'
-            : savingsRate.percent >= 0
-              ? 'warning'
-              : 'danger',
-    },
-    {
-      label: 'Következő mélypont',
-      value: liquidity ? formatDate(liquidity.lowestPoint.date) : '—',
-      hint: liquidity
-        ? `${formatHUF(liquidity.lowestPoint.balance)} vetített egyenleg`
-        : 'a Költségvetés modul adataiból számolódik',
-      tone: liquidity?.goesNegative ? 'danger' : 'info',
-    },
-  ];
   return (
-    <MetricStrip items={items} columns={4} variant="separated" gridClassName="grid-cols-2 lg:grid-cols-4" />
+    <details className="rounded-[10px] border border-border bg-card px-3.5 py-1 text-foreground">
+      <summary className="flex min-h-11 cursor-pointer items-center text-[13px] font-bold">
+        {summary}
+      </summary>
+      <div className="flex flex-col gap-2 pb-3 text-[13px] text-muted-foreground">
+        {children}
+      </div>
+    </details>
   );
 }
 
-/**
- * Net-worth hero: the figure, its exact composition, and the recorded
- * movement of the selected month. There is no reconstructed history —
- * opening balances have no date — so the sparkline shows monthly net
- * movement, labelled as such.
- */
-export function DashboardNetWorthHero({
+function Row({
+  label,
+  hint,
+  value,
+  emphasis,
+}: {
+  label: string;
+  hint?: string;
+  value: string;
+  emphasis?: boolean;
+}) {
+  return (
+    <div className="flex items-baseline justify-between gap-3 py-1.5">
+      <span className="min-w-0 text-[13px] text-muted-foreground">
+        {label}
+        {hint ? <span className="block text-xs">{hint}</span> : null}
+      </span>
+      <span
+        className={classNames(
+          'shrink-0 tabular-nums text-foreground',
+          emphasis ? 'text-base font-extrabold' : 'text-sm font-semibold',
+        )}
+      >
+        {value}
+      </span>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Decision panel: még elkölthető + forecast + liquidity low + balance source
+// ---------------------------------------------------------------------------
+
+export interface DashboardDecisionData {
+  monthLabel: string;
+  stillSpendable: StillSpendable;
+  dailyAllowance: DailyAllowance;
+  forecast: MonthEndForecast | null;
+  expectedIncomeRemaining: number;
+  liquidity: LiquidityCalendarData | null;
+}
+
+export function DashboardDecisionPanel({ data }: { data: DashboardDecisionData }) {
+  const { monthLabel, stillSpendable, dailyAllowance, forecast, liquidity } = data;
+  const forecastBalance = forecast?.projectedMonthEndBalance ?? null;
+
+  return (
+    <HeroCard
+      label={`Még elkölthető · ${monthLabel}`}
+      value={formatHUF(stillSpendable.amount)}
+      negative={stillSpendable.isNegative}
+      icon={Wallet}
+      hint={`Kézi egyenleg ${formatHUF(stillSpendable.balance)} − még fizetendő ${formatHUF(stillSpendable.stillExpected)} − tartalékba félretett ${formatHUF(stillSpendable.reservesTotal)}`}
+      note={
+        stillSpendable.isNegative ? (
+          <>A kézi egyenleg {formatHUF(stillSpendable.shortfall)}-tal kevesebb, mint ami még fizetendő és félretett.</>
+        ) : dailyAllowance.dailyAmount !== null ? (
+          <>
+            Ez a hátralévő {dailyAllowance.daysRemaining} napra napi{' '}
+            {formatHUF(dailyAllowance.dailyAmount)} keretet ad (a még elkölthető ÷ hátralévő
+            napok, ma is beleszámítva).
+          </>
+        ) : undefined
+      }
+      stats={[
+        {
+          label: 'Hónap végi előrejelzés',
+          value: forecastBalance === null ? '—' : formatHUF(forecastBalance),
+          hint:
+            forecast === null
+              ? 'csak az aktuális hónapra számolható'
+              : 'kézi egyenleg + még várható bevétel − előrejelzett hátralévő költés − fizetetlen tartalék',
+          tone: forecastBalance !== null && forecastBalance < 0 ? 'danger' : 'default',
+        },
+        {
+          label: 'Likviditási mélypont',
+          value: liquidity ? formatHUF(liquidity.lowestPoint.balance) : '—',
+          hint: liquidity
+            ? `${formatDate(liquidity.lowestPoint.date)} · napi vetítés a határidők alapján`
+            : 'a Költségvetés adataiból számolódik',
+          tone: liquidity?.goesNegative ? 'danger' : 'default',
+        },
+        {
+          label: 'Egyenleg forrása',
+          value: formatHUF(stillSpendable.balance),
+          hint: 'kézi rögzítés · MBH nincs összekötve, banki egyeztetés nincs',
+          tone: 'warning',
+        },
+      ]}
+    >
+      <div className="mt-4 flex flex-col gap-2">
+        <Details summary="Hogyan jön ki? A három szám nem ugyanaz">
+          <p>
+            <strong className="text-foreground">Még elkölthető</strong> = kézi egyenleg{' '}
+            {formatHUF(stillSpendable.balance)} − még fizetendő{' '}
+            {formatHUF(stillSpendable.stillExpected)} (fizetetlen tételek, a keretek el nem
+            költött része és a fizetetlen rezsi saját része) − tartalékba félretett{' '}
+            {formatHUF(stillSpendable.reservesTotal)} (a hónap összes tartaléka, fizetett és
+            fizetetlen is, hogy a félretett pénz ne legyen kétszer elkölthető). Még várható
+            bevételt nem számol bele.
+          </p>
+          {forecast && forecastBalance !== null ? (
+            <p>
+              <strong className="text-foreground">Hónap végi előrejelzés</strong> = kézi
+              egyenleg {formatHUF(stillSpendable.balance)} + még várható bevétel{' '}
+              {formatHUF(data.expectedIncomeRemaining)} − előrejelzett hátralévő költés{' '}
+              {formatHUF(forecast.projectedRemainingSpend)} − fizetetlen tartalék{' '}
+              {formatHUF(forecast.unpaidReserves)}. A hátralévő költés: tervezett fix{' '}
+              {formatHUF(forecast.fixedPlanned)} + változó költés az eddigi ütemmel (
+              {formatHUF(forecast.variableSpentSoFar)} költés {forecast.daysElapsed} nap alatt,
+              ebből {formatHUF(forecast.projectedVariableTotal)} jön ki a hónapra), mínusz a már
+              kifizetett {formatHUF(forecast.paidSoFar)}.
+            </p>
+          ) : (
+            <p>
+              Hónap végi előrejelzés csak az aktuális hónapra van, mert a változó költés üteme
+              abból számolódik.
+            </p>
+          )}
+          {liquidity ? (
+            <p>
+              <strong className="text-foreground">Likviditási mélypont</strong> (
+              {formatHUF(liquidity.lowestPoint.balance)},{' '}
+              {formatDate(liquidity.lowestPoint.date)}): napi vetítés a kézi egyenlegtől (
+              {formatHUF(liquidity.startingBalance)}) a hónap végéig (
+              {formatHUF(liquidity.endingBalance)}). A várható bevétel a határidején érkezik, a
+              fizetetlen tételek és rezsi a határidejükön mennek ki (a lejártak azonnal), a
+              keretek el nem költött része egyenletesen oszlik el a hátralévő napokra, a
+              fizetetlen tartalék a határidején távozik. Ez a legalacsonyabb napi záróegyenleg,
+              nem a hónap végi összeg.
+            </p>
+          ) : null}
+          <p>
+            Mindhárom a kézi egyenlegből indul. Az MBH nincs összekötve, banki egyeztetés
+            nincs: ha a kézi egyenleg elavult, mindhárom szám ugyanannyit téved. A Költségvetés
+            oldalon írható át.
+          </p>
+        </Details>
+      </div>
+    </HeroCard>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Upcoming / overdue
+// ---------------------------------------------------------------------------
+
+export function DashboardUpcomingPanel({
+  items,
+  todayStr,
+  exchangeRates,
+  stillExpectedTotal,
+  monthLabel,
+}: {
+  /** Same list the "Közelgő kifizetések" widget below shows in detail. */
+  items: DashboardUnpaidItem[];
+  todayStr: string;
+  exchangeRates: Record<string, number>;
+  /** Everything still to pay this month (stillSpendable.stillExpected). */
+  stillExpectedTotal: number;
+  monthLabel: string;
+}) {
+  const sumHuf = (list: DashboardUnpaidItem[]) =>
+    Math.round(list.reduce((s, item) => s + toHuf(item.amount, item.currency, exchangeRates), 0));
+  const overdue = items.filter((item) => item.dueDate < todayStr);
+  const upcoming = items.filter((item) => item.dueDate >= todayStr);
+
+  return (
+    <InsightPanel
+      title="Fizetendők"
+      description={`${monthLabel} · lejárt és a következő 3 napban esedékes tételek`}
+      icon={CalendarClock}
+      tone={overdue.length > 0 ? 'danger' : 'warning'}
+      badge={
+        overdue.length > 0 ? (
+          <StatusBadge kind="overdue" label={`${overdue.length} lejárt`} />
+        ) : (
+          <StatusBadge kind="paid" label="Nincs lejárt" />
+        )
+      }
+      rows={[
+        {
+          label: 'Lejárt',
+          hint: overdue.length > 0 ? `${overdue.length} tétel határideje elmúlt` : 'nincs rendezetlen lejárt tétel',
+          value: formatHUF(sumHuf(overdue)),
+          emphasis: overdue.length > 0,
+        },
+        {
+          label: 'Következő 3 napban esedékes',
+          hint: upcoming.length > 0 ? `${upcoming.length} tétel` : 'nincs közeli határidő',
+          value: formatHUF(sumHuf(upcoming)),
+        },
+        {
+          label: 'Még fizetendő összesen a hónapban',
+          hint: 'fizetetlen tételek + keretek el nem költött része + fizetetlen rezsi saját része; ez vonódik le a még elkölthetőből',
+          value: formatHUF(stillExpectedTotal),
+          emphasis: true,
+        },
+      ]}
+      footer={
+        <span>
+          A tételek listája lent, a „Közelgő kifizetések” alatt van, ott jelölhetők
+          kifizetettnek.{' '}
+          <Link href="/budget" className="font-bold text-accent-foreground hover:underline">
+            Költségvetés megnyitása
+          </Link>
+        </span>
+      }
+    />
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Net worth breakdown
+// ---------------------------------------------------------------------------
+
+export function DashboardNetWorthPanel({
   data,
   monthLabel,
   excludedModules,
+  manualBalance,
 }: {
   data: DashboardNetWorth;
   monthLabel: string;
   excludedModules: string[];
+  manualBalance: number;
 }) {
-  const { breakdown, emergency, savingsRate, currentMonthMovement, movements } = data;
-  const movementValues = movements.map((m) => m.total);
+  const { breakdown, currentMonthMovement, movements } = data;
   const hasMovementHistory = movements.some((m) => m.hasMovements);
 
   const notes: string[] = [
-    'Számlák és célok + befektetések + kintlévőség − tartozások. A költségvetés kézi egyenlege nem adódik hozzá, mert ugyanaz a pénz a számlákon is szerepelhet.',
+    `A kézi egyenleg (${formatHUF(manualBalance)}) nem adódik hozzá: az a költési egyenleg, és ugyanaz a pénz a számlákon is szerepelhet, így duplán számolódna. Ingatlan sincs benne.`,
   ];
+  if (breakdown.receivablesTotal > 0) {
+    notes.push(
+      'A kintlévőség a vagyon része, de nem azonnal elérhető pénz, ezért a vésztartalékba nem számít bele.',
+    );
+  }
+  if (breakdown.goalsTotal > 0) {
+    notes.push('A célokra félretett pénz a vagyon része, de célhoz kötött, nem szabadon elkölthető.');
+  }
   if (breakdown.excludedCount > 0) {
     notes.push(
       `A megtakarításba nem számító ${breakdown.excludedCount} tétel (${formatHUF(breakdown.excludedTotal)}) kimarad — így a vállalkozás pénze is, hacsak nincs beszámítva.`,
     );
   }
   if (breakdown.missingFxCurrencies.length > 0) {
-    notes.push(
-      `Árfolyam hiányában kimaradt: ${breakdown.missingFxCurrencies.join(', ')}.`,
-    );
+    notes.push(`Árfolyam hiányában kimaradt: ${breakdown.missingFxCurrencies.join(', ')}.`);
   }
   if (excludedModules.length > 0) {
     notes.push(`Nem számolva (modul nincs bekapcsolva): ${excludedModules.join(', ')}.`);
   }
 
   return (
-    <HeroCard
-      label="Nettó vagyon"
-      value={formatHUF(breakdown.netWorth)}
-      negative={breakdown.netWorth < 0}
+    <SectionPanel
+      title="Nettó vagyon"
+      description="Számlák + célok + befektetések + kintlévőség − tartozások, a jelenlegi egyenlegek alapján"
       icon={Landmark}
-      hint="Ingatlan nélkül, a rögzített számlák, befektetések, kintlévőségek és tartozások alapján"
-      stats={[
-        {
-          label: 'Vésztartalék',
-          value:
-            emergency.monthsCovered === null ? '—' : monthsHu(emergency.monthsCovered),
-          hint:
-            emergency.monthsCovered === null
-              ? 'fix kiadás nélkül nem számolható'
-              : `${formatHUF(emergency.reserve)} · cél ${emergency.targetMonths} hónap`,
-          tone:
-            emergency.monthsCovered === null
-              ? 'default'
-              : emergency.missingAmount === 0
-                ? 'success'
-                : emergency.monthsCovered >= 3
-                  ? 'warning'
-                  : 'danger',
-        },
-        {
-          label: 'Megtakarítási arány',
-          value: savingsRate.percent === null ? '—' : percentHu(savingsRate.percent),
-          hint:
-            savingsRate.percent === null
-              ? `${monthLabel}: nincs befolyt bevétel`
-              : `${signedHUF(savingsRate.netPutAside)} a ${formatHUF(savingsRate.incomeReceived)} bevételből`,
-          tone:
-            savingsRate.percent === null
-              ? 'default'
-              : savingsRate.percent >= 10
-                ? 'success'
-                : savingsRate.percent >= 0
-                  ? 'warning'
-                  : 'danger',
-        },
-        {
-          label: `Mozgás · ${monthLabel}`,
-          value: currentMonthMovement.hasMovements
-            ? signedHUF(currentMonthMovement.total)
-            : '—',
-          hint: currentMonthMovement.hasMovements
-            ? 'rögzített mozgások alapján'
-            : 'nincs rögzített mozgás',
-          tone:
-            !currentMonthMovement.hasMovements || currentMonthMovement.total === 0
-              ? 'default'
-              : currentMonthMovement.total > 0
-                ? 'success'
-                : 'danger',
-        },
-      ]}
     >
-      <div className="mt-4 grid grid-cols-1 gap-4 rounded-[10px] bg-white p-[22px] text-[#211D33] max-sm:p-4 lg:grid-cols-5">
-        <div className="lg:col-span-3">
-          {breakdown.assetsTotal > 0 || breakdown.debtsTotal > 0 ? (
-            <SegmentedBar
-              ariaLabel="A nettó vagyon összetétele"
-              segments={[
-                {
-                  label: 'Számlák és célok',
-                  value: breakdown.accountsTotal,
-                  valueLabel: formatHUF(breakdown.accountsTotal),
-                },
-                {
-                  label: 'Befektetések',
-                  value: breakdown.investmentsTotal,
-                  valueLabel: formatHUF(breakdown.investmentsTotal),
-                },
-                {
-                  label: 'Kintlévőség',
-                  value: breakdown.receivablesTotal,
-                  valueLabel: formatHUF(breakdown.receivablesTotal),
-                },
-                {
-                  label: 'Tartozások',
-                  value: breakdown.debtsTotal,
-                  valueLabel: `−${formatHUF(breakdown.debtsTotal)}`,
-                  colorClassName: 'bg-[#DE3B4B]',
-                },
-              ]}
-            />
-          ) : (
-            <p className="text-[13px] text-[#6E6A82]">
-              Minden összetevő nulla — amint rögzítesz számlát, befektetést, kintlévőséget
-              vagy tartozást, itt jelenik meg a bontás.
+      <p className="text-[34px] font-extrabold leading-none tracking-[-0.02em] tabular-nums text-foreground max-sm:text-[28px]">
+        {formatHUF(breakdown.netWorth)}
+      </p>
+      <p className="mt-1.5 text-[13px] text-muted-foreground">
+        {formatHUF(breakdown.liquidAccountsTotal)} számla + {formatHUF(breakdown.goalsTotal)}{' '}
+        cél + {formatHUF(breakdown.investmentsTotal)} befektetés +{' '}
+        {formatHUF(breakdown.receivablesTotal)} kintlévőség − {formatHUF(breakdown.debtsTotal)}{' '}
+        tartozás
+      </p>
+
+      {breakdown.assetsTotal > 0 ? (
+        <SegmentedBar
+          className="mt-2"
+          ariaLabel="A vagyon összetétele tartozások nélkül"
+          segments={[
+            {
+              label: 'Számlák (cél nélkül)',
+              value: breakdown.liquidAccountsTotal,
+              valueLabel: formatHUF(breakdown.liquidAccountsTotal),
+            },
+            {
+              label: 'Célokra félretett',
+              value: breakdown.goalsTotal,
+              valueLabel: formatHUF(breakdown.goalsTotal),
+            },
+            {
+              label: 'Befektetések',
+              value: breakdown.investmentsTotal,
+              valueLabel: formatHUF(breakdown.investmentsTotal),
+            },
+            {
+              label: 'Kintlévőség',
+              value: breakdown.receivablesTotal,
+              valueLabel: formatHUF(breakdown.receivablesTotal),
+            },
+          ]}
+        />
+      ) : null}
+      <div className="divide-y divide-border">
+        <Row label="Tartozások összesen" value={`−${formatHUF(breakdown.debtsTotal)}`} />
+        <Row
+          label={`Rögzített mozgás · ${monthLabel}`}
+          hint="nettó félretétel + kintlévőség-mozgás + tartozásból visszafizetett"
+          value={
+            currentMonthMovement.hasMovements ? signedHUF(currentMonthMovement.total) : '—'
+          }
+          emphasis
+        />
+      </div>
+
+      <div className="mt-3 flex flex-col gap-2">
+        <Details summary="A mozgás részletei és mi nincs benne">
+          {currentMonthMovement.hasMovements ? (
+            <p>
+              {monthLabel}: számlákra/célokra nettó {signedHUF(currentMonthMovement.savingsMovement)}{' '}
+              (bruttó félretétel {formatHUF(currentMonthMovement.savingsGrossPutAside)} −
+              kivétel {formatHUF(currentMonthMovement.savingsWithdrawals)}), kintlévőség{' '}
+              {signedHUF(currentMonthMovement.receivablesMovement)}, tartozásból visszafizetve{' '}
+              {formatHUF(currentMonthMovement.debtRepaid)}.
             </p>
+          ) : (
+            <p>Ebben a hónapban nincs dátumozott mozgás rögzítve.</p>
           )}
-        </div>
-        <div className="lg:col-span-2">
-          <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
-            Havi nettó mozgás · utolsó {movements.length} hónap
+          <p>
+            Ez rögzített mozgás, nem teljes vagyonváltozás: a nyitó egyenlegeknek nincs
+            dátumuk, a befektetések értékváltozása és az árfolyammozgás nincs benne. Ezért a
+            mozgás nem vonható le a jelenlegi vagyonból az előző hónap vagyonaként.
           </p>
           {hasMovementHistory ? (
-            <>
+            <div>
+              <p className="mb-1 font-bold text-foreground">
+                Havi nettó mozgás · utolsó {movements.length} hónap
+              </p>
               <Sparkline
-                values={movementValues}
+                values={movements.map((m) => m.total)}
                 width={220}
                 height={44}
-                className="mt-2 max-w-full"
-                stroke="#6D5DF6"
-                fill="#EFEDFD"
+                className="max-w-full"
+                stroke="var(--primary)"
+                fill="var(--accent)"
                 positive={currentMonthMovement.total >= 0}
               />
-              <p className="mt-1.5 text-[13px] text-[#6E6A82]">
-                {monthLabel}: elrakva/kivéve {signedHUF(currentMonthMovement.savingsMovement)},
-                kintlévőség {signedHUF(currentMonthMovement.receivablesMovement)},
-                tartozásból visszafizetve {formatHUF(currentMonthMovement.debtRepaid)}.
-                Befektetés-értékváltozás és árfolyammozgás nincs benne, ezért ez nem teljes
-                vagyonváltozás.
-              </p>
-            </>
-          ) : (
-            <p className="mt-2 text-[13px] text-[#6E6A82]">
-              Nincs dátumozott mozgás rögzítve, ezért változást nem tudunk mutatni — a fenti
-              összeg a jelenlegi állapot.
-            </p>
-          )}
-        </div>
+            </div>
+          ) : null}
+          {notes.map((note) => (
+            <p key={note}>{note}</p>
+          ))}
+        </Details>
       </div>
-      <div className="mt-4 flex flex-col gap-1 border-t border-white/35 pt-3">
-        {notes.map((note) => (
-          <p key={note} className="text-[13px] text-[#E4E0FF]">
-            {note}
-          </p>
-        ))}
-      </div>
-    </HeroCard>
+    </SectionPanel>
   );
 }
 
@@ -300,95 +434,190 @@ export function DashboardNetWorthEmpty() {
     <EmptyState
       icon={Landmark}
       title="Még nincs miből nettó vagyont számolni"
-      description="Rögzíts számlát vagy célt a Megtakarításokban, tartozást a Tartozásokban, vagy kintlévőséget — amint van adat, itt jelenik meg a vagyon, a vésztartalék és a célok sorrendje."
+      description="Rögzíts számlát vagy célt a Megtakarításokban, tartozást a Tartozásokban, vagy kintlévőséget — amint van adat, itt jelenik meg a vagyon bontása."
     />
   );
 }
 
-/** Emergency cover + savings rate for the selected month, with sources. */
-export function DashboardSavingsSummaryPanel({
+// ---------------------------------------------------------------------------
+// Emergency reserve + savings rate (one panel, each figure once)
+// ---------------------------------------------------------------------------
+
+function reserveSourceText(data: DashboardNetWorth): string {
+  if (data.reserve.source === 'named') {
+    return 'A vésztartaléknak nevezett tétel számít tartaléknak.';
+  }
+  if (data.reserve.source === 'liquid-accounts') {
+    return 'Külön vésztartalék nincs rögzítve, ezért minden beszámító, célhoz nem kötött számla egyenlege számít tartaléknak. A célokra félretett pénz, a befektetések, a kintlévőség és a kézi egyenleg nem.';
+  }
+  return 'Nincs számla, amiből tartalék számolható lenne.';
+}
+
+export function DashboardEmergencySavingsPanel({
   data,
   monthLabel,
 }: {
   data: DashboardNetWorth;
   monthLabel: string;
 }) {
-  const { emergency, savingsRate } = data;
+  const { emergency, savingsRate, stressTest } = data;
+
   return (
-    <InsightPanel
-      title="Megtakarítás röviden"
-      description={`${monthLabel} · a rögzített mozgások és bevételek alapján`}
+    <SectionPanel
+      title="Vésztartalék és félretétel"
+      description={`${monthLabel} · fedezet = tartalék ÷ e havi tervezett fix kiadás`}
       icon={PiggyBank}
-      rows={[
-        {
-          label: 'Ebben a hónapban elrakva (nettó)',
-          hint: 'Számlákra és célokra befizetve, mínusz kivéve',
-          value: signedHUF(savingsRate.netPutAside),
-        },
-        {
-          label: 'Megtakarítási arány',
-          hint:
-            savingsRate.percent === null
-              ? 'Nincs befolyt bevétel ebben a hónapban'
-              : `A befolyt ${formatHUF(savingsRate.incomeReceived)} bevételből`,
-          value: savingsRate.percent === null ? '—' : percentHu(savingsRate.percent),
-          emphasis: true,
-        },
-        {
-          label: 'Vésztartalék',
-          hint: reserveSourceText(data),
-          value: formatHUF(emergency.reserve),
-        },
-        {
-          label: 'Vésztartalék fedezete',
-          hint:
-            emergency.monthsCovered === null
-              ? 'Ehhez a hónaphoz nincs rögzített fix kiadás'
-              : `Havi ${formatHUF(emergency.monthlyFixedCosts)} fix kiadással számolva · cél ${emergency.targetMonths} hónap (${formatHUF(emergency.targetAmount ?? 0)})`,
-          value:
-            emergency.monthsCovered === null ? '—' : monthsHu(emergency.monthsCovered),
-          emphasis: true,
-        },
-        ...(emergency.missingAmount !== null && emergency.missingAmount > 0
-          ? [
-              {
-                label: 'Hiányzik a célhoz',
-                value: formatHUF(emergency.missingAmount),
-              },
-            ]
-          : []),
-      ]}
-      footer={
-        emergency.percentOfTarget !== null ? (
-          <div className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[13px] text-[#6E6A82]">
-                Cél: {emergency.targetMonths} hónap · {formatHUF(emergency.targetAmount ?? 0)}
-              </span>
-              <StatusPill
-                status={
-                  emergency.percentOfTarget >= 100
-                    ? 'success'
-                    : emergency.percentOfTarget >= 50
-                      ? 'info'
-                      : 'warning'
-                }
-              >
-                {Math.round(emergency.percentOfTarget)}%-on állunk
-              </StatusPill>
-            </div>
-            <ProgressBar
-              value={Math.max(0, emergency.reserve)}
-              max={emergency.targetAmount ?? 0}
-              size="md"
-              tone="thresholds"
-            />
-          </div>
-        ) : undefined
+      badge={
+        emergency.monthsCovered === null ? undefined : emergency.missingAmount === 0 ? (
+          <StatusPill status="success">Cél megvan</StatusPill>
+        ) : (
+          <StatusPill status="warning">Cél alatt</StatusPill>
+        )
       }
-    />
+    >
+      <div className="divide-y divide-border">
+        <Row
+          label="Vésztartalék fedezete"
+          hint={
+            emergency.monthsCovered === null
+              ? 'ehhez a hónaphoz nincs rögzített fix kiadás, ezért nem számolható'
+              : `${formatHUF(emergency.reserve)} tartalék ÷ ${formatHUF(emergency.monthlyFixedCosts)} havi fix kiadás`
+          }
+          value={emergency.monthsCovered === null ? '—' : monthsHu(emergency.monthsCovered)}
+          emphasis
+        />
+        <Row
+          label="Havi fix kiadás (nevező)"
+          hint="e hónap tervezett fix tételei (rezsi, lakhatás, hitel, biztosítás, előfizetés kategóriák, törlesztés- és biztosítási díj sorok) + rezsiszámlák saját része; megtakarítási célok és változó költés nélkül. Egy hónap alapján, nem átlagból — szokatlan hónapban a fedezet is elmozdul."
+          value={formatHUF(emergency.monthlyFixedCosts)}
+        />
+        {emergency.targetAmount !== null ? (
+          <Row
+            label={`Cél: ${emergency.targetMonths} hónap`}
+            hint={
+              emergency.missingAmount !== null && emergency.missingAmount > 0
+                ? `hiányzik még ${formatHUF(emergency.missingAmount)}`
+                : 'a cél teljesült'
+            }
+            value={formatHUF(emergency.targetAmount)}
+          />
+        ) : null}
+      </div>
+
+      {emergency.percentOfTarget !== null && emergency.targetAmount !== null ? (
+        <div className="mt-2 flex flex-col gap-1.5">
+          <ProgressBar
+            value={Math.max(0, emergency.reserve)}
+            max={emergency.targetAmount}
+            size="md"
+            tone="thresholds"
+          />
+          <p className="text-xs text-muted-foreground">
+            A {emergency.targetMonths} hónapos cél {Math.round(emergency.percentOfTarget)}%-a
+            van meg.
+          </p>
+        </div>
+      ) : null}
+
+      <div className="mt-3 flex flex-col gap-2">
+        <Details summary={`Mi számít tartaléknak? (${formatHUF(emergency.reserve)})`}>
+          <p>{reserveSourceText(data)}</p>
+          {data.reserve.components.length > 0 ? (
+            <div className="divide-y divide-border">
+              {data.reserve.components.map((component) => (
+                <Row
+                  key={`${component.kind}-${component.name}`}
+                  label={component.name}
+                  hint={component.kind === 'goal' ? 'cél' : 'számla'}
+                  value={formatHUF(component.amount)}
+                />
+              ))}
+            </div>
+          ) : null}
+          <p>
+            Ez a pénz a nettó vagyon számlái között már szerepel, nem azon felül van — a
+            tartalék a vagyon egy része, nem plusz összeg.
+          </p>
+          {stressTest.totalFixedCosts !== null ? (
+            <p>
+              <strong className="text-foreground">Stresszteszt:</strong> ha{' '}
+              {stressTest.months} hónapig nincs bevétel és csak a fix kiadások mennek (
+              {formatHUF(stressTest.monthlyFixedCosts)} × {stressTest.months} ={' '}
+              {formatHUF(stressTest.totalFixedCosts)}), a tartalékból{' '}
+              {stressTest.survives
+                ? `${formatHUF(stressTest.reserveAfter ?? 0)} maradna`
+                : `${formatHUF(stressTest.shortfall ?? 0)} hiányozna`}
+              . A változó költést ilyenkor leálltnak feltételezzük, a befektetésekhez és a
+              kintlévőséghez nem nyúlunk.
+            </p>
+          ) : (
+            <p>Stresszteszt fix kiadás nélkül nem számolható.</p>
+          )}
+        </Details>
+      </div>
+
+      <div className="mt-4 border-t border-border pt-3">
+        <p className="text-[13px] font-bold text-foreground">
+          Félretétel · {monthLabel}
+        </p>
+        <p className="text-xs text-muted-foreground">
+          Bruttó félretételi arány = bruttó félretétel ÷ befolyt bevétel
+        </p>
+        <div className="mt-1 divide-y divide-border">
+          <Row
+            label="Bruttó félretétel"
+            hint="számlákra és célokra befizetett tételek összege"
+            value={formatHUF(savingsRate.grossPutAside)}
+          />
+          <Row
+            label="Kivétel"
+            hint="számlákról és célokról kivett tételek összege"
+            value={`−${formatHUF(savingsRate.withdrawals)}`}
+          />
+          <Row
+            label="Nettó félretétel"
+            hint="bruttó félretétel − kivétel: ennyi maradt ténylegesen félretéve"
+            value={signedHUF(savingsRate.netPutAside)}
+          />
+          <Row
+            label="Befolyt bevétel"
+            hint="ebben a hónapban ténylegesen beérkezett bevétel"
+            value={formatHUF(savingsRate.incomeReceived)}
+          />
+          <Row
+            label="Bruttó félretételi arány"
+            hint={
+              savingsRate.grossPercent === null
+                ? 'nincs befolyt bevétel ebben a hónapban'
+                : `${formatHUF(savingsRate.grossPutAside)} ÷ ${formatHUF(savingsRate.incomeReceived)}`
+            }
+            value={savingsRate.grossPercent === null ? '—' : percentHu(savingsRate.grossPercent)}
+            emphasis
+          />
+          <Row
+            label="Nettó arány"
+            hint={
+              savingsRate.netPercent === null
+                ? 'nincs befolyt bevétel ebben a hónapban'
+                : `${signedHUF(savingsRate.netPutAside)} ÷ ${formatHUF(savingsRate.incomeReceived)}`
+            }
+            value={savingsRate.netPercent === null ? '—' : percentHu(savingsRate.netPercent)}
+          />
+        </div>
+        <p className="mt-2 text-xs text-muted-foreground">
+          A bruttó arány a fő szám, mert ha sokat tettél félre, majd egy célt kifizettél a
+          megtakarításból, a nettó arány közel nullát mutatna. Figyelem: két beszámító számla
+          közötti átvezetés a bruttó félretételt és a kivételt is ugyanannyival növeli — a
+          nettó félretételt és a nettó arányt nem torzítja.
+        </p>
+      </div>
+    </SectionPanel>
   );
 }
+
+// ---------------------------------------------------------------------------
+// Goal order
+// ---------------------------------------------------------------------------
 
 const GOAL_STEP_TITLES: Record<GoalStep['id'], string> = {
   emergency: 'Vésztartalék feltöltése',
@@ -439,9 +668,11 @@ function goalStepBadge(step: GoalStep) {
   if (step.status === 'done') return <StatusBadge kind="paid" label="Rendben" />;
   if (step.status === 'next') {
     return step.id === 'tax-advantaged' ||
-      (step.id === 'expensive-debt' && step.highestDebtRate === null)
-      ? <StatusBadge kind="pending" label="Következő · ellenőrizendő" />
-      : <StatusBadge kind="pending" label="Következő lépés" />;
+      (step.id === 'expensive-debt' && step.highestDebtRate === null) ? (
+      <StatusBadge kind="pending" label="Következő · ellenőrizendő" />
+    ) : (
+      <StatusBadge kind="pending" label="Következő lépés" />
+    );
   }
   if (step.status === 'unknown') return <StatusBadge kind="pending" label="Nincs adat" />;
   return <StatusBadge kind="pending" label="Később" />;
@@ -455,7 +686,7 @@ export function DashboardGoalOrderPanel({ steps }: { steps: GoalStep[] }) {
       description="Vésztartalék, drága tartozás, adóoptimalizált befizetés, befektetés"
       icon={ListOrdered}
     >
-      <ol className="flex flex-col divide-y divide-[#E6E3F2]">
+      <ol className="flex flex-col divide-y divide-border">
         {steps.map((step, index) => (
           <li key={step.id} className="flex gap-3 py-3 first:pt-0 last:pb-0">
             <span
@@ -465,20 +696,20 @@ export function DashboardGoalOrderPanel({ steps }: { steps: GoalStep[] }) {
                 step.status === 'done'
                   ? 'bg-[#1E9E6A] text-white'
                   : step.status === 'next'
-                    ? 'bg-[#6D5DF6] text-white'
-                    : 'bg-[#EFEDFD] text-[#5748D6]',
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-accent text-accent-foreground',
               )}
             >
               {step.status === 'done' ? <CheckCircle2 size={14} /> : index + 1}
             </span>
             <span className="min-w-0">
               <span className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-bold text-[#211D33]">
+                <span className="text-sm font-bold text-foreground">
                   {GOAL_STEP_TITLES[step.id]}
                 </span>
                 {goalStepBadge(step)}
               </span>
-              <span className="mt-0.5 block text-[13px] text-[#6E6A82]">
+              <span className="mt-0.5 block text-[13px] text-muted-foreground">
                 {goalStepDetail(step)}
               </span>
             </span>
@@ -489,149 +720,3 @@ export function DashboardGoalOrderPanel({ steps }: { steps: GoalStep[] }) {
   );
 }
 
-/** Income-loss scenario: fixed costs keep running, reserve pays. */
-export function DashboardStressTestPanel({
-  data,
-  monthLabel,
-}: {
-  data: DashboardNetWorth;
-  monthLabel: string;
-}) {
-  const { stressTest } = data;
-  return (
-    <InsightPanel
-      title="Stresszteszt"
-      description={`Forgatókönyv: ${stressTest.months} hónapig nincs bevétel, a fix kiadások mennek tovább`}
-      icon={ShieldAlert}
-      badge={
-        stressTest.survives === null ? undefined : stressTest.survives ? (
-          <StatusBadge kind="paid" label="A tartalék fedezi" />
-        ) : (
-          <StatusBadge kind="overdue" label="A tartalék nem elég" />
-        )
-      }
-      rows={
-        stressTest.totalFixedCosts === null
-          ? undefined
-          : [
-              {
-                label: 'Havi fix kiadás',
-                hint: `${monthLabel} tervezett fix tételei és rezsije alapján, megtakarítási célok nélkül`,
-                value: formatHUF(stressTest.monthlyFixedCosts),
-              },
-              {
-                label: `${stressTest.months} hónap fix kiadása`,
-                value: formatHUF(stressTest.totalFixedCosts),
-              },
-              {
-                label: 'Vésztartalék',
-                hint: reserveSourceText(data),
-                value: formatHUF(stressTest.reserve),
-              },
-              {
-                label: 'A tartalék fedezete',
-                value:
-                  stressTest.monthsCovered === null
-                    ? '—'
-                    : monthsHu(stressTest.monthsCovered),
-                emphasis: true,
-              },
-              stressTest.survives
-                ? {
-                    label: `${stressTest.months} hónap után maradna`,
-                    value: formatHUF(stressTest.reserveAfter ?? 0),
-                    emphasis: true,
-                  }
-                : {
-                    label: 'Hiány a forgatókönyv végén',
-                    value: formatHUF(stressTest.shortfall ?? 0),
-                    emphasis: true,
-                  },
-            ]
-      }
-      footer={
-        stressTest.totalFixedCosts === null
-          ? 'Ehhez a hónaphoz nincs rögzített fix kiadás, ezért a forgatókönyv nem számolható ki.'
-          : 'Csak a fix kiadásokkal számolunk, vagyis azt feltételezzük, hogy a változó költés ilyenkor leáll. A befektetésekhez és a kintlévőséghez nem nyúlunk hozzá a forgatókönyvben.'
-      }
-    />
-  );
-}
-
-/** Liquidity low point summary; the full calendar lives on the budget page. */
-export function DashboardLiquiditySummaryPanel({
-  calendar,
-  monthLabel,
-}: {
-  calendar: LiquidityCalendarData | null;
-  monthLabel: string;
-}) {
-  const Icon = calendar?.goesNegative ? TrendingDown : TrendingUp;
-  return (
-    <InsightPanel
-      title="Likviditás · legalacsonyabb pont"
-      description={`${monthLabel} · vetített egyenleg a még várható tételekkel`}
-      icon={CalendarRange}
-      badge={
-        calendar?.goesNegative ? (
-          <StatusBadge kind="overdue" label="Mínuszba megy" />
-        ) : calendar ? (
-          <StatusBadge kind="paid" label="Nem megy mínuszba" />
-        ) : undefined
-      }
-      rows={
-        calendar
-          ? [
-              {
-                label: 'Induló egyenleg',
-                hint: 'A költségvetés kézi egyenlege',
-                value: formatHUF(calendar.startingBalance),
-              },
-              {
-                label: 'Legalacsonyabb pont',
-                hint: formatDate(calendar.lowestPoint.date),
-                value: formatHUF(calendar.lowestPoint.balance),
-                emphasis: true,
-              },
-              {
-                label: 'Hónap vége',
-                hint: formatDate(calendar.endDate),
-                value: formatHUF(calendar.endingBalance),
-              },
-            ]
-          : undefined
-      }
-      footer={
-        calendar ? (
-          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <Icon size={13} aria-hidden className="text-[#5748D6]" />
-            {calendar.goesNegative
-              ? `A vetítés szerint ${formatDate(calendar.lowestPoint.date)} körül mínuszba megy az egyenleg — egy fizetést érdemes későbbre időzíteni, vagy előbbre hozni egy bevételt.`
-              : 'A vetítés szerint az egyenleg végig pozitív marad ebben a hónapban.'}
-            <Link href="/budget" className="font-bold text-[#5748D6] hover:underline">
-              Napi likviditási naptár a Költségvetésben
-            </Link>
-          </span>
-        ) : (
-          'A likviditás a Költségvetés modul adataiból számolódik; az nincs bekapcsolva.'
-        )
-      }
-    />
-  );
-}
-
-export function DashboardReceivablesNote({ total }: { total: number }) {
-  if (total <= 0) return null;
-  return (
-    <div className="flex items-start gap-3 rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD] px-4 py-3 text-[13px] text-[#211D33]">
-      <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-white text-[#5748D6]">
-        <HandCoins size={18} aria-hidden />
-      </span>
-      <span>
-        <StatusPill status="primary">Kintlévőség: {formatHUF(total)}</StatusPill>{' '}
-        Ez a nettó vagyon része, de nem azonnal elérhető pénz, ezért a vésztartalékba
-        nem számít bele.
-      </span>
-    </div>
-  );
-}

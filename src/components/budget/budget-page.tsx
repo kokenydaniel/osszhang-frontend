@@ -13,7 +13,7 @@ import { useConfirmDelete } from '@/hooks/useConfirmDelete';
 import { useAsyncAction, usePendingIds } from '@/hooks/useAsyncAction';
 import { budgetClient, debtsClient, insuranceClient, rentalClient, walletClient } from '@/lib/api-client';
 import { buildDebtInstallmentBudgetUpdate, parseDebtInstallmentId } from '@/helpers/debt-budget';
-import { isExternallyManagedBudgetRow } from '@/helpers/budget-feed';
+import { compareRecordedIdDesc, isExternallyManagedBudgetRow } from '@/helpers/budget-feed';
 import {
   parseInsurancePremiumId,
   withInsurancePeriodPaid,
@@ -550,7 +550,7 @@ export function BudgetPage() {
       ...(t.subItems ?? []).map((e) => ({ id: `led-${t.id}-${e.id}`, date: e.date.slice(0, 10), label: e.reason, detail: `${t.category} · költésnapló`, amount: Math.round(budgetCalculations.ledgerMovementAmount(t, e.amount, exchangeRates)) })),
     ]),
     ...data.monthlyBills.filter((b) => b.paidDate).map((b) => ({ id: `bill-${b.id}`, date: b.paidDate!.slice(0, 10), label: b.type, detail: 'Rezsi · kifizetve', amount: -Math.round(data.getBillPaidPortion(b)) })),
-  ].sort((a, b) => a.date.localeCompare(b.date) || a.label.localeCompare(b.label, 'hu'));
+  ].sort((a, b) => b.date.localeCompare(a.date) || compareRecordedIdDesc(a.id, b.id));
   const monthName = ['január','február','március','április','május','június','július','augusztus','szeptember','október','november','december'][data.selectedMonth - 1];
 
   const clonePreviousMonth = () => {
