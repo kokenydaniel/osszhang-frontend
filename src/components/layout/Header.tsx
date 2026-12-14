@@ -192,19 +192,19 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
           <Button
             variant="ghost"
             id="user-menu-btn"
-            className="flex h-11 lg:h-9 max-w-none items-center gap-2 pl-1.5 pr-2 text-sm sm:pr-2.5"
+            className="flex h-11 lg:h-9 min-w-0 max-w-full items-center gap-2 pl-1.5 pr-2 text-sm sm:pr-2.5"
             aria-label="Felhasználói menü"
           >
             <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-[0.6rem] font-semibold text-primary-foreground">
               {initials}
             </div>
-            <span className="hidden whitespace-nowrap font-medium text-foreground md:block">
+            <span className="hidden max-w-[160px] truncate whitespace-nowrap font-medium text-foreground md:block">
               {user?.name ?? 'Tag'}
             </span>
             <ChevronDown
               size={12}
               strokeWidth={2.5}
-              className="hidden md:block text-muted-foreground transition-transform data-[state=open]:rotate-180"
+              className="hidden shrink-0 md:block text-muted-foreground transition-transform data-[state=open]:rotate-180"
             />
           </Button>
         </DropdownMenuTrigger>

@@ -144,21 +144,16 @@ export function DashboardPage() {
       .map((id) => ({ id, node: widgets[id] }))
       .filter((entry): entry is { id: DashboardWidgetId; node: ReactNode } => entry.node != null);
 
-    // Phase 4: net worth / reserve / goal order / stress test /
-    // liquidity, right after the metric strips. It is not part of the
-    // saved widget order (that list is user settings), so it is spliced
-    // in here; every existing widget keeps its place and content.
+    // New design first: the net-worth section (KPI strip, purple hero
+    // + sidebar, goal/stress panels) sits directly under the page
+    // header. The saved widget order only governs the existing
+    // widgets below it, so a custom order (alerts/AI/travel first)
+    // can no longer push the hero below the fold. Every widget and
+    // the saved order itself are preserved.
     const netWorthSection = (
       <DashboardNetWorthSection key="net_worth" canUse={state.canUse} />
     );
-    const secondaryAnchor = ordered.findIndex((entry) => entry.id === 'secondary_metrics');
-    const anchor =
-      secondaryAnchor >= 0
-        ? secondaryAnchor
-        : ordered.findIndex((entry) => entry.id === 'primary_metrics');
-    const nodes = ordered.map((entry) => entry.node);
-    nodes.splice(anchor >= 0 ? anchor + 1 : nodes.length, 0, netWorthSection);
-    return nodes;
+    return [netWorthSection, ...ordered.map((entry) => entry.node)];
   }, [state, showAiBriefing, showAiCfo]);
 
   const contentReady = isDashboardContentReady({
@@ -180,14 +175,12 @@ export function DashboardPage() {
           <span className="flex flex-col gap-0.5">
             <span>Hol tartunk összesen – vagyon, tartalék, célok, stresszteszt</span>
             <span className="inline-flex flex-wrap items-center gap-2">
-              <GreetingIcon size={14} className="text-[#5748D6]" />
+              <GreetingIcon size={14} className="shrink-0 text-[#5748D6]" />
               <span>
                 {state.greeting}, {formatGivenName(state.user?.first_name) || 'Gazda'}
               </span>
               <span aria-hidden>·</span>
               <span className="capitalize">{state.todayFormatted}</span>
-              <span aria-hidden>·</span>
-              <span>Itt a mai pénzügyi képed.</span>
             </span>
           </span>
         }
@@ -197,14 +190,14 @@ export function DashboardPage() {
             {state.householdMembers.length > 0 ? (
               <div className="flex items-center gap-2 self-start sm:self-end">
                 <span className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">Család</span>
-                <div className="flex -space-x-1.5">
+                <div className="flex -space-x-1.5 py-0.5 pr-0.5">
                   {state.householdMembers.slice(0, 5).map((member) => {
                     const mi = formatDisplayInitials(member.first_name, member.last_name);
                     return (
                       <div
                         key={member.id}
                         title={formatDisplayName(member.first_name, member.last_name)}
-                        className="flex h-6 w-6 items-center justify-center rounded-full bg-[#EFEDFD] text-[0.6rem] font-bold text-[#5748D6] ring-2 ring-white"
+                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EFEDFD] text-[0.6rem] font-bold text-[#5748D6] ring-2 ring-white"
                       >
                         {mi}
                       </div>
