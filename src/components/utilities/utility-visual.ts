@@ -30,7 +30,7 @@ const RULES: Array<{ pattern: RegExp; visual: UtilityVisual }> = [
   { pattern: /internet|wifi|net\b/i, visual: { icon: Wifi, tone: 'primary' } },
   { pattern: /telefon|mobil/i, visual: { icon: Smartphone, tone: 'primary' } },
   { pattern: /\btv\b|tévé|televízió|kábel/i, visual: { icon: Tv, tone: 'info' } },
-  { pattern: /szemét|hulladék/i, visual: { icon: Trash2, tone: 'success' } },
+  { pattern: /kuka|kommunális|kommunalis|szelektív|szelektiv|szemét|szemet|szemétszállítás|hulladék|hulladek|hulladékszállítás|hulladékgazdálkodás|köztisztaság|koztisztasag|\bmohu\b/i, visual: { icon: Trash2, tone: 'success' } },
   { pattern: /közös költség|társasház/i, visual: { icon: Building2, tone: 'primary' } },
   { pattern: /biztosítás/i, visual: { icon: ShieldCheck, tone: 'success' } },
   { pattern: /előfizetés|havidíj/i, visual: { icon: Repeat, tone: 'warning' } },
