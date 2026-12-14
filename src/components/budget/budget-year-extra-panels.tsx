@@ -320,6 +320,41 @@ export function BudgetYearDebtsSavingsPanel({
               </div>
             </div>
             <SavingsMonthChart data={savings.monthlyChart} />
+            <div className="flex flex-col divide-y divide-border">
+              {savings.monthlyChart
+                .filter((point) => point.deposits > 0 || point.withdrawals > 0)
+                .map((point) => (
+                  <div key={point.name} className="py-2.5 flex flex-col gap-1">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <p className="text-xs font-semibold text-foreground capitalize">
+                        {point.monthLabel}
+                      </p>
+                      <p
+                        className={`text-xs font-semibold tabular-nums ${
+                          point.net < 0 ? 'text-rose-600' : 'text-emerald-600'
+                        }`}
+                      >
+                        {formatSignedHUF(point.net)}
+                      </p>
+                    </div>
+                    <p className="text-[0.7rem] tabular-nums text-muted-foreground">
+                      Elrakva +{formatHUF(point.deposits)} · Kivéve −{formatHUF(point.withdrawals)}
+                    </p>
+                    {point.withdrawalReasons.map((row) => (
+                      <p
+                        key={row.reason}
+                        className="text-[0.7rem] tabular-nums text-muted-foreground pl-3 flex justify-between gap-2"
+                      >
+                        <span className="truncate" title={row.reason}>
+                          {row.reason}
+                          {row.count > 1 ? ` (${row.count}×)` : ''}
+                        </span>
+                        <span className="shrink-0">−{formatHUF(row.total)}</span>
+                      </p>
+                    ))}
+                  </div>
+                ))}
+            </div>
             {savings.withdrawalReasons.length > 0 ? (
               <div className="flex flex-col gap-2">
                 <p className="text-xs font-semibold text-foreground">Mire vettük ki?</p>
