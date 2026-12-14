@@ -18,7 +18,7 @@ export function AttachmentDocumentsCell({ count, enabled, onOpen }: AttachmentDo
       <button
         type="button"
         onClick={onOpen}
-        className="text-xs text-muted-foreground hover:text-foreground underline-offset-2 hover:underline"
+        className="inline-flex min-h-11 items-center px-2 text-xs font-bold text-[#6E6A82] underline-offset-2 hover:text-[#211D33] hover:underline"
       >
         Nincs
       </button>
@@ -29,7 +29,7 @@ export function AttachmentDocumentsCell({ count, enabled, onOpen }: AttachmentDo
     <button
       type="button"
       onClick={onOpen}
-      className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:text-primary/80 underline-offset-2 hover:underline"
+      className="inline-flex min-h-11 items-center gap-1 whitespace-nowrap px-2 text-xs font-bold text-[#5748D6] underline-offset-2 hover:underline"
     >
       <FileText size={13} className="shrink-0" />
       <span className="tabular-nums">{count} fájl</span>

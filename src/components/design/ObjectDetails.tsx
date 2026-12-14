@@ -1,7 +1,6 @@
 'use client';
 
 import classNames from 'classnames';
-import type { LucideIcon } from 'lucide-react';
 import { InfoTooltip } from '@/components/ui/InfoTooltip';
 import { metricLabelClassName } from './metric-label';
 
@@ -35,7 +34,7 @@ export function ObjectDetails({ groups, className, columns = 1, compact }: Objec
           ) : null}
           <dl
             className={classNames(
-              'grid gap-3',
+              'grid gap-x-4 gap-y-3',
               columns === 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1',
             )}
           >
@@ -53,7 +52,7 @@ export function ObjectDetails({ groups, className, columns = 1, compact }: Objec
                 <dd
                   className={classNames(
                     'font-medium text-foreground break-words',
-                    compact ? 'text-xs tabular-nums mt-0.5' : 'text-sm mt-0.5',
+                    compact ? 'text-xs leading-snug tabular-nums mt-1' : 'text-sm leading-snug mt-1',
                   )}
                 >
                   {item.value}

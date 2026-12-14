@@ -73,8 +73,8 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
     : 'ÖS';
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-1.5 bg-[#F7F8FA] px-2 sm:gap-3 sm:px-4 lg:px-[26px]">
-      <p className="min-w-0 flex-1 truncate text-sm font-semibold tracking-tight text-foreground lg:hidden">
+    <header className="sticky top-0 z-30 flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center gap-2 bg-[#F7F8FA] px-4 pt-[env(safe-area-inset-top)] sm:gap-3 lg:px-[26px]">
+      <p className="min-w-0 flex-1 truncate text-sm font-bold leading-snug tracking-tight text-[#211D33] lg:hidden">
         {getPageTitle(pathname)}
       </p>
 
@@ -82,7 +82,7 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
 
 
       {showMonthPicker && (
-      <div className="relative flex shrink-0 items-center self-center gap-0.5 rounded-full border border-[#E6E3F2] bg-white px-1 py-1 font-bold sm:gap-2 sm:px-2.5 sm:py-1.5">
+      <div className="relative flex shrink-0 items-center self-center gap-0.5 rounded-full border border-[#E6E3F2] bg-white px-1 py-1 font-bold sm:gap-1 sm:px-1.5">
         <Button
           variant="ghost"
           size="icon-sm"
@@ -95,7 +95,7 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
         </Button>
         <button
           type="button"
-          className="flex min-h-11 min-w-[64px] items-center justify-center px-0.5 text-center text-xs font-medium tabular-nums text-foreground sm:min-w-[92px] sm:px-1"
+          className="flex min-h-11 items-center justify-center whitespace-nowrap px-1 text-center text-[13px] font-bold leading-none tabular-nums text-[#211D33]"
           aria-label="Hónap választása"
           aria-expanded={pickerOpen}
           onClick={() => {
@@ -123,7 +123,7 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
               className="fixed inset-0 z-40 cursor-default"
               onClick={() => setPickerOpen(false)}
             />
-            <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-[min(16rem,calc(100vw-1rem))] rounded-[10px] border border-[#E6E3F2] bg-white p-3 shadow-lg">
+            <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-[min(16rem,calc(100vw-2rem))] rounded-[10px] border border-[#E6E3F2] bg-white p-4 shadow-lg">
               <div className="flex items-center justify-between">
                 <Button
                   variant="ghost"
@@ -134,7 +134,7 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
                 >
                   <ChevronLeft size={16} strokeWidth={2.5} />
                 </Button>
-                <p className="text-sm font-semibold tabular-nums text-foreground">{pickerYear}</p>
+                <p className="text-sm font-bold leading-none tabular-nums text-[#211D33]">{pickerYear}</p>
                 <Button
                   variant="ghost"
                   size="icon-sm"
@@ -153,7 +153,7 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
                       key={m}
                       type="button"
                       aria-pressed={selected}
-                      className={`h-11 rounded-lg text-xs font-medium transition-colors lg:h-10 ${
+                      className={`h-11 min-w-0 truncate rounded-[8px] px-1 text-[13px] font-medium leading-none transition-colors lg:h-10 ${
                         selected
                           ? 'bg-primary text-primary-foreground'
                           : 'text-foreground hover:bg-muted'
@@ -171,7 +171,7 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
               </div>
               <button
                 type="button"
-                className="mt-2 h-11 w-full rounded-lg text-xs font-medium text-primary hover:bg-muted lg:h-10"
+                className="mt-2 h-11 w-full rounded-[8px] text-[13px] font-bold leading-none text-[#5748D6] hover:bg-[#F4F2FE] lg:h-10"
                 onClick={() => {
                   const now = new Date();
                   onYearChange(now.getFullYear());
@@ -192,17 +192,17 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
           <Button
             variant="ghost"
             id="user-menu-btn"
-            className="flex h-11 lg:h-9 min-w-0 max-w-full items-center gap-2 pl-1.5 pr-2 text-sm sm:pr-2.5"
+            className="flex h-11 lg:h-9 min-w-0 max-w-full items-center gap-2 px-2 text-sm"
             aria-label="Felhasználói menü"
           >
-            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-[0.6rem] font-semibold text-primary-foreground">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-bold leading-none text-primary-foreground">
               {initials}
             </div>
             <span className="hidden max-w-[160px] truncate whitespace-nowrap font-medium text-foreground md:block">
               {user?.name ?? 'Tag'}
             </span>
             <ChevronDown
-              size={12}
+              size={14}
               strokeWidth={2.5}
               className="hidden shrink-0 md:block text-muted-foreground transition-transform data-[state=open]:rotate-180"
             />
@@ -211,8 +211,8 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
 
         <DropdownMenuContent align="end" className="min-w-52">
           <DropdownMenuLabel className="font-normal">
-            <p className="text-sm font-medium leading-snug break-words text-foreground">{user?.name}</p>
-            <p className="mt-0.5 text-xs text-muted-foreground">Háztartás tagja</p>
+            <p className="text-sm font-bold leading-snug break-words text-[#211D33]">{user?.name}</p>
+            <p className="mt-0.5 text-xs leading-snug text-[#6E6A82]">Háztartás tagja</p>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem
@@ -220,7 +220,7 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
             onClick={() => router.push('/settings')}
             className="gap-2.5 cursor-pointer"
           >
-            <Settings size={14} className="text-muted-foreground" />
+            <Settings size={16} className="text-muted-foreground" />
             Beállítások
           </DropdownMenuItem>
           <DropdownMenuItem
@@ -229,7 +229,7 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
             variant="destructive"
             className="gap-2.5 cursor-pointer"
           >
-            <LogOut size={14} className="text-destructive" />
+            <LogOut size={16} className="text-destructive" />
             Kilépés
           </DropdownMenuItem>
         </DropdownMenuContent>

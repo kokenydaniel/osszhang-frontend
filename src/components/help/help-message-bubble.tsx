@@ -50,10 +50,10 @@ type HelpMessageBubbleProps = {
 };
 
 function linkIcon(kind: HelpAssistantLink['kind']) {
-  if (kind === 'settings') return <Settings2 className="mr-1 h-3 w-3" />;
-  if (kind === 'pricing') return <ExternalLink className="ml-1 h-3 w-3" />;
-  if (kind === 'help') return <BookOpen className="mr-1 h-3 w-3" />;
-  return <ArrowRight className="ml-1 h-3 w-3" />;
+  if (kind === 'settings') return <Settings2 className="h-4 w-4 shrink-0" />;
+  if (kind === 'pricing') return <ExternalLink className="h-4 w-4 shrink-0" />;
+  if (kind === 'help') return <BookOpen className="h-4 w-4 shrink-0" />;
+  return <ArrowRight className="h-4 w-4 shrink-0" />;
 }
 
 export function HelpMessageBubble({
@@ -74,7 +74,7 @@ export function HelpMessageBubble({
     <div className={classNames('flex', isUser ? 'justify-end' : 'justify-start')}>
       <div
         className={classNames(
-          'max-w-[92%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed',
+          'max-w-[92%] min-w-0 break-words rounded-[10px] px-4 py-3 text-sm leading-relaxed',
           isUser
             ? 'bg-[#6D5DF6] text-white rounded-br-[8px]'
             : rejected
@@ -87,7 +87,7 @@ export function HelpMessageBubble({
 
         {!isUser && access && (
           <div className="mt-2.5 flex flex-wrap items-center gap-2">
-            <span className={classNames('text-xs font-bold px-[9px] py-[2px] rounded-full', ACCESS_BADGE[access.kind].className)}>
+            <span className={classNames('inline-flex items-center text-xs font-bold leading-[18px] px-[9px] py-[2px] rounded-full', ACCESS_BADGE[access.kind].className)}>
               {ACCESS_BADGE[access.kind].label}
               {access.tierLabel ? ` · ${access.tierLabel}` : ''}
             </span>
@@ -102,7 +102,7 @@ export function HelpMessageBubble({
                 asChild
                 size="sm"
                 variant={link.kind === 'pricing' ? 'default' : 'secondary'}
-                className="h-7 text-xs"
+                className="min-h-11 px-3.5 text-[13px]"
               >
                 <Link href={link.path}>
                   {link.kind !== 'pricing' && linkIcon(link.kind)}
@@ -117,26 +117,26 @@ export function HelpMessageBubble({
         {!isUser && hasLegacyActions && !showAiLinks && (
           <div className="mt-2.5 flex flex-wrap gap-2">
             {access?.kind === 'available' && access.path && (
-              <Button asChild size="sm" variant="secondary" className="h-7 text-xs">
+              <Button asChild size="sm" variant="secondary" className="min-h-11 px-3.5 text-[13px]">
                 <Link href={access.path}>
                   Megnyitás
-                  <ArrowRight className="ml-1 h-3 w-3" />
+                  <ArrowRight className="h-4 w-4 shrink-0" />
                 </Link>
               </Button>
             )}
             {access?.kind === 'enable_module' && (
-              <Button asChild size="sm" variant="secondary" className="h-7 text-xs">
+              <Button asChild size="sm" variant="secondary" className="min-h-11 px-3.5 text-[13px]">
                 <Link href={SETTINGS_MODULES_PATH}>
-                  <Settings2 className="mr-1 h-3 w-3" />
+                  <Settings2 className="h-4 w-4 shrink-0" />
                   Modulok
                 </Link>
               </Button>
             )}
             {(access?.kind === 'tier_locked' || pricingHref) && (
-              <Button asChild size="sm" className="h-7 text-xs">
+              <Button asChild size="sm" className="min-h-11 px-3.5 text-[13px]">
                 <Link href={pricingHref ?? PRICING_PATH}>
                   Csomagok
-                  <ExternalLink className="ml-1 h-3 w-3" />
+                  <ExternalLink className="h-4 w-4 shrink-0" />
                 </Link>
               </Button>
             )}

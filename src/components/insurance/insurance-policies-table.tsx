@@ -90,7 +90,7 @@ export function InsurancePoliciesTable({
                     ? 'Alapérték'
                     : paymentFrequencyLabel(p.paymentFrequency)}
               </td>
-              <td className="py-2.5 px-2 text-right tabular-nums">
+              <td className="whitespace-nowrap py-2.5 px-2 text-right tabular-nums">
                 {p.premiumFree
                   ? p.fundValue != null
                     ? insuranceCalculations.formatPremium(p.fundValue, p.currency)
@@ -100,8 +100,8 @@ export function InsurancePoliciesTable({
                       p.currency,
                     )}
               </td>
-              <td className="py-2.5 px-2 tabular-nums">{formatDate(p.renewalDate)}</td>
-              <td className="py-2.5 px-2 tabular-nums">{formatDate(p.coveredUntil)}</td>
+              <td className="whitespace-nowrap py-2.5 px-2 tabular-nums">{formatDate(p.renewalDate)}</td>
+              <td className="whitespace-nowrap py-2.5 px-2 tabular-nums">{formatDate(p.coveredUntil)}</td>
               <td className="py-2.5 px-2">
                 {coverage.coverageAmount !== null && coverage.replacementValue !== null ? (
                   <div className="flex flex-col gap-1">
@@ -135,7 +135,7 @@ export function InsurancePoliciesTable({
                   {policyStatusLabel(p)}
                 </StatusPill>
               </td>
-              <td className="py-2.5 px-2 text-center">
+              <td className="py-2.5 px-2 text-center [&_button]:inline-flex [&_button]:min-h-11 [&_button]:min-w-11 [&_button]:items-center [&_button]:justify-center">
                 <AttachmentDocumentsCell
                   count={p.attachmentCount}
                   enabled={attachmentsEnabled}
@@ -145,7 +145,7 @@ export function InsurancePoliciesTable({
               <td className="py-2.5 px-2">
                 {!isReader ? (
                   <div className="flex justify-end gap-1">
-                    <Button type="button" variant="ghost" size="icon-sm" onClick={() => onEdit(p)}>
+                    <Button type="button" variant="ghost" size="icon-sm" onClick={() => onEdit(p)} aria-label={`${p.name} szerkesztése`} title="Szerkesztés">
                       <Pencil size={14} />
                     </Button>
                     <Button
@@ -153,6 +153,8 @@ export function InsurancePoliciesTable({
                       variant="ghost"
                       size="icon-sm"
                       className="text-muted-foreground hover:text-destructive"
+                      aria-label={`${p.name} törlése`}
+                      title="Törlés"
                       onClick={() => onDelete(p)}
                     >
                       <Trash2 size={14} />

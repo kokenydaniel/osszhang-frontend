@@ -119,7 +119,7 @@ export function DebtPaymentHistoryModal({
         animateContent={false}
       >
         {missed.length > 0 ? (
-          <div className="mb-4 flex items-start gap-2.5 rounded-[10px] border border-[#E6E3F2] bg-[#FDF0DC] p-3.5 text-[#211D33]">
+          <div className="mb-4 flex items-start gap-2.5 rounded-[10px] border border-[#E6E3F2] bg-[#FDF0DC] p-4 text-[#211D33]">
             <AlertCircle className="h-4 w-4 text-[#9A5F04] shrink-0 mt-0.5" />
             <div className="min-w-0 flex-1">
               <p className="text-xs font-semibold text-foreground">
@@ -147,18 +147,18 @@ export function DebtPaymentHistoryModal({
               const key = paymentKey(row, index);
               return (
                 <li key={key} className="rounded-[10px] border border-[#E6E3F2] bg-white p-4">
-                  <div className="flex items-start justify-between gap-3">
+                  <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
                     <span className="font-medium text-foreground">
                       {formatShortPeriodLabel(row.period)}
                     </span>
-                    <span className="shrink-0 font-semibold tabular-nums text-foreground">
+                    <span className="shrink-0 whitespace-nowrap font-semibold tabular-nums text-foreground">
                       {formatHUF(row.amount)}
                     </span>
                   </div>
-                  <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
+                  <dl className="mt-2 grid grid-cols-1 gap-x-3 gap-y-1.5 text-xs min-[420px]:grid-cols-2">
                     <div>
                       <dt className="text-muted-foreground">Dátum</dt>
-                      <dd className="tabular-nums text-foreground/85">
+                      <dd className="whitespace-nowrap tabular-nums text-foreground/85">
                         {row.paidAt ? formatDate(row.paidAt) : '—'}
                       </dd>
                     </div>
@@ -167,7 +167,7 @@ export function DebtPaymentHistoryModal({
                       <dd className="text-foreground/85">{installmentPaymentSourceLabel(row.source)}</dd>
                     </div>
                     {row.note ? (
-                      <div className="col-span-2">
+                      <div className="min-[420px]:col-span-2">
                         <dt className="text-muted-foreground">Megjegyzés</dt>
                         <dd className="break-words text-foreground/85">{row.note}</dd>
                       </div>
@@ -179,7 +179,7 @@ export function DebtPaymentHistoryModal({
                         type="button"
                         variant="ghost"
                         size="sm"
-                        className="min-h-11 px-3 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                        className="min-h-11 w-full px-3 text-destructive hover:bg-destructive/10 hover:text-destructive sm:w-auto"
                         disabled={deletingKey === key}
                         onClick={() => handleDelete(row, index)}
                         aria-label={`${formatShortPeriodLabel(row.period)} befizetés törlése (${formatHUF(row.amount)})`}

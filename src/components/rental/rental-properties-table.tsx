@@ -68,8 +68,8 @@ export function RentalPropertiesTable({
                   .join(' · ') || 'Nincs további adat'}
               </p>
               {p.isActive && expected > 0 ? (
-                <div className="mt-2 max-w-[360px]">
-                  <ProgressBar value={paidThisMonth} max={expected} size="md" tone="gradient" />
+                <div className="mt-2 w-full max-w-[360px]">
+                  <ProgressBar value={paidThisMonth} max={expected} size="md" tone="primary" />
                   <p className="mt-1 text-xs text-[#6E6A82]">
                     Tárgyhó befizetve: {rentalCalculations.formatMoney(paidThisMonth, p.currency)} /{' '}
                     {rentalCalculations.formatMoney(expected, p.currency)}
@@ -77,7 +77,7 @@ export function RentalPropertiesTable({
                 </div>
               ) : null}
             </div>
-            <div className="shrink-0 text-right">
+            <div className="shrink-0 whitespace-nowrap text-right">
               <p className="text-[17px] font-extrabold tabular-nums text-[#211D33]">
                 {rentalCalculations.formatMoney(p.monthlyRent, p.currency)}
                 <span className="text-xs font-semibold text-[#6E6A82]"> / hó</span>

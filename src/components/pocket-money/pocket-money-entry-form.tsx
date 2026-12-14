@@ -174,7 +174,7 @@ function MemberPickCard({
       type="button"
       onClick={onClick}
       className={classNames(
-        'grid w-full grid-cols-[1fr_auto] items-center gap-3 rounded-[10px] border p-3 text-left transition-all duration-200',
+        'grid min-h-11 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-[10px] border p-4 text-left transition-colors',
         selected
           ? 'border-[#6D5DF6] bg-[#EFEDFD]/60 ring-1 ring-[#6D5DF6]/30'
           : 'border-[#E6E3F2] bg-white hover:border-[#6D5DF6]/50',

@@ -94,7 +94,7 @@ export function InsurancePolicyModal({ open, policy, onClose, onSaved }: Insuran
     >
       <form onSubmit={(e) => void submit(e)} className="space-y-5">
         {form.formState.errors.root?.message ? (
-          <p className="text-sm text-destructive rounded-[8px] border border-destructive/30 bg-[#FDEBEC]/60 px-3 py-2">
+          <p className="text-sm text-destructive rounded-[8px] border border-destructive/30 bg-[#FDEBEC]/60 p-4">
             {form.formState.errors.root.message}
           </p>
         ) : null}

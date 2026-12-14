@@ -72,6 +72,7 @@ export function UtilitiesSettlementPanel({
 
       {monthSettlement && (
         <InsightPanel
+          className="[&_dd]:max-w-none [&_dd]:whitespace-nowrap"
           tone="success"
           icon={UserCheck}
           title="Havi tartozás rendezve"
@@ -88,7 +89,7 @@ export function UtilitiesSettlementPanel({
                 size="xs"
                 loading={unsettling}
                 onClick={handleUnsettle}
-                className="max-md:min-h-11 max-md:px-3 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                className="min-h-11 w-full px-3 text-destructive hover:bg-destructive/10 hover:text-destructive sm:w-auto"
                 aria-label="A havi rezsi elszámolás visszavonása"
               >
                 Visszavonás

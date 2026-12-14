@@ -101,7 +101,7 @@ export default function SettingsPage() {
       />
 
       {summaryMetrics.length > 0 ? (
-        <MetricStrip items={summaryMetrics} columns={4} variant="separated" />
+        <MetricStrip items={summaryMetrics} columns={4} variant="separated" gridClassName="grid-cols-1 sm:grid-cols-2 md:grid-cols-4" />
       ) : null}
 
       <SettingsTopTabs tabs={settingsTabs} active={activeTab} onChange={setActiveTab} />

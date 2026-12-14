@@ -158,7 +158,7 @@ export function ModuleFeatureCard({
           {icon}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <h4 className="text-[15px] font-bold leading-snug text-[#211D33]">{title}</h4>

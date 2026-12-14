@@ -119,29 +119,29 @@ export function WalletSwitcher({
             type="button"
             className={classNames(
               'inline-flex min-w-0 items-center gap-2 rounded-lg border text-sm font-medium text-foreground',
-              'hover:bg-muted/60 transition-colors shadow-sm touch-manipulation',
+              'hover:bg-[#F4F2FE] transition-colors touch-manipulation',
               activeIsShared
-                ? 'border-sky-500/25 bg-sky-500/5'
-                : 'border-violet-500/25 bg-violet-500/5',
+                ? 'border-[#E6E3F2] bg-[#EFEDFD]/60'
+                : 'border-[#E6E3F2] bg-white',
               compact ? 'h-8 max-lg:h-11 px-2.5' : 'h-9 max-lg:h-11 px-3',
               fullWidthMobile ? 'w-full justify-between sm:w-auto sm:justify-start sm:max-w-[12rem]' : 'max-w-[12rem]',
             )}
           >
             <span
               className={classNames(
-                'flex h-6 w-6 items-center justify-center rounded-md shrink-0',
-                activeIsShared ? 'bg-sky-500/15 text-sky-600 dark:text-sky-400' : 'bg-violet-500/15 text-violet-600 dark:text-violet-400',
+                'flex h-7 w-7 items-center justify-center rounded-[8px] shrink-0',
+                activeIsShared ? 'bg-white text-[#5748D6]' : 'bg-[#EFEDFD] text-[#5748D6]',
               )}
             >
-              <WalletTypeIcon isShared={activeIsShared} size={13} />
+              <WalletTypeIcon isShared={activeIsShared} size={14} />
             </span>
             {!compact && (
-              <span className="min-w-0 truncate text-left">{activeWallet?.name ?? 'Kassza'}</span>
+              <span className="min-w-0 truncate text-left leading-snug">{activeWallet?.name ?? 'Kassza'}</span>
             )}
             <ChevronDown
-              size={14}
+              size={16}
               className={classNames(
-                'text-muted-foreground transition-transform shrink-0',
+                'text-[#6E6A82] transition-transform shrink-0',
                 fullWidthMobile && 'ml-auto sm:ml-0',
                 open && 'rotate-180',
               )}
@@ -153,7 +153,7 @@ export function WalletSwitcher({
           align="start"
           className="w-[calc(100vw-24px)] max-w-[300px] max-h-[min(70vh,calc(100dvh-6rem))] overflow-y-auto overscroll-contain"
         >
-          <DropdownMenuLabel className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground px-2 py-1.5">
+          <DropdownMenuLabel className="text-[11px] font-bold uppercase tracking-[0.06em] leading-snug text-[#6E6A82] px-2.5 py-1.5">
             Kasszák
           </DropdownMenuLabel>
 
@@ -164,7 +164,7 @@ export function WalletSwitcher({
 
             if (isRenaming) {
               return (
-                <div key={wallet.id} className="px-2 py-2 space-y-2" onClick={(e) => e.stopPropagation()}>
+                <div key={wallet.id} className="px-2.5 py-2 space-y-2" onClick={(e) => e.stopPropagation()}>
                   <Input
                     value={renameValue}
                     onChange={(e) => setRenameValue(e.target.value)}
@@ -193,15 +193,13 @@ export function WalletSwitcher({
             }
 
             return (
-              <div key={wallet.id} className="flex items-center gap-0.5 px-1 py-0.5">
+              <div key={wallet.id} className="flex items-center gap-1 px-1 py-0.5">
                 <DropdownMenuItem
                   className={classNames(
-                    'flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 py-2 text-left text-sm transition-colors cursor-pointer',
+                    'flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-[8px] px-2.5 py-2 text-left text-sm leading-snug transition-colors cursor-pointer',
                     selected
-                      ? isShared
-                        ? 'bg-sky-500/10 text-sky-700 dark:text-sky-300 focus:bg-sky-500/10 focus:text-sky-700 dark:focus:text-sky-300'
-                        : 'bg-violet-500/10 text-violet-700 dark:text-violet-300 focus:bg-violet-500/10 focus:text-violet-700 dark:focus:text-violet-300'
-                      : 'text-foreground',
+                      ? 'bg-[#EFEDFD] text-[#211D33] focus:bg-[#EFEDFD] focus:text-[#211D33]'
+                      : 'text-[#211D33]',
                   )}
                   onSelect={(e) => {
                     e.preventDefault();
@@ -210,17 +208,15 @@ export function WalletSwitcher({
                 >
                   <span
                     className={classNames(
-                      'flex h-7 w-7 shrink-0 items-center justify-center rounded-md',
-                      isShared
-                        ? 'bg-sky-500/12 text-sky-600 dark:text-sky-400'
-                        : 'bg-violet-500/12 text-violet-600 dark:text-violet-400',
+                      'flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px]',
+                      'bg-[#EFEDFD] text-[#5748D6]',
                     )}
                   >
-                    <WalletTypeIcon isShared={isShared} size={13} />
+                    <WalletTypeIcon isShared={isShared} size={18} />
                   </span>
                   <span className="flex-1 min-w-0">
-                    <span className="block truncate font-medium">{wallet.name}</span>
-                    <span className="block text-[0.65rem] text-muted-foreground">
+                    <span className="block truncate font-bold leading-snug">{wallet.name}</span>
+                    <span className="mt-0.5 block text-xs leading-snug text-[#6E6A82]">
                       {isShared ? 'Közös kassza' : 'Privát kassza'}
                     </span>
                   </span>
@@ -231,10 +227,10 @@ export function WalletSwitcher({
                     type="button"
                     variant="ghost"
                     size="icon-sm"
-                    className="h-8 w-8 text-muted-foreground hover:text-foreground shrink-0"
+                    className="h-11 w-11 lg:h-9 lg:w-9 text-[#6E6A82] hover:text-[#211D33] shrink-0"
                     onClick={(e) => startRenameWallet(e, wallet)}
                   >
-                    <Pencil size={14} />
+                    <Pencil size={16} />
                   </Button>
                 )}
                 {canDeleteWallet(wallet) && (
@@ -243,13 +239,13 @@ export function WalletSwitcher({
                     variant="ghost"
                     size="icon-sm"
                     disabled={deletingWalletId === wallet.id}
-                    className="h-8 w-8 text-muted-foreground hover:bg-destructive/10 hover:text-destructive shrink-0"
+                    className="h-11 w-11 lg:h-9 lg:w-9 text-[#6E6A82] hover:bg-destructive/10 hover:text-destructive shrink-0"
                     onClick={(e) => {
                       e.preventDefault();
                       onRequestDeleteWallet(wallet);
                     }}
                   >
-                    <Trash2 size={14} />
+                    <Trash2 size={16} />
                   </Button>
                 )}
               </div>
@@ -259,7 +255,7 @@ export function WalletSwitcher({
           <DropdownMenuSeparator />
 
           {creating ? (
-            <div className="px-2 py-2 space-y-2" onClick={(e) => e.stopPropagation()}>
+            <div className="px-2.5 py-2 space-y-2" onClick={(e) => e.stopPropagation()}>
               <Input
                 value={newWalletName}
                 onChange={(e) => setNewWalletName(e.target.value)}
@@ -281,10 +277,10 @@ export function WalletSwitcher({
             </div>
           ) : canEdit ? (
             <DropdownMenuItem
-              className="flex items-center gap-2 px-2.5 py-2 text-sm text-muted-foreground cursor-pointer mx-1 mb-1"
+              className="flex min-h-11 items-center gap-2 px-2.5 py-2 text-sm font-bold leading-snug text-[#5748D6] cursor-pointer mx-1 mb-1"
               onSelect={(e: Event) => handleCreateClick(e as unknown as React.MouseEvent<HTMLElement>)}
             >
-              <Plus size={14} />
+              <Plus size={16} />
               Új privát kassza
             </DropdownMenuItem>
           ) : null}

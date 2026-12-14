@@ -32,7 +32,7 @@ export function LedgerHistoryPanel({
 }: LedgerHistoryPanelProps) {
   return (
     <div className="border-t border-[#E6E3F2] pt-4">
-      <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82] mb-3">
+      <p className="text-xs font-bold uppercase tracking-[0.06em] leading-snug text-[#6E6A82] mb-3">
         {heading}
       </p>
       <div className="flex flex-col gap-1.5 max-h-[280px] overflow-y-auto overscroll-contain">
@@ -44,19 +44,19 @@ export function LedgerHistoryPanel({
               <div
                 key={item.id}
                 className={classNames(
-                  'bg-white border border-[#E6E3F2] rounded-[10px] px-3 py-2',
+                  'bg-white border border-[#E6E3F2] rounded-[10px] px-4 py-3',
                   editingId === item.id && 'ring-1 ring-[#6D5DF6]/30 bg-[#EFEDFD]/60',
                 )}
               >
-                <div className="flex justify-between items-center gap-2">
+                <div className="flex min-h-11 justify-between items-center gap-3">
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-bold text-[#211D33] truncate">{item.reason}</p>
-                    <p className="text-xs text-[#6E6A82] tabular-nums">{formatDate(item.date)}</p>
+                    <p className="text-sm font-bold leading-snug text-[#211D33] truncate">{item.reason}</p>
+                    <p className="mt-0.5 text-xs leading-snug text-[#6E6A82] tabular-nums">{formatDate(item.date)}</p>
                   </div>
                   <div className="flex min-w-0 items-center gap-2">
                     <p
                       className={classNames(
-                        'whitespace-nowrap text-sm font-bold tabular-nums',
+                        'whitespace-nowrap text-sm font-bold leading-snug tabular-nums',
                         item.amount >= 0 ? 'text-[#177A4C]' : 'text-[#B42332]',
                       )}
                     >

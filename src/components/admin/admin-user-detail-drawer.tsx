@@ -31,7 +31,7 @@ export function AdminUserDetailDrawer({
 }: AdminUserDetailDrawerProps) {
   return (
     <Sheet open={open} onOpenChange={(next) => !next && onClose()}>
-      <SheetContent side="right" className="w-full sm:max-w-md overflow-y-auto">
+      <SheetContent side="bottom" className="mx-auto w-full overflow-y-auto shadow-none sm:max-w-lg">
         <SheetHeader>
           <SheetTitle>Felhasználó részletei</SheetTitle>
           <SheetDescription>Platform szintű felhasználói adatok és műveletek.</SheetDescription>

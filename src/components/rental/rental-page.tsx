@@ -266,7 +266,7 @@ export function RentalPage() {
             },
           ]}
         >
-          <ProgressBar value={yieldInsights.collectionRate} max={100} size="md" tone="gradient" />
+          <ProgressBar value={yieldInsights.collectionRate} max={100} size="md" tone="primary" />
         </InsightPanel>
       </div>
 
@@ -277,7 +277,7 @@ export function RentalPage() {
         reminderDays={settings.contract_reminder_days_before}
       />
 
-      <MetricStrip items={metrics} columns={4} variant="separated" />
+      <MetricStrip items={metrics} columns={4} variant="separated" gridClassName="grid-cols-1 sm:grid-cols-2 md:grid-cols-4" />
 
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-4">

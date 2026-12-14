@@ -33,33 +33,31 @@ export function AssetCard({
   footer,
   children,
   className,
-  hoverLift = true,
 }: AssetCardProps) {
   return (
     <motion.article
       layout={false}
-      whileHover={hoverLift ? { y: -2 } : undefined}
       className={classNames(
-        'rounded-lg border border-border bg-card p-[22px] max-sm:p-4 flex flex-col gap-4 transition-shadow shadow-soft hover:shadow-lift overflow-hidden',
+        'rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4 flex flex-col gap-4 overflow-hidden',
         inactive && 'opacity-60',
         className,
       )}
     >
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-3 min-w-0">
           {iconClassName ? (
-            <div className={classNames('flex h-9 w-9 shrink-0 items-center justify-center rounded-md shadow-sm', iconClassName)}>
+            <div className={classNames('flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px]', iconClassName)}>
               {(() => {
                 const Icon = icon;
-                return <Icon size={15} strokeWidth={2.2} />;
+                return <Icon size={18} strokeWidth={2} />;
               })()}
             </div>
           ) : (
             <IconPod icon={icon} tone={iconTone} size="sm" solid />
           )}
           <div className="min-w-0">
-            <h3 className="text-sm font-semibold text-foreground tracking-tight truncate">{title}</h3>
-            {subtitle ? <p className="text-xs text-muted-foreground mt-0.5 truncate">{subtitle}</p> : null}
+            <h3 className="text-sm font-bold leading-snug text-[#211D33] truncate">{title}</h3>
+            {subtitle ? <p className="text-xs leading-snug text-[#6E6A82] mt-0.5 truncate">{subtitle}</p> : null}
           </div>
         </div>
         {onDelete ? (
@@ -69,13 +67,13 @@ export function AssetCard({
             className="-mr-2 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center text-muted-foreground transition-colors hover:text-destructive"
             aria-label="Törlés"
           >
-            <Trash2 size={13} />
+            <Trash2 size={16} />
           </button>
         ) : null}
       </div>
       <div className="min-w-0 break-words">{value}</div>
       {children}
-      {footer ? <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border">{footer}</div> : null}
+      {footer ? <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#E6E3F2]">{footer}</div> : null}
     </motion.article>
   );
 }

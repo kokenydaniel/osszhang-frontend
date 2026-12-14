@@ -41,7 +41,7 @@ export function PocketMoneyMembersPanel({
         ) : undefined
       }
     >
-      <div className="flex flex-wrap gap-2 mb-4">
+      <div className="mb-4 flex gap-2 overflow-x-auto overscroll-x-contain pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <FilterChip active={selectedMemberKey === null} onClick={() => onSelectMember(null)}>
           Mindenki
         </FilterChip>
@@ -94,7 +94,7 @@ function FilterChip({
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-full border px-[9px] py-[2px] text-xs font-bold min-h-8 whitespace-nowrap shrink-0 transition-colors ${
+      className={`inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-bold transition-colors ${
         active
           ? 'border-[#6D5DF6] bg-[#6D5DF6] text-white'
           : 'border-[#E6E3F2] bg-white text-[#6E6A82] hover:bg-[#EFEDFD]/60'

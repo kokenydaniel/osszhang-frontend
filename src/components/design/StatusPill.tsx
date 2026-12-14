@@ -19,13 +19,13 @@ const styles: Record<Status, { bg: string; text: string; dot: string }> = {
   neutral: { bg: 'bg-[#F4F2FE]', text: 'text-[#6E6A82]', dot: 'bg-[#6E6A82]' },
 };
 
-export function StatusPill({ status = 'neutral', dot, children, className, size = 'sm' }: StatusPillProps) {
+export function StatusPill({ status = 'neutral', dot, children, className }: StatusPillProps) {
   const s = styles[status];
   return (
     <span
       className={classNames(
-        'inline-flex max-w-full min-w-0 items-center gap-1 whitespace-nowrap rounded-full font-bold',
-        size === 'xs' ? 'px-[9px] py-[2px] text-xs' : 'px-[9px] py-[2px] text-xs',
+        'inline-flex max-w-full min-w-0 items-center gap-1.5 whitespace-nowrap rounded-full font-bold leading-[18px] [&_svg]:size-3 [&_svg]:shrink-0',
+        'px-[9px] py-[2px] text-xs',
         s.bg,
         s.text,
         className,

@@ -101,11 +101,11 @@ export function BudgetAiOverspendBanner({ aiOverspend, compact = false }: Budget
             {aiOverspend.top_drivers.map((d) => (
               <span
                 key={d.category}
-                className="inline-flex items-center gap-1 rounded-md bg-card border border-border px-2 py-1 text-[0.7rem] shadow-sm"
+                className="inline-flex min-w-0 max-w-full items-center gap-1 rounded-md bg-card border border-border px-2 py-1 text-[0.7rem]"
               >
                 <Tag size={9} strokeWidth={2.2} className="text-muted-foreground" />
                 <span className="text-muted-foreground">{d.category}:</span>
-                <span className="font-semibold tabular-nums text-foreground">{formatHUF(d.amount)}</span>
+                <span className="shrink-0 whitespace-nowrap font-semibold tabular-nums text-foreground">{formatHUF(d.amount)}</span>
               </span>
             ))}
           </div>

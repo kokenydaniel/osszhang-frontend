@@ -49,7 +49,7 @@ export function MetersPage() {
   };
 
   return (
-    <div className="flex flex-col gap-5 sm:gap-7 w-full max-w-[1320px] mx-auto">
+    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4 max-lg:px-0.5 sm:gap-7">
       <PageHeader
         breadcrumbs={[{ label: 'Közmű' }, { label: 'Közműórák' }]}
         title="Közműórák"
@@ -62,7 +62,7 @@ export function MetersPage() {
               disabled={data.pageLoading}
               aria-busy={data.pageLoading || undefined}
               aria-label={data.pageLoading ? 'Új közműóra (betöltés után elérhető)' : 'Új közműóra hozzáadása'}
-              className="max-md:min-h-11 disabled:opacity-70"
+              className="min-h-11 w-full disabled:opacity-70 sm:w-auto"
             >
               <PlusCircle size={13} aria-hidden /> Új közműóra
             </Button>
@@ -82,6 +82,7 @@ export function MetersPage() {
               label="Tárgyhavi leolvasás hiányzik"
               value={`${awaitingReading} közműóra`}
               icon={Gauge}
+              className="max-sm:[&_dl]:grid-cols-1 [&_dd]:whitespace-nowrap"
               negative={awaitingReading > 0}
               hint={
                 awaitingReading > 0
@@ -121,9 +122,9 @@ export function MetersPage() {
                     <a
                       href={`#meter-${m.id}`}
                       aria-label={`${m.name} közműórához ugrás a leolvasás rögzítéséhez`}
-                      className="flex min-h-11 items-center gap-2 rounded-md px-1 text-sm text-foreground/80 underline-offset-2 hover:bg-muted/40 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                      className="flex min-h-11 items-center gap-2 rounded-[8px] px-2 text-sm text-foreground/80 underline-offset-2 hover:bg-muted/40 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                     >
-                      <span className="h-1.5 w-1.5 rounded-full bg-rose-500 shrink-0" aria-hidden />
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#DE3B4B] shrink-0" aria-hidden />
                       <span>
                         <b className="font-medium text-foreground">{m.name}</b> ({m.location || 'Nincs helyszín'})
                       </span>
@@ -148,9 +149,9 @@ export function MetersPage() {
                     <a
                       href={`#meter-${a.meter_id}`}
                       aria-label={`${a.meter_name} közműórához ugrás`}
-                      className="flex min-h-11 items-center gap-2 rounded-md px-1 text-foreground/80 underline-offset-2 hover:bg-muted/40 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                      className="flex min-h-11 items-center gap-2 rounded-[8px] px-2 text-foreground/80 underline-offset-2 hover:bg-muted/40 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                     >
-                      <span className="h-1.5 w-1.5 rounded-full bg-amber-500 shrink-0" aria-hidden />
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#E8890C] shrink-0" aria-hidden />
                       <span>
                         <b className="font-medium text-foreground">{a.meter_name}</b>: {a.reason}
                       </span>
@@ -167,7 +168,7 @@ export function MetersPage() {
               titleInfo={HELP.meters.aiAnomaly}
               description="A modell szokatlan fogyasztási értékeket keres"
               action={
-                <TierGatedButton feature="ai" featureLabel="AI anomáliafigyelés" variant="ghost" size="xs" showBadge={false} className="max-md:min-h-11">
+                <TierGatedButton feature="ai" featureLabel="AI anomáliafigyelés" variant="ghost" size="xs" showBadge={false} className="min-h-11 w-full sm:w-auto">
                   Premium csomag
                 </TierGatedButton>
               }
@@ -183,7 +184,7 @@ export function MetersPage() {
               description="Adj hozzá egy közműórát az óraállások és a fogyasztás követéséhez."
               action={
                 !data.isReader ? (
-                  <Button size="sm" onClick={openNewMeter} className="max-md:min-h-11" aria-label="Új közműóra hozzáadása">
+                  <Button size="sm" onClick={openNewMeter} className="min-h-11 w-full sm:w-auto" aria-label="Új közműóra hozzáadása">
                     <PlusCircle size={13} aria-hidden /> Új közműóra
                   </Button>
                 ) : undefined

@@ -59,6 +59,7 @@ export function SavingsAnnualPanel({
       title={`Éves félretétel · ${year}`}
       description="Havonta mennyi ment félre és mennyi jött ki, kivételnél az okkal együtt."
       icon={CalendarRange}
+      className="[&_dd]:max-w-none [&_dd]:whitespace-nowrap"
       rows={
         hasMovements
           ? [
@@ -131,15 +132,15 @@ export function SavingsAnnualPanel({
                 return (
                   <div
                     key={group.accountId}
-                    className="rounded-[10px] border border-[#E6E3F2] bg-[#FCFBFF] px-3.5 py-3"
+                    className="rounded-[10px] border border-[#E6E3F2] bg-[#FCFBFF] p-4"
                   >
                     <button
                       type="button"
                       aria-expanded={open}
                       onClick={() => toggle(group.accountId)}
-                      className="flex min-h-11 w-full items-center justify-between gap-3 text-left"
+                      className="flex min-h-11 w-full flex-wrap items-center justify-between gap-x-3 gap-y-1 text-left"
                     >
-                      <span className="inline-flex min-w-0 items-center gap-2.5 text-sm font-bold text-[#211D33]">
+                      <span className="inline-flex min-w-0 flex-1 flex-wrap items-center gap-2.5 text-sm font-bold text-[#211D33]">
                         <IconPod
                           icon={savingsItemIcon(group.accountName, group.accountType).icon}
                           tone={savingsItemIcon(group.accountName, group.accountType).tone}
@@ -152,14 +153,14 @@ export function SavingsAnnualPanel({
                             open && 'rotate-180',
                           )}
                         />
-                        <span className="truncate">{group.accountName}</span>
+                        <span className="min-w-0 break-words">{group.accountName}</span>
                         <span className="shrink-0 font-normal text-[#6E6A82]">
                           {group.owner} · {group.entryCount} mozgás
                         </span>
                       </span>
                       <span
                         className={classNames(
-                          'shrink-0 text-sm font-bold tabular-nums',
+                          'shrink-0 whitespace-nowrap text-sm font-bold tabular-nums',
                           group.netHuf >= 0 ? 'text-[#211D33]' : 'text-[#DE3B4B]',
                         )}
                       >
@@ -180,12 +181,12 @@ export function SavingsAnnualPanel({
                         {group.entries.map((entry) => (
                           <li
                             key={entry.id}
-                            className="grid grid-cols-[minmax(84px,auto)_minmax(0,1fr)_auto] items-center gap-2.5 py-1.5 text-[13px] max-sm:gap-2 sm:grid-cols-[minmax(84px,auto)_minmax(0,1fr)_auto_auto]"
+                            className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-1 py-2 text-[13px] sm:grid-cols-[minmax(84px,auto)_minmax(0,1fr)_auto_auto]"
                           >
-                            <span className="whitespace-nowrap rounded-[11px] border border-[#E6E3F2] bg-[#FAF9FF] px-1.5 py-1 text-center text-xs font-bold tabular-nums text-[#211D33]">
+                            <span className="col-span-2 justify-self-start whitespace-nowrap rounded-[11px] border border-[#E6E3F2] bg-[#FAF9FF] px-1.5 py-1 text-center text-xs font-bold tabular-nums text-[#211D33] sm:col-span-1">
                               {formatDate(entry.date)}
                             </span>
-                            <span className="min-w-0 flex-1 truncate font-medium text-[#211D33]">
+                            <span className="min-w-0 flex-1 break-words font-medium text-[#211D33]">
                               {entry.reason}
                             </span>
                             <span className="hidden sm:inline-flex"><StatusPill status={entry.amountHuf >= 0 ? 'success' : 'danger'}>

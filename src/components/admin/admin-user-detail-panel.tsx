@@ -73,7 +73,7 @@ export function AdminUserDetailPanel({
   const displayName = formatDisplayName(user.first_name, user.last_name) || user.username;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
       <div className="rounded-lg border border-border bg-card p-4">
         <h3 className="text-base font-semibold text-foreground">{displayName}</h3>
         <p className="text-sm text-muted-foreground mt-1">@{user.username}</p>

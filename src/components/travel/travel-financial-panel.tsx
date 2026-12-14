@@ -186,7 +186,7 @@ export function TravelFinancialPanel({ financialFit }: TravelFinancialPanelProps
                       {item.label}
                       <span className="ml-1 text-[#6E6A82]">({savingsKindLabel(item.kind)})</span>
                     </span>
-                    <span className="shrink-0 font-bold tabular-nums text-[#211D33]">
+                    <span className="shrink-0 whitespace-nowrap font-bold tabular-nums text-[#211D33]">
                       {formatSavingsItemAmount(item)}
                     </span>
                   </li>
@@ -200,12 +200,12 @@ export function TravelFinancialPanel({ financialFit }: TravelFinancialPanelProps
                 <StatusPill status="neutral">Kimarad</StatusPill>
               </li>
               {excludedItems.map((item, index) => (
-                <li key={`ex-${savingsItemKey(item, index)}`} className="flex justify-between gap-2">
+                <li key={`ex-${savingsItemKey(item, index)}`} className="flex flex-wrap justify-between gap-x-2 gap-y-1">
                   <span className="min-w-0 truncate text-muted-foreground">
                     {item.label}
                     <span className="ml-1">({exclusionReasonLabel(item.reason)})</span>
                   </span>
-                  <span className="shrink-0 tabular-nums text-muted-foreground">
+                  <span className="shrink-0 whitespace-nowrap tabular-nums text-[#6E6A82]">
                     {formatSavingsItemAmount(item)}
                   </span>
                 </li>
@@ -251,9 +251,9 @@ export function TravelFinancialPanel({ financialFit }: TravelFinancialPanelProps
           {monthlyBreakdown.length > 0 ? (
             <ul className="mt-2 space-y-1.5 border-t border-border/60 pt-2 text-xs">
               {monthlyBreakdown.map((month) => (
-                <li key={month.label} className="flex justify-between gap-2">
+                <li key={month.label} className="flex flex-wrap justify-between gap-x-2 gap-y-1">
                   <span className="text-muted-foreground">{month.label}</span>
-                  <span className="shrink-0 tabular-nums">
+                  <span className="shrink-0 whitespace-nowrap tabular-nums">
                     {formatHUF(month.income_huf)} − {formatHUF(month.expense_huf)} ={' '}
                     <span
                       className={classNames(
@@ -266,7 +266,7 @@ export function TravelFinancialPanel({ financialFit }: TravelFinancialPanelProps
                   </span>
                 </li>
               ))}
-              <li className="flex justify-between gap-2 border-t border-border/40 pt-1 font-medium">
+              <li className="flex flex-wrap justify-between gap-x-2 gap-y-1 border-t border-[#E6E3F2] pt-1 font-medium">
                 <span>Átlag</span>
                 <span className="tabular-nums">{formatHUF(monthlyCapacity)}</span>
               </li>

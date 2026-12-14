@@ -73,7 +73,7 @@ export function RentalIncomeTable({
             ) : (
               <StatusBadge kind="pending" label="Várakozik" />
             )}
-            <span className="shrink-0 text-[15px] font-extrabold tabular-nums text-[#211D33]">
+            <span className="shrink-0 whitespace-nowrap text-[15px] font-extrabold tabular-nums text-[#211D33]">
               {rentalCalculations.formatMoney(e.amount, e.currency)}
             </span>
             {!isReader ? (

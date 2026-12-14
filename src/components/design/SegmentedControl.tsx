@@ -76,7 +76,7 @@ export function SegmentedControl<T extends string = string>({
         role="tablist"
         className={classNames(
           'grid gap-2 w-full',
-          options.length <= 2 ? 'grid-cols-2' : 'grid-cols-3',
+          options.length <= 2 ? 'grid-cols-2' : 'grid-cols-1 min-[400px]:grid-cols-3',
           className,
         )}
       >
@@ -93,7 +93,7 @@ export function SegmentedControl<T extends string = string>({
               aria-selected={active}
               onClick={() => onChange(opt.value)}
               className={classNames(
-                'relative flex min-w-0 flex-col items-center gap-2 rounded-[10px] border px-2 py-3.5 sm:px-3 text-center transition-colors touch-manipulation',
+                'relative flex min-h-11 min-w-0 flex-col items-center gap-2 rounded-[10px] border px-2 py-3.5 sm:px-3 text-center transition-colors touch-manipulation',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
                 active
                   ? classNames(styles.active, styles.ring, 'ring-1')
@@ -103,11 +103,11 @@ export function SegmentedControl<T extends string = string>({
               {Icon && (
                 <span
                   className={classNames(
-                    'flex h-10 w-10 items-center justify-center rounded-[10px] transition-colors',
+                    'flex h-[34px] w-[34px] items-center justify-center rounded-[11px] transition-colors',
                     active ? styles.icon : 'bg-[#F4F2FE] text-[#6E6A82]',
                   )}
                 >
-                  <Icon size={18} strokeWidth={2.2} />
+                  <Icon size={18} strokeWidth={2} />
                 </span>
               )}
               <span className={classNames('min-w-0 break-words text-sm font-bold leading-tight', active && 'text-inherit')}>
@@ -116,7 +116,7 @@ export function SegmentedControl<T extends string = string>({
               {opt.description && (
                 <span
                   className={classNames(
-                    'text-[0.65rem] leading-snug max-w-[11rem]',
+                    'text-xs leading-snug max-w-[11rem]',
                     active ? 'text-[#6E6A82]' : 'text-[#6E6A82]',
                   )}
                 >
@@ -124,7 +124,7 @@ export function SegmentedControl<T extends string = string>({
                 </span>
               )}
               {opt.count !== undefined && (
-                <span className="absolute top-2 right-2 rounded-full bg-[#EFEDFD] px-[9px] py-[2px] text-xs font-bold text-[#5748D6] tabular-nums">
+                <span className="absolute top-2 right-2 rounded-full bg-[#EFEDFD] px-[9px] py-[2px] text-xs font-bold leading-[18px] text-[#5748D6] tabular-nums">
                   {opt.count}
                 </span>
               )}
@@ -188,7 +188,7 @@ export function SegmentedControl<T extends string = string>({
               ))}
             {Icon && (
               <Icon
-                size={size === 'sm' ? 13 : 14}
+                size={size === 'sm' ? 14 : 16}
                 strokeWidth={2.2}
                 className={classNames('relative shrink-0', active && styles?.icon && 'text-inherit')}
               />
@@ -197,7 +197,7 @@ export function SegmentedControl<T extends string = string>({
             {opt.count !== undefined && (
               <span
                 className={classNames(
-                  'relative rounded-full px-[9px] py-[2px] text-xs font-bold tabular-nums',
+                  'relative rounded-full px-[9px] py-[2px] text-xs font-bold leading-[18px] tabular-nums',
                   active ? 'bg-white/20 text-white' : 'bg-[#EFEDFD] text-[#5748D6]',
                 )}
               >

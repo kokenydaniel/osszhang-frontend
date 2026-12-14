@@ -22,18 +22,18 @@ type PocketMoneyAvatarProps = {
 
 const sizeClasses: Record<'sm' | 'md' | 'lg' | 'sticker', string> = {
   sm: 'h-8 w-8 [&_svg]:h-4 [&_svg]:w-4 rounded-lg',
-  md: 'h-10 w-10 [&_svg]:h-5 [&_svg]:w-5 rounded-xl',
-  lg: 'h-12 w-12 [&_svg]:h-6 [&_svg]:w-6 rounded-xl',
+  md: 'h-10 w-10 [&_svg]:h-5 [&_svg]:w-5 rounded-[10px]',
+  lg: 'h-12 w-12 [&_svg]:h-6 [&_svg]:w-6 rounded-[10px]',
   sticker: 'h-[4.25rem] w-[4.25rem] [&_svg]:h-9 [&_svg]:w-9 sm:h-[4.75rem] sm:w-[4.75rem] sm:[&_svg]:h-10 sm:[&_svg]:w-10',
 };
 
 const STICKER_PALETTES = [
-  { bg: 'bg-gradient-to-br from-amber-300 via-orange-300 to-rose-300', icon: 'text-amber-950' },
-  { bg: 'bg-gradient-to-br from-sky-300 via-cyan-300 to-blue-400', icon: 'text-sky-950' },
-  { bg: 'bg-gradient-to-br from-violet-300 via-purple-300 to-fuchsia-300', icon: 'text-violet-950' },
-  { bg: 'bg-gradient-to-br from-emerald-300 via-green-300 to-teal-300', icon: 'text-emerald-950' },
-  { bg: 'bg-gradient-to-br from-pink-300 via-rose-300 to-red-300', icon: 'text-rose-950' },
-  { bg: 'bg-gradient-to-br from-lime-300 via-yellow-300 to-amber-200', icon: 'text-lime-950' },
+  { bg: 'bg-[#FDF0DC]', icon: 'text-[#9A5F04]' },
+  { bg: 'bg-[#E3F0FB]', icon: 'text-[#1D5F9E]' },
+  { bg: 'bg-[#EFEDFD]', icon: 'text-[#5748D6]' },
+  { bg: 'bg-[#E7F6EE]', icon: 'text-[#177A4C]' },
+  { bg: 'bg-[#FDEBEC]', icon: 'text-[#B42332]' },
+  { bg: 'bg-[#FAF9FF]', icon: 'text-[#211D33]' },
 ];
 
 function paletteForIcon(iconId: string) {
@@ -55,18 +55,7 @@ function StickerFace({
 }) {
   return (
     <>
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-br from-white/45 via-white/10 to-transparent"
-      />
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-[2px] rounded-full ring-1 ring-inset ring-white/35"
-      />
-      <span
-        className={classNames('relative z-10 drop-shadow-[0_1px_1px_rgba(0,0,0,0.12)]', iconClassName)}
-        style={customIconStyle}
-      >
+      <span className={classNames('relative z-10', iconClassName)} style={customIconStyle}>
         {Lucide ? <Lucide strokeWidth={2.5} /> : ReactIcon ? <ReactIcon /> : null}
       </span>
     </>
@@ -99,21 +88,16 @@ export function PocketMoneyAvatar({
     sizeClasses[resolvedSize],
     'rounded-full',
     !bgStyle && palette.bg,
-    'ring-[3px] ring-white/95',
-    'shadow-[2px_4px_0_rgba(15,23,42,0.14),0_10px_20px_-8px_rgba(15,23,42,0.25)]',
-    active && [
-      'ring-[4px] ring-white',
-      'shadow-[4px_8px_0_rgba(15,23,42,0.18),0_16px_28px_-6px_rgba(15,23,42,0.32)]',
-      'z-10',
-    ],
+    'border border-[#E6E3F2]',
+    active && ['ring-2 ring-[#6D5DF6]', 'z-10'],
     className,
   );
 
   const defaultClasses = classNames(
-    'relative inline-flex shrink-0 items-center justify-center rounded-xl border text-primary',
-    'bg-primary/10 border-primary/15 transition-all duration-300',
+    'relative inline-flex shrink-0 items-center justify-center rounded-[10px] border text-[#5748D6]',
+    'bg-[#EFEDFD] border-[#E6E3F2] transition-colors',
     sizeClasses[resolvedSize],
-    active && 'border-primary ring-2 ring-primary/30 scale-[1.02]',
+    active && 'border-[#6D5DF6] ring-2 ring-[#6D5DF6]/30',
     className,
   );
 

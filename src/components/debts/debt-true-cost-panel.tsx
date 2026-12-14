@@ -118,10 +118,10 @@ export function DebtTrueCostPanel({ debts, total }: { debts: Debt[]; total: Tota
                       {badge ? <StatusBadge kind={badge.kind} label={badge.label} /> : null}
                     </span>
                     {cost.remainingInterest !== null ? (
-                      <span className="text-sm font-bold tabular-nums text-[#211D33]">
-                        {formatHUF(cost.remaining)} tőke +{' '}
-                        {formatHUF(cost.remainingInterest)} kamat ={' '}
-                        {formatHUF(cost.totalRemainingCost ?? 0)}
+                      <span className="flex flex-wrap gap-x-1 text-sm font-bold tabular-nums text-[#211D33] [&>span]:whitespace-nowrap">
+                        <span>{formatHUF(cost.remaining)} tőke</span>
+                        <span>+ {formatHUF(cost.remainingInterest)} kamat</span>
+                        <span>= {formatHUF(cost.totalRemainingCost ?? 0)}</span>
                       </span>
                     ) : (
                       <span className="text-xs font-bold text-[#9A5F04]">
@@ -147,27 +147,27 @@ export function DebtTrueCostPanel({ debts, total }: { debts: Debt[]; total: Tota
           </ul>
 
           <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
-            <div className="rounded-[10px] border border-[#E6E3F2] bg-white px-3 py-3">
+            <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-4">
               <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
                 Fennálló tőke
               </p>
-              <p className="mt-1 text-[17px] font-extrabold tabular-nums text-[#211D33]">
+              <p className="mt-1 whitespace-nowrap text-[17px] font-extrabold tabular-nums text-[#211D33]">
                 {formatHUF(total.totalRemaining)}
               </p>
             </div>
-            <div className="rounded-[10px] border border-[#E6E3F2] bg-white px-3 py-3">
+            <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-4">
               <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
                 Még fizetendő kamat
               </p>
-              <p className="mt-1 text-[17px] font-extrabold tabular-nums text-[#211D33]">
+              <p className="mt-1 whitespace-nowrap text-[17px] font-extrabold tabular-nums text-[#211D33]">
                 {formatHUF(total.totalRemainingInterest)}
               </p>
             </div>
-            <div className="rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD] px-3 py-3">
+            <div className="rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD] p-4">
               <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
                 Összesen visszafizetendő
               </p>
-              <p className="mt-1 text-[17px] font-extrabold tabular-nums text-[#5748D6]">
+              <p className="mt-1 whitespace-nowrap text-[17px] font-extrabold tabular-nums text-[#5748D6]">
                 {formatHUF(total.totalRemainingCost)}
               </p>
             </div>
@@ -185,12 +185,12 @@ export function DebtTrueCostPanel({ debts, total }: { debts: Debt[]; total: Tota
           ) : null}
 
           {selectedDebt ? (
-            <div className="rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD] px-3.5 py-3.5">
+            <div className="rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD] p-4">
               <p className="text-sm font-bold text-[#211D33]">
                 Extra befizetés szimulátor
               </p>
-              <div className="mt-2 flex flex-wrap items-end gap-2">
-                <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+              <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+                <label className="flex w-full min-w-0 flex-col gap-1 text-xs text-muted-foreground sm:w-auto">
                   Tartozás
                   <NativeSelect
                     
@@ -205,14 +205,14 @@ export function DebtTrueCostPanel({ debts, total }: { debts: Debt[]; total: Tota
                     ))}
                   </NativeSelect>
                 </label>
-                <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+                <label className="flex w-full min-w-0 flex-col gap-1 text-xs text-muted-foreground sm:w-auto">
                   Extra havonta (Ft)
                   <Input
                     type="number"
                     min="0"
                     step="1000"
                     placeholder="pl. 50000"
-                    className="h-11 w-36 tabular-nums sm:h-9"
+                    className="h-11 w-full tabular-nums sm:h-9 sm:w-36"
                     aria-label="Extra havi befizetés forintban"
                     {...form.register('extraMonthly')}
                   />

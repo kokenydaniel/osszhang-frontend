@@ -16,7 +16,7 @@ interface FormFieldProps {
 
 export function FormField({ label, info, hint, required, children, className }: FormFieldProps) {
   return (
-    <div className={classNames('flex flex-col gap-1.5', className)}>
+    <div className={classNames('flex min-w-0 flex-col gap-1.5 [&>*]:min-w-0 [&>*]:max-w-full', className)}>
       <FieldLabel info={info} required={required}>
         {label}
       </FieldLabel>

@@ -173,7 +173,7 @@ export function SavingsInvestmentCard({
           ) : null}
         </div>
         {editingValue ? (
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <Input
               type="number"
               value={valueInput}
@@ -185,18 +185,18 @@ export function SavingsInvestmentCard({
                 else if (e.key === 'Escape') setEditingValue(false);
               }}
             />
-            <Button size="xs" className="min-h-11 px-3 sm:min-h-7" onClick={saveValue}>
+            <Button size="xs" className="min-h-11 w-full px-3 sm:min-h-7 sm:w-auto" onClick={saveValue}>
               Mentés
             </Button>
-            <Button variant="ghost" size="xs" className="min-h-11 min-w-11 sm:min-h-7 sm:min-w-7" onClick={() => setEditingValue(false)} aria-label="Érték szerkesztésének mégse">
+            <Button variant="ghost" size="xs" className="min-h-11 w-full sm:min-h-7 sm:w-auto sm:min-w-7" onClick={() => setEditingValue(false)} aria-label="Érték szerkesztésének mégse">
               <X size={14} />
             </Button>
           </div>
         ) : (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <p
               className={classNames(
-                'text-xl sm:text-2xl font-semibold tabular-nums tracking-tight leading-none break-words',
+                'whitespace-nowrap text-xl font-semibold tabular-nums tracking-tight leading-none sm:text-2xl',
                 accruedInterest < 0
                   ? 'text-[#DE3B4B]'
                   : 'text-[#177A4C]',
@@ -218,7 +218,7 @@ export function SavingsInvestmentCard({
 
       <button
         type="button"
-        className="flex min-h-11 items-center justify-between gap-2 rounded-[8px] border border-[#E6E3F2] px-3 text-xs font-bold text-[#211D33] sm:hidden"
+        className="flex min-h-11 items-center justify-between gap-2 rounded-[8px] border border-[#E6E3F2] px-4 text-xs font-bold text-[#211D33] sm:hidden"
         onClick={() => setDetailsOpen((open) => !open)}
         aria-expanded={detailsOpen}
       >
@@ -233,7 +233,7 @@ export function SavingsInvestmentCard({
       />
 
       {editingPayout ? (
-        <div className="space-y-2 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] px-3 py-2.5">
+        <div className="space-y-2 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4">
           <Input
             type="number"
             value={payoutAmount}
@@ -267,7 +267,7 @@ export function SavingsInvestmentCard({
           tone="success"
           disabled={isReader}
         />
-        <span className="text-[13px] tabular-nums text-[#6E6A82]">
+        <span className="text-[13px] tabular-nums text-[#6E6A82] [overflow-wrap:anywhere]">
           Vásárlás: {formatDate(inv.purchaseDate)}
           {inv.maturityDate ? ` · Lejárat: ${formatDate(inv.maturityDate)}` : ''}
         </span>

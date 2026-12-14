@@ -180,7 +180,7 @@ export function UtilitiesPageContent({
   const paidShare = monthSummary.total > 0 ? (monthSummary.paidTotal / monthSummary.total) * 100 : 0;
 
   return (
-    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4 max-lg:px-0.5">
       <PageHeader
         breadcrumbs={[{ label: 'Közüzem' }, { label: 'Rezsi' }]}
         title="Rezsi menedzsment"
@@ -202,6 +202,7 @@ export function UtilitiesPageContent({
         label={`Rezsi · ${monthLabel} havi összes`}
         value={formatHUF(monthSummary.total)}
         icon={Receipt}
+        className="max-sm:[&_dl]:grid-cols-1 [&_dd]:whitespace-nowrap"
         hint="A hónapra rögzített számlák összege, határidő szerint — kifizetett és fizetendő együtt."
         stats={[
           {
@@ -238,12 +239,12 @@ export function UtilitiesPageContent({
         </div>
       </HeroCard>
 
-      {/* Mobilon 2 oszlopos, sűrűbb KPI-kártyák; lg-től a megszokott 4 oszlop. */}
+      {/* Mobilon egymás alatt, 16px paddinggal; lg-től 4 oszlop. */}
       <MetricStrip
         items={metrics}
         columns={4}
         variant="separated"
-        className="!grid-cols-2 gap-2 sm:gap-3 lg:!grid-cols-4 [&>*]:!p-3 sm:[&>*]:!p-4"
+        gridClassName="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
       />
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
@@ -270,6 +271,7 @@ export function UtilitiesPageContent({
             selectedYear={selectedYear}
           />
           <InsightPanel
+            className="[&_dd]:max-w-none [&_dd]:whitespace-nowrap"
             title="Hogyan számol a rezsi?"
             icon={Scale}
             badge={

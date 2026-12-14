@@ -41,17 +41,17 @@ export function DashboardTravelWidget() {
     >
       <div className="space-y-3">
         {plans.map((plan) => (
-          <div key={plan.id} className="flex items-center gap-3 text-sm">
+          <div key={plan.id} className="flex flex-wrap items-center gap-3 text-sm">
             <IconPod icon={plan.target_date ? Plane : MapPin} tone="info" />
             <div className="min-w-0 flex-1">
-              <p className="truncate font-bold text-[#211D33]">{plan.destination}</p>
+              <p className="break-words font-bold text-[#211D33]">{plan.destination}</p>
               <p className="text-[13px] text-[#6E6A82]">
                 {plan.duration_days} nap · {transportModeLabel(plan.transport_mode)}
                 {plan.target_date ? ` · ${plan.target_date}` : ''}
               </p>
             </div>
             <span className="flex shrink-0 flex-col items-end gap-1">
-              <span className="font-bold tabular-nums text-[#211D33]">
+              <span className="whitespace-nowrap font-bold tabular-nums text-[#211D33]">
                 {formatHUF(plan.total_estimated_cost)}
               </span>
               {plan.target_date ? <StatusPill status="info">{plan.target_date}</StatusPill> : null}

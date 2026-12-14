@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Calendar, Pencil, Clock, CheckCircle2 } from 'lucide-react';
+import { Calendar, Pencil, Clock, CheckCircle2, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { IconPod, ProgressBar, StatusPill } from '@/components/design';
 import {
@@ -24,6 +24,7 @@ type InsurancePolicyCardProps = {
   policy: InsurancePolicyWithCoverage;
   canEdit?: boolean;
   onEdit?: () => void;
+  onDelete?: () => void;
   onAttachmentCountChange?: (policyId: number, count: number) => void;
 };
 
@@ -45,6 +46,7 @@ export function InsurancePolicyCard({
   policy,
   canEdit,
   onEdit,
+  onDelete,
   onAttachmentCountChange,
 }: InsurancePolicyCardProps) {
   const user = useAuthStore((s) => s.user);
@@ -70,12 +72,12 @@ export function InsurancePolicyCard({
         active ? 'bg-white' : 'bg-[#F7F8FA] opacity-90'
       }`}
     >
-      <div className="flex items-start justify-between gap-3 mb-3">
+      <div className="mb-3 flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
         <div className="flex items-center gap-2 min-w-0">
           <IconPod icon={policyPresentation(p).icon} tone={policyPresentation(p).tone} />
           <div className="min-w-0">
-            <h3 className="font-bold text-[#211D33] truncate">{p.name}</h3>
-            <p className="text-sm text-[#6E6A82] truncate">{p.insurer || '—'}</p>
+            <h3 className="break-words font-bold text-[#211D33]">{p.name}</h3>
+            <p className="break-words text-sm text-[#6E6A82]">{p.insurer || '—'}</p>
           </div>
         </div>
         <div className="flex flex-col items-end gap-1 shrink-0">
@@ -97,13 +99,13 @@ export function InsurancePolicyCard({
         </div>
       </div>
 
-      <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-sm mb-3">
+      <dl className="mb-3 grid grid-cols-1 gap-x-3 gap-y-2 text-sm min-[420px]:grid-cols-2">
         {p.policyKind === 'life_investment' && p.fundValue != null && p.fundValue > 0 ? (
-          <div className="col-span-2">
+          <div className="min-[420px]:col-span-2">
             <dt className="text-[0.65rem] uppercase tracking-wide text-muted-foreground">
               Befektetési érték
             </dt>
-            <dd className="font-semibold tabular-nums text-primary">
+            <dd className="whitespace-nowrap font-semibold tabular-nums text-primary">
               {insuranceCalculations.formatPremium(p.fundValue, p.currency)}
             </dd>
           </div>
@@ -112,7 +114,7 @@ export function InsurancePolicyCard({
           <>
             <div>
               <dt className="text-[0.65rem] uppercase tracking-wide text-muted-foreground">Éves díj</dt>
-              <dd className="font-semibold tabular-nums">
+              <dd className="whitespace-nowrap font-semibold tabular-nums">
                 {insuranceCalculations.formatPremium(annual, p.currency)}
               </dd>
             </div>
@@ -120,19 +122,19 @@ export function InsurancePolicyCard({
               <dt className="text-[0.65rem] uppercase tracking-wide text-muted-foreground">
                 {paymentFrequencyLabel(p.paymentFrequency)} díj
               </dt>
-              <dd className="font-semibold tabular-nums text-muted-foreground">
+              <dd className="whitespace-nowrap font-semibold tabular-nums text-muted-foreground">
                 {insuranceCalculations.formatPremium(p.paymentAmount, p.currency)}
               </dd>
             </div>
           </>
         ) : (
-          <div className="col-span-2 text-xs text-muted-foreground">Nincs fizetendő díj</div>
+          <div className="text-xs text-muted-foreground min-[420px]:col-span-2">Nincs fizetendő díj</div>
         )}
       </dl>
 
       {coverage.coverageAmount !== null && coverage.replacementValue !== null ? (
         <div className="mb-3">
-          <div className="mb-1 flex items-baseline justify-between gap-2 text-[13px]">
+          <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 text-[13px]">
             <span className="text-[#6E6A82]">Fedezet / pótlási érték</span>
             <span className="font-bold tabular-nums text-[#211D33]">
               {coverage.coveragePercent}%
@@ -144,7 +146,7 @@ export function InsurancePolicyCard({
             size="md"
             barClassName={coverageBarClass(coverage.coveragePercent ?? 0)}
           />
-          <p className="mt-1 text-[13px] tabular-nums text-[#6E6A82]">
+          <p className="mt-1 text-[13px] tabular-nums text-[#6E6A82] [overflow-wrap:anywhere]">
             {insuranceCalculations.formatPremium(coverage.coverageAmount, p.currency)} /{' '}
             {insuranceCalculations.formatPremium(coverage.replacementValue, p.currency)}
             {coverage.gapHuf !== null && coverage.gapHuf > 0
@@ -171,7 +173,7 @@ export function InsurancePolicyCard({
             <Clock size={11} className="shrink-0 text-[#9A5F04]" />
             <span>
               Fedezet vége:{' '}
-              <strong className={p.coveredUntil && p.coveredUntil < new Date().toISOString().slice(0, 10) ? 'text-rose-600' : 'text-foreground'}>
+              <strong className={p.coveredUntil && p.coveredUntil < new Date().toISOString().slice(0, 10) ? 'text-[#B42332]' : 'text-foreground'}>
                 {formatDate(p.coveredUntil)}
               </strong>
             </span>
@@ -244,18 +246,34 @@ export function InsurancePolicyCard({
         </details>
       ) : null}
 
-      {canEdit && onEdit ? (
-        <div className="mt-auto pt-2 border-t border-[#E6E3F2] flex justify-end">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="h-8 max-lg:min-h-11 gap-1.5 text-xs text-muted-foreground hover:text-foreground"
-            onClick={onEdit}
-          >
-            <Pencil size={13} />
-            Szerkesztés
-          </Button>
+      {canEdit && (onEdit || onDelete) ? (
+        <div className="mt-auto flex flex-wrap gap-2 border-t border-[#E6E3F2] pt-3">
+          {onEdit ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="min-h-11 flex-1 gap-1.5 text-xs"
+              onClick={onEdit}
+              aria-label={`${p.name} szerkesztése`}
+            >
+              <Pencil size={13} />
+              Szerkesztés
+            </Button>
+          ) : null}
+          {onDelete ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="min-h-11 flex-1 gap-1.5 text-xs text-[#B42332] hover:bg-[#FDEBEC] hover:text-[#B42332] sm:flex-none"
+              onClick={onDelete}
+              aria-label={`${p.name} törlése`}
+            >
+              <Trash2 size={13} />
+              Törlés
+            </Button>
+          ) : null}
         </div>
       ) : null}
     </article>

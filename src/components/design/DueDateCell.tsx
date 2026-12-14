@@ -19,14 +19,14 @@ export function DueDateCell({ date, today, overdue, settled, className }: DueDat
   return (
     <span
       className={classNames(
-        'inline-flex items-center gap-1.5 text-xs tabular-nums',
+        'inline-flex items-center gap-1.5 text-xs leading-snug tabular-nums',
         isOverdue ? 'text-rose-600 font-medium' : 'text-muted-foreground',
         className,
       )}
     >
-      <Calendar size={11} strokeWidth={2.2} />
+      <Calendar size={14} strokeWidth={2.2} className="shrink-0" />
       {formatDate(date)}
-      {isOverdue ? <span className="text-[10px] uppercase tracking-wider">lejárt</span> : null}
+      {isOverdue ? <span className="text-[11px] font-bold uppercase tracking-[0.06em]">lejárt</span> : null}
     </span>
   );
 }

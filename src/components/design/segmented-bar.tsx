@@ -33,7 +33,7 @@ export function SegmentedBar({
   return (
     <div className={className}>
       <div
-        className="my-2.5 flex h-3 w-full overflow-hidden rounded-full bg-[#ECEAF7]"
+        className="my-3 flex h-3 w-full overflow-hidden rounded-full bg-[#ECEAF7]"
         role="img"
         aria-label={
           ariaLabel ??
@@ -52,7 +52,7 @@ export function SegmentedBar({
       </div>
       <ul className="flex flex-col">
         {segments.map((seg, i) => (
-          <li key={seg.label} className="flex items-center justify-between gap-2 border-b border-[#E6E3F2] py-[7px] text-sm last:border-0">
+          <li key={seg.label} className="flex items-center justify-between gap-3 border-b border-[#E6E3F2] py-2 text-sm leading-snug last:border-0">
             <span className="inline-flex min-w-0 items-center gap-1.5 text-muted-foreground">
               <span
                 className={classNames(
@@ -62,9 +62,9 @@ export function SegmentedBar({
                 aria-hidden
               />
               <span className="truncate">{seg.label}</span>
-              {seg.hint ? <span className="shrink-0 text-[0.65rem]">· {seg.hint}</span> : null}
+              {seg.hint ? <span className="shrink-0 text-xs">· {seg.hint}</span> : null}
             </span>
-            <span className="shrink-0 font-semibold tabular-nums text-foreground">
+            <span className="shrink-0 font-bold leading-snug tabular-nums text-[#211D33]">
               {seg.valueLabel ?? seg.value}
             </span>
           </li>

@@ -305,7 +305,7 @@ export function UtilitiesBillsTable({
       align: 'right',
       width: '14%',
       cell: (row) => (
-        <span className="font-semibold tabular-nums text-foreground text-[0.95rem]">{formatHUF(row.total)}</span>
+        <span className="whitespace-nowrap font-semibold tabular-nums text-foreground text-[0.95rem]">{formatHUF(row.total)}</span>
       ),
     },
     {
@@ -380,9 +380,9 @@ export function UtilitiesBillsTable({
               return (
               <li
                 key={bill.id}
-                className="rounded-[10px] border border-[#E6E3F2] bg-white px-3.5 py-3"
+                className="rounded-[10px] border border-[#E6E3F2] bg-white p-4"
               >
-                <div className="flex items-start justify-between gap-3">
+                <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
                   <EntityCell
                     icon={visual.icon}
                     tone={visual.tone}
@@ -390,7 +390,7 @@ export function UtilitiesBillsTable({
                     wrap
                     className="min-w-0 flex-1"
                   />
-                  <span className="min-w-0 max-w-[45%] break-words text-right text-base font-extrabold tabular-nums text-[#211D33]">
+                  <span className="shrink-0 whitespace-nowrap text-right text-base font-extrabold tabular-nums text-[#211D33]">
                     {formatHUF(bill.total)}
                   </span>
                 </div>
@@ -402,10 +402,10 @@ export function UtilitiesBillsTable({
                   {statusLine(bill)}
                 </div>
                 {/* Egysoros műveletsáv: státusz balra, szerkesztés/törlés jobbra. */}
-                <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
                   {statusCell(bill, true)}
                   {!isReader ? (
-                    <div className="ml-auto">
+                    <div className="sm:ml-auto">
                       <BillRowActions
                         bill={bill}
                         onEdit={onEditBill}
@@ -442,7 +442,7 @@ export function UtilitiesBillsTable({
       >
         {paymentDraft && (
           <div className="flex min-w-0 flex-col gap-3.5">
-            <div className="flex min-w-0 items-center justify-between gap-3 rounded-[13px] border border-[#E6E3F2] bg-[#FAF9FF] px-3.5 py-3">
+            <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4">
               <span className="text-[13px] text-[#6E6A82]">Kifizetett összeg</span>
               <b className="whitespace-nowrap tabular-nums">{formatHUF(paymentDraft.bill.total)}</b>
             </div>
@@ -466,7 +466,7 @@ export function UtilitiesBillsTable({
                         disabled={draftPending}
                         onClick={() => setPaymentDraft({ ...paymentDraft, payer: value })}
                         className={classNames(
-                          'inline-flex min-h-11 items-center gap-1.5 rounded-full px-[13px] py-1.5 text-[13px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-0',
+                          'inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-[13px] py-1.5 text-[13px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-0 sm:flex-none',
                           selected
                             ? 'bg-[#6D5DF6] text-white'
                             : 'bg-[#EFEDFD] text-[#5748D6] hover:bg-[#E3DEFC]',
@@ -503,7 +503,7 @@ export function UtilitiesBillsTable({
                         setPaymentDraft({ ...paymentDraft, date: q.date, custom: false })
                       }
                       className={classNames(
-                        'min-h-11 shrink-0 whitespace-nowrap rounded-full px-[13px] py-1.5 text-[13px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-0',
+                        'min-h-11 flex-1 whitespace-nowrap rounded-full px-[13px] py-1.5 text-[13px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-0 sm:flex-none',
                         selected
                           ? 'bg-[#6D5DF6] text-white'
                           : 'bg-[#EFEDFD] text-[#5748D6] hover:bg-[#E3DEFC]',
@@ -520,7 +520,7 @@ export function UtilitiesBillsTable({
                   disabled={draftPending}
                   onClick={() => setPaymentDraft({ ...paymentDraft, custom: true })}
                   className={classNames(
-                    'inline-flex min-h-11 items-center gap-1.5 rounded-full px-[13px] py-1.5 text-[13px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-0',
+                    'inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-[13px] py-1.5 text-[13px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-0 sm:flex-none',
                     paymentDraft.custom
                       ? 'bg-[#6D5DF6] text-white'
                       : 'bg-[#EFEDFD] text-[#5748D6] hover:bg-[#E3DEFC]',
@@ -548,7 +548,7 @@ export function UtilitiesBillsTable({
               )}
             </div>
 
-            <div className="grid w-full grid-cols-2 gap-2 border-t border-[#E6E3F2] pt-3.5">
+            <div className="grid w-full grid-cols-1 gap-2 border-t border-[#E6E3F2] pt-4 min-[420px]:grid-cols-2">
               <div className="contents">
                 <Button
                   type="button"
@@ -573,7 +573,7 @@ export function UtilitiesBillsTable({
               </div>
               <Button
                 type="button"
-                className={draftCanClear ? 'col-span-2 min-h-11 w-full' : 'min-h-11 w-full'}
+                className={draftCanClear ? 'min-h-11 w-full min-[420px]:col-span-2' : 'min-h-11 w-full'}
                 disabled={!draftCanSave}
                 loading={draftPending}
                 onClick={() => void savePayment()}

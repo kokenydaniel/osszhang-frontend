@@ -83,8 +83,8 @@ export function ChangePasswordModal() {
       description="Az admin ideiglenes jelszót adott meg. Első belépéskor kötelező saját jelszót választanod."
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <div className="flex items-start gap-3 rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD]/60 px-3 py-2.5 text-sm text-[#211D33]">
-          <ShieldAlert size={16} className="text-[#5748D6] shrink-0 mt-0.5" />
+        <div className="flex items-center gap-2.5 rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD]/60 px-3.5 py-3 text-sm leading-relaxed text-[#211D33]">
+          <ShieldAlert size={16} className="text-[#5748D6] shrink-0" />
           <p>
             Belépési név: <span className="font-bold">{user?.username}</span>
           </p>
@@ -99,10 +99,10 @@ export function ChangePasswordModal() {
         <div className="space-y-1.5">
           <FieldLabel>Ideiglenes jelszó (amivel beléptél)</FieldLabel>
           <div className="relative">
-            <Lock size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6E6A82]" />
             <Input
               type="password"
-              className="pl-8"
+              className="pl-9"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               required
@@ -114,10 +114,10 @@ export function ChangePasswordModal() {
         <div className="space-y-1.5">
           <FieldLabel>{`Új jelszó (legalább ${MIN_PASSWORD_LENGTH} karakter)`}</FieldLabel>
           <div className="relative">
-            <Lock size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6E6A82]" />
             <Input
               type="password"
-              className="pl-8"
+              className="pl-9"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
@@ -130,10 +130,10 @@ export function ChangePasswordModal() {
         <div className="space-y-1.5">
           <FieldLabel>Jelszó megerősítése</FieldLabel>
           <div className="relative">
-            <Lock size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6E6A82]" />
             <Input
               type="password"
-              className="pl-8"
+              className="pl-9"
               value={passwordConfirmation}
               onChange={(e) => setPasswordConfirmation(e.target.value)}
               required

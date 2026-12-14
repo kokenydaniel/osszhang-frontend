@@ -113,14 +113,14 @@ export function InsurancePage() {
   const modalPolicyEntity = modalPolicy && modalPolicy !== 'create' ? modalPolicy : null;
 
   return (
-    <div className="flex flex-col gap-4 w-full max-w-[1320px] mx-auto">
+    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4 max-lg:px-0.5">
       <PageHeader
         breadcrumbs={[{ label: 'Család' }, { label: 'Biztosítások' }]}
         title="Biztosítások"
         description="Fedezet ellenőrzése, nem csak a díj — lakás, autó, élet és egyéb szerződések, díjak, megújítások és kötvények egy helyen."
         actions={
           canEdit ? (
-            <Button type="button" onClick={() => setModalPolicy('create')}>
+            <Button type="button" className="min-h-11 w-full sm:w-auto" onClick={() => setModalPolicy('create')}>
               <Plus size={14} />
               Új szerződés
             </Button>
@@ -133,6 +133,7 @@ export function InsurancePage() {
         <HeroCard
           label="Biztosítási fedezet összesen"
           icon={ShieldCheck}
+          className="max-sm:[&_dl]:grid-cols-1 [&_dd]:whitespace-nowrap"
           value={
             coverage.enteredCoverageCount > 0 &&
             (coverage.fullyKnownCount > 0
@@ -253,14 +254,14 @@ export function InsurancePage() {
         columns={Math.min(5, Math.max(2, metrics.length)) as 2 | 3 | 4 | 5}
         variant="separated"
         gridClassName={
-          metrics.length >= 5 ? 'grid-cols-2 lg:grid-cols-5' : 'grid-cols-2 lg:grid-cols-4'
+          metrics.length >= 5 ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-5' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
         }
       />
 
       {/* Design: grid 1.65fr/1fr — contracts main, coverage sidebar. */}
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
         <SectionPanel title="Szerződések" icon={ShieldCheck}>
-          <div className="flex flex-wrap gap-2 mb-4">
+          <div className="mb-4 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <FilterChip active={statusFilter === 'all'} onClick={() => setStatusFilter('all')}>
               Mind ({policies.length})
             </FilterChip>
@@ -284,13 +285,18 @@ export function InsurancePage() {
             />
           ) : (
             <>
-              <div className="hidden md:grid grid-cols-1 xl:grid-cols-2 gap-4 mb-6">
+              <div className="mb-6 grid grid-cols-1 gap-4 xl:grid-cols-2">
                 {filteredPolicies.map((p) => (
                   <InsurancePolicyCard
                     key={p.id}
                     policy={p}
                     canEdit={canEdit}
                     onEdit={canEdit ? () => setModalPolicy(p) : undefined}
+                    onDelete={canEdit ? () => requestDelete({
+                      title: 'Szerződés törlése',
+                      message: `Biztosan törlöd: „${p.name}"?`,
+                      onConfirm: () => handleDelete(p),
+                    }) : undefined}
                     onAttachmentCountChange={(policyId, count) => {
                       const current = useInsuranceStore.getState().policies.find((x) => x.id === policyId);
                       if (current) {
@@ -299,21 +305,6 @@ export function InsurancePage() {
                     }}
                   />
                 ))}
-              </div>
-              <div className="md:hidden">
-                <InsurancePoliciesTable
-                  policies={filteredPolicies}
-                  isReader={isReader}
-                  onEdit={(p) => setModalPolicy(p)}
-                  onViewDocuments={(p) => setDocumentsPolicy(p)}
-                  onDelete={(p) =>
-                    requestDelete({
-                      title: 'Szerződés törlése',
-                      message: `Biztosan törlöd: „${p.name}"?`,
-                      onConfirm: () => handleDelete(p),
-                    })
-                  }
-                />
               </div>
               <div className="hidden md:block mt-2">
                 <PageCollapsibleSection title="Lista nézet">

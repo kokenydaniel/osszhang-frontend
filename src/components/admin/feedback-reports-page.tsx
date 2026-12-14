@@ -105,7 +105,7 @@ export function FeedbackReportsPage() {
     {
       key: 'household',
       header: 'Háztartás',
-      cell: (row) => <span className="text-sm truncate max-w-[140px] block">{row.household?.name ?? '—'}</span>,
+      cell: (row) => <span className="block max-w-full break-words text-sm sm:max-w-[140px] sm:truncate">{row.household?.name ?? '—'}</span>,
     },
     {
       key: 'subject',
@@ -113,7 +113,7 @@ export function FeedbackReportsPage() {
       cell: (row) => (
         <button
           type="button"
-          className="text-left text-sm font-medium hover:text-primary truncate max-w-[200px] block"
+          className="block min-h-11 w-full max-w-full break-words py-2 text-left text-sm font-medium text-[#211D33] hover:text-[#5748D6] sm:max-w-[200px]"
           onClick={() => void openReport(row)}
         >
           {row.subject?.trim() || '(nincs tárgy)'}
@@ -136,7 +136,7 @@ export function FeedbackReportsPage() {
   ];
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
       <PageHeader
         breadcrumbs={[
           { label: 'Platform admin', href: '/admin/households' },
@@ -147,7 +147,7 @@ export function FeedbackReportsPage() {
         actions={
           <button
             type="button"
-            className="text-sm text-primary hover:underline"
+            className="inline-flex min-h-11 items-center px-2 text-sm font-bold text-[#5748D6] hover:underline"
             onClick={() => void refresh()}
             disabled={refreshing}
           >
@@ -164,11 +164,11 @@ export function FeedbackReportsPage() {
         {statusFilter === 'new' && attentionInList > 0 ? ` Ebből ${attentionInList} látszik a szűrt listában.` : null}
       </InsightBanner>
 
-      <div className="flex flex-wrap gap-3">
-        <label className="flex items-center gap-2 text-sm font-bold text-[#211D33]">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <label className="flex min-w-0 flex-col gap-1.5 text-sm font-bold text-[#211D33] sm:flex-row sm:items-center sm:gap-2 [&_select]:min-h-11">
           <span className="text-muted-foreground">Státusz:</span>
           <NativeSelect
-            wrapperClassName="w-auto"
+            wrapperClassName="w-full sm:w-auto"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as FeedbackStatus | 'all')}
           >
@@ -180,10 +180,10 @@ export function FeedbackReportsPage() {
             ))}
           </NativeSelect>
         </label>
-        <label className="flex items-center gap-2 text-sm font-bold text-[#211D33]">
+        <label className="flex min-w-0 flex-col gap-1.5 text-sm font-bold text-[#211D33] sm:flex-row sm:items-center sm:gap-2 [&_select]:min-h-11">
           <span className="text-muted-foreground">Típus:</span>
           <NativeSelect
-            wrapperClassName="w-auto"
+            wrapperClassName="w-full sm:w-auto"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value as FeedbackCategory | 'all')}
           >
@@ -198,7 +198,7 @@ export function FeedbackReportsPage() {
       </div>
 
       {loading ? (
-        <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-12 flex justify-center">
+        <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-4 sm:p-12 flex justify-center">
           <div className="h-8 w-8 rounded-full border-2 border-[#6D5DF6] border-t-transparent animate-spin" />
         </div>
       ) : (

@@ -42,7 +42,7 @@ export function BusinessDocumentDropzone({
         }
       }}
       className={classNames(
-        'group relative mt-3 flex cursor-pointer select-none items-center justify-between gap-3 rounded-[10px] border-2 border-dashed p-4 text-left transition-colors',
+        'group relative mt-3 flex cursor-pointer select-none flex-wrap items-center justify-between gap-3 rounded-[10px] border-2 border-dashed p-4 text-left transition-colors',
         isDragging
           ? 'border-[#6D5DF6] bg-[#EFEDFD]'
           : disabled || loading

@@ -87,7 +87,7 @@ export function SavingsGoalCard({
             type="button"
             variant="ghost"
             size="xs"
-            className="min-h-11 shrink-0 px-3 text-xs text-[#6E6A82] hover:text-[#B42332] sm:min-h-7"
+            className="min-h-11 shrink-0 px-3 text-xs text-[#6E6A82] hover:text-[#B42332] max-sm:min-w-11 sm:min-h-7"
             aria-label={`${goal.institution} cél törlése`}
             onClick={() =>
               requestDelete({
@@ -106,12 +106,12 @@ export function SavingsGoalCard({
         <span className={metricLabelClassName()}>
           Aktuális összeg
         </span>
-        <div className="flex items-end justify-between gap-3 mt-1">
-          <p className="break-words text-[21px] font-extrabold leading-tight tabular-nums text-[#211D33]">
+        <div className="mt-1 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
+          <p className="whitespace-nowrap text-[21px] font-extrabold leading-tight tabular-nums text-[#211D33]">
             {formatHUF(saved)}
           </p>
           <span className="flex shrink-0 items-center gap-2 pb-0.5">
-            <span className="text-[13px] tabular-nums text-[#6E6A82]">/ {formatHUF(goal.goalAmount)}</span>
+            <span className="whitespace-nowrap text-[13px] tabular-nums text-[#6E6A82]">/ {formatHUF(goal.goalAmount)}</span>
             <StatusPill status={progress >= 100 ? 'success' : progress >= 50 ? 'info' : 'warning'}>
               {progress >= 100 ? 'Teljesült' : `${Math.round(progress)}%`}
             </StatusPill>
@@ -147,7 +147,7 @@ export function SavingsGoalCard({
           title={SAVINGS_INCLUDE_IN_SUMMARY_SWITCH.title}
           disabled={isReader}
         />
-        <Button type="button" variant="ghost" size="xs" className="min-h-11 px-3 text-xs sm:min-h-7" onClick={() => onOpenLedger(goal.id)} aria-label={`${goal.institution} mozgásai`}>
+        <Button type="button" variant="ghost" size="xs" className="min-h-11 flex-1 px-3 text-xs sm:min-h-7 sm:flex-none" onClick={() => onOpenLedger(goal.id)} aria-label={`${goal.institution} mozgásai`}>
           <History size={12} /> Mozgások
         </Button>
       </div>

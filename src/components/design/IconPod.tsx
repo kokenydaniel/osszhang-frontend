@@ -44,7 +44,7 @@ export function IconPod({ icon: Icon, tone = 'primary', size = 'md', className, 
   const sizeClass = {
     sm: 'h-[34px] w-[34px] rounded-[11px] [&_svg]:size-[18px]',
     md: 'h-[34px] w-[34px] rounded-[11px] [&_svg]:size-[18px]',
-    lg: 'h-11 w-11 rounded-lg [&_svg]:size-5',
+    lg: 'h-11 w-11 rounded-[11px] [&_svg]:size-5',
   }[size];
 
   return (

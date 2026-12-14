@@ -45,7 +45,7 @@ export function LiquidityCalendar({
           <div
             key={s.label}
             className={classNames(
-              'rounded-[10px] border px-3 py-2.5',
+              'rounded-[10px] border p-3.5',
               s.highlight
                 ? calendar.goesNegative
                   ? 'border-[#F3B7BE] bg-[#FDEBEC]'
@@ -53,11 +53,11 @@ export function LiquidityCalendar({
                 : 'border-[#E6E3F2] bg-[#FAF9FF]',
             )}
           >
-            <div className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-[#6E6A82]">
-              {s.highlight ? <TrendingDown size={13} aria-hidden /> : null}
+            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.06em] leading-snug text-[#6E6A82]">
+              {s.highlight ? <TrendingDown size={14} aria-hidden /> : null}
               {s.label}
             </div>
-            <div className={classNames('mt-0.5 text-[15px] font-bold tabular-nums', s.value < 0 ? 'text-[#DE3B4B]' : 'text-[#211D33]')}>
+            <div className={classNames('mt-1 text-[15px] font-extrabold leading-tight tabular-nums', s.value < 0 ? 'text-[#DE3B4B]' : 'text-[#211D33]')}>
               {formatAmount(s.value)}
             </div>
           </div>
@@ -98,7 +98,7 @@ export function LiquidityCalendar({
               title={`${formatDate(day.date)} · várható egyenleg ${formatAmount(day.projectedBalance)}`}
               className="flex h-full min-w-0 flex-col items-center justify-end gap-0.5 rounded-t-[3px] focus-visible:outline-2 focus-visible:outline-[#6D5DF6]"
             >
-              <span className="flex h-3 items-center text-[9px] leading-none" aria-hidden>
+              <span className="flex h-3.5 items-center text-[10px] leading-none" aria-hidden>
                 {hasIncome ? <span className="text-[#1E9E6A]">▲</span> : null}
                 {hasExpense ? <span className="text-[#DE3B4B]">▼</span> : null}
               </span>
@@ -135,7 +135,7 @@ export function LiquidityCalendar({
           </span>
         ))}
       </div>
-      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[#6E6A82]">
+      <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs leading-snug text-[#6E6A82]">
         <span><span className="text-[#1E9E6A]">▲</span> bevétel érkezik</span>
         <span><span className="text-[#DE3B4B]">▼</span> fizetendő van</span>
         <span><i className="mr-1 inline-block h-2.5 w-2.5 rounded-[3px] bg-[#E8890C] align-middle" />mélypont</span>
@@ -144,7 +144,7 @@ export function LiquidityCalendar({
 
       {/* Selected day detail */}
       {selected ? (
-        <div className="mt-3 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] px-3.5 py-3" aria-live="polite">
+        <div className="mt-3 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4" aria-live="polite">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <b className="text-sm text-[#211D33]">
               {formatDate(selected.date)}
@@ -160,7 +160,7 @@ export function LiquidityCalendar({
           {selectedEvents.length > 0 || selectedEnvelope.length > 0 ? (
             <ul className="mt-2 flex flex-col gap-1">
               {selectedEvents.map((event, i) => (
-                <li key={`${event.kind}-${event.id}-${i}`} className="flex items-baseline justify-between gap-3 text-[13px]">
+                <li key={`${event.kind}-${event.id}-${i}`} className="flex items-center justify-between gap-3 py-0.5 text-[13px] leading-snug">
                   <span className="flex min-w-0 items-center gap-1.5 text-[#211D33]">
                     {event.amount > 0 ? (
                       <ArrowUpRight size={14} className="shrink-0 text-[#1E9E6A]" aria-hidden />
@@ -179,7 +179,7 @@ export function LiquidityCalendar({
                 </li>
               ))}
               {selectedEnvelope.length > 0 ? (
-                <li className="flex items-baseline justify-between gap-3 text-[13px] text-[#6E6A82]">
+                <li className="flex items-center justify-between gap-3 py-0.5 text-[13px] leading-snug text-[#6E6A82]">
                   <span>Keretekből erre a napra jutó rész</span>
                   <span className="shrink-0 tabular-nums">
                     −{formatAmount(Math.abs(selectedEnvelope.reduce((s, e) => s + e.amount, 0)))}
@@ -204,7 +204,7 @@ export function LiquidityCalendar({
                 <button
                   type="button"
                   onClick={() => setSelectedDate(day.date)}
-                  className="flex min-h-11 w-full items-center justify-between gap-3 text-left text-xs"
+                  className="flex min-h-11 w-full items-center justify-between gap-3 text-left text-[13px] leading-snug"
                 >
                   <span className="font-semibold text-foreground">{formatDate(day.date)}</span>
                   <span className="tabular-nums text-muted-foreground">
@@ -214,13 +214,13 @@ export function LiquidityCalendar({
                     </span>
                   </span>
                 </button>
-                <ul className="mt-1 flex flex-col gap-0.5">
+                <ul className="mt-1 flex flex-col gap-1">
                   {day.events
                     .filter((e) => e.kind !== 'envelope')
                     .map((event, i) => (
                       <li
                         key={`${event.kind}-${event.id}-${i}`}
-                        className="flex items-baseline justify-between gap-3 text-xs text-muted-foreground"
+                        className="flex items-center justify-between gap-3 py-0.5 text-[13px] leading-snug text-[#6E6A82]"
                       >
                         <span className="min-w-0 truncate">
                           {event.label}
@@ -243,11 +243,11 @@ export function LiquidityCalendar({
           </ul>
         </details>
       ) : (
-        <p className="mt-3 text-xs text-muted-foreground">
+        <p className="mt-3 text-[13px] leading-relaxed text-[#6E6A82]">
           Nincs további ütemezett bevétel vagy fizetendő tétel ebben az időszakban.
         </p>
       )}
-      <p className="mt-3 text-[0.65rem] text-muted-foreground">
+      <p className="mt-3 text-xs leading-relaxed text-[#6E6A82]">
         Így számol: mai egyenleg + várható bevételek − fizetendők, napról napra. A keretek (alkeretek) hátralévő része
         napokra elosztva szerepel, nem egy összegben. A már kifizetett tételek benne vannak a mai egyenlegben, ezért nem
         vonjuk le újra.

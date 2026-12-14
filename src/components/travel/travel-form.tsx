@@ -26,7 +26,7 @@ type TravelFormProps = {
 };
 
 function FormFieldPair({ left, right }: { left: ReactNode; right: ReactNode }) {
-  return <div className="col-span-2 md:col-span-4 grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 items-start">{left}{right}</div>;
+  return <div className="col-span-1 sm:col-span-2 xl:col-span-4 grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 items-start">{left}{right}</div>;
 }
 
 export function TravelForm({ form, isGenerating, onSubmit }: TravelFormProps) {
@@ -43,8 +43,8 @@ export function TravelForm({ form, isGenerating, onSubmit }: TravelFormProps) {
       title="Utazás paraméterei"
       description="Úti cél, közlekedés, család és költségkeret — reális, piaci árakon alapuló terv"
     >
-      <form onSubmit={onSubmit} className="grid grid-cols-2 md:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 [&_input]:min-h-11 sm:[&_input]:min-h-9">
-        <div className="space-y-1.5 col-span-2">
+      <form onSubmit={onSubmit} className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 [&_input]:min-h-11 sm:[&_input]:min-h-9 [&_select]:min-h-11 sm:[&_select]:min-h-9">
+        <div className="space-y-1.5 col-span-1 sm:col-span-2">
           <FieldLabel info={HELP.travel.destination}>Úti cél</FieldLabel>
           <Input
             {...register('destination', { required: true })}
@@ -52,7 +52,7 @@ export function TravelForm({ form, isGenerating, onSubmit }: TravelFormProps) {
             disabled={isGenerating}
           />
         </div>
-        <div className="space-y-1.5 col-span-2">
+        <div className="space-y-1.5 col-span-1 sm:col-span-2">
           <FieldLabel info={HELP.travel.origin}>Indulás innen</FieldLabel>
           <Input
             {...register('originLocation', { required: true })}
@@ -81,7 +81,7 @@ export function TravelForm({ form, isGenerating, onSubmit }: TravelFormProps) {
             disabled={isGenerating}
           />
         </div>
-        <div className="space-y-1.5 col-span-2 sm:col-span-1">
+        <div className="space-y-1.5">
           <FieldLabel info={HELP.travel.budget}>Költségkeret (Ft)</FieldLabel>
           <Input
             type="number"
@@ -92,7 +92,7 @@ export function TravelForm({ form, isGenerating, onSubmit }: TravelFormProps) {
             disabled={isGenerating}
           />
         </div>
-        <div className="space-y-1.5 col-span-2 sm:col-span-1">
+        <div className="space-y-1.5">
           <FieldLabel info={HELP.travel.targetDate}>Tervezett indulás</FieldLabel>
           <Controller
             name="targetDate"
@@ -153,7 +153,7 @@ export function TravelForm({ form, isGenerating, onSubmit }: TravelFormProps) {
         />
 
         {showCarFields ? (
-          <div className="space-y-1.5 col-span-2">
+          <div className="space-y-1.5 col-span-1 sm:col-span-2">
             <FieldLabel info={HELP.travel.carConsumption}>Autó fogyasztás (l/100 km)</FieldLabel>
             <Input
               type="number"
@@ -167,7 +167,7 @@ export function TravelForm({ form, isGenerating, onSubmit }: TravelFormProps) {
           </div>
         ) : null}
 
-        <div className="space-y-1.5 col-span-2">
+        <div className="space-y-1.5 col-span-1 sm:col-span-2">
           <FieldLabel info={HELP.travel.tripStyle}>Utazás stílusa</FieldLabel>
           <Controller
             name="tripStyle"
@@ -232,7 +232,7 @@ export function TravelForm({ form, isGenerating, onSubmit }: TravelFormProps) {
           }
         />
 
-        <div className="col-span-2 xl:col-span-4">
+        <div className="col-span-1 sm:col-span-2 xl:col-span-4">
           <Button type="submit" disabled={isGenerating} className="min-h-11 w-full gap-2 px-4 sm:w-auto">
             {isGenerating ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
             {isGenerating ? 'Generálás…' : 'AI utazástervezés indítása'}

@@ -270,7 +270,7 @@ export function BusinessOrdersTable({
             return (
               <li
                 key={order.id}
-                className="min-w-0 rounded-[10px] border border-[#E6E3F2] bg-white px-3.5 py-3"
+                className="min-w-0 rounded-[10px] border border-[#E6E3F2] bg-white p-4"
               >
                 <div className="flex flex-wrap items-start gap-x-3 gap-y-1">
                   <EntityCell
@@ -280,19 +280,19 @@ export function BusinessOrdersTable({
                     wrap
                     className="min-w-[min(100%,12rem)] flex-1"
                   />
-                  <span className="ml-auto shrink-0 text-base font-extrabold tabular-nums text-[#211D33]">
+                  <span className="ml-auto shrink-0 whitespace-nowrap text-base font-extrabold tabular-nums text-[#211D33]">
                     {formatHUF(order.amount)}
                   </span>
                 </div>
 
                 <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-[#6E6A82]">
-                  <span className="inline-flex items-center gap-1 tabular-nums">
+                  <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums">
                     <Calendar size={12} strokeWidth={2.2} aria-hidden /> {formatDate(order.date)}
                   </span>
                   {order.shopifyOrderNumber ? (
                     <span className="min-w-0 break-all font-mono">{order.shopifyOrderNumber}</span>
                   ) : null}
-                  <span className="inline-flex max-w-full items-center break-words rounded-full bg-primary/10 px-[9px] py-[2px] text-xs font-bold text-primary">
+                  <span className="inline-flex max-w-full items-center break-words rounded-full bg-[#EFEDFD] px-[9px] py-[2px] text-xs font-bold text-[#5748D6]">
                     {order.channel}
                   </span>
                   <span className="inline-flex min-w-0 items-center gap-1">
@@ -303,7 +303,7 @@ export function BusinessOrdersTable({
                     </span>
                   </span>
                   {order.invoiceId ? (
-                    <span className="inline-flex max-w-full items-center gap-1 break-all rounded-full bg-emerald-50 px-[9px] py-[2px] text-xs font-bold text-emerald-700">
+                    <span className="inline-flex max-w-full items-center gap-1 break-all rounded-full bg-[#E7F6EE] px-[9px] py-[2px] text-xs font-bold text-[#177A4C]">
                       <FileText size={10} strokeWidth={2.2} aria-hidden className="shrink-0" />
                       {order.invoiceId}
                     </span>

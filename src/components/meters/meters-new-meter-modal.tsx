@@ -83,7 +83,7 @@ export function MetersNewMeterModal({ open, metersSettings, onClose, onCreate }:
                   variant="outline"
                   size="sm"
                   onClick={() => applyTemplate(template)}
-                  className="max-md:min-h-11"
+                  className="min-h-11 flex-1 sm:flex-none"
                   aria-label={`Sablon használata: ${template.name}`}
                 >
                   {template.name}

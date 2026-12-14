@@ -67,7 +67,7 @@ export function BudgetTransactionForm({
     txCat && !categories.includes(txCat) ? [...categories, txCat] : categories;
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4">
+    <form onSubmit={onSubmit} className="flex min-w-0 flex-col gap-4">
       {errors.root?.message ? (
         <p className="text-sm text-destructive">{errors.root.message}</p>
       ) : null}
@@ -183,7 +183,7 @@ export function BudgetTransactionForm({
             featureLabel="Automatikus kategorizálás"
             variant="outline"
             size="sm"
-            className="min-h-11"
+            className="min-h-11 min-w-11 shrink-0"
             onClick={onAutoCategory}
             disabled={isCategoryLoading || !txDesc.trim()}
           >

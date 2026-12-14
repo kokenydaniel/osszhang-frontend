@@ -147,7 +147,7 @@ export function SavingsInvestmentEditModal({
             <DatePicker value={maturityDate} onChange={setMaturityDate} />
           </div>
         </div>
-        <div className="space-y-2.5 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-3">
+        <div className="space-y-2.5 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4">
           <FieldLabel info={HELP.savings.payoutAmount}>Kamatkifizetés (opcionális)</FieldLabel>
           <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
             <Input

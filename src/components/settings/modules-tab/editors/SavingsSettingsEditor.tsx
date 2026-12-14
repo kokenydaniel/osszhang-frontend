@@ -125,8 +125,8 @@ export function SavingsSettingsEditor({
       />
 
       <Card variant="muted" className="p-0">
-        <CardContent className="flex items-center justify-between gap-3 py-3">
-          <div>
+        <CardContent className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <div className="min-w-0 flex-1">
             <p className="text-sm font-medium text-[#211D33]">Új tételek a megtakarítás összesítésben</p>
             <p className="text-xs text-[#6E6A82] mt-0.5">Alapértelmezés szerint be legyen kapcsolva új számláknál.</p>
           </div>

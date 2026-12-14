@@ -5,7 +5,7 @@ import classNames from "classnames"
 import { cva, type VariantProps } from "class-variance-authority"
 
 const cardVariants = cva(
-  "group/card flex min-w-0 flex-col gap-4 overflow-hidden rounded-[10px] py-[22px] max-sm:py-4 text-sm text-card-foreground shadow-sm has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-[10px] *:[img:last-child]:rounded-b-[10px]",
+  "group/card flex min-w-0 flex-col gap-4 overflow-hidden rounded-[10px] py-[22px] max-sm:py-4 max-sm:gap-3 text-sm text-card-foreground has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-[10px] *:[img:last-child]:rounded-b-[10px]",
   {
     variants: {
       variant: {
@@ -102,7 +102,7 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-footer"
       className={classNames(
-        "flex items-center rounded-b-[10px] border-t border-[#E6E3F2] bg-[#FAF9FF] p-[22px] max-sm:p-4 group-data-[size=sm]/card:p-3",
+        "flex flex-wrap items-center gap-2 rounded-b-[10px] border-t border-[#E6E3F2] bg-[#FAF9FF] p-[22px] max-sm:p-4 group-data-[size=sm]/card:p-3",
         className
       )}
       {...props}

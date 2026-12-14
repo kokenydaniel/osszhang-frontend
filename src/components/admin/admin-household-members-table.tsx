@@ -103,7 +103,7 @@ export function AdminHouseholdMembersTable({
         return (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon-sm" className="h-8 w-8" aria-label="Műveletek">
+              <Button variant="ghost" size="icon-sm" className="min-h-11 min-w-11" aria-label="Műveletek">
                 <MoreHorizontal size={16} />
               </Button>
             </DropdownMenuTrigger>

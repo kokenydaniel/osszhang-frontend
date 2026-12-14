@@ -21,7 +21,7 @@ export function RowActions({
   if (disabled) return null;
 
   return (
-    <div className="flex items-center justify-end gap-1">
+    <div className="flex items-center justify-end gap-1.5">
       {onEdit ? (
         <Button
           type="button"
@@ -43,11 +43,7 @@ export function RowActions({
           title={deleteTitle}
           aria-label={deleteTitle}
           onClick={onDelete}
-          className={
-            onEdit
-              ? 'ml-2 h-11 w-11 text-foreground/70 hover:bg-destructive/10 hover:text-destructive'
-              : 'h-11 w-11 text-foreground/70 hover:bg-destructive/10 hover:text-destructive'
-          }
+          className="h-11 w-11 text-foreground/70 hover:bg-destructive/10 hover:text-destructive"
         >
           <Trash2 size={16} aria-hidden />
         </Button>

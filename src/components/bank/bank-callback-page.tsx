@@ -68,7 +68,7 @@ export function BankCallbackPage() {
   const connection = state.phase === 'success' ? state.status.connection : null;
 
   return (
-    <div className="mx-auto flex w-full min-w-0 max-w-[720px] flex-col gap-4 pb-28 lg:pb-0">
+    <div className="mx-auto flex w-full min-w-0 max-w-[720px] flex-col gap-4 pb-28 max-lg:px-0.5 lg:pb-0">
       <SectionPanel
         title="Bank összekapcsolása"
         description="A banki hozzájárulás feldolgozása."
@@ -92,11 +92,11 @@ export function BankCallbackPage() {
               A költségvetés mostantól a banki egyenleget használja. A kézi egyenleg
               bármikor felülírhatja a banki szinkron panelen.
             </p>
-            <div className="flex flex-wrap gap-2">
-              <Button asChild size="sm" className="min-h-11">
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+              <Button asChild size="sm" className="min-h-11 w-full sm:w-auto">
                 <Link href="/budget">Tovább a költségvetéshez</Link>
               </Button>
-              <Button asChild size="sm" variant="outline" className="min-h-11">
+              <Button asChild size="sm" variant="outline" className="min-h-11 w-full sm:w-auto">
                 <Link href="/settings?tab=bank">Banki szinkron beállításai</Link>
               </Button>
             </div>
@@ -114,11 +114,11 @@ export function BankCallbackPage() {
               Semmi nem változott: az egyenleg továbbra is kézzel megadott. Próbáld újra a
               beállításokból.
             </p>
-            <div className="flex flex-wrap gap-2">
-              <Button asChild size="sm" className="min-h-11">
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+              <Button asChild size="sm" className="min-h-11 w-full sm:w-auto">
                 <Link href="/settings?tab=bank">Újrapróbálás a beállításokban</Link>
               </Button>
-              <Button asChild size="sm" variant="outline" className="min-h-11">
+              <Button asChild size="sm" variant="outline" className="min-h-11 w-full sm:w-auto">
                 <Link href="/budget">Vissza a költségvetéshez</Link>
               </Button>
             </div>

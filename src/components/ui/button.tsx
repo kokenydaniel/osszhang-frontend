@@ -6,7 +6,7 @@ import { Slot } from "radix-ui"
 import classNames from "classnames"
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 max-lg:min-w-0 max-lg:shrink max-lg:whitespace-normal max-lg:text-center items-center justify-center rounded-lg border border-transparent text-sm font-bold whitespace-nowrap transition-colors outline-none select-none cursor-pointer focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 max-lg:min-w-0 max-lg:shrink max-lg:whitespace-normal max-lg:text-center items-center justify-center gap-2 rounded-lg border border-transparent text-sm font-bold leading-tight whitespace-nowrap transition-colors outline-none select-none cursor-pointer focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -22,9 +22,9 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
-        default: "min-h-[42px] max-lg:min-h-11 gap-[7px] px-4 py-2.5",
-        xs: "h-7 max-lg:min-h-11 gap-1 px-2 text-xs [&_svg:not([class*='size-'])]:size-3",
-        sm: "min-h-[38px] max-lg:min-h-11 gap-[7px] px-3.5 py-[9px] text-sm [&_svg:not([class*='size-'])]:size-3.5",
+        default: "min-h-11 gap-2 px-4 py-2.5",
+        xs: "h-7 max-lg:min-h-11 gap-1.5 px-2.5 text-xs [&_svg:not([class*='size-'])]:size-3",
+        sm: "min-h-[38px] max-lg:min-h-11 gap-2 px-3.5 py-[9px] text-sm [&_svg:not([class*='size-'])]:size-3.5",
         lg: "min-h-11 gap-2 px-5 py-3",
         icon: "size-9 max-lg:min-h-11 max-lg:min-w-11",
         "icon-xs": "size-7 max-lg:min-h-11 max-lg:min-w-11 [&_svg:not([class*='size-'])]:size-3",

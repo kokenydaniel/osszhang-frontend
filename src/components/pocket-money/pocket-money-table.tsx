@@ -73,14 +73,14 @@ export function PocketMoneyTable({
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-bold text-[#211D33]">{row.memberLabel}</p>
               <p className="truncate text-xs text-[#6E6A82]">
-                {formatDate(row.entryDate)}
+                <span className="whitespace-nowrap tabular-nums">{formatDate(row.entryDate)}</span>
                 {row.note ? ` · ${row.note}` : ''}
               </p>
             </div>
             <StatusPill status={style.pill}>{POCKET_MONEY_ENTRY_LABELS[row.entryType]}</StatusPill>
             <span
               className={classNames(
-                'shrink-0 text-[15px] font-extrabold tabular-nums',
+                'shrink-0 whitespace-nowrap text-[15px] font-extrabold tabular-nums',
                 isNeg ? 'text-[#DE3B4B]' : 'text-[#177A4C]',
               )}
             >

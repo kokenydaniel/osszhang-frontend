@@ -15,7 +15,7 @@ export function ModulePrepPage({
   settingsNote?: string;
 }) {
   return (
-    <div className="flex flex-col gap-6 max-w-[900px] mx-auto w-full">
+    <div className="flex flex-col gap-4 sm:gap-6 max-w-[900px] mx-auto w-full">
       <PageHeader breadcrumbs={[{ label: title }]} title={title} description={description} />
 
       <EmptyState
@@ -25,9 +25,9 @@ export function ModulePrepPage({
       />
 
       {plannedFeatures && plannedFeatures.length > 0 ? (
-        <div className="rounded-xl border border-border bg-card p-5 space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">Mit fog tartalmazni</h3>
-          <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5">
+        <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4 space-y-3">
+          <h3 className="text-sm font-bold leading-snug text-[#211D33]">Mit fog tartalmazni</h3>
+          <ul className="text-sm leading-relaxed text-[#6E6A82] space-y-2 list-disc pl-5">
             {plannedFeatures.map((item) => (
               <li key={item}>{item}</li>
             ))}

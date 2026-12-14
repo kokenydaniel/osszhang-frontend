@@ -76,7 +76,6 @@ function accessPill(access: ReturnType<typeof resolveTopicAccess>) {
 }
 
 function TopicActions({
-  topic,
   access,
 }: {
   topic: HelpGuideTopic;
@@ -88,14 +87,14 @@ function TopicActions({
         <Button asChild size="sm" variant="secondary">
           <Link href={access.path}>
             Modul megnyitása
-            <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+            <ArrowRight className="h-4 w-4 shrink-0" />
           </Link>
         </Button>
       )}
       {access.kind === 'enable_module' && (
         <Button asChild size="sm" variant="secondary">
           <Link href={SETTINGS_MODULES_PATH}>
-            <Settings2 className="mr-1.5 h-3.5 w-3.5" />
+            <Settings2 className="h-4 w-4 shrink-0" />
             Modulok beállítása
           </Link>
         </Button>
@@ -104,7 +103,7 @@ function TopicActions({
         <Button asChild size="sm">
           <Link href={PRICING_PATH}>
             Csomagok összehasonlítása
-            <ExternalLink className="ml-1.5 h-3.5 w-3.5" />
+            <ExternalLink className="h-4 w-4 shrink-0" />
           </Link>
         </Button>
       )}
@@ -132,26 +131,26 @@ export function HelpTopicPanel({
   const detailFaqs = faqs.filter((faq) => !faq.id.startsWith('feature.') && !faq.id.startsWith('tip.'));
 
   return (
-    <article className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
+    <article className="rounded-[10px] border border-[#E6E3F2] bg-white overflow-hidden">
       <button
         type="button"
         onClick={() => !forceOpen && setOpen((prev) => !prev)}
         className={classNames(
-          'flex w-full items-start gap-4 px-5 py-4 text-left transition-colors',
+          'flex min-h-11 w-full items-start gap-3 px-4 py-4 text-left transition-colors sm:px-[22px]',
           !forceOpen && 'hover:bg-muted/20',
         )}
         aria-expanded={isOpen}
         disabled={forceOpen}
       >
-        <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-          <TopicIcon className="h-5 w-5" />
+        <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#EFEDFD] text-[#5748D6]">
+          <TopicIcon className="h-[18px] w-[18px]" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-base font-semibold text-foreground">{topic.title}</h2>
+            <h2 className="text-base font-bold leading-snug text-[#211D33]">{topic.title}</h2>
             {accessPill(access)}
           </div>
-          <p className="text-sm text-muted-foreground mt-1 leading-relaxed">{topic.summary}</p>
+          <p className="text-sm text-[#6E6A82] mt-1 leading-relaxed">{topic.summary}</p>
         </div>
         {!forceOpen && (
           <ChevronDown
@@ -164,7 +163,7 @@ export function HelpTopicPanel({
       </button>
 
       {isOpen && (
-        <div className="border-t border-border px-5 py-6 space-y-8 bg-muted/10">
+        <div className="border-t border-[#E6E3F2] p-4 space-y-6 bg-[#FAF9FF] sm:p-[22px]">
           <section className="space-y-3">
             <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Mire jó, mit csinál
@@ -182,7 +181,7 @@ export function HelpTopicPanel({
                 {topic.features.map((feature) => (
                   <div
                     key={feature.title}
-                    className="rounded-lg border border-border/70 bg-card px-4 py-3.5"
+                    className="rounded-[10px] border border-[#E6E3F2] bg-white p-4"
                   >
                     <p className="text-sm font-medium text-foreground">{feature.title}</p>
                     <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed">
@@ -202,10 +201,10 @@ export function HelpTopicPanel({
               <ol className="space-y-3">
                 {topic.howToStart.map((step, index) => (
                   <li key={step} className="flex gap-3 text-sm text-foreground leading-relaxed">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EFEDFD] text-xs font-bold leading-none text-[#5748D6]">
                       {index + 1}
                     </span>
-                    <span className="pt-0.5">{step}</span>
+                    <span className="min-w-0">{step}</span>
                   </li>
                 ))}
               </ol>
@@ -219,7 +218,7 @@ export function HelpTopicPanel({
               </h3>
               <div className="flex flex-col gap-4">
                 {detailFaqs.map((faq) => (
-                  <div key={faq.id} className="rounded-lg border border-border/60 bg-card px-4 py-3.5">
+                  <div key={faq.id} className="rounded-[10px] border border-[#E6E3F2] bg-white p-4">
                     <p className="text-sm font-medium text-foreground">{faq.question}</p>
                     <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{faq.answer}</p>
                   </div>
@@ -229,7 +228,7 @@ export function HelpTopicPanel({
           )}
 
           {topic.tips.length > 0 && (
-            <section className="rounded-xl border border-primary/20 bg-primary/5 px-4 py-4">
+            <section className="rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD]/60 p-4 sm:p-[22px]">
               <h3 className="text-xs font-semibold uppercase tracking-wide text-primary mb-3">
                 Tippek
               </h3>

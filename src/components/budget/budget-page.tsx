@@ -43,7 +43,6 @@ import {
   buildCategoryFrameHistoryMonth,
   computeSubscriptions,
   suggestCategoryFrames,
-  type CategoryFrameHistoryMonth,
 } from '@/calculations/budget-insights';
 import type { CashTransaction, UtilityBill } from '@/types';
 import { useUtilitiesStore } from '@/stores/utilitiesStore';
@@ -123,7 +122,12 @@ export function BudgetPage() {
   }, [data.walletManualBalance, data.activeWalletId]);
 
   const ledgerItems = useMemo(
-    () => (ledgerModal ? data.getLedgerItems(ledgerModal.txId) : undefined),
+    () =>
+      ledgerModal
+        ? (data.transactions.find((t) => String(t.id) === String(ledgerModal.txId))?.subItems ??
+          data.goalBudgetRows.find((t) => String(t.id) === String(ledgerModal.txId))?.subItems ??
+          data.getLedgerItems(ledgerModal.txId))
+        : undefined,
     [data, ledgerModal],
   );
 
@@ -352,7 +356,7 @@ export function BudgetPage() {
     monthlyBills: data.monthlyBills,
     getBillPortion: data.getBillPortion,
     today: todayDate(),
-    isReader: data.isReader,
+    isReader: data.isReader || !canEditHousehold(data.user),
     categoryColor: data.categoryColor,
     exchangeRates,
     onEdit: (tx: CashTransaction) => {
@@ -430,7 +434,7 @@ export function BudgetPage() {
         addNotification('Tétel létrehozva.', 'success');
       } else {
         data.setTransactions(
-          data.transactions.map((t) => (t.id === saved.id ? saved : t)),
+          data.transactions.map((t) => (String(t.id) === String(saved.id) ? saved : t)),
         );
         addNotification('Tétel frissítve.', 'success');
       }
@@ -442,12 +446,12 @@ export function BudgetPage() {
     (updated: CashTransaction, isGoal: boolean) => {
       if (isGoal) {
         data.setGoalRows(
-          data.goalBudgetRows.map((row) => (row.id === updated.id ? updated : row)),
+          data.goalBudgetRows.map((row) => (String(row.id) === String(updated.id) ? updated : row)),
         );
         addNotification('Befizetés rögzítve.', 'success');
       } else {
         data.setTransactions(
-          data.transactions.map((t) => (t.id === updated.id ? updated : t)),
+          data.transactions.map((t) => (String(t.id) === String(updated.id) ? updated : t)),
         );
         addNotification('Költés rögzítve.', 'success');
       }
@@ -459,6 +463,7 @@ export function BudgetPage() {
     id: number | string,
     patch: Partial<Omit<CashTransaction, 'id'>>,
   ) {
+    if (!canEditHousehold(data.user)) return;
     const installment = parseDebtInstallmentId(id);
     if (installment) {
       const debt = data.debts.find((d) => d.id === installment.debtId);
@@ -557,28 +562,39 @@ export function BudgetPage() {
       return;
     }
 
-    if (typeof id !== 'number') return;
+    const numericId =
+      typeof id === 'number' ? id : /^\d+$/.test(id) ? Number(id) : null;
+    if (numericId === null) return;
 
-    const previous = budgetStore.getState().transactions.find((t) => t.id === id);
+    const previous = budgetStore
+      .getState()
+      .transactions.find((t) => String(t.id) === String(id));
     if (!previous) return;
 
     const optimistic: CashTransaction = { ...previous, ...patch };
-    budgetStore.getState().patchTransaction(id, optimistic);
+    const replaceTx = (next: CashTransaction) =>
+      data.setTransactions(
+        budgetStore
+          .getState()
+          .transactions.map((t) => (String(t.id) === String(id) ? next : t)),
+      );
+    replaceTx(optimistic);
 
     try {
-      const res = await budgetClient.update(id, patch);
+      const res = await budgetClient.update(numericId, patch);
       if (!res || res[0] !== StatusCodes.Http200) throw new Error();
-      budgetStore.getState().patchTransaction(id, res[1]);
+      replaceTx(res[1]);
       if (res[1].type === 'income' || patch.paidDate !== undefined) {
         void data.refreshMissedIncome();
       }
     } catch {
-      budgetStore.getState().patchTransaction(id, previous);
+      replaceTx(previous);
       addNotification('A tétel frissítése nem sikerült.', 'error');
     }
   }
 
   async function deleteTransaction(id: number | string) {
+    if (!canEditHousehold(data.user)) return;
     if (isExternallyManagedBudgetRow(id)) {
       addNotification(
         'A szinkronizált díjat a Biztosítások vagy Tartozások modulban kezeld — a költségvetésből nem törölhető.',
@@ -586,16 +602,18 @@ export function BudgetPage() {
       );
       return;
     }
-    if (typeof id !== 'number') return;
+    const numericId =
+      typeof id === 'number' ? id : /^\d+$/.test(id) ? Number(id) : null;
+    if (numericId === null) return;
 
     try {
-      const tx = data.transactions.find((t) => t.id === id);
-      const res = await budgetClient.delete(id);
+      const tx = data.transactions.find((t) => String(t.id) === String(id));
+      const res = await budgetClient.delete(numericId);
       if (!res || (res[0] !== StatusCodes.Http200 && res[0] !== StatusCodes.Http204)) {
         throw new Error();
       }
       const wasIncome = tx?.type === 'income' && !tx?.isReserve;
-      data.setTransactions(data.transactions.filter((t) => t.id !== id));
+      data.setTransactions(data.transactions.filter((t) => String(t.id) !== String(id)));
       if (wasIncome) void data.refreshMissedIncome();
       addNotification('Tétel törölve.', 'success');
       if (tx?.category === 'Rezsi elszámolás') {
@@ -608,12 +626,15 @@ export function BudgetPage() {
 
   const savingsRate = data.totalProjectedIncome > 0
     ? Math.round((insights.reservesTotal / data.totalProjectedIncome) * 100) : null;
+  const nowrapAmount = (amount: number) => (
+    <span className="whitespace-nowrap tabular-nums">{formatHUF(amount)}</span>
+  );
   const kpiMetrics = [
-    { label: 'Fizetendő', value: formatHUF(insights.totals.stillExpected), hint: `${insights.upcoming.length} tétel hátra` },
-    { label: 'Marad', value: formatHUF(insights.stillSpendable.amount), hint: 'egyenleg − fizetendők − tartalékok' },
-    { label: 'Lejárt', value: formatHUF(data.budgetCashflow.overdueTotal), hint: `${insights.upcoming.filter((i) => i.overdue).length} tétel`, tone: data.budgetCashflow.overdueTotal > 0 ? 'danger' as const : 'default' as const },
-    { label: 'Befolyt bevétel', value: formatHUF(data.totalIncomeReceived), hint: `várható még ${formatHUF(insights.totals.income?.stillExpected ?? 0)}` },
-    { label: 'Megtakarítási arány', value: savingsRate === null ? '—' : `${savingsRate}%`, hint: `${formatHUF(Math.round(insights.reservesTotal))} a ${formatHUF(data.totalProjectedIncome)} bevételből` },
+    { label: 'Fizetendő', value: nowrapAmount(insights.totals.stillExpected), hint: `${insights.upcoming.length} tétel hátra` },
+    { label: 'Marad', value: nowrapAmount(insights.stillSpendable.amount), hint: 'egyenleg − fizetendők − tartalékok' },
+    { label: 'Lejárt', value: nowrapAmount(data.budgetCashflow.overdueTotal), hint: `${insights.upcoming.filter((i) => i.overdue).length} tétel`, tone: data.budgetCashflow.overdueTotal > 0 ? 'danger' as const : 'default' as const },
+    { label: 'Befolyt bevétel', value: nowrapAmount(data.totalIncomeReceived), hint: `várható még ${formatHUF(insights.totals.income?.stillExpected ?? 0)}` },
+    { label: 'Megtakarítási arány', value: <span className="whitespace-nowrap tabular-nums">{savingsRate === null ? '—' : `${savingsRate}%`}</span>, hint: `${formatHUF(Math.round(insights.reservesTotal))} a ${formatHUF(data.totalProjectedIncome)} bevételből` },
   ];
   const movements = [
     ...data.incomes.filter((t) => t.paidDate).map((t) => ({ id: `inc-${t.id}`, date: t.paidDate!.slice(0, 10), label: t.description, detail: 'bevétel · mozgás', amount: Math.round(toHuf(Math.abs(t.amount), t.currency, exchangeRates)) })),
@@ -627,6 +648,7 @@ export function BudgetPage() {
   const monthName = ['január','február','március','április','május','június','július','augusztus','szeptember','október','november','december'][data.selectedMonth - 1];
 
   const clonePreviousMonth = () => {
+    if (!canEditHousehold(data.user)) return;
     if (data.activeWalletId === null) return;
     void runClone(async () => {
       await budgetClient.cloneMonth(data.selectedMonth, data.selectedYear, data.activeWalletId!);
@@ -636,14 +658,14 @@ export function BudgetPage() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4">
+    <div className="mx-auto flex w-full min-w-0 max-w-[1320px] flex-col gap-4">
       <PageHeader
         breadcrumbs={[{ label: 'Pénzügyek / Költségvetés' }]}
         title="Költségvetés"
         description="Mi van ebben a hónapban, mennyi maradt, mit kell fizetni"
         actions={
           <SegmentedControl
-            layoutId="budget-view-tabs" equalWidth nowrap className="w-full sm:w-auto"
+            layoutId="budget-view-tabs" equalWidth nowrap className="w-full max-w-full overflow-x-auto sm:w-auto"
             value={activeView} onChange={(value) => setActiveView(value as 'month' | 'year')}
             options={[
               { value: 'month', label: 'Aktuális hónap', icon: CalendarDays },
@@ -652,25 +674,33 @@ export function BudgetPage() {
           />
         }
       />
-      {activeView === 'month' && !data.isReader ? (
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Button variant="outline" loading={cloning} disabled={data.isLoading} onClick={clonePreviousMonth}
-            aria-label="Előző hónap tételeinek másolása az aktuális hónapba">
-            {!cloning && <Copy size={16} />} {cloning ? 'Másolás…' : 'Előző hónap másolása'}
-          </Button>
-          <Button disabled={data.isLoading} onClick={() => setTxModal({ mode: 'create', defaultType: 'expense' })}>
-            <Plus size={16} /> Új tétel
-          </Button>
-          <WalletSwitcher />
-          <span className="text-[13px] text-[#6E6A82]">Külföldi pénznemű tétel eredetiben látszik, az összesítők forintra számolnak élő árfolyamon.</span>
+      {activeView === 'month' ? (
+        <div className="grid grid-cols-2 items-stretch gap-2.5 sm:flex sm:flex-wrap sm:items-center">
+          {!data.isReader && canEditHousehold(data.user) ? (
+            <>
+              <Button variant="outline" loading={cloning} disabled={data.isLoading} onClick={clonePreviousMonth}
+                className="min-h-11 min-w-0 w-full sm:w-auto"
+                aria-label="Előző hónap tételeinek másolása az aktuális hónapba">
+                {!cloning && <Copy size={16} />} {cloning ? 'Másolás…' : 'Előző hónap másolása'}
+              </Button>
+              <Button disabled={data.isLoading} className="min-h-11 min-w-0 w-full sm:w-auto"
+                onClick={() => setTxModal({ mode: 'create', defaultType: 'expense' })}>
+                <Plus size={16} /> Új tétel
+              </Button>
+            </>
+          ) : null}
+          <div className="col-span-2 min-w-0 [&_button]:min-h-11 [&_button]:w-full sm:col-span-1 sm:[&_button]:w-auto">
+            <WalletSwitcher />
+          </div>
+          <span className="col-span-2 min-w-0 text-[13px] text-[#6E6A82] sm:col-span-1">Külföldi pénznemű tétel eredetiben látszik, az összesítők forintra számolnak élő árfolyamon.</span>
         </div>
       ) : null}
 
       {activeView === 'month' ? (
         data.isLoading ? <BudgetPageGridSkeleton /> : (
-        <div className="flex flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-4">
           {/* Design: hero grid 1.4fr/1fr */}
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+          <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
             <HeroCard
               label="Még elkölthető ebben a hónapban"
               value={formatHUF(insights.stillSpendable.amount)}
@@ -681,14 +711,14 @@ export function BudgetPage() {
                 <i className="block h-full rounded-full bg-white" style={{ width: `${insights.totals.planned > 0 ? Math.min(100, (insights.totals.paid / insights.totals.planned) * 100) : 0}%` }} />
               </div>
               <div className="flex flex-wrap justify-between gap-2.5 text-[13px]">
-                <span>Kifizetve eddig: {formatHUF(insights.totals.paid)}</span>
-                <span>Tervezett kiadás: {formatHUF(insights.totals.planned)}</span>
+                <span className="min-w-0">Kifizetve eddig: <span className="whitespace-nowrap tabular-nums">{formatHUF(insights.totals.paid)}</span></span>
+                <span className="min-w-0">Tervezett kiadás: <span className="whitespace-nowrap tabular-nums">{formatHUF(insights.totals.planned)}</span></span>
               </div>
               {insights.forecast ? (
                 <>
                   <div className="mt-3 flex flex-wrap justify-between gap-2.5 border-t border-white/35 pt-3 text-[13px]">
                     <span>Várható hónap végi marad jelenlegi ütemmel</span>
-                    <b>{insights.forecast.projectedMonthEndBalance !== null ? formatHUF(insights.forecast.projectedMonthEndBalance) : '—'}</b>
+                    <b className="shrink-0 whitespace-nowrap tabular-nums">{insights.forecast.projectedMonthEndBalance !== null ? formatHUF(insights.forecast.projectedMonthEndBalance) : '—'}</b>
                   </div>
                   <div className="mt-0.5 text-[13px] text-[#E4E0FF]">
                     {insights.forecast.projectedOverPlanned > 0
@@ -705,7 +735,7 @@ export function BudgetPage() {
                 manualBalance={manualBalanceInput}
                 onManualBalanceChange={(v) => { setManualBalanceInput(v); setBalanceSaved(false); }}
                 balanceSaving={balanceSaving} balanceSaved={balanceSaved}
-                onSave={() => void handleManualBalanceSave()} isReader={data.isReader}
+                onSave={() => void handleManualBalanceSave()} isReader={data.isReader || !canEditHousehold(data.user)}
                 remainingLabel={formatHUF(insights.stillSpendable.amount)}
                 bankStatus={bankStatus} onBankStatusChange={setBankStatus}
               />
@@ -724,14 +754,14 @@ export function BudgetPage() {
           <BudgetMissedIncomeBanner summary={data.missedIncomeSummary} />
 
           <BudgetPlannedPaidStrip totals={insights.totals} />
-          <MetricStrip items={kpiMetrics} columns={5} variant="separated" gridClassName="grid-cols-2 lg:grid-cols-5" />
-          <details className="rounded-[10px] border border-[#E6E3F2] bg-white px-[22px] py-3">
-            <summary className="cursor-pointer text-sm font-bold">További mutatók</summary>
-            <div className="mt-3"><MetricStrip items={data.summaryMetrics} columns={5} variant="separated" gridClassName="grid-cols-2 lg:grid-cols-5" /></div>
+          <MetricStrip items={kpiMetrics} columns={5} variant="separated" gridClassName="grid-cols-2 min-[900px]:grid-cols-3 lg:grid-cols-5" />
+          <details className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4">
+            <summary className="flex min-h-11 cursor-pointer items-center text-sm font-bold">További mutatók</summary>
+            <div className="mt-3"><MetricStrip items={data.summaryMetrics} columns={5} variant="separated" gridClassName="grid-cols-2 min-[900px]:grid-cols-3 lg:grid-cols-5" /></div>
           </details>
 
           {/* Design: grid 1.65fr/1fr, main left, sidebar right */}
-          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
+          <div className="grid min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
             <div className="flex min-w-0 flex-col gap-4">
               <BudgetTransactionFeed {...feedCommon} items={data.incomes} title="Bevételek" subtitle="Befolyt és várható bevételek ebben a hónapban." type="income" />
               {data.reserves.length > 0 ? (
@@ -759,7 +789,7 @@ export function BudgetPage() {
         <ModulePageSkeleton />
       ) : (
         <>
-          <MetricStrip items={yearData.yearMetrics} columns={4} variant="separated" />
+          <MetricStrip items={yearData.yearMetrics} columns={4} variant="separated" gridClassName="grid-cols-2 lg:grid-cols-4" />
           <BudgetYearTab
             selectedYear={yearData.selectedYear}
             previousYear={yearData.previousYear}
@@ -776,8 +806,22 @@ export function BudgetPage() {
         open={txModal !== null}
         target={txModal}
         categories={data.categories}
+        isReader={data.isReader || !canEditHousehold(data.user)}
         onClose={() => setTxModal(null)}
         onSaved={handleTxSaved}
+        onDelete={(tx) => {
+          if (!canEditHousehold(data.user)) return;
+          requestDelete({
+            title: tx.isBudget ? 'Keret törlése' : 'Tétel törlése',
+            message: tx.isBudget
+              ? `Biztosan törlöd a „${tx.description}" keretet a költésnaplójával együtt? Ez a művelet nem vonható vissza.`
+              : `Biztosan törlöd a „${tx.description}" tételt? Ez a művelet nem vonható vissza.`,
+            onConfirm: async () => {
+              await deleteTransaction(tx.id);
+              setTxModal(null);
+            },
+          });
+        }}
       />
 
       <BudgetLedgerModal
@@ -787,6 +831,7 @@ export function BudgetPage() {
         selectedYear={data.selectedYear}
         selectedMonth={data.selectedMonth}
         activeWalletId={data.activeWalletId}
+        isReader={data.isReader || !canEditHousehold(data.user)}
         onClose={() => setLedgerModal(null)}
         onSaved={handleLedgerSaved}
         requestDelete={requestDelete}

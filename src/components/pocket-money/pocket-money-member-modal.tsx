@@ -110,7 +110,7 @@ export function PocketMoneyMemberModal({
       <div className="space-y-4">
         {error ? <p className="text-sm text-destructive">{error}</p> : null}
 
-        <div className="flex items-center gap-4 rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD]/60 p-4">
+        <div className="flex flex-wrap items-center gap-4 rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD]/60 p-4">
           <PocketMoneyAvatar
             iconId={icon}
             variant="sticker"

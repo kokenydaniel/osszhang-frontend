@@ -54,7 +54,7 @@ export function BudgetYearTab({
     : 0;
 
   return (
-    <div className="flex flex-col gap-7">
+    <div className="flex min-w-0 flex-col gap-7">
       <div className="lg:order-3"><BudgetYearAiPanel selectedYear={selectedYear} snapshot={snapshot} /></div>
       <div className="lg:order-4"><BudgetYearInsightsPanel insights={insights} /></div>
 
@@ -67,7 +67,7 @@ export function BudgetYearTab({
         />
       </div>
 
-      <div className="grid grid-cols-1 lg:order-1 lg:grid-cols-5 gap-6">
+      <div className="grid min-w-0 grid-cols-1 gap-6 lg:order-1 lg:grid-cols-5">
         <div className="lg:col-span-3">
           <SectionPanel
             title={`Havi cashflow · ${selectedYear}`}
@@ -179,9 +179,9 @@ export function BudgetYearTab({
                       <div className="flex justify-between items-start gap-3 text-xs">
                         <span className="inline-flex items-center gap-1.5 font-medium text-foreground min-w-0">
                           <span className="h-2 w-2 rounded-sm shrink-0" style={{ background: color }} />
-                          <span className="truncate">{row.name}</span>
+                          <span className="min-w-0 break-words">{row.name}</span>
                         </span>
-                        <span className="font-semibold text-foreground tabular-nums shrink-0 text-right">
+                        <span className="shrink-0 whitespace-nowrap text-right font-semibold tabular-nums text-foreground">
                           {share}% · {formatHUF(row.value)}
                         </span>
                       </div>

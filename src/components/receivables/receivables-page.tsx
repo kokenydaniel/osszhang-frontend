@@ -202,11 +202,11 @@ export function ReceivablesPage() {
             </span>
           }
         >
-          <ProgressBar value={insights.collectedShare} max={100} size="md" tone="gradient" />
+          <ProgressBar value={insights.collectedShare} max={100} size="md" tone="primary" />
         </InsightPanel>
       </div>
 
-      <MetricStrip items={metrics} columns={4} variant="separated" />
+      <MetricStrip items={metrics} columns={4} variant="separated" gridClassName="grid-cols-1 sm:grid-cols-2 md:grid-cols-4" />
 
       {sortedContacts.length === 0 ? (
         <EmptyState

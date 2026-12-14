@@ -97,12 +97,12 @@ export function TravelCostChart({ breakdown, total }: TravelCostChartProps) {
 
           return (
             <div key={row.key} className="flex min-w-0 flex-col gap-1.5">
-              <div className="flex items-start justify-between gap-2 text-[0.8125rem]">
+              <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1 text-[0.8125rem]">
                 <span className="inline-flex min-w-0 flex-1 items-center gap-1.5 font-bold text-[#211D33]">
                   <span className="mt-0.5 h-2 w-2 shrink-0 rounded-sm" style={{ backgroundColor: color }} />
                   <span className="leading-snug">{row.label}</span>
                 </span>
-                <span className="shrink-0 text-right font-extrabold tabular-nums leading-snug text-[#211D33]">
+                <span className="shrink-0 whitespace-nowrap text-right font-extrabold tabular-nums leading-snug text-[#211D33]">
                   <span className="block">{percentage.toLocaleString('hu-HU')}%</span>
                   <span className="block text-xs font-medium text-[#6E6A82]">{formatHUF(row.amount)}</span>
                 </span>

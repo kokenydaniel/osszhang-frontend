@@ -66,7 +66,7 @@ export function UserManagementPage() {
   }, [closeUserDrawer, data, impersonateTarget]);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
       <PageHeader
         breadcrumbs={[
           { label: 'Platform admin', href: '/admin/users' },
@@ -108,7 +108,7 @@ export function UserManagementPage() {
       />
 
       {data.isLoading ? (
-        <div className="rounded-lg border border-border bg-card p-12 flex items-center justify-center">
+        <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-4 sm:p-12 flex items-center justify-center">
           <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
         </div>
       ) : (
@@ -116,11 +116,11 @@ export function UserManagementPage() {
       )}
 
       {data.meta && data.meta.last_page > 1 ? (
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground">
             {data.meta.current_page}. / {data.meta.last_page} oldal
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               variant="outline"
               size="sm"

@@ -126,7 +126,7 @@ export function BudgetPaymentPriorityPanel({ year, month, walletId, compact = fa
         ))}
       </ol>
       {hasMore && compact ? (
-        <Button type="button" variant="ghost" size="sm" className="h-7 text-xs mt-1" onClick={() => setExpanded((v) => !v)}>
+        <Button type="button" variant="ghost" size="sm" className="min-h-11 text-xs mt-1" onClick={() => setExpanded((v) => !v)}>
           {expanded ? 'Kevesebb' : `Még ${data.items.length - PREVIEW_COUNT} tétel`}
         </Button>
       ) : null}

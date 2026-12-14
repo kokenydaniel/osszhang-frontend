@@ -69,7 +69,7 @@ export function SubEnvelopeAccordion({
   const spent = spentAmount ?? breakdown.totalSpent;
 
   return (
-    <div className={classNames('rounded-[10px] border border-[#E6E3F2] bg-[#FCFBFF] px-3.5 py-3', className)}>
+    <div className={classNames('rounded-[10px] border border-[#E6E3F2] bg-[#FCFBFF] p-4', className)}>
       <div className="flex min-w-0 items-center gap-1">
       <button
         type="button"
@@ -106,8 +106,8 @@ export function SubEnvelopeAccordion({
       </div>
       {frameAmount !== undefined ? (
         <>
-          <div className="my-1"><ProgressBar value={spent} max={frameAmount} size="sm" tone="thresholds" /></div>
-          <div className="flex flex-wrap justify-between gap-2 text-[13px] text-[#6E6A82]">
+          <div className="my-2"><ProgressBar value={spent} max={frameAmount} size="sm" tone="thresholds" /></div>
+          <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-[13px] leading-snug text-[#6E6A82]">
             <span>keretből marad {formatAmount(frameAmount - spent)}</span>
             <span>{breakdown.entryCount} költés ebben a hónapban</span>
           </div>
@@ -140,7 +140,7 @@ export function SubEnvelopeAccordion({
                           {inner}
                         </button>
                       ) : (
-                        <div className={classNames(rowClass, 'py-1')}>{inner}</div>
+                        <div className={classNames(rowClass, 'min-h-11 py-2')}>{inner}</div>
                       )}
                     </li>
                   );
@@ -156,7 +156,7 @@ export function SubEnvelopeAccordion({
               <p className="mb-1 text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
                 Költések dátum szerint
               </p>
-              <ul className="flex flex-col divide-y divide-border">
+              <ul className="flex flex-col divide-y divide-[#E6E3F2]">
                 {breakdown.chronologicalEntries.map((entry) => {
                   const rowClass = 'grid w-full grid-cols-[minmax(84px,auto)_minmax(0,1fr)_auto] items-center gap-2.5 text-[13px] max-sm:grid-cols-[minmax(76px,auto)_minmax(0,1fr)_auto] max-sm:gap-2';
                   const inner = (
@@ -184,7 +184,7 @@ export function SubEnvelopeAccordion({
                           {inner}
                         </button>
                       ) : (
-                        <div className={classNames(rowClass, 'py-1.5')}>{inner}</div>
+                        <div className={classNames(rowClass, 'min-h-11 py-2')}>{inner}</div>
                       )}
                     </li>
                   );

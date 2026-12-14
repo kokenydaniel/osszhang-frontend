@@ -58,7 +58,7 @@ export function TravelHistoryPanel({ plans, loading, onLoad, onDelete }: TravelH
                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                     <StatusPill status="neutral">{plan.duration_days} nap</StatusPill>
                     <StatusPill status="neutral">{plan.travelers_count} fő</StatusPill>
-                    <span className="text-sm font-extrabold tabular-nums text-[#211D33]">
+                    <span className="whitespace-nowrap text-sm font-extrabold tabular-nums text-[#211D33]">
                       {formatHUF(plan.total_estimated_cost)}
                     </span>
                   </div>

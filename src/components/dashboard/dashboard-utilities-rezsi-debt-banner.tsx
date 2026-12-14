@@ -26,7 +26,7 @@ export function DashboardUtilitiesRezsiDebtBanner({ rezsiBalance, counterpartyLa
         </Link>
       }
     >
-      <span className="text-[21px] font-extrabold tabular-nums text-[#211D33]">{formatHUF(Math.abs(rezsiBalance))}</span>
+      <span className="whitespace-nowrap text-[21px] font-extrabold tabular-nums text-[#211D33]">{formatHUF(Math.abs(rezsiBalance))}</span>
     </AccentPanel>
   );
 }

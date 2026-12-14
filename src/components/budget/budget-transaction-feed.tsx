@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import classNames from 'classnames';
-import { Check, ChevronDown, MoreHorizontal, PiggyBank } from 'lucide-react';
+import { Check, ChevronDown, MoreHorizontal, Pencil, PiggyBank, Plus, Trash2 } from 'lucide-react';
 import { budgetCategoryIcon } from './category-icon';
 import { formatHUF, formatDate, isDueOverdue, hasSettlementDate, today as todayDate } from '@/utils';
 import { formatTransactionAmount, toHuf } from '@/utils/money';
@@ -181,22 +181,19 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
   const [selectedDate, setSelectedDate] = useState<string>(todayDate());
   const [selectedPayer, setSelectedPayer] = useState<UtilityBill['paidBy']>(null);
   const [openEnvelopeIds, setOpenEnvelopeIds] = useState<ReadonlySet<string>>(new Set());
-  // Categories/sections start collapsed (summary only); choice remembered per session.
-  const storageKey = `budget-open:${title}`;
-  const [openGroups, setOpenGroups] = useState<ReadonlySet<string>>(() => {
+  // Categories/sections start OPEN so every keret/tétel (and its edit/delete
+  // actions) is visible without hunting; an explicit choice is remembered
+  // per session under a v2 key (the old collapsed default is discarded).
+  const storageKey = `budget-open-v2:${title}`;
+  const [openGroupsChoice, setOpenGroupsChoice] = useState<ReadonlySet<string> | null>(() => {
     try {
       const raw = sessionStorage.getItem(storageKey);
-      return raw ? new Set(JSON.parse(raw) as string[]) : new Set();
-    } catch { return new Set(); }
+      return raw ? new Set(JSON.parse(raw) as string[]) : null;
+    } catch { return null; }
   });
   const persistGroups = (next: ReadonlySet<string>) => {
-    setOpenGroups(next);
+    setOpenGroupsChoice(next);
     try { sessionStorage.setItem(storageKey, JSON.stringify([...next])); } catch { /* session only */ }
-  };
-  const toggleGroup = (group: string) => {
-    const next = new Set(openGroups);
-    if (next.has(group)) next.delete(group); else next.add(group);
-    persistGroups(next);
   };
   const [menuId, setMenuId] = useState<string | null>(null);
   const rowMenu = (id: string | number, label: string, menuItems: RowMenuItem[]) =>
@@ -230,6 +227,13 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
   const flat = Object.values(grouped).flat();
   const total = flat.reduce((s, r) => s + toHuf(r.amount, r.currency, exchangeRates), 0);
   const groupedView = type === 'expense' && includeBills;
+  const allGroupKeys = groupedView ? Object.keys(grouped) : ['__section__'];
+  const openGroups: ReadonlySet<string> = openGroupsChoice ?? new Set(allGroupKeys);
+  const toggleGroup = (group: string) => {
+    const next = new Set(openGroups);
+    if (next.has(group)) next.delete(group); else next.add(group);
+    persistGroups(next);
+  };
 
   const paidOf = (t: BudgetTableItem): number => {
     if (t.isBudget && !t.isSavingsGoal) return budgetCalculations.ledgerSpentAmount(t as CashTransaction, exchangeRates, t.currency);
@@ -243,9 +247,9 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
     // straight in edit mode). Readers get none of the affordances.
     if (t.isBudget && !t.isSavingsGoal && !t.isBill) {
       const spent = paidOf(t);
-      const original = items.find((i) => i.id === t.id);
+      const original = items.find((i) => String(i.id) === String(t.id));
       return (
-        <div key={t.id} className="py-2.5">
+        <div key={t.id} className="min-w-0 py-2.5">
           <SubEnvelopeAccordion
             title={t.description}
             breakdown={computeMerchantBreakdown(t.subItems ?? [], { currency: t.currency, exchangeRates })}
@@ -253,27 +257,47 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
             spentAmount={spent}
             open={openEnvelopeIds.has(String(t.id))}
             onOpenChange={(open) => toggleEnvelope(t.id, open)}
-            onAdd={isReader ? undefined : () => onOpenLedger(t.id)}
-            addLabel={`+ Új költés a ${t.description} keretbe`}
-            onEdit={!isReader && original ? () => onEdit(original) : undefined}
-            editLabel={`${t.description} keret szerkesztése`}
             onEntryTap={isReader ? undefined : (entry) => onOpenLedger(t.id, entry.id)}
             onMerchantTap={isReader ? undefined : () => onOpenLedger(t.id)}
-            actions={rowMenu(t.id, t.description, [
-              ...(original ? [{ label: 'Keret szerkesztése', onClick: () => onEdit(original) }] : []),
-              { label: 'Új költés rögzítése', onClick: () => onOpenLedger(t.id) },
-              {
-                label: 'Keret törlése',
-                danger: true,
-                onClick: () =>
+          />
+          {!isReader ? (
+            <div className="mt-2 grid grid-cols-3 gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-11 min-w-0 px-2"
+                aria-label={`${t.description} keret szerkesztése`}
+                disabled={!original}
+                onClick={() => { if (original) onEdit(original); }}
+              >
+                <Pencil size={15} /> Szerkesztés
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-11 min-w-0 px-2"
+                aria-label={`Új költés rögzítése a ${t.description} keretbe`}
+                onClick={() => onOpenLedger(t.id)}
+              >
+                <Plus size={15} /> Új költés
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-11 min-w-0 px-2 text-[#B42332] hover:bg-[#FDEBEC]"
+                aria-label={`${t.description} keret törlése`}
+                onClick={() =>
                   requestDelete({
                     title: 'Keret törlése',
                     message: `Biztosan törlöd a „${t.description}" keretet a költésnaplójával együtt? Ez a művelet nem vonható vissza.`,
-                    onConfirm: () => onDeleteTransaction(t.id as number),
-                  }),
-              },
-            ])}
-          />
+                    onConfirm: () => onDeleteTransaction(t.id),
+                  })
+                }
+              >
+                <Trash2 size={15} /> Törlés
+              </Button>
+            </div>
+          ) : null}
         </div>
       );
     }
@@ -285,7 +309,7 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
     const badge = paymentTimingBadge(t.dueDate, t.paidDate);
     const external = isExternallyManagedBudgetRow(t.id) ? externalSource(t.id) : null;
     const bill = t.isBill ? billOf(t) : undefined;
-    const original = items.find((i) => i.id === t.id);
+    const original = items.find((i) => String(i.id) === String(t.id));
     const canToggle = !isReader && (!t.isBill || (bill !== undefined && onUpdateBill !== undefined));
     const signed = `${type === 'income' ? '+' : '−'}${formatTransactionAmount(t.amount, t.currency, exchangeRates)}`;
     const dateLabel = type === 'income' ? 'Mikor érkezett be?' : 'Mikor fizetted be?';
@@ -332,7 +356,7 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
       : t.isSavingsGoal
         ? [
             { label: 'Befizetés', onClick: () => onOpenGoalPayment(t as unknown as CashTransaction) },
-            { label: 'Cél szerkesztése a Megtakarítás oldalon', href: '/savings' },
+            { label: 'Cél szerkesztése / törlése a Megtakarítás oldalon', href: '/savings' },
           ]
         : external
           ? [
@@ -350,7 +374,7 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
                   requestDelete({
                     title: 'Tétel törlése',
                     message: `Biztosan törlöd a „${t.description}" tételt? Ez a művelet nem vonható vissza.`,
-                    onConfirm: () => onDeleteTransaction(t.id as number),
+                    onConfirm: () => onDeleteTransaction(t.id),
                   }),
               },
             ];
@@ -364,14 +388,14 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
           {external ? <span className="rounded-full bg-[#f3f4f6] px-2 py-px text-[11px] font-bold text-[#4b5563]" title="A saját moduljából jön, csak egyszer számolva">szinkron</span> : null}
         </span>
         <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[13px] text-[#6E6A82]">
-          <span>{t.dueDate ? shortDate(t.dueDate) : '—'}{overdue ? ' · lejárt, fizetendő' : !done ? ' · várható' : ''}</span>
+          <span className="whitespace-nowrap">{t.dueDate ? shortDate(t.dueDate) : '—'}{overdue ? ' · lejárt, fizetendő' : !done ? ' · várható' : ''}</span>
           {badge && t.paidDate ? <StatusBadge kind={badge.kind} label={badge.label} /> : null}
         </span>
       </>
     );
 
     return (
-      <div key={t.id} className="relative flex min-w-0 flex-wrap items-center gap-x-[11px] gap-y-2 border-b border-[#E6E3F2] py-2.5 last:border-0">
+      <div key={t.id} className="relative flex min-w-0 items-start gap-x-2 border-b border-[#E6E3F2] py-2.5 last:border-0 sm:gap-x-[11px]">
         <button
           type="button"
           disabled={!canToggle}
@@ -396,40 +420,46 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
             {done ? <Check size={14} strokeWidth={3} /> : null}
           </span>
         </button>
-        {rowTap ? (
-          <button
-            type="button"
-            aria-label={rowTapLabel}
-            onClick={rowTap}
-            className="min-h-11 min-w-0 flex-1 rounded-[8px] px-1 py-1 text-left hover:bg-[#F4F2FE]"
-          >
-            {nameBlock}
-          </button>
-        ) : (
-          <div className="min-w-0 flex-1 px-1 py-1">{nameBlock}</div>
-        )}
-        {t.isSavingsGoal && !goalPaid && !isReader ? (
-          <Button type="button" size="sm" variant="outline" className="min-h-11" onClick={() => onOpenGoalPayment(t as unknown as CashTransaction)}>
-            {goalActual > 0 ? 'További befizetés' : 'Befizetés'}
-          </Button>
-        ) : (
-          <StatusPill status={done ? 'success' : overdue ? 'danger' : 'warning'}>
-            {done ? 'Fizetve' : overdue ? 'Lejárt' : 'Fizetendő'}
-          </StatusPill>
-        )}
-        {rowTap ? (
-          <button
-            type="button"
-            aria-label={rowTapLabel}
-            onClick={rowTap}
-            className="ml-auto inline-flex min-h-11 items-center whitespace-nowrap rounded-[8px] px-1 text-right text-[15px] font-bold tabular-nums text-[#211D33] hover:bg-[#F4F2FE] sm:min-w-[104px] sm:justify-end"
-          >
-            {signed}
-          </button>
-        ) : (
-          <b className="ml-auto whitespace-nowrap px-1 text-right text-[15px] tabular-nums text-[#211D33] sm:min-w-[104px]">{signed}</b>
-        )}
-        {menuItems.length > 0 ? rowMenu(t.id, t.description, menuItems) : null}
+        <div className="min-w-0 flex-1">
+          <div className="flex min-w-0 items-start gap-1">
+            {rowTap ? (
+              <button
+                type="button"
+                aria-label={rowTapLabel}
+                onClick={rowTap}
+                className="min-h-11 min-w-0 flex-1 rounded-[8px] px-1 py-1 text-left hover:bg-[#F4F2FE]"
+              >
+                {nameBlock}
+              </button>
+            ) : (
+              <div className="min-h-11 min-w-0 flex-1 px-1 py-1">{nameBlock}</div>
+            )}
+            {menuItems.length > 0 ? rowMenu(t.id, t.description, menuItems) : null}
+          </div>
+          <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1">
+            {t.isSavingsGoal && !goalPaid && !isReader ? (
+              <Button type="button" size="sm" variant="outline" className="min-h-11" onClick={() => onOpenGoalPayment(t as unknown as CashTransaction)}>
+                {goalActual > 0 ? 'További befizetés' : 'Befizetés'}
+              </Button>
+            ) : (
+              <StatusPill status={done ? 'success' : overdue ? 'danger' : 'warning'}>
+                {done ? 'Fizetve' : overdue ? 'Lejárt' : 'Fizetendő'}
+              </StatusPill>
+            )}
+            {rowTap ? (
+              <button
+                type="button"
+                aria-label={rowTapLabel}
+                onClick={rowTap}
+                className="ml-auto inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-[8px] px-1 text-right text-[15px] font-bold tabular-nums text-[#211D33] hover:bg-[#F4F2FE] sm:min-w-[104px] sm:justify-end"
+              >
+                {signed}
+              </button>
+            ) : (
+              <b className="ml-auto inline-flex min-h-11 shrink-0 items-center whitespace-nowrap px-1 text-right text-[15px] tabular-nums text-[#211D33] sm:min-w-[104px] sm:justify-end">{signed}</b>
+            )}
+          </div>
+        </div>
       </div>
     );
   };
@@ -449,24 +479,19 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
 
   return (
     <section className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4" aria-label={title}>
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 className="text-[17px] font-bold leading-tight text-[#211D33]">{title}</h2>
-        <span className="flex items-center gap-3">
-          {flat.length > 0 ? (
-            <button
-              type="button"
-              className="inline-flex min-h-11 items-center text-[13px] font-bold text-[#5748D6] hover:underline"
-              onClick={() => {
-                const keys = groupedView ? Object.keys(grouped) : ['__section__'];
-                persistGroups(openGroups.size >= keys.length ? new Set() : new Set(keys));
-              }}
-            >
-              {openGroups.size >= (groupedView ? Object.keys(grouped).length : 1) ? 'Összes becsukása' : 'Összes kinyitása'}
-            </button>
-          ) : null}
-          <b className="text-[15px] tabular-nums text-[#211D33]">{totalLabel ?? formatHUF(Math.round(total))}</b>
-        </span>
+      <div className="flex min-w-0 items-start justify-between gap-3">
+        <h2 className="min-w-0 break-words text-[17px] font-bold leading-tight text-[#211D33]">{title}</h2>
+        <b className="shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#211D33]">{totalLabel ?? formatHUF(Math.round(total))}</b>
       </div>
+      {flat.length > 0 ? (
+        <button
+          type="button"
+          className="inline-flex min-h-11 items-center text-[13px] font-bold text-[#5748D6] hover:underline"
+          onClick={() => persistGroups(openGroups.size >= allGroupKeys.length ? new Set() : new Set(allGroupKeys))}
+        >
+          {openGroups.size >= allGroupKeys.length ? 'Összes becsukása' : 'Összes kinyitása'}
+        </button>
+      ) : null}
       {subtitle ? <p className="mb-3 mt-1 text-[13px] text-[#6E6A82]">{subtitle}</p> : <div className="mb-2" />}
       {flat.length === 0 ? (
         <EmptyState icon={PiggyBank} title={`Nincs ${type === 'income' ? 'bevétel' : 'kiadás'}`}
@@ -481,27 +506,27 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
             const Icon = budgetCategoryIcon(group);
             return (
               <div key={group} className="border-b border-[#E6E3F2] py-3.5 last:border-0">
-                <button type="button" aria-expanded={openGroups.has(group)} onClick={() => toggleGroup(group)} className="flex min-h-11 w-full cursor-pointer flex-wrap items-center justify-between gap-2.5 text-left">
+                <button type="button" aria-expanded={openGroups.has(group)} onClick={() => toggleGroup(group)} className="flex min-h-11 w-full cursor-pointer flex-col items-stretch justify-center gap-1 text-left">
                   <span className="flex min-w-0 items-center gap-[9px] font-bold text-[#211D33]">
                     <span className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#EFEDFD] text-[#5748D6]"><Icon size={18} /></span>
-                    <span className="min-w-0 truncate">{group}</span>
+                    <span className="min-w-0 flex-1 break-words">{group}</span>
+                    <ChevronDown size={16} className={classNames('shrink-0 text-[#6E6A82] transition-transform', openGroups.has(group) && 'rotate-180')} />
                   </span>
-                  <span className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+                  <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 pl-[43px]">
                     <b className="whitespace-nowrap tabular-nums">{formatHUF(Math.round(allEnvelopes ? paid : groupTotal))}</b>
-                    {allEnvelopes ? <span className="text-[13px] text-[#6E6A82]">/ keret {formatHUF(Math.round(groupTotal))}</span> : null}
+                    {allEnvelopes ? <span className="whitespace-nowrap text-[13px] text-[#6E6A82]">/ keret {formatHUF(Math.round(groupTotal))}</span> : null}
                     <StatusPill status={percentPill(pct)}>{pct}%</StatusPill>
-                    <ChevronDown size={16} className={classNames('text-[#6E6A82] transition-transform', openGroups.has(group) && 'rotate-180')} />
                   </span>
                 </button>
                 <div className="my-2.5"><ProgressBar value={paid} max={groupTotal} size="md" tone="thresholds" /></div>
                 <div className="mb-1.5 flex flex-wrap justify-between gap-2 text-[13px] text-[#6E6A82]">
-                  <span>Kifizetve {formatHUF(Math.round(paid))} · még fizetendő {formatHUF(Math.round(Math.max(0, groupTotal - paid)))}</span>
-                  {allEnvelopes ? <span>keretből marad {formatHUF(Math.round(groupTotal - paid))}</span> : null}
+                  <span className="min-w-0">Kifizetve <span className="whitespace-nowrap tabular-nums">{formatHUF(Math.round(paid))}</span> · még fizetendő <span className="whitespace-nowrap tabular-nums">{formatHUF(Math.round(Math.max(0, groupTotal - paid)))}</span></span>
+                  {allEnvelopes ? <span className="whitespace-nowrap">keretből marad <span className="tabular-nums">{formatHUF(Math.round(groupTotal - paid))}</span></span> : null}
                 </div>
                 {openGroups.has(group) ? (
                   <>
                     {rows.some((r) => r.isBudget && !r.isSavingsGoal) ? (
-                      <p className="mb-1 mt-0.5 text-[13px] text-[#6E6A82]">Alkeretek saját költésnaplóval. A sorra kattintva helyben nyílik a részletezés, nem új oldalon.</p>
+                      <p className="mb-1 mt-0.5 text-[13px] text-[#6E6A82]">Alkeretek saját költésnaplóval. A keret nevére koppintva nyílik a költésnapló; a keretet magát a „Szerkesztés” gombbal módosítod, a költésre koppintva azt a költést szerkeszted.</p>
                     ) : null}
                     <div>{rows.map(renderItem)}</div>
                   </>
@@ -520,12 +545,12 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
         <>
           <button type="button" aria-expanded={openGroups.has('__section__')} onClick={() => toggleGroup('__section__')}
             className="flex min-h-11 w-full flex-wrap items-center justify-between gap-2 py-1 text-left text-[13px] text-[#6E6A82]">
-            <span>
+            <span className="min-w-0">
               {flat.length} tétel · {type === 'income' ? 'befolyt' : 'kifizetve'}{' '}
-              {formatHUF(Math.round(flat.reduce((s, r) => s + paidOf(r), 0)))} · még várható{' '}
-              {formatHUF(Math.round(Math.max(0, total - flat.reduce((s, r) => s + paidOf(r), 0))))}
+              <span className="whitespace-nowrap tabular-nums">{formatHUF(Math.round(flat.reduce((s, r) => s + paidOf(r), 0)))}</span> · még várható{' '}
+              <span className="whitespace-nowrap tabular-nums">{formatHUF(Math.round(Math.max(0, total - flat.reduce((s, r) => s + paidOf(r), 0))))}</span>
             </span>
-            <ChevronDown size={16} className={classNames('transition-transform', openGroups.has('__section__') && 'rotate-180')} />
+            <ChevronDown size={16} className={classNames('shrink-0 transition-transform', openGroups.has('__section__') && 'rotate-180')} />
           </button>
           {openGroups.has('__section__') ? <div>{flat.map(renderItem)}</div> : null}
         </>
@@ -540,8 +565,8 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
         {dateModal && (
           <div className="flex min-w-0 flex-col gap-3.5">
             <div className="flex min-w-0 items-center justify-between gap-3 rounded-[13px] border border-[#E6E3F2] bg-[#FAF9FF] px-3.5 py-3">
-              <span className="text-[13px] text-[#6E6A82]">{type === 'income' ? 'Beérkezett összeg' : 'Kifizetett összeg'}</span>
-              <b className="whitespace-nowrap tabular-nums">{dateModalAmount}</b>
+              <span className="min-w-0 text-[13px] text-[#6E6A82]">{type === 'income' ? 'Beérkezett összeg' : 'Kifizetett összeg'}</span>
+              <b className="shrink-0 whitespace-nowrap tabular-nums">{dateModalAmount}</b>
             </div>
             {billSplit ? (
               <div className="space-y-1.5">

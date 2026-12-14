@@ -49,7 +49,7 @@ export function PocketMoneyMemberCard({
           </p>
           <p
             className={classNames(
-              'text-[28px] font-extrabold leading-tight tabular-nums',
+              'break-words text-[28px] font-extrabold leading-tight tabular-nums max-sm:text-2xl',
               m.balance >= 0 ? 'text-[#211D33]' : 'text-[#DE3B4B]',
             )}
           >
@@ -68,24 +68,24 @@ export function PocketMoneyMemberCard({
 
           <dl className="mt-3 space-y-1 border-t border-[#E6E3F2] pt-3 text-[13px]">
             <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">Ebben a hónapban</p>
-            <div className="flex justify-between gap-2">
+            <div className="flex flex-wrap justify-between gap-x-2 gap-y-0.5">
               <dt className="text-[#6E6A82]">Kiosztva</dt>
-              <dd className="font-semibold tabular-nums text-[#211D33]">{fmt(m.allowanceTotal)}</dd>
+              <dd className="whitespace-nowrap font-semibold tabular-nums text-[#211D33]">{fmt(m.allowanceTotal)}</dd>
             </div>
-            <div className="flex justify-between gap-2">
+            <div className="flex flex-wrap justify-between gap-x-2 gap-y-0.5">
               <dt className="text-[#6E6A82]">Elköltve</dt>
-              <dd className="font-semibold tabular-nums text-[#211D33]">{fmt(m.expenseTotal)}</dd>
+              <dd className="whitespace-nowrap font-semibold tabular-nums text-[#211D33]">{fmt(m.expenseTotal)}</dd>
             </div>
             {m.adjustmentTotal > 0 ? (
-              <div className="flex justify-between gap-2">
+              <div className="flex flex-wrap justify-between gap-x-2 gap-y-0.5">
                 <dt className="text-[#6E6A82]">Korrekció</dt>
-                <dd className="font-semibold tabular-nums text-[#211D33]">{fmt(m.adjustmentTotal)}</dd>
+                <dd className="whitespace-nowrap font-semibold tabular-nums text-[#211D33]">{fmt(m.adjustmentTotal)}</dd>
               </div>
             ) : null}
             {m.interestTotal > 0 ? (
-              <div className="flex justify-between gap-2">
+              <div className="flex flex-wrap justify-between gap-x-2 gap-y-0.5">
                 <dt className="text-[#6E6A82]">Kamat</dt>
-                <dd className="font-semibold tabular-nums text-[#5748D6]">{fmt(m.interestTotal)}</dd>
+                <dd className="whitespace-nowrap font-semibold tabular-nums text-[#5748D6]">{fmt(m.interestTotal)}</dd>
               </div>
             ) : null}
           </dl>
@@ -109,7 +109,7 @@ export function PocketMoneyMemberCard({
               type="button"
               variant="ghost"
               size="sm"
-              className="h-8 gap-1.5 text-xs text-[#6E6A82] hover:text-[#211D33]"
+              className="min-h-11 gap-1.5 text-xs text-[#6E6A82] hover:text-[#211D33]"
               onClick={(e) => {
                 e.stopPropagation();
                 onEdit();
@@ -124,7 +124,7 @@ export function PocketMoneyMemberCard({
               type="button"
               variant="ghost"
               size="sm"
-              className="h-8 gap-1.5 text-xs text-[#6E6A82] hover:text-[#DE3B4B]"
+              className="min-h-11 gap-1.5 text-xs text-[#6E6A82] hover:text-[#DE3B4B]"
               onClick={(e) => {
                 e.stopPropagation();
                 onDelete();

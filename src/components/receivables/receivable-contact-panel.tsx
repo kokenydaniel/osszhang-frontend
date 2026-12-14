@@ -75,7 +75,7 @@ export function ReceivableContactPanel({
               <span className="mt-0.5 block truncate text-[13px] text-[#6E6A82]">{contact.note}</span>
             ) : null}
             <span className="mt-2 block max-w-[320px]">
-              <ProgressBar value={repaidShare} max={100} size="md" tone="gradient" />
+              <ProgressBar value={repaidShare} max={100} size="md" tone="primary" />
               <span className="mt-1 block text-xs text-[#6E6A82]">
                 Visszakapva {Math.round(repaidShare)}% · {contact.entries.length} tétel
               </span>
@@ -88,7 +88,7 @@ export function ReceivableContactPanel({
           />
         </button>
         {canEdit ? (
-          <div className="ml-auto flex flex-wrap items-center gap-2">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">
             <Button type="button" variant="outline" size="sm" onClick={() => onAddEntry('lent')}>
               <Plus size={12} />
               Kiadtam
@@ -108,7 +108,7 @@ export function ReceivableContactPanel({
 
       {expanded ? (
         <div className="space-y-4 border-t border-[#E6E3F2] px-[22px] pb-[22px] pt-4 max-sm:px-4 max-sm:pb-4">
-          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {(
               [
                 ['Összesen kiadva', contact.totalLent],
@@ -141,7 +141,7 @@ export function ReceivableContactPanel({
                       {entry.note ? <span className="font-normal text-[#6E6A82]"> · {entry.note}</span> : null}
                     </span>
                     <span className="block text-xs text-[#6E6A82]">
-                      {formatDate(entry.entryDate)} · {RECEIVABLE_SOURCE_LABELS[entry.source]}
+                      <span className="whitespace-nowrap tabular-nums">{formatDate(entry.entryDate)}</span> · {RECEIVABLE_SOURCE_LABELS[entry.source]}
                     </span>
                   </span>
                   <StatusPill status={entry.entryType === 'lent' ? 'warning' : 'success'}>
@@ -149,7 +149,7 @@ export function ReceivableContactPanel({
                   </StatusPill>
                   <span
                     className={classNames(
-                      'shrink-0 font-extrabold tabular-nums',
+                      'shrink-0 whitespace-nowrap font-extrabold tabular-nums',
                       entry.entryType === 'lent' ? 'text-[#211D33]' : 'text-[#177A4C]',
                     )}
                   >

@@ -57,7 +57,7 @@ export function HelpCategoryPage({ categorySlug }: { categorySlug: string }) {
   );
 
   return (
-    <div className="flex flex-col gap-7 w-full max-w-[1320px] mx-auto pb-10">
+    <div className="flex flex-col gap-4 sm:gap-6 w-full max-w-[1320px] mx-auto pb-10">
       <PageHeader
         breadcrumbs={[
           { label: 'Súgó', href: '/help' },
@@ -66,30 +66,30 @@ export function HelpCategoryPage({ categorySlug }: { categorySlug: string }) {
         title={section.title}
         description={section.description}
         meta={
-          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-            <BookOpen className="h-3.5 w-3.5" />
+          <span className="inline-flex items-center gap-1.5 text-[13px] leading-snug text-[#6E6A82]">
+            <BookOpen className="h-4 w-4 shrink-0" />
             {visibleTopics.length} modul · {totalFaqs} részletes válasz
           </span>
         }
         actions={
           <Link
             href="/help"
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold leading-snug text-[#5748D6] hover:text-[#211D33] transition-colors"
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronLeft className="h-4 w-4 shrink-0" />
             Vissza a témakörökhöz
           </Link>
         }
       />
 
       <div className="relative">
-        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6E6A82] pointer-events-none" />
         <Input
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={`Keresés a „${section.title}” témakörben…`}
-          className="pl-10"
+          className="pl-9"
         />
       </div>
 
@@ -113,7 +113,7 @@ export function HelpCategoryPage({ categorySlug }: { categorySlug: string }) {
       </div>
 
       {visibleTopics.length === 0 && (
-        <div className="rounded-xl border border-dashed border-border bg-muted/20 px-6 py-12 text-center">
+        <div className="rounded-[10px] border border-dashed border-[#E6E3F2] bg-[#FAF9FF] px-4 py-10 text-center sm:p-[22px] sm:py-12">
           <p className="text-sm text-muted-foreground">
             {searchResults
               ? 'Nincs találat — töröld a keresőt vagy próbálj általánosabb kifejezést.'

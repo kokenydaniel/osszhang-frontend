@@ -56,7 +56,7 @@ export function DashboardUnpaidSection({ unpaidItemsList, todayStr, exchangeRate
               return (
                 <li
                   key={`${item.type}-${item.id}`}
-                  className="rounded-[10px] border border-[#E6E3F2] bg-white px-3 py-2.5"
+                  className="rounded-[10px] border border-[#E6E3F2] bg-white p-4"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
@@ -66,14 +66,14 @@ export function DashboardUnpaidSection({ unpaidItemsList, todayStr, exchangeRate
                         <div className="mt-0.5 text-xs text-[#6E6A82]">{item.category}</div>
                       </div>
                     </div>
-                    <span className="min-w-0 max-w-[45%] break-words text-right text-sm font-bold tabular-nums text-[#211D33]">
+                    <span className="shrink-0 whitespace-nowrap text-right text-sm font-bold tabular-nums text-[#211D33]">
                       {formatTransactionAmount(item.amount, item.currency, exchangeRates)}
                     </span>
                   </div>
-                  <div className="mt-0.5 flex items-center justify-between gap-2">
+                  <div className="mt-2 flex flex-col gap-2">
                     <span
                       className={classNames(
-                        'inline-flex items-center gap-1.5 text-xs tabular-nums',
+                        'inline-flex flex-wrap items-center gap-1.5 text-xs tabular-nums',
                         overdue ? 'font-bold text-[#DE3B4B]' : 'text-[#6E6A82]',
                       )}
                     >
@@ -86,7 +86,7 @@ export function DashboardUnpaidSection({ unpaidItemsList, todayStr, exchangeRate
                     {isReader ? null : (
                       <Button
                         variant="outline"
-                        className="min-h-11 min-w-11 gap-1.5 px-2.5 text-[#177A4C] hover:bg-[#E7F6EE] hover:text-[#177A4C]"
+                        className="min-h-11 w-full gap-1.5 px-2.5 text-[#177A4C] hover:bg-[#E7F6EE] hover:text-[#177A4C]"
                         onClick={() => handlePayItem(item)}
                         aria-label={`Kifizetve jelölés: ${item.description}`}
                         title="Kifizetve"
@@ -114,7 +114,7 @@ export function DashboardUnpaidSection({ unpaidItemsList, todayStr, exchangeRate
                     <div className="flex items-center gap-3 min-w-0">
                       <IconPod icon={Icon} tone={tone} />
                       <div className="min-w-0">
-                        <div className="truncate text-sm font-bold text-[#211D33]">{item.description}</div>
+                        <div className="break-words text-sm font-bold text-[#211D33]">{item.description}</div>
                         <div className="mt-0.5 text-xs text-[#6E6A82]">{item.category}</div>
                       </div>
                     </div>
@@ -130,7 +130,7 @@ export function DashboardUnpaidSection({ unpaidItemsList, todayStr, exchangeRate
                   return (
                     <span
                       className={classNames(
-                        'inline-flex items-center gap-1.5 text-xs tabular-nums',
+                        'inline-flex flex-wrap items-center gap-1.5 text-xs tabular-nums',
                         overdue ? 'font-bold text-[#DE3B4B]' : 'text-[#6E6A82]',
                       )}
                     >
@@ -149,7 +149,7 @@ export function DashboardUnpaidSection({ unpaidItemsList, todayStr, exchangeRate
                 align: 'right',
                 width: '24%',
                 cell: (item) => (
-                  <span className="text-sm font-bold tabular-nums text-[#211D33]">
+                  <span className="whitespace-nowrap text-sm font-bold tabular-nums text-[#211D33]">
                     {formatTransactionAmount(item.amount, item.currency, exchangeRates)}
                   </span>
                 ),

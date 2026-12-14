@@ -104,7 +104,7 @@ export function DebtAttachments({ debtId, canEdit = true, onCountChange }: DebtA
   }
 
   return (
-    <div className="space-y-2 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] px-3 py-3">
+    <div className="space-y-2 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4">
       <div className="flex items-center gap-1.5 text-[0.65rem] font-medium text-muted-foreground uppercase tracking-wider">
         <FileText size={12} />
         Dokumentumok
@@ -154,7 +154,7 @@ export function DebtAttachments({ debtId, canEdit = true, onCountChange }: DebtA
             type="button"
             variant="outline"
             size="sm"
-            className="min-h-11 text-xs sm:min-h-0 sm:h-7"
+            className="min-h-11 w-full text-xs sm:min-h-0 sm:h-7 sm:w-auto"
             aria-label="Dokumentum feltöltése ehhez a tartozáshoz"
             loading={uploading}
             disabled={uploading}

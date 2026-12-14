@@ -146,7 +146,7 @@ export function DebtsPage() {
   const pageLoading = activeWalletId !== null && isStoreLoading(status);
 
   return (
-    <div className="flex flex-col gap-4 w-full max-w-[1320px] mx-auto">
+    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4 max-lg:px-0.5">
       <PageHeader
         breadcrumbs={[{ label: 'Pénzügyek' }, { label: 'Tartozások' }]}
         title="Tartozások"
@@ -154,7 +154,7 @@ export function DebtsPage() {
         meta={<WalletSwitcher />}
         actions={
           !isReader ? (
-            <Button size="sm" onClick={() => setFormDebt('create')} className="max-md:min-h-11" aria-label="Új tartozás rögzítése">
+            <Button size="sm" onClick={() => setFormDebt('create')} className="min-h-11 w-full sm:w-auto" aria-label="Új tartozás rögzítése">
               <Plus size={13} aria-hidden /> Új tartozás
             </Button>
           ) : undefined
@@ -170,6 +170,7 @@ export function DebtsPage() {
             <HeroCard
               label="Hátralévő tartozás összesen"
               icon={TrendingDown}
+              className="max-sm:[&_dl]:grid-cols-1 [&_dd]:whitespace-nowrap"
               value={formatHUF(summary.totalDebt)}
               hint={
                 activeDebtsWithPayoff.length > 0
@@ -210,7 +211,7 @@ export function DebtsPage() {
                   style={{ width: `${summary.progressPercent}%` }}
                 />
               </div>
-              <div className="flex flex-wrap justify-between gap-2.5 text-[13px]">
+              <div className="flex flex-wrap justify-between gap-x-2.5 gap-y-1 text-[13px] [&_span]:[overflow-wrap:anywhere]">
                 <span>Visszafizetve eddig: {formatHUF(summary.totalPaid)}</span>
                 <span>
                   Eredeti összesen: {formatHUF(summary.totalTarget)} · {summary.progressPercent}%
@@ -251,12 +252,12 @@ export function DebtsPage() {
             )}
           </div>
 
-          {/* Mobilon 2 oszlopos, sűrűbb KPI-kártyák; lg-től a megszokott 4 oszlop. */}
+          {/* Mobilon egymás alatt, 16px paddinggal; lg-től 4 oszlop. */}
           <MetricStrip
             items={metrics}
             columns={4}
             variant="separated"
-            className="!grid-cols-2 gap-2 sm:gap-[14px] lg:!grid-cols-4 [&>*]:!p-3 sm:[&>*]:!p-4"
+            gridClassName="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
           />
 
           {activeDebtsWithPayoff.length > 0 ? (

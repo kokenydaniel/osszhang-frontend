@@ -50,12 +50,12 @@ export function BillRowActions({
 
   if (variant === 'labelled') {
     return (
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Button
           type="button"
           variant="outline"
           size="sm"
-          className="min-h-11 px-2.5"
+          className="min-h-11 flex-1 px-2.5 sm:flex-none"
           aria-label={`${bill.type} szerkesztése`}
           onClick={() => onEdit(bill)}
         >
@@ -65,7 +65,7 @@ export function BillRowActions({
           type="button"
           variant="ghost"
           size="sm"
-          className="min-h-11 px-2.5 text-destructive hover:bg-destructive/10 hover:text-destructive"
+          className="min-h-11 flex-1 px-2.5 text-destructive hover:bg-destructive/10 hover:text-destructive sm:flex-none"
           aria-label={`${bill.type} törlése`}
           onClick={handleDelete}
         >

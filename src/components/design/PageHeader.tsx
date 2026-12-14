@@ -30,7 +30,7 @@ export function PageHeader({ breadcrumbs, title, description, actions, meta, cla
         <nav aria-label="Morzsamenü" className="relative flex flex-wrap items-center gap-1.5 text-[13px] text-[#6E6A82]">
           {breadcrumbs.map((b, i) => (
             <span key={i} className="inline-flex items-center gap-1.5">
-              {i > 0 && <Slash size={11} className="text-border" />}
+              {i > 0 && <Slash size={14} className="shrink-0 text-[#CFC9EC]" />}
               {b.href ? (
                 <a href={b.href} className="-my-2 inline-flex min-h-11 lg:min-h-9 items-center py-2 lg:py-1.5 transition-colors hover:text-foreground">{b.label}</a>
               ) : (
@@ -46,7 +46,7 @@ export function PageHeader({ breadcrumbs, title, description, actions, meta, cla
             {title}
           </h1>
           {description && (
-            <div className="mt-0.5 max-w-2xl text-sm text-[#6E6A82]">{description}</div>
+            <div className="mt-1 max-w-2xl text-sm leading-relaxed text-[#6E6A82]">{description}</div>
           )}
         </div>
         {(actions || meta) && (

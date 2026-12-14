@@ -19,7 +19,7 @@ export function PocketMoneyIconPicker({
 }: PocketMoneyIconPickerProps) {
   return (
     <div
-      className="grid grid-cols-6 sm:grid-cols-8 gap-2 max-h-48 overflow-y-auto p-1"
+      className="grid grid-cols-4 gap-2 overflow-y-auto p-1 max-h-64 min-[420px]:grid-cols-5 sm:grid-cols-8"
       role="radiogroup"
       aria-label="Ikon választása"
     >
@@ -34,8 +34,8 @@ export function PocketMoneyIconPicker({
             title={icon.label}
             onClick={() => onChange(icon.id)}
             className={classNames(
-              'flex flex-col items-center gap-1 rounded-lg p-1.5 transition-colors',
-              selected ? 'bg-primary/10' : 'hover:bg-muted',
+              'flex min-h-11 w-full min-w-0 flex-col items-center gap-1 rounded-[10px] p-1.5 transition-colors',
+              selected ? 'bg-[#EFEDFD] ring-1 ring-[#6D5DF6]' : 'hover:bg-[#F4F2FE]',
             )}
           >
             <PocketMoneyAvatar
@@ -45,9 +45,9 @@ export function PocketMoneyIconPicker({
               animate={false}
               stickerColor={selected ? stickerColor : null}
               iconColor={selected ? iconColor : null}
-              className="!h-9 !w-9 [&_svg]:!h-4 [&_svg]:!w-4"
+              className="!h-11 !w-11 [&_svg]:!h-5 [&_svg]:!w-5"
             />
-            <span className="text-[0.6rem] text-muted-foreground truncate w-full text-center">
+            <span className="w-full truncate text-center text-[0.65rem] text-[#6E6A82]">
               {icon.label}
             </span>
           </button>

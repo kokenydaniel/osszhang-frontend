@@ -123,7 +123,7 @@ export function BudgetCostReductionPanel({
         ))}
       </ul>
       {hasMore && compact ? (
-        <Button type="button" variant="ghost" size="sm" className="h-7 text-xs mt-1" onClick={() => setExpanded((v) => !v)}>
+        <Button type="button" variant="ghost" size="sm" className="min-h-11 text-xs mt-1" onClick={() => setExpanded((v) => !v)}>
           {expanded ? 'Kevesebb' : `Még ${data.suggestions.length - PREVIEW_COUNT} javaslat`}
         </Button>
       ) : null}

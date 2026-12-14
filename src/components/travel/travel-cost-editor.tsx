@@ -50,6 +50,7 @@ export function TravelCostEditor({
       <MetricStrip
         columns={4}
         variant="separated"
+        gridClassName="grid-cols-1 sm:grid-cols-2 md:grid-cols-4"
         items={[
           {
             label: 'A mi költségünk',
@@ -180,7 +181,7 @@ export function TravelCostEditor({
                       </div>
                     ) : null}
                   </td>
-                  <td className="py-2.5 pr-3 text-right font-extrabold tabular-nums text-[#211D33]">
+                  <td className="whitespace-nowrap py-2.5 pr-3 text-right font-extrabold tabular-nums text-[#211D33]">
                     {formatHUF(ourShare)}
                   </td>
                   <td className="py-2.5 pr-3 text-center">

@@ -22,8 +22,8 @@ export function SettingsTopTabs<T extends string>({
 }) {
   return (
     <div className="w-full min-w-0">
-      {/* Mobile: all sections visible as a 2-column list instead of a hidden dropdown. */}
-      <nav aria-label="Beállítások szekciói" className="grid grid-cols-2 gap-2 md:hidden">
+      {/* Mobile: one scrollable tab row, labels never wrap or squeeze. */}
+      <nav aria-label="Beállítások szekciói" className="flex gap-2 overflow-x-auto overscroll-x-contain pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = tab.id === active;
@@ -34,13 +34,13 @@ export function SettingsTopTabs<T extends string>({
               onClick={() => onChange(tab.id as T)}
               aria-current={isActive ? 'page' : undefined}
               className={classNames(
-                'flex min-h-11 flex-col items-start gap-1 rounded-[10px] border px-3 py-2.5 text-left transition-colors',
+                'flex min-h-11 shrink-0 flex-col items-start justify-center gap-0.5 whitespace-nowrap rounded-[10px] border px-3.5 py-2 text-left transition-colors',
                 isActive
                   ? 'border-[#6D5DF6] bg-[#EFEDFD] text-[#211D33] ring-1 ring-[#6D5DF6]'
                   : 'border-[#E6E3F2] bg-white text-[#211D33] hover:bg-[#EFEDFD]/60',
               )}
             >
-              <span className="flex min-w-0 items-center gap-2 text-sm font-bold">
+              <span className="flex items-center gap-2 whitespace-nowrap text-sm font-bold">
                 <Icon
                   size={16}
                   strokeWidth={2.2}
@@ -50,7 +50,7 @@ export function SettingsTopTabs<T extends string>({
                 {tab.label}
               </span>
               {tab.hint ? (
-                <span className="text-xs leading-snug text-[#6E6A82]">{tab.hint}</span>
+                <span className="whitespace-nowrap text-xs leading-snug text-[#6E6A82]">{tab.hint}</span>
               ) : null}
             </button>
           );

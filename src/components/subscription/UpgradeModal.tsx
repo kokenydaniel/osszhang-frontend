@@ -94,7 +94,7 @@ export function UpgradeModal() {
           <Button
             variant="outline"
             size="lg"
-            className="w-full min-h-10 h-auto whitespace-normal py-2.5 text-center leading-snug"
+            className="w-full min-h-11 h-auto whitespace-normal py-3 text-center leading-snug"
             asChild
           >
             <Link href="/pricing" onClick={closeUpgradeModal}>

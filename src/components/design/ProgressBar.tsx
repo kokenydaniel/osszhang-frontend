@@ -43,6 +43,10 @@ export function ProgressBar({ value, max, size = 'sm', tone = 'primary', barClas
 
   return (
     <span
+      role="progressbar"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(progress)}
       className={classNames(
         'block w-full bg-[#ECEAF7] rounded-full overflow-hidden',
         size === 'sm' ? 'h-[7px]' : 'h-[10px]',

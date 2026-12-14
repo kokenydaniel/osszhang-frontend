@@ -55,7 +55,7 @@ function FactCard({
   hint?: string;
 }) {
   return (
-    <div className="rounded-lg border border-border bg-card px-4 py-3.5 shadow-sm">
+    <div className="min-w-0 rounded-[10px] border border-[#E6E3F2] bg-white p-4">
       <p className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">{label}</p>
       <p className="mt-1 text-sm font-medium text-foreground">{value}</p>
       {hint ? <p className="mt-1 text-[0.72rem] text-muted-foreground">{hint}</p> : null}
@@ -84,7 +84,7 @@ export function AdminHouseholdDetailPage({ householdId }: AdminHouseholdDetailPa
 
   if (data.isLoading && !household) {
     return (
-      <div className="rounded-lg border border-border bg-card p-12 flex items-center justify-center">
+      <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-4 sm:p-12 flex items-center justify-center">
         <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
       </div>
     );
@@ -121,7 +121,7 @@ export function AdminHouseholdDetailPage({ householdId }: AdminHouseholdDetailPa
   ];
 
   return (
-    <div className="flex flex-col gap-6 max-w-[1200px]">
+    <div className="flex w-full min-w-0 flex-col gap-4 sm:gap-6 max-w-[1200px]">
       <PageHeader
         breadcrumbs={[
           { label: 'Platform admin', href: '/admin/households' },
@@ -135,7 +135,7 @@ export function AdminHouseholdDetailPage({ householdId }: AdminHouseholdDetailPa
             : `Háztartás #${household.id}`
         }
         actions={
-          <div className="flex flex-nowrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 [&>*]:flex-1 sm:[&>*]:flex-none">
             <Button variant="outline" size="sm" asChild>
               <Link href="/admin/households">
                 <ArrowLeft size={14} />
@@ -181,7 +181,7 @@ export function AdminHouseholdDetailPage({ householdId }: AdminHouseholdDetailPa
         onSave={data.updateAiSettings}
       />
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <FactCard label="Háztartás ID" value={`#${household.id}`} />
         <FactCard
           label="Létrehozva"
@@ -214,9 +214,10 @@ export function AdminHouseholdDetailPage({ householdId }: AdminHouseholdDetailPa
         ]}
         columns={4}
         variant="separated"
+        gridClassName="grid-cols-1 sm:grid-cols-2 md:grid-cols-4"
       />
 
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <SectionPanel
           title="Modulok"
           description={`${enabledModules.length} bekapcsolt modul`}
@@ -277,14 +278,14 @@ export function AdminHouseholdDetailPage({ householdId }: AdminHouseholdDetailPa
         icon={BarChart3}
         tone="slate"
       >
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {usageMetrics.map((item) => (
-            <div key={item.label} className="rounded-lg border border-border bg-muted/15 px-3 py-3 text-center">
+            <div key={item.label} className="min-w-0 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4 text-center">
               <p className="text-2xl font-semibold tabular-nums text-foreground">{item.value}</p>
               <p className="text-[0.72rem] text-muted-foreground mt-1">{item.label}</p>
             </div>
           ))}
-          <div className="rounded-lg border border-border bg-muted/15 px-3 py-3 text-center">
+          <div className="min-w-0 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4 text-center">
             <p className="text-2xl font-semibold tabular-nums text-foreground">{household.stats?.wallets ?? 0}</p>
             <p className="text-[0.72rem] text-muted-foreground mt-1">Pénztárcák</p>
           </div>

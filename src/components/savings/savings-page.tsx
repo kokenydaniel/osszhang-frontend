@@ -101,7 +101,7 @@ export function SavingsPage() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4 pb-24 lg:pb-0">
+    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4 pb-24 max-lg:px-0.5 lg:pb-0">
       <PageHeader
         breadcrumbs={[{ label: 'Pénzügyek' }, { label: 'Megtakarítások' }, { label: 'Széf' }]}
         title="Megtakarítások"
@@ -109,7 +109,7 @@ export function SavingsPage() {
         meta={<WalletSwitcher />}
         actions={
           !data.isReader ? (
-            <Button size="sm" className="min-h-11 px-4 sm:min-h-8" onClick={() => openNewAsset()}>
+            <Button size="sm" className="min-h-11 w-full px-4 sm:min-h-8 sm:w-auto" onClick={() => openNewAsset()}>
               <Plus size={13} /> Új
             </Button>
           ) : undefined
@@ -126,6 +126,7 @@ export function SavingsPage() {
               label="Megtakarítás összesen"
               value={formatHUF(heroTotal.totalHuf)}
               icon={PiggyBank}
+              className="max-sm:[&_dl]:grid-cols-1 [&_dd]:whitespace-nowrap"
               hint="Beszámító számlák + beszámító célok + beszámító befektetések, forintra számolva"
               note={
                 heroTotal.excludedCount > 0 || heroTotal.missingFxCurrencies.length > 0 ? (
@@ -197,11 +198,11 @@ export function SavingsPage() {
               items={data.savingsMetrics}
               columns={4}
               variant="separated"
-              gridClassName="grid-cols-2 lg:grid-cols-4"
+              gridClassName="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
             />
             {data.investments.length > 0 &&
             data.savingsMetrics.some((m) => m.label === 'Befektetési arány' && m.value === '0%') ? (
-              <p className="mt-3 flex items-start gap-3 rounded-[10px] border border-[#F2DCAE] bg-[#FDF0DC] px-4 py-3 text-[13px] leading-relaxed text-[#211D33]">
+              <p className="mt-3 flex items-start gap-3 rounded-[10px] border border-[#F2DCAE] bg-[#FDF0DC] p-4 text-[13px] leading-relaxed text-[#211D33]">
                 A befektetési arány azért 0%, mert csak az összesítőbe számító befektetések
                 számítanak bele. A kártyákon kikapcsolt („nem számít az összesítőbe”) tételek
                 kimaradnak az arányból is — az egyenlegük a kártyán ettől még látható.

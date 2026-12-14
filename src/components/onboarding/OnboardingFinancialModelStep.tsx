@@ -44,10 +44,10 @@ export function OnboardingFinancialModelStep({ value, onChange }: OnboardingFina
               whileTap={{ scale: 0.99 }}
               onClick={() => onChange(option.id)}
               className={classNames(
-                'flex items-start gap-3 rounded-[10px] border p-4 text-left transition-colors w-full',
+                'flex min-h-11 w-full min-w-0 items-start gap-3 rounded-[10px] border p-4 text-left transition-colors',
                 selected
                   ? option.tier
-                    ? 'border-violet-500/40 bg-violet-500/[0.07] ring-1 ring-violet-500/15'
+                    ? 'border-[#6D5DF6] bg-[#FAF9FF] ring-1 ring-[#6D5DF6]/20'
                     : 'border-[#6D5DF6] bg-[#EFEDFD] ring-1 ring-[#6D5DF6]/20'
                   : 'border-[#E6E3F2] bg-white hover:bg-[#F4F2FE]',
               )}
@@ -57,7 +57,7 @@ export function OnboardingFinancialModelStep({ value, onChange }: OnboardingFina
                   'flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px]',
                   selected
                     ? option.tier
-                      ? 'bg-violet-500/15 text-violet-600 dark:text-violet-400'
+                      ? 'bg-[#EFEDFD] text-[#5748D6]'
                       : 'bg-[#EFEDFD] text-[#5748D6]'
                     : 'bg-[#F4F2FE] text-[#6E6A82]',
                 )}
@@ -83,7 +83,7 @@ export function OnboardingFinancialModelStep({ value, onChange }: OnboardingFina
                   'mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors',
                   selected
                     ? option.tier
-                      ? 'border-violet-500 bg-violet-500 text-white'
+                      ? 'border-[#6D5DF6] bg-[#6D5DF6] text-white'
                       : 'border-[#6D5DF6] bg-[#6D5DF6] text-white'
                     : 'border-[#E6E3F2] bg-white',
                 )}

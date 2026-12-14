@@ -53,7 +53,7 @@ export function NewAssetModal({
       contentKey={kind}
     >
       <SegmentedControl
-        variant="choice"
+        nowrap
         value={kind}
         onChange={(v) => setKind(v as AssetKind)}
         options={[
@@ -61,9 +61,16 @@ export function NewAssetModal({
           { value: 'goal', label: 'Cél', icon: Target, tone: 'accent', description: 'Célösszeg, határidő, progress' },
           { value: 'investment', label: 'Állampapír', icon: TrendingUp, tone: 'positive', description: 'PMÁP, DKJ, befektetés' },
         ]}
-        className="mb-4"
+        className="mb-2"
         animated={false}
       />
+      <p className="mb-4 text-[13px] text-[#6E6A82]">
+        {kind === 'account'
+          ? 'Revolut, készpénz, bankszámla'
+          : kind === 'goal'
+            ? 'Célösszeg, határidő, haladás'
+            : 'PMÁP, DKJ, befektetés'}
+      </p>
 
       {kind === 'account' && (
         <NewAccountForm
@@ -278,7 +285,7 @@ function NewInvestmentForm({ savingsSettings, onSubmit, onCancel, saving }: NewI
           <DatePicker value={maturityDate} onChange={setMaturityDate} />
         </div>
       </div>
-      <div className="space-y-2.5 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-3">
+      <div className="space-y-2.5 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4">
         <FieldLabel info={HELP.savings.payoutAmount}>Kamatkifizetés (opcionális · pl. FixMÁP)</FieldLabel>
         <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
           <div className="space-y-1.5">

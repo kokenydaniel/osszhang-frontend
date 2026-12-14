@@ -45,7 +45,7 @@ export default function MaintenancePage() {
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ delay: 0.1, duration: 0.45 }}
-            className="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/15 to-violet-500/10 shadow-soft"
+            className="mb-6 flex h-16 w-16 items-center justify-center rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD] text-[#5748D6]"
           >
             <Wrench className="h-8 w-8 text-primary" strokeWidth={1.75} aria-hidden />
           </motion.div>
@@ -62,7 +62,7 @@ export default function MaintenancePage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.35, duration: 0.5 }}
-            className="mt-8 flex items-center gap-2 rounded-full border border-border/80 bg-card/80 px-4 py-2 text-sm text-muted-foreground backdrop-blur-sm"
+            className="mt-8 flex items-center gap-2 rounded-full border border-[#E6E3F2] bg-white px-4 py-2 text-sm text-[#6E6A82]"
           >
             <Sparkles className="h-4 w-4 text-primary shrink-0" aria-hidden />
             <span>Bejelentkeztél — amint kész vagyunk, frissítsd az oldalt.</span>
