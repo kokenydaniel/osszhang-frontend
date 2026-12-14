@@ -55,7 +55,7 @@ export function SectionPanel({
             {description && <p className="mb-3 mt-1 text-[13px] text-[#6E6A82]">{description}</p>}
           </div>
         </div>
-        {action}
+        {action ? <div className="min-w-0 max-w-full shrink-0 max-sm:w-full">{action}</div> : null}
       </header>
       <div className={classNames(noPadding && '-mx-[22px] -mb-[22px] max-sm:-mx-4 max-sm:-mb-4')}>{children}</div>
     </motion.section>

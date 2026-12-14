@@ -199,7 +199,7 @@ export function RentalPage() {
         }
       />
 
-      <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <HeroCard
           label={`Várható havi bevétel · ${periodLabel}`}
           icon={Building2}
@@ -279,7 +279,7 @@ export function RentalPage() {
 
       <MetricStrip items={metrics} columns={4} variant="separated" />
 
-      <div className="grid items-start gap-4 xl:grid-cols-[1.4fr_1fr]">
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-4">
           <SectionPanel title="Ingatlanok" icon={Building2} tone="primary">
             <RentalPropertiesTable

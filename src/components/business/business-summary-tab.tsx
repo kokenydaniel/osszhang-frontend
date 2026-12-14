@@ -111,7 +111,7 @@ export function BusinessSummaryTab({
         </SectionPanel>
       </TierGatedAiPanel>
 
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.65fr_1fr]">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
         <div className="min-w-0">
           <SectionPanel
             title={`Havi cashflow · ${selectedYear}`}

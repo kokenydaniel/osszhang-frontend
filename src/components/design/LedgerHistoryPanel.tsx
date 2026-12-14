@@ -56,7 +56,7 @@ export function LedgerHistoryPanel({
                   <div className="flex items-center gap-2 shrink-0">
                     <p
                       className={classNames(
-                        'text-sm font-bold tabular-nums',
+                        'whitespace-nowrap text-sm font-bold tabular-nums',
                         item.amount >= 0 ? 'text-[#177A4C]' : 'text-[#B42332]',
                       )}
                     >

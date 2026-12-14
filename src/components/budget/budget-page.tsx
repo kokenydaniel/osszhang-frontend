@@ -609,7 +609,7 @@ export function BudgetPage() {
         data.isLoading ? <BudgetPageGridSkeleton /> : (
         <div className="flex flex-col gap-4">
           {/* Design: hero grid 1.4fr/1fr */}
-          <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
             <HeroCard
               label="Még elkölthető ebben a hónapban"
               value={formatHUF(insights.stillSpendable.amount)}
@@ -670,7 +670,7 @@ export function BudgetPage() {
           </details>
 
           {/* Design: grid 1.65fr/1fr, main left, sidebar right */}
-          <div className="grid items-start gap-4 lg:grid-cols-[1.65fr_1fr]">
+          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
             <div className="flex min-w-0 flex-col gap-4">
               <BudgetTransactionFeed {...feedCommon} items={data.incomes} title="Bevételek" subtitle="Befolyt és várható bevételek ebben a hónapban." type="income" />
               {data.reserves.length > 0 ? (

@@ -441,14 +441,14 @@ export function UtilitiesBillsTable({
         size="sm"
       >
         {paymentDraft && (
-          <div className="pt-1">
-            <div className="mb-3.5 flex items-center justify-between gap-3 rounded-[13px] border border-[#E6E3F2] bg-[#FAF9FF] px-3.5 py-3">
+          <div className="flex min-w-0 flex-col gap-3.5">
+            <div className="flex min-w-0 items-center justify-between gap-3 rounded-[13px] border border-[#E6E3F2] bg-[#FAF9FF] px-3.5 py-3">
               <span className="text-[13px] text-[#6E6A82]">Kifizetett összeg</span>
-              <b className="tabular-nums">{formatHUF(paymentDraft.bill.total)}</b>
+              <b className="whitespace-nowrap tabular-nums">{formatHUF(paymentDraft.bill.total)}</b>
             </div>
 
             {utilitySplitEnabled ? (
-              <fieldset className="mb-3.5">
+              <fieldset className="min-w-0">
                 <legend className="mb-1.5 text-[13px] font-semibold text-[#211D33]">Ki fizette?</legend>
                 <div className="flex flex-wrap gap-2">
                   {(
@@ -548,12 +548,12 @@ export function UtilitiesBillsTable({
               )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E6E3F2] pt-3.5">
-              <div className="flex flex-wrap items-center gap-2">
+            <div className="grid w-full grid-cols-2 gap-2 border-t border-[#E6E3F2] pt-3.5">
+              <div className="contents">
                 <Button
                   type="button"
                   variant="outline"
-                  size="sm"
+                  className="min-h-11 w-full"
                   disabled={draftPending}
                   onClick={() => setPaymentDraft(null)}
                 >
@@ -563,8 +563,7 @@ export function UtilitiesBillsTable({
                   <Button
                     type="button"
                     variant="destructive"
-                    size="sm"
-                    className="text-xs"
+                    className="min-h-11 w-full text-xs"
                     loading={draftPending}
                     onClick={() => void clearPayment()}
                   >
@@ -574,7 +573,7 @@ export function UtilitiesBillsTable({
               </div>
               <Button
                 type="button"
-                size="sm"
+                className={draftCanClear ? 'col-span-2 min-h-11 w-full' : 'min-h-11 w-full'}
                 disabled={!draftCanSave}
                 loading={draftPending}
                 onClick={() => void savePayment()}

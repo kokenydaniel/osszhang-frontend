@@ -113,7 +113,7 @@ export function DashboardPage() {
           className={classNames(
             'grid grid-cols-1 items-start gap-4',
             state.canUse('budget') || state.canUse('utilities')
-              ? 'lg:grid-cols-[1.65fr_1fr]'
+              ? 'lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]'
               : '',
           )}
         >

@@ -513,8 +513,8 @@ export function BillingSettings({ user }: BillingSettingsProps) {
               Még nincs számlázási előzmény.
             </p>
           ) : (
-            <div className="overflow-x-auto -mx-1">
-              <table className="w-full min-w-[520px] text-sm">
+            <div className="min-w-0 sm:overflow-x-auto">
+              <table className="responsive-plain-table w-full text-sm sm:min-w-[520px]">
                 <thead>
                   <tr className="border-b border-[#E6E3F2] text-left text-[0.65rem] font-semibold uppercase tracking-wider text-[#6E6A82]">
                     <th className="pb-2 pr-4 font-semibold">Dátum</th>

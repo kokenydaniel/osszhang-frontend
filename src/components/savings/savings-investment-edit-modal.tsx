@@ -94,7 +94,7 @@ export function SavingsInvestmentEditModal({
           <FieldLabel info={HELP.savings.invName}>Megnevezés</FieldLabel>
           <Input value={name} onChange={(e) => setName(e.target.value)} required />
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <FieldLabel info={HELP.savings.invType}>Típus</FieldLabel>
             <NativeSelect
@@ -111,7 +111,7 @@ export function SavingsInvestmentEditModal({
             <OwnerSelector owners={savingsSettings.owners} value={owner} onChange={setOwner} />
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <FieldLabel info={HELP.savings.principal}>Tőke (Ft)</FieldLabel>
             <Input type="number" value={principal} onChange={(e) => setPrincipal(e.target.value)} required />
@@ -121,7 +121,7 @@ export function SavingsInvestmentEditModal({
             <Input type="number" value={maturityValue} onChange={(e) => setMaturityValue(e.target.value)} />
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <FieldLabel info={HELP.savings.invRate}>Éves kamat / hozam (%)</FieldLabel>
             <Input
@@ -137,7 +137,7 @@ export function SavingsInvestmentEditModal({
             <Input type="number" value={currentValue} onChange={(e) => setCurrentValue(e.target.value)} />
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <FieldLabel info={HELP.savings.purchaseDate}>Vásárlás dátuma</FieldLabel>
             <DatePicker value={purchaseDate} onChange={setPurchaseDate} />
@@ -149,7 +149,7 @@ export function SavingsInvestmentEditModal({
         </div>
         <div className="space-y-2.5 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-3">
           <FieldLabel info={HELP.savings.payoutAmount}>Kamatkifizetés (opcionális)</FieldLabel>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
             <Input
               type="number"
               placeholder="Összeg"

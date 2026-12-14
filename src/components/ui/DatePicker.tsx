@@ -257,7 +257,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
       <PopoverContent
         elevated
         align="start"
-        className="w-[288px] p-3"
+        className="w-[min(288px,calc(100vw-2rem))] p-3"
         onOpenAutoFocus={(e) => e.preventDefault()}
         onInteractOutside={(e) => {
           if (inputRef.current?.contains(e.target as Node)) {

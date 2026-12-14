@@ -82,7 +82,7 @@ export function MetersAiModal({
           Két saját rögzítés között az óraállás időarányosan kerül kitöltésre. A legutolsó ismert pont után az AI becsli a havi fogyasztást.
         </InsightBanner>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <FieldLabel info={HELP.meters.estimateYear}>Év</FieldLabel>
             <Input type="number" inputMode="numeric" aria-label="Becslés éve" className="max-md:h-11" {...register('aiYear', { valueAsNumber: true })} />

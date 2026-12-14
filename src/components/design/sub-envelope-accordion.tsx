@@ -65,11 +65,11 @@ export function SubEnvelopeAccordion({
         }}
         className="flex w-full flex-wrap items-center justify-between gap-2.5 text-left"
       >
-        <span className="flex min-w-0 items-center gap-2 font-bold text-[#211D33]">
+        <span className="flex min-w-0 flex-1 items-center gap-2 font-bold text-[#211D33]">
           <span className="truncate">{title}</span>
           <StatusPill status="primary">saját költésnapló</StatusPill>
         </span>
-        <span className="flex shrink-0 items-center gap-2">
+        <span className="flex min-w-0 flex-wrap items-center justify-end gap-2">
           <b className="tabular-nums text-[#211D33]">{formatAmount(spent)}</b>
           {frameAmount !== undefined ? <span className="text-[13px] text-[#6E6A82]">/ keret {formatAmount(frameAmount)}</span> : null}
           {frameAmount ? <StatusPill status={spent/frameAmount>=0.9?'danger':spent/frameAmount>=0.7?'warning':spent/frameAmount>=0.5?'info':'success'}>{Math.round((spent/frameAmount)*100)}%</StatusPill> : null}
@@ -95,10 +95,10 @@ export function SubEnvelopeAccordion({
               </p>
               <ul className="flex flex-col">
                 {breakdown.merchants.map((group) => (
-                  <li key={group.merchant} className="grid grid-cols-[110px_1fr_104px] items-center gap-2.5 py-1 text-[13px] max-sm:grid-cols-[88px_1fr_92px]">
+                  <li key={group.merchant} className="grid grid-cols-[minmax(0,110px)_minmax(0,1fr)_auto] items-center gap-2.5 py-1 text-[13px] max-sm:grid-cols-[minmax(0,88px)_minmax(0,1fr)_auto]">
                       <b className="truncate text-[#211D33]">{group.merchant}</b>
                       <ProgressBar value={Math.max(0, group.amount)} max={Math.max(0, breakdown.totalSpent)} size="sm" tone="primary" />
-                      <span className="text-right font-bold tabular-nums text-[#211D33]">{formatAmount(group.amount)}{group.sharePercent !== null ? ` · ${String(group.sharePercent).replace('.', ',')}%` : ''}</span>
+                      <span className="whitespace-nowrap text-right font-bold tabular-nums text-[#211D33]">{formatAmount(group.amount)}{group.sharePercent !== null ? ` · ${String(group.sharePercent).replace('.', ',')}%` : ''}</span>
                     </li>
                 ))}
               </ul>
@@ -114,12 +114,12 @@ export function SubEnvelopeAccordion({
               </p>
               <ul className="flex flex-col divide-y divide-border">
                 {breakdown.chronologicalEntries.map((entry) => (
-                  <li key={entry.id} className="flex items-center gap-2.5 border-b border-[#E6E3F2] py-1.5 text-[13px] last:border-0">
-                    <span className="w-11 shrink-0 font-bold tabular-nums text-[#6E6A82]">{formatDate(entry.date)}</span>
-                    <span className="min-w-0 flex-1 truncate font-bold text-[#211D33]">{entry.reason}</span>
+                  <li key={entry.id} className="grid grid-cols-[minmax(84px,auto)_minmax(0,1fr)_auto] items-center gap-2.5 border-b border-[#E6E3F2] py-1.5 text-[13px] last:border-0 max-sm:grid-cols-[minmax(76px,auto)_minmax(0,1fr)_auto] max-sm:gap-2">
+                    <span className="whitespace-nowrap font-bold tabular-nums text-[#6E6A82]">{formatDate(entry.date)}</span>
+                    <span className="min-w-0 truncate font-bold text-[#211D33]" title={entry.reason}>{entry.reason}</span>
                     <span
                       className={classNames(
-                        'shrink-0 font-semibold tabular-nums',
+                        'shrink-0 whitespace-nowrap font-semibold tabular-nums',
                         entry.spentAmount < 0 ? 'text-[#177A4C]' : 'text-[#211D33]',
                       )}
                     >

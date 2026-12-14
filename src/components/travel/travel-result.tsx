@@ -225,7 +225,7 @@ export function TravelResult({
 
       <div
         className={
-          hasSidebar ? 'grid items-start gap-4 lg:grid-cols-[1.65fr_1fr]' : 'flex flex-col gap-4'
+          hasSidebar ? 'grid items-start gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]' : 'flex flex-col gap-4'
         }
       >
         <div className="flex min-w-0 flex-col gap-4">

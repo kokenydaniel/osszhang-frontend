@@ -5,7 +5,7 @@ import classNames from "classnames"
 import { cva, type VariantProps } from "class-variance-authority"
 
 const cardVariants = cva(
-  "group/card flex flex-col gap-4 overflow-hidden rounded-[10px] py-4 text-sm text-card-foreground shadow-sm has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-[10px] *:[img:last-child]:rounded-b-[10px]",
+  "group/card flex min-w-0 flex-col gap-4 overflow-hidden rounded-[10px] py-[22px] max-sm:py-4 text-sm text-card-foreground shadow-sm has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-[10px] *:[img:last-child]:rounded-b-[10px]",
   {
     variants: {
       variant: {
@@ -43,7 +43,7 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-header"
       className={classNames(
-        "group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-[10px] px-4 group-data-[size=sm]/card:px-3 has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-4 group-data-[size=sm]/card:[.border-b]:pb-3",
+        "group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-[10px] px-[22px] max-sm:px-4 group-data-[size=sm]/card:px-3 has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-4 group-data-[size=sm]/card:[.border-b]:pb-3",
         className
       )}
       {...props}
@@ -91,7 +91,7 @@ function CardContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-content"
-      className={classNames("px-4 group-data-[size=sm]/card:px-3", className)}
+      className={classNames("min-w-0 px-[22px] max-sm:px-4 group-data-[size=sm]/card:px-3", className)}
       {...props}
     />
   )
@@ -102,7 +102,7 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-footer"
       className={classNames(
-        "flex items-center rounded-b-[10px] border-t border-[#E6E3F2] bg-[#FAF9FF] p-4 group-data-[size=sm]/card:p-3",
+        "flex items-center rounded-b-[10px] border-t border-[#E6E3F2] bg-[#FAF9FF] p-[22px] max-sm:p-4 group-data-[size=sm]/card:p-3",
         className
       )}
       {...props}

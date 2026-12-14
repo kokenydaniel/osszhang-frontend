@@ -84,9 +84,8 @@ export function TravelCostEditor({
 
       <p className="text-[13px] text-[#6E6A82]">{HELP.travel.costSplit}</p>
 
-      <p className="text-xs text-muted-foreground sm:hidden">A táblázat oldalra görgethető.</p>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[760px] text-sm">
+      <div className="min-w-0 lg:overflow-x-auto">
+        <table className="responsive-plain-table w-full text-sm lg:min-w-[760px]">
           <thead>
             <tr className="border-b border-[#E6E3F2] text-left text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
               <th className="py-2 pr-3 font-medium">Tétel</th>
