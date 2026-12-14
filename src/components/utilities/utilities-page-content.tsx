@@ -11,7 +11,7 @@ import { isHouseholdReader, canEditHousehold } from '@/utils/household-role';
 import { utilitiesCalculations } from '@/calculations/utilities';
 import type { UtilityBill } from '@/types';
 import type { UtilitiesIndex } from '@/types/utilities';
-import { PageHeader, MetricStrip } from '@/components/design';
+import { PageHeader, MetricStrip, InsightPanel } from '@/components/design';
 import { Button } from '@/components/ui/button';
 import { useNotificationStore } from '@/stores/useNotificationStore';
 import { utilitiesClient } from '@/lib/api-client';
@@ -21,7 +21,7 @@ import { UtilitiesBillsTable } from './bills-table/bills-table';
 import { UtilitiesSettlementPanel } from './settlement/settlement-panel';
 import { UtilitiesAiPanel } from './ai-panel/ai-panel';
 import { UtilitiesActionButtons } from './action-buttons';
-import { Coins } from 'lucide-react';
+import { Coins, Scale } from 'lucide-react';
 
 interface UtilitiesPageContentProps {
   data: UtilitiesIndex;
@@ -207,7 +207,8 @@ export function UtilitiesPageContent({
           variant="separated"
           className="!grid-cols-2 gap-2 sm:gap-3 lg:!grid-cols-4 [&>*]:!p-3 sm:[&>*]:!p-4"
         />
-        <p className="px-1 text-xs leading-relaxed text-muted-foreground">
+        <InsightPanel title="Hogyan számol a rezsi?" icon={Scale}>
+          <p className="text-xs leading-relaxed text-muted-foreground">
           {utilitySplitEnabled ? (
             <>
               Miért térnek el az összegek? A „Te fizettél” és a „{utilityLabels.counterpartyLabel}{' '}
@@ -222,7 +223,8 @@ export function UtilitiesPageContent({
               összegarányban — ezért térhet el a „Kifizetve” összeg arányától.
             </>
           )}
-        </p>
+          </p>
+        </InsightPanel>
       </div>
 
       <UtilitiesAiPanel selectedMonth={selectedMonth} selectedYear={selectedYear} />

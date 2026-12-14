@@ -38,29 +38,33 @@ export function BudgetCategorySummary({
             return (
             <div
               key={c.name}
-              className={classNames('px-4 py-3 group hover:bg-muted/30 transition-colors', i > 0 && 'border-t border-border')}
+              className={classNames('px-4 py-2.5 group hover:bg-muted/30 transition-colors', i > 0 && 'border-t border-border')}
             >
-              <div className="flex justify-between items-center mb-1.5">
-                <span className="text-xs font-medium text-foreground inline-flex items-center gap-1.5">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="min-w-0 truncate text-xs font-medium text-foreground inline-flex items-center gap-1.5">
                   <span
                     className={classNames('h-1.5 w-1.5 rounded-full shrink-0', !color && 'bg-primary')}
                     style={color ? { backgroundColor: color } : undefined}
                   />
-                  {c.name}
+                  <span className="truncate">{c.name}</span>
                 </span>
-                <span className="text-xs font-semibold tabular-nums text-foreground">
+                <span className="shrink-0 whitespace-nowrap text-xs font-semibold tabular-nums text-foreground">
                   {formatHUF(c.value)}
-                  <span className="ml-1.5 font-normal text-muted-foreground">
-                    ({calcPercent(c.value, totalProjectedExpense)}% az összes kiadásból)
-                  </span>
                 </span>
               </div>
-              <ProgressBar
-                value={c.value}
-                max={maxValue}
-                tone="gradient"
-                barStyle={color ? { backgroundColor: color } : undefined}
-              />
+              <div className="mt-1.5 flex items-center gap-2">
+                <div className="min-w-0 flex-1">
+                  <ProgressBar
+                    value={c.value}
+                    max={maxValue}
+                    tone="gradient"
+                    barStyle={color ? { backgroundColor: color } : undefined}
+                  />
+                </div>
+                <span className="shrink-0 whitespace-nowrap text-[0.65rem] tabular-nums text-muted-foreground">
+                  {calcPercent(c.value, totalProjectedExpense)}% az összes kiadásból
+                </span>
+              </div>
             </div>
           );
           })}

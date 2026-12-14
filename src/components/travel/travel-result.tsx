@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { StatCard, InsightBanner } from '@/components/design';
+import { HeroCard, InsightBanner, SegmentedBar } from '@/components/design';
 import { PageCollapsibleSection } from '@/components/design/page-collapsible-section';
 import { Button } from '@/components/ui/button';
 import { formatHUF } from '@/utils';
@@ -10,7 +10,7 @@ import type { TravelFormInput } from '@/types/travel';
 import { travelCostBreakdownEntries } from '@/calculations/travel';
 import { useTravelCostAdjustments } from '@/hooks/useTravelCostAdjustments';
 import { downloadTravelPlanPdf } from '@/helpers/travel-export';
-import { AlertTriangle, CalendarDays, Download, Loader2, PiggyBank, Wallet } from 'lucide-react';
+import { AlertTriangle, Download, Loader2, PiggyBank, Wallet } from 'lucide-react';
 import { TravelTransportPanel } from './travel-transport-panel';
 import { TravelFinancialPanel } from './travel-financial-panel';
 import { TravelComparisonPanel } from './travel-comparison-panel';
@@ -148,28 +148,30 @@ export function TravelResult({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-        <StatCard
-          label="A mi költségünk"
-          value={formatHUF(adjustedPlan.total_estimated_cost)}
-          hint={
-            costSummary.hasSplitItems
-              ? `Teljes költség: ${formatHUF(costSummary.totalFullHuf)}`
-              : remaining !== adjustedPlan.total_estimated_cost
-                ? `Hátralévő: ${formatHUF(remaining)}`
-                : undefined
-          }
-          icon={Wallet}
-        />
-        <StatCard label="Napok" value={String(adjustedPlan.duration_days)} icon={CalendarDays} />
-        <StatCard label="Költségkeret" value={formatHUF(adjustedPlan.total_budget)} icon={Wallet} />
-        <StatCard
-          label="Hátralévő / nap"
-          value={formatHUF(remaining / Math.max(1, adjustedPlan.duration_days))}
-          hint={costSummary.paidTotalHuf > 0 ? `Kifizetve: ${formatHUF(costSummary.paidTotalHuf)}` : undefined}
-          icon={CalendarDays}
-        />
-      </div>
+      <HeroCard
+        label="A mi költségünk"
+        value={formatHUF(adjustedPlan.total_estimated_cost)}
+        icon={Wallet}
+        hint={
+          costSummary.hasSplitItems
+            ? `Teljes költség: ${formatHUF(costSummary.totalFullHuf)}`
+            : remaining !== adjustedPlan.total_estimated_cost
+              ? `Hátralévő: ${formatHUF(remaining)}`
+              : undefined
+        }
+        stats={[
+          { label: 'Napok', value: String(adjustedPlan.duration_days) },
+          { label: 'Költségkeret', value: formatHUF(adjustedPlan.total_budget) },
+          {
+            label: 'Hátralévő / nap',
+            value: formatHUF(remaining / Math.max(1, adjustedPlan.duration_days)),
+            hint:
+              costSummary.paidTotalHuf > 0
+                ? `Kifizetve: ${formatHUF(costSummary.paidTotalHuf)}`
+                : undefined,
+          },
+        ]}
+      />
 
       <TravelFinancialPanel financialFit={adjustedPlan.financial_fit} />
 
@@ -201,33 +203,23 @@ export function TravelResult({
 
       <TravelResultSection title="Költségbontás és megoszlás" badge={formatHUF(adjustedPlan.total_estimated_cost)}>
         <div className="grid grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-2">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm tabular-nums">
-              <thead>
-                <tr className="border-b border-border text-left text-muted-foreground">
-                  <th className="py-2 pr-4 font-medium">Kategória</th>
-                  <th className="py-2 font-medium text-right">Összeg</th>
-                  <th className="py-2 pl-4 font-medium text-right">Arány</th>
-                </tr>
-              </thead>
-              <tbody>
-                {breakdownEntries.map(([key, amount]) => {
-                  const share =
-                    adjustedPlan.total_estimated_cost > 0
-                      ? (amount / adjustedPlan.total_estimated_cost) * 100
-                      : 0;
-                  if (amount <= 0) return null;
-                  return (
-                    <tr key={key} className="border-b border-border/60 last:border-0">
-                      <td className="py-2.5 pr-4">{COST_LABELS[key] ?? key}</td>
-                      <td className="py-2.5 text-right font-medium">{formatHUF(amount)}</td>
-                      <td className="py-2.5 pl-4 text-right text-muted-foreground">{share.toLocaleString('hu-HU', { maximumFractionDigits: 1 })}%</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <SegmentedBar
+            ariaLabel="Költségbontás kategóriánként"
+            segments={breakdownEntries
+              .filter(([, amount]) => amount > 0)
+              .map(([key, amount]) => ({
+                label: COST_LABELS[key] ?? key,
+                value: amount,
+                valueLabel: formatHUF(amount),
+                hint: `${
+                  adjustedPlan.total_estimated_cost > 0
+                    ? ((amount / adjustedPlan.total_estimated_cost) * 100).toLocaleString('hu-HU', {
+                        maximumFractionDigits: 1,
+                      })
+                    : 0
+                }%`,
+              }))}
+          />
           <TravelCostChart breakdown={adjustedPlan.cost_breakdown} total={adjustedPlan.total_estimated_cost} />
         </div>
       </TravelResultSection>

@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 import { Receipt } from 'lucide-react';
-import { AccentPanel, InsightBanner } from '@/components/design';
+import { InsightBanner, InsightPanel } from '@/components/design';
 import { REVENUE_BASIS_LABELS, TAX_REGIME_LABELS } from '@/config/business-tax';
 import { aiFeatureLabel } from '@/config/ai-features';
 import { isPlatformFeatureEnabled } from '@/config/platform-feature-flags';
@@ -102,29 +102,17 @@ export function BusinessVatEstimatePanel({ year, month, orders, bizSettings: biz
   }
 
   return (
-    <AccentPanel tone="info" icon={Receipt} title={isVat ? aiFeatureLabel('vat_estimate') : 'Havi bevétel'}>
-      <p className="text-sm text-muted-foreground mb-3">
-        {vatPercent}% ÁFA, {bizSettings.price_input_mode === 'net' ? 'nettó' : 'bruttó'} árak — {revenueBasisLabel}.
-        {skipped > 0 ? ` ${skipped} rendelés kimaradt a szűrő miatt.` : ''}
-      </p>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
-        <div>
-          <div className="text-xs text-muted-foreground">Nettó bevétel</div>
-          <div className="font-semibold tabular-nums">{formatHUF(revenue.total)}</div>
-        </div>
-        <div>
-          <div className="text-xs text-muted-foreground">ÁFA</div>
-          <div className="font-semibold tabular-nums">{formatHUF(vatAmount)}</div>
-        </div>
-        <div>
-          <div className="text-xs text-muted-foreground">Bruttó</div>
-          <div className="font-semibold tabular-nums">{formatHUF(grossTotal)}</div>
-        </div>
-        <div>
-          <div className="text-xs text-muted-foreground">Rendelések</div>
-          <div className="font-semibold tabular-nums">{revenue.orderCount}</div>
-        </div>
-      </div>
-    </AccentPanel>
+    <InsightPanel
+      tone="info"
+      icon={Receipt}
+      title={isVat ? aiFeatureLabel('vat_estimate') : 'Havi bevétel'}
+      description={`${vatPercent}% ÁFA, ${bizSettings.price_input_mode === 'net' ? 'nettó' : 'bruttó'} árak — ${revenueBasisLabel}.${skipped > 0 ? ` ${skipped} rendelés kimaradt a szűrő miatt.` : ''}`}
+      rows={[
+        { label: 'Nettó bevétel', value: formatHUF(revenue.total) },
+        { label: 'ÁFA', value: formatHUF(vatAmount) },
+        { label: 'Bruttó', value: formatHUF(grossTotal), emphasis: true },
+        { label: 'Rendelések', value: revenue.orderCount },
+      ]}
+    />
   );
 }

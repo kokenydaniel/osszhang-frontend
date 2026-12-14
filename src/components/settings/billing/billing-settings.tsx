@@ -15,10 +15,10 @@ import {
   isBillingFeatureUnlocked,
   tierPlanLabel,
 } from '@/config/billing/features';
-import { InsightBanner } from '@/components/design';
+import { InsightBanner, StatusBadge, StatusPill, type StatusBadgeKind } from '@/components/design';
 import { SkeletonBlock } from '@/components/design/skeleton-primitives';
 import { effectiveTier, isBetaMode } from '@/helpers/check-access';
-import { toDayjs } from '@/utils/dates';
+import { sortByEntryDateDesc, toDayjs } from '@/utils/dates';
 import { getAuthToken } from '@/helpers/auth-token';
 import type { BillingInterval } from '@/config/billing/subscription-plans';
 import { redirectToStripeCheckout, redirectToStripePortal } from '@/helpers/stripe-checkout';
@@ -69,14 +69,33 @@ function cardBrandAccent(brand: string): string {
   return 'from-slate-800 to-slate-900';
 }
 
-function invoiceStatusClass(status: BillingInvoice['status']): string {
-  if (status === 'paid') {
-    return 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400';
+/** Számlastátusz a közös fizetési jelvényekre képezve; a felirat marad a szerveré. */
+function invoiceStatusKind(status: BillingInvoice['status']): StatusBadgeKind | null {
+  switch (status) {
+    case 'paid':
+      return 'paid';
+    case 'open':
+    case 'draft':
+    case 'pending':
+      return 'pending';
+    case 'failed':
+    case 'uncollectible':
+      return 'overdue';
+    default:
+      return null;
   }
-  if (status === 'open' || status === 'draft') {
-    return 'border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300';
+}
+
+function InvoiceStatusBadge({ invoice }: { invoice: BillingInvoice }) {
+  const kind = invoiceStatusKind(invoice.status);
+  if (!kind) {
+    return (
+      <StatusPill status="neutral" size="xs" dot>
+        {invoice.status_label}
+      </StatusPill>
+    );
   }
-  return 'border-border bg-muted/40 text-muted-foreground';
+  return <StatusBadge kind={kind} label={invoice.status_label} />;
 }
 
 function maskBillingAmount(amount: string): string {
@@ -515,7 +534,7 @@ export function BillingSettings({ user }: BillingSettingsProps) {
                   </tr>
                 </thead>
                 <tbody>
-                  {billing.invoices.map((invoice) => (
+                  {sortByEntryDateDesc(billing.invoices, (invoice) => invoice.date).map((invoice) => (
                     <tr key={invoice.id} className="border-b border-border/60 last:border-0">
                       <td className="py-3 pr-4 text-foreground whitespace-nowrap">
                         {formatBillingDate(invoice.date)}
@@ -523,14 +542,7 @@ export function BillingSettings({ user }: BillingSettingsProps) {
                       <td className="py-3 pr-4 text-foreground">{invoice.plan_label}</td>
                       <td className="py-3 pr-4 text-foreground font-medium tabular-nums">{maskBillingAmount(invoice.amount)}</td>
                       <td className="py-3 pr-4">
-                        <span
-                          className={classNames(
-                            'inline-flex items-center rounded-full border px-2 py-0.5 text-[0.65rem] font-semibold',
-                            invoiceStatusClass(invoice.status),
-                          )}
-                        >
-                          {invoice.status_label}
-                        </span>
+                        <InvoiceStatusBadge invoice={invoice} />
                       </td>
                       <td className="py-3 text-right">
                         <Button

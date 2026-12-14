@@ -20,6 +20,7 @@ import { DashboardSideColumn } from './dashboard-side-column';
 import { DashboardBusinessChart } from './dashboard-business-chart';
 import { AiCfoWidget } from './ai-cfo-widget';
 import { DashboardTravelWidget } from './dashboard-travel-widget';
+import { DashboardNetWorthSection } from './dashboard-net-worth-section';
 import { WalletSwitcherContainer as WalletSwitcher } from '@/components/layout/wallet-switcher-container';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { aiFeatureLabel } from '@/config/ai-features';
@@ -131,9 +132,25 @@ export function DashboardPage() {
         ) : null,
     };
 
-    return state.dashboardWidgetOrder
-      .map((id) => widgets[id])
-      .filter((node): node is ReactNode => node != null);
+    const ordered = state.dashboardWidgetOrder
+      .map((id) => ({ id, node: widgets[id] }))
+      .filter((entry): entry is { id: DashboardWidgetId; node: ReactNode } => entry.node != null);
+
+    // Phase 4: net worth / reserve / goal order / stress test /
+    // liquidity, right after the metric strips. It is not part of the
+    // saved widget order (that list is user settings), so it is spliced
+    // in here; every existing widget keeps its place and content.
+    const netWorthSection = (
+      <DashboardNetWorthSection key="net_worth" canUse={state.canUse} />
+    );
+    const secondaryAnchor = ordered.findIndex((entry) => entry.id === 'secondary_metrics');
+    const anchor =
+      secondaryAnchor >= 0
+        ? secondaryAnchor
+        : ordered.findIndex((entry) => entry.id === 'primary_metrics');
+    const nodes = ordered.map((entry) => entry.node);
+    nodes.splice(anchor >= 0 ? anchor + 1 : nodes.length, 0, netWorthSection);
+    return nodes;
   }, [state, showAiBriefing, showAiCfo]);
 
   const contentReady = isDashboardContentReady({

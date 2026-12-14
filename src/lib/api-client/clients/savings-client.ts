@@ -1,6 +1,7 @@
 import type { ApiClient } from '../api-client';
 import { StatusCodes, SingleEntityResponse, CollectionResponse, EmptyResponse, isSingleEntityApiResponse, isCollectionApiResponse } from '../response';
 import type { LedgerEntry, SavingsAccount } from '@/types';
+import type { TaxAdvantageKind } from '@/config/finance-insights';
 import type { RequestOptions } from '../response';
 
 export class SavingsClient {
@@ -46,6 +47,14 @@ export class SavingsClient {
       console.log('err', err);
     }
     return null;
+  }
+
+  /** Tag (or untag, with null) an account as tax-advantaged savings. */
+  async setTaxAdvantageType(
+    id: number,
+    taxAdvantageType: TaxAdvantageKind | null,
+  ): SingleEntityResponse<SavingsAccount> {
+    return this.update(id, { tax_advantage_type: taxAdvantageType });
   }
 
   async delete(id: number): EmptyResponse {

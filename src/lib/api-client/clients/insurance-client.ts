@@ -102,6 +102,18 @@ export class InsuranceClient {
     return null;
   }
 
+  /** Enter/clear the coverage figures used by the coverage panel. */
+  async updateCoverage(
+    id: number,
+    coverage: {
+      coverageAmount: number | null;
+      replacementValue: number | null;
+      annualIncome: number | null;
+    },
+  ): SingleEntityResponse<InsurancePolicy> {
+    return this.update(id, { ...coverage });
+  }
+
   async delete(id: number): SingleEntityResponse<InsurancePolicy> {
     lastFailure = null;
     try {

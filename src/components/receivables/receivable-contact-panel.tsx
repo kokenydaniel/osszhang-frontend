@@ -5,7 +5,7 @@ import { ChevronDown, Pencil, Plus, Trash2 } from 'lucide-react';
 import classNames from 'classnames';
 import { sortByEntryDateDesc } from '@/utils';
 import { Button } from '@/components/ui/button';
-import { StatusPill } from '@/components/design';
+import { StatusBadge } from '@/components/design';
 import {
   RECEIVABLE_ENTRY_TYPE_LABELS,
   RECEIVABLE_SOURCE_LABELS,
@@ -51,9 +51,14 @@ export function ReceivableContactPanel({
           </div>
         </button>
         <div className="flex flex-wrap items-center gap-2 ml-auto">
-          <StatusPill status={contact.isSettled ? 'success' : contact.outstanding > 0 ? 'warning' : 'neutral'} size="xs">
-            {contact.isSettled ? 'Rendezve' : `${receivablesCalculations.formatMoney(contact.outstanding, 'HUF')} kint`}
-          </StatusPill>
+          <StatusBadge
+            kind={contact.isSettled ? 'paid' : 'pending'}
+            label={
+              contact.isSettled
+                ? 'Rendezve'
+                : `${receivablesCalculations.formatMoney(contact.outstanding, 'HUF')} kint`
+            }
+          />
           {canEdit ? (
             <>
               <Button type="button" variant="outline" size="sm" onClick={() => onAddEntry('lent')}>

@@ -68,7 +68,7 @@ export function BudgetBalancePanel({
       animate={reduceMotion ? undefined : { y: 0 }}
       transition={{ duration: 0.3 }}
       className={classNames(
-        'relative overflow-hidden rounded-xl border border-primary/25 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-4 shadow-glow sm:p-5',
+        'relative overflow-hidden rounded-xl border border-primary/25 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-4 shadow-glow',
         readOnly && 'opacity-90',
       )}
     >
@@ -116,7 +116,7 @@ export function BudgetBalancePanel({
                 }
               }}
               disabled={balanceSaving}
-              className="h-12 pr-14 text-2xl font-bold tabular-nums bg-card/80 border-primary/20 focus-visible:ring-primary/30"
+              className="h-12 w-full min-w-0 pr-12 text-xl font-bold tabular-nums tracking-tight bg-card/80 border-primary/20 focus-visible:ring-primary/30"
               placeholder="0"
               aria-label="Aktuális egyenleg forintban"
             />
@@ -149,8 +149,8 @@ export function BudgetBalancePanel({
           </div>
         </>
       ) : (
-        <div className="mt-3 flex items-center justify-between gap-2 rounded-lg border border-primary/20 bg-card/80 px-3 py-1.5">
-          <span className="min-w-0 truncate text-2xl font-bold tabular-nums text-foreground">
+        <div className="mt-3 rounded-lg border border-primary/20 bg-card/80 px-3 py-2.5">
+          <span className="block whitespace-nowrap text-[1.65rem] font-bold leading-tight tabular-nums tracking-tight text-foreground">
             {formatGrouped(manualBalance) || '0'}
             <span className="ml-1.5 text-sm font-medium text-muted-foreground">Ft</span>
           </span>
@@ -159,7 +159,7 @@ export function BudgetBalancePanel({
               type="button"
               size="sm"
               variant="outline"
-              className="min-h-11 min-w-11 shrink-0 gap-1.5"
+              className="mt-2 min-h-11 w-full gap-1.5"
               disabled={balanceSaving}
               onClick={startEditing}
               aria-label="Aktuális egyenleg szerkesztése"
@@ -169,32 +169,22 @@ export function BudgetBalancePanel({
           ) : null}
         </div>
       )}
-      <div className="mt-2.5 flex items-center justify-between gap-2 text-xs text-muted-foreground">
-        <span className="inline-flex items-center gap-1">
-          {readOnly ? (
-            <>
-              <Lock size={11} strokeWidth={2.2} />
-              Csak megtekintés
-            </>
-          ) : (
-            <>
-              <Pencil size={11} strokeWidth={2.2} />
-              Bankszámla / készpénz
-            </>
-          )}
+      <div className="mt-2 flex items-center justify-between gap-2 text-[0.65rem] leading-snug text-muted-foreground">
+        <span className="inline-flex min-w-0 items-center gap-1">
+          {readOnly ? <Lock size={11} strokeWidth={2.2} className="shrink-0" /> : null}
+          <span>
+            {readOnly ? 'Csak megtekintés · ' : ''}Kézzel megadott egyenleg (bankszámla / készpénz) ·
+            MBH szinkron nincs összekapcsolva
+          </span>
         </span>
         {balanceSaving ? (
-          <span>Mentés…</span>
+          <span className="shrink-0">Mentés…</span>
         ) : balanceSaved ? (
-          <span className="inline-flex items-center gap-1 text-emerald-600 font-medium">
+          <span className="inline-flex shrink-0 items-center gap-1 text-emerald-600 font-medium">
             <Check size={11} strokeWidth={2.5} /> Mentve
           </span>
         ) : null}
       </div>
-      <p className="mt-2 border-t border-primary/15 pt-2 text-[0.65rem] leading-relaxed text-muted-foreground">
-        Kézzel megadott egyenleg
-        <span className="block">MBH szinkron nincs összekapcsolva</span>
-      </p>
     </motion.div>
   );
 }

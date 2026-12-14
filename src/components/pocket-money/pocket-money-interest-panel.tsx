@@ -2,7 +2,7 @@
 
 import { Percent } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { SectionPanel, InsightBanner } from '@/components/design';
+import { InsightBanner, InsightPanel } from '@/components/design';
 import { pocketMoneyCalculations } from '@/calculations/pocket-money';
 import type { PocketMoneyDisplayMember } from '@/types/pocket-money';
 import type { PocketMoneySettings } from '@/settings/pocket-money';
@@ -48,7 +48,7 @@ export function PocketMoneyInterestPanel({
   );
 
   return (
-    <SectionPanel title="Zsebpénz kamat" className="shadow-soft">
+    <InsightPanel title="Zsebpénz kamat" icon={Percent} className="shadow-soft">
       <div className="space-y-4">
         <InsightBanner tone="info" icon={Percent}>
           <p className="text-sm">
@@ -93,6 +93,6 @@ export function PocketMoneyInterestPanel({
           </p>
         )}
       </div>
-    </SectionPanel>
+    </InsightPanel>
   );
 }

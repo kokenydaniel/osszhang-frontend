@@ -2,7 +2,7 @@
 
 import { Pencil, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { DataTable, EmptyState, type DataTableColumn } from '@/components/design';
+import { DataTable, EmptyState, StatusPill, type DataTableColumn } from '@/components/design';
 import { rentalCalculations } from '@/calculations/rental';
 import { formatDate } from '@/utils/dates';
 import type { RentalProperty } from '@/types/rental';
@@ -62,9 +62,9 @@ export function RentalPropertiesTable({ properties, isReader, onEdit, requestDel
       key: 'status',
       header: 'Státusz',
       cell: (p) => (
-        <span className={p.isActive ? 'text-emerald-700' : 'text-muted-foreground'}>
+        <StatusPill status={p.isActive ? 'success' : 'neutral'} size="xs" dot>
           {p.isActive ? 'Aktív' : 'Inaktív'}
-        </span>
+        </StatusPill>
       ),
     },
   ];

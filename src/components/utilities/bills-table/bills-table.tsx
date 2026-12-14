@@ -330,7 +330,7 @@ function BillStatusCell({
     >
       {hasSettlementDate(bill.paidDate) ? (
         <>
-          <CheckCircle size={9} /> Kész
+          <CheckCircle size={9} /> Kifizetve
         </>
       ) : isOverdue ? (
         <>
@@ -338,7 +338,7 @@ function BillStatusCell({
         </>
       ) : (
         <>
-          <Clock size={9} /> Várakozik
+          <Clock size={9} /> Függőben
         </>
       )}
     </StatusToggleButton>
