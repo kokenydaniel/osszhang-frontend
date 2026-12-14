@@ -88,7 +88,7 @@ export default function SettingsPage() {
     { id: 'profile' as const, label: 'Profilom', icon: User, hint: 'Személyes adatok, jelszó, fiók törlése' },
     { id: 'household' as const, label: 'Háztartás', icon: Home, hint: 'Név, családtagok, jogosultságok' },
     { id: 'modules' as const, label: 'Modulok', icon: LayoutGrid, hint: 'Bekapcsolható funkciók és beállításaik' },
-    { id: 'bank' as const, label: 'Banki szinkron', icon: Landmark, hint: 'MBH egyenleg összekapcsolása' },
+    { id: 'bank' as const, label: 'Banki szinkron', icon: Landmark, hint: 'Banki egyenleg összekapcsolása' },
     { id: 'billing' as const, label: 'Előfizetés', icon: CreditCard, hint: 'Csomag, fizetés, számlák' },
   ];
 

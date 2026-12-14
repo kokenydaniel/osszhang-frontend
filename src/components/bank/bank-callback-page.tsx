@@ -70,7 +70,7 @@ export function BankCallbackPage() {
   return (
     <div className="mx-auto flex w-full min-w-0 max-w-[720px] flex-col gap-4 pb-28 lg:pb-0">
       <SectionPanel
-        title="MBH Bank összekapcsolása"
+        title="Bank összekapcsolása"
         description="A banki hozzájárulás feldolgozása."
         icon={Landmark}
       >
@@ -83,8 +83,7 @@ export function BankCallbackPage() {
           <div className="flex flex-col gap-3">
             <p className="inline-flex items-start gap-2 text-sm font-bold leading-snug text-[#177A4C]">
               <CheckCircle2 size={17} className="mt-px shrink-0" aria-hidden />
-              Az MBH számla összekapcsolva
-              {connection ? ` (${connection.aspspName})` : ''}.
+              {connection ? `${connection.aspspName} összekötve` : 'Bank összekötve'}.
               {connection?.bankBalance !== null && connection
                 ? ` Banki egyenleg: ${formatCurrency(connection.bankBalance, connection.currency)}.`
                 : ''}

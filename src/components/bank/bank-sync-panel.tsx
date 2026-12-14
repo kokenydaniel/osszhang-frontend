@@ -28,11 +28,7 @@ import classNames from 'classnames';
 const FALLBACK_REDIRECT_URL = 'https://osszhang.vercel.app/bank/callback';
 
 /** Shown (disabled) until the server returns the real Enable Banking names. */
-const FALLBACK_ASPSPS: BankAspsp[] = [
-  { name: 'MKB Bank', country: 'HU' },
-  { name: 'Takarékbank', country: 'HU' },
-  { name: 'Budapest Bank', country: 'HU' },
-];
+const FALLBACK_ASPSPS: BankAspsp[] = [];
 
 type BankAction = 'connect' | 'sync' | 'override' | 'disconnect';
 
@@ -56,11 +52,11 @@ export function BankStatusPill({ status }: { status: BankSyncStatus | null }) {
     case 'connected':
       return status.connection?.manualOverride ? (
         <StatusPill status="warning" dot>
-          Kézi egyenleg · MBH összekötve
+          {`Kézi egyenleg · ${status.connection.aspspName} összekötve`}
         </StatusPill>
       ) : (
         <StatusPill status="success" dot>
-          MBH szinkron aktív
+          {status.connection ? `${status.connection.aspspName} összekötve` : 'Bank összekötve'}
         </StatusPill>
       );
     case 'expired':
@@ -76,7 +72,7 @@ export function BankStatusPill({ status }: { status: BankSyncStatus | null }) {
         </StatusPill>
       );
     case 'disconnected':
-      return <StatusPill status="warning">MBH nincs összekötve</StatusPill>;
+      return <StatusPill status="warning">Bank nincs összekötve</StatusPill>;
     case 'not_configured':
       return <StatusPill status="warning">Nincs szinkron</StatusPill>;
   }
@@ -107,9 +103,9 @@ function defaultSetupSteps(redirectUrl: string): string[] {
     'Hozz létre Enable Banking fiókot az enablebanking.com oldalon, és igényeld a „restricted production” hozzáférést — ez a saját számláidra ingyenes.',
     'Hozz létre egy alkalmazást (appot) az Enable Banking felületén.',
     `Az alkalmazásnál add meg pontosan ezt a redirect URL-t: ${redirectUrl}`,
-    'Engedélyezd (whitelisteld) az MBH Bankot és a saját számládat az alkalmazáshoz — restricted production módban csak az engedélyezett saját számlák érhetők el.',
+    'Engedélyezd (whitelisteld) a bankodat és a saját számládat az alkalmazáshoz — restricted production módban csak az engedélyezett saját számlák érhetők el.',
     'Az alkalmazás azonosítóját (app ID) és a privát kulcsot Fly.io secretként add meg a backendhez. A privát kulcsot soha ne illeszd be ebbe az appba vagy chatbe.',
-    'Ezután itt válaszd ki, melyik jogelődnél (MKB, Takarékbank vagy Budapest Bank) nyílt a számlád, és kapcsold össze a bankkal.',
+    'Ezután itt válaszd ki a bankodat a listából, és kapcsold össze a számládat.',
   ];
 }
 
@@ -238,7 +234,7 @@ export function BankSyncPanel({
         htmlFor={compact ? 'bank-aspsp-compact' : 'bank-aspsp'}
         className="text-[13px] font-bold text-[#211D33]"
       >
-        Melyik jogelődnél nyílt a számlád?
+        Melyik banknál van a számlád?
       </label>
       <div className="flex flex-wrap items-center gap-2">
         <NativeSelect
@@ -247,8 +243,11 @@ export function BankSyncPanel({
           value={selectedAspsp || aspspOptions[0]?.name || ''}
           disabled={aspspSelectDisabled}
           onChange={(event) => setSelectedAspsp(event.target.value)}
-          aria-label="MBH jogelőd kiválasztása"
+          aria-label="Bank kiválasztása"
         >
+          {aspspOptions.length === 0 ? (
+            <option value="">Bankok betöltése…</option>
+          ) : null}
           {aspspOptions.map((aspsp) => (
             <option key={aspsp.name} value={aspsp.name}>
               {aspsp.name}
@@ -267,7 +266,7 @@ export function BankSyncPanel({
             ? 'Átirányítás a bankhoz…'
             : reconnect
               ? 'Újra összekapcsolás'
-              : 'Összekapcsolás az MBH-val'}
+              : 'Összekapcsolás a bankkal'}
         </Button>
       </div>
       <p className="text-[13px] leading-snug text-[#6E6A82]">
@@ -280,7 +279,7 @@ export function BankSyncPanel({
   const setupBlock = (
     <div className="flex flex-col gap-3">
       <p className="text-[13px] leading-snug text-[#6E6A82]">
-        Az MBH szinkron még nincs beállítva a szerveren, ezért az egyenleg kézzel megadott.
+        A banki szinkron még nincs beállítva a szerveren, ezért az egyenleg kézzel megadott.
         A beállítás egyszeri, utána itt tudod összekapcsolni a számlát.
       </p>
       <div className="rounded-[8px] border border-[#E6E3F2] bg-[#F4F2FE] px-3 py-2.5">
@@ -471,7 +470,7 @@ export function BankSyncPanel({
       ) : status?.status === 'not_configured' ? (
         compact ? (
           <p className="text-[13px] leading-snug text-[#6E6A82]">
-            Az MBH szinkron még nincs beállítva, az egyenleg kézzel megadott.{' '}
+            A banki szinkron még nincs beállítva, az egyenleg kézzel megadott.{' '}
             <Link
               href="/settings?tab=bank"
               className="font-bold text-[#5748D6] underline-offset-2 hover:underline"
@@ -485,7 +484,7 @@ export function BankSyncPanel({
       ) : status?.status === 'disconnected' ? (
         <>
           <p className="text-[13px] leading-snug text-[#6E6A82]">
-            Az MBH számla nincs összekötve, az egyenleg kézzel megadott. Összekapcsolás után
+            Bank nincs összekötve, az egyenleg kézzel megadott. Összekapcsolás után
             a banki egyenleg automatikusan frissül, a kézi egyenleg bármikor felülírhatja.
           </p>
           {connectBlock(false)}
@@ -544,7 +543,7 @@ export function BankSyncPanel({
         isOpen={disconnectOpen}
         onClose={() => setDisconnectOpen(false)}
         title="Banki kapcsolat bontása"
-        message="Biztosan bontod az MBH kapcsolatot? A hozzájárulás megszűnik, az egyenleg újra kézzel megadott lesz. A rögzített tételeid nem változnak, és bármikor újra összekapcsolhatod."
+        message={connection ? `Biztosan bontod a(z) ${connection.aspspName} kapcsolatot? A hozzájárulás megszűnik, az egyenleg újra kézzel megadott lesz. A rögzített tételeid nem változnak, és bármikor újra összekapcsolhatod.` : 'Biztosan bontod a banki kapcsolatot? A hozzájárulás megszűnik, az egyenleg újra kézzel megadott lesz. A rögzített tételeid nem változnak, és bármikor újra összekapcsolhatod.'}
         confirmText="Kapcsolat bontása"
         type="danger"
         confirmLoading={busy === 'disconnect'}
@@ -564,8 +563,8 @@ export function BankSyncPanel({
 
   return (
     <SectionPanel
-      title="MBH Bank szinkron"
-      description="A költségvetés aktuális egyenlege az MBH számláról frissülhet; a kézi egyenleg bármikor felülírhatja."
+      title="Banki szinkron"
+      description="A költségvetés aktuális egyenlege a csatlakoztatott bankszámláról frissülhet; a kézi egyenleg bármikor felülírhatja."
       icon={Landmark}
       badge={<BankStatusPill status={status} />}
     >

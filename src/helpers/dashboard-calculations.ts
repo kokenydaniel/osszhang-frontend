@@ -202,7 +202,7 @@ export function computeDashboardSnapshot(input: DashboardSnapshotInput) {
         label: 'Kézi egyenleg',
         value: formatHUF(totalBalance),
         info: HELP.dashboard.balance,
-        hint: 'Kézi rögzítés, MBH nincs összekötve',
+        hint: 'Kézi rögzítés, bank nincs összekötve',
         icon: Wallet,
         tone: 'primary',
         emphasis: true,

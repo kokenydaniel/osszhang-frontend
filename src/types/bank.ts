@@ -1,9 +1,9 @@
 /**
- * MBH bank sync via Enable Banking (open banking, read-only consent).
+ * Bank balance sync via Enable Banking (open banking, read-only consent).
  *
  * Backend contract (all payloads wrapped in `{ data: ... }`):
  * - GET    /bank/status          -> BankSyncStatus
- * - GET    /bank/aspsps          -> BankAspsp[] (MBH predecessors)
+ * - GET    /bank/aspsps          -> BankAspsp[] (Hungarian personal banks)
  * - POST   /bank/auth            { aspsp_name } -> { url }
  * - POST   /bank/callback        { code, state } -> BankSyncStatus
  * - POST   /bank/sync            -> BankSyncStatus
@@ -19,7 +19,7 @@ export type BankConnectionStatus =
   | 'error';
 
 export interface BankConnection {
-  /** Enable Banking ASPSP name, e.g. the MBH predecessor the account was opened at. */
+  /** Enable Banking ASPSP name of the connected bank. */
   aspspName: string;
   /** ISO timestamp when the consent expires; null when unknown. */
   consentValidUntil: string | null;

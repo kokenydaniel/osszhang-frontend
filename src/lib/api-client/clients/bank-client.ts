@@ -59,7 +59,7 @@ function parseConnection(
     0;
   const manualOverride = toBoolean(value.manual_override);
   return {
-    aspspName: toStringOrNull(value.aspsp_name) ?? 'MBH Bank',
+    aspspName: toStringOrNull(value.aspsp_name) ?? 'Bank',
     consentValidUntil: toStringOrNull(value.consent_valid_until),
     lastSyncedAt: toStringOrNull(value.last_synced_at),
     bankBalance,

@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { BankCallbackPage } from '@/components/bank/bank-callback-page';
 
 export const metadata: Metadata = {
-  title: 'MBH Bank összekapcsolása | Háztartás Menedzser',
+  title: 'Bank összekapcsolása | Háztartás Menedzser',
 };
 
 export default function Page() {

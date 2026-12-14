@@ -93,7 +93,7 @@ export function BudgetPage() {
   const [previousMonths, setPreviousMonths] = useState<{ key: string; months: CashTransaction[][] }>({ key: '', months: [] });
 
   const manualBalanceNum = Number(manualBalanceInput) || 0;
-  // MBH bank sync: status is lifted from the balance panel. Until it loads
+  // Bank sync: status is lifted from the balance panel. Until it loads
   // (or when disconnected/expired/overridden) the manual balance feeds every
   // calculation exactly as before; connected + no override = bank balance.
   const [bankStatus, setBankStatus] = useState<BankSyncStatus | null>(null);
