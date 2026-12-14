@@ -24,8 +24,8 @@ export function StatusPill({ status = 'neutral', dot, children, className, size 
   return (
     <span
       className={classNames(
-        'inline-flex items-center gap-1.5 rounded-md font-medium',
-        size === 'xs' ? 'px-1.5 py-0.5 text-[0.65rem] lg:text-xs' : 'px-2 py-0.5 text-[0.7rem] lg:text-xs',
+        'inline-flex items-center gap-1 whitespace-nowrap rounded-full font-bold',
+        size === 'xs' ? 'px-[9px] py-[2px] text-xs' : 'px-[9px] py-[2px] text-xs',
         s.bg,
         s.text,
         className,

@@ -62,7 +62,8 @@ export function LiquidityCalendar({
       ) : null}
 
       <div
-        className="mt-4 flex h-24 items-end gap-[2px] overflow-x-auto pb-1"
+        className="mt-3 grid h-[92px] items-end gap-[3px] max-sm:h-16"
+        style={{ gridTemplateColumns: `repeat(${calendar.days.length}, 1fr)` }}
         role="img"
         aria-label={`Napi vetített egyenleg ${formatDate(calendar.startDate)} és ${formatDate(calendar.endDate)} között, legalacsonyabb pont ${formatAmount(calendar.lowestPoint.balance)}`}
       >
@@ -74,21 +75,16 @@ export function LiquidityCalendar({
               key={day.date}
               title={`${formatDate(day.date)} · vetített egyenleg ${formatAmount(day.projectedBalance)}`}
               className={classNames(
-                'min-w-[6px] flex-1 rounded-t-sm',
-                day.projectedBalance < 0
-                  ? 'bg-rose-500'
-                  : isLowest
-                    ? 'bg-violet-500'
-                    : 'bg-primary/50',
+                'rounded-t-[3px]',
+                day.projectedBalance < 0 ? 'bg-[#DE3B4B]' : isLowest ? 'bg-[#E8890C] outline outline-2 outline-[#9A5F04]' : day.events.some(e=>e.amount>0 && e.kind!=='envelope') ? 'bg-[#1E9E6A]' : day.events.some(e=>e.amount<0 && e.kind!=='envelope') ? 'bg-[#F3B7BE]' : 'bg-[#DCD6FF]',
               )}
-              style={{ height: `${heightPct}%` }}
+              style={{ height: `${Math.max(8,heightPct*0.92)}px` }}
             />
           );
         })}
       </div>
-      <div className="flex justify-between text-[0.65rem] text-muted-foreground">
-        <span>{formatDate(calendar.startDate)}</span>
-        <span>{formatDate(calendar.endDate)}</span>
+      <div className="grid gap-[3px] text-center text-[9px] text-[#6E6A82]" style={{ gridTemplateColumns: `repeat(${calendar.days.length}, 1fr)` }}>
+        {calendar.days.map((d,i)=><span key={d.date}>{i%5===0?Number(d.date.slice(8,10)):''}</span>)}
       </div>
 
       {eventDays.length > 0 ? (

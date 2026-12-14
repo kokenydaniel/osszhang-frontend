@@ -139,7 +139,7 @@ export function SegmentedControl<T extends string = string>({
     <div
       role="tablist"
       className={classNames(
-        'relative items-center gap-0.5 rounded-lg border border-border bg-muted/40 p-1',
+        'relative items-center gap-1.5',
         equalWidth ? 'flex w-full sm:inline-flex sm:w-auto' : 'inline-flex',
         className,
       )}
@@ -157,15 +157,15 @@ export function SegmentedControl<T extends string = string>({
             aria-selected={active}
             onClick={() => onChange(opt.value)}
             className={classNames(
-              'relative inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors touch-manipulation',
+              'relative inline-flex items-center justify-center gap-1.5 rounded-full border font-semibold transition-colors touch-manipulation',
               equalWidth ? 'flex-1 min-w-0' : 'flex-none shrink-0',
-              size === 'sm' ? 'h-8 px-3 text-xs' : 'h-9 px-3.5 text-[0.8rem]',
+              size === 'sm' ? 'px-3 py-1.5 text-[13px]' : 'px-4 py-2 text-sm',
               nowrap && 'px-4',
               active
                 ? styles
                   ? classNames(styles.active, 'border-0 shadow-none')
-                  : 'text-foreground'
-                : 'text-muted-foreground hover:text-foreground',
+                  : 'border-[#6D5DF6] text-white'
+                : 'border-[#E6E3F2] bg-white text-[#211D33] hover:bg-[#F4F2FE]',
             )}
           >
             {active &&
@@ -174,14 +174,14 @@ export function SegmentedControl<T extends string = string>({
                   layoutId={pillLayoutId}
                   transition={{ type: 'spring', stiffness: 320, damping: 30 }}
                   className={classNames(
-                    'absolute inset-0 rounded-md border border-border bg-card shadow-sm',
-                    styles && 'border-transparent bg-card',
+                    'absolute inset-0 rounded-full bg-[#6D5DF6]',
+                    styles && 'border-transparent',
                   )}
                 />
               ) : (
                 <span
                   className={classNames(
-                    'absolute inset-0 rounded-md border border-border bg-card shadow-sm',
+                    'absolute inset-0 rounded-full bg-[#6D5DF6]',
                     styles && classNames(styles.active, 'border-2'),
                   )}
                 />

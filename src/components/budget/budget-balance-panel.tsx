@@ -18,6 +18,7 @@ type BudgetBalancePanelProps = {
   balanceSaved: boolean;
   onSave: () => void;
   isReader: boolean;
+  remainingLabel?: string;
 };
 
 /** Group digits HU-style for display; raw value stays a plain number string for the parent. */
@@ -37,6 +38,7 @@ export function BudgetBalancePanel({
   balanceSaved,
   onSave,
   isReader,
+  remainingLabel,
 }: BudgetBalancePanelProps) {
   const readOnly = isReader;
   const reduceMotion = useReducedMotion();
@@ -68,14 +70,13 @@ export function BudgetBalancePanel({
       animate={reduceMotion ? undefined : { y: 0 }}
       transition={{ duration: 0.3 }}
       className={classNames(
-        'relative overflow-hidden rounded-xl border border-primary/25 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-4 shadow-glow',
+        'rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4',
         readOnly && 'opacity-90',
       )}
     >
-      <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-primary via-violet-500 to-primary" />
-      <FieldLabel info={HELP.budget.manualBalance} className="text-primary">
-        <span className="inline-flex items-center gap-1.5 text-[0.7rem] font-semibold uppercase tracking-wider">
-          <Wallet size={11} /> Aktuális egyenleg
+      <div className="flex items-center justify-between gap-2"><FieldLabel info={HELP.budget.manualBalance} className="text-[#6E6A82]">
+        <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.06em]">
+          Aktuális egyenleg · MBH Bank
           {readOnly ? (
             <Tooltip>
               <TooltipTrigger asChild>
@@ -92,7 +93,7 @@ export function BudgetBalancePanel({
             </Tooltip>
           ) : null}
         </span>
-      </FieldLabel>
+      </FieldLabel><span className="rounded-full bg-[#FDF0DC] px-[9px] py-[2px] text-xs font-bold text-[#9A5F04]">Nincs szinkron</span></div>
       {editing && !readOnly ? (
         <>
           <div className="relative mt-3">
@@ -149,32 +150,34 @@ export function BudgetBalancePanel({
           </div>
         </>
       ) : (
-        <div className="mt-3 rounded-lg border border-primary/20 bg-card/80 px-3 py-2.5">
-          <span className="block whitespace-nowrap text-[1.65rem] font-bold leading-tight tabular-nums tracking-tight text-foreground">
+        <div className="mt-2">
+          <span className="block whitespace-nowrap text-[34px] font-extrabold leading-tight tabular-nums text-[#211D33]">
             {formatGrouped(manualBalance) || '0'}
-            <span className="ml-1.5 text-sm font-medium text-muted-foreground">Ft</span>
+            <span className="ml-1.5 text-lg font-bold">Ft</span>
           </span>
           {!readOnly ? (
             <Button
               type="button"
               size="sm"
               variant="outline"
-              className="mt-2 min-h-11 w-full gap-1.5"
+              className="mt-3.5 gap-[7px]"
               disabled={balanceSaving}
               onClick={startEditing}
               aria-label="Aktuális egyenleg szerkesztése"
             >
-              <Pencil size={14} /> Szerkesztés
+              <Pencil size={16} /> Egyenleg átírása
             </Button>
           ) : null}
+          <Button type="button" size="sm" disabled title="Az MBH szinkron még nincs összekapcsolva" className="ml-2 mt-3.5 gap-[7px]">
+            Szinkronizálás most
+          </Button>
         </div>
       )}
-      <div className="mt-2 flex items-center justify-between gap-2 text-[0.65rem] leading-snug text-muted-foreground">
+      <div className="mt-2 flex items-center justify-between gap-2 text-[13px] leading-snug text-[#6E6A82]">
         <span className="inline-flex min-w-0 items-center gap-1">
           {readOnly ? <Lock size={11} strokeWidth={2.2} className="shrink-0" /> : null}
           <span>
-            {readOnly ? 'Csak megtekintés · ' : ''}Kézzel megadott egyenleg (bankszámla / készpénz) ·
-            MBH szinkron nincs összekapcsolva
+            {readOnly ? 'Csak megtekintés · ' : ''}Kézzel megadott egyenleg. Az MBH szinkron nincs összekapcsolva, ezért banki egyeztetés még nem készül.{remainingLabel ? ` Marad a még fizetendők után: ${remainingLabel}.` : ''}
           </span>
         </span>
         {balanceSaving ? (

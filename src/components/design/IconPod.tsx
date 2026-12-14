@@ -2,12 +2,12 @@ import classNames from 'classnames';
 import type { LucideIcon } from 'lucide-react';
 
 const tones = {
-  primary: 'bg-gradient-to-br from-primary/15 to-primary/5 text-primary ring-1 ring-inset ring-primary/15',
-  neutral: 'bg-gradient-to-br from-muted to-muted/40 text-muted-foreground ring-1 ring-inset ring-border',
-  success: 'bg-gradient-to-br from-emerald-100 to-emerald-50/60 text-emerald-700 ring-1 ring-inset ring-emerald-200/60',
-  warning: 'bg-gradient-to-br from-amber-100 to-amber-50/60 text-amber-700 ring-1 ring-inset ring-amber-200/60',
-  danger: 'bg-gradient-to-br from-rose-100 to-rose-50/60 text-rose-700 ring-1 ring-inset ring-rose-200/60',
-  info: 'bg-gradient-to-br from-sky-100 to-sky-50/60 text-sky-700 ring-1 ring-inset ring-sky-200/60',
+  primary: 'bg-[#EFEDFD] text-[#5748D6]',
+  neutral: 'bg-[#EFEDFD] text-[#5748D6]',
+  success: 'bg-[#E7F6EE] text-[#177A4C]',
+  warning: 'bg-[#FDF0DC] text-[#9A5F04]',
+  danger: 'bg-[#FDEBEC] text-[#B42332]',
+  info: 'bg-[#E8F1FC] text-[#1F5FA8]',
 } as const;
 
 export type IconPodTone = keyof typeof tones | 'teal' | 'coral' | 'mint' | 'sky' | 'amber' | 'violet' | 'slate';
@@ -42,15 +42,15 @@ const solidTones = {
 export function IconPod({ icon: Icon, tone = 'primary', size = 'md', className, solid = false }: IconPodProps) {
   const resolved = (tone in tones ? tone : legacyMap[tone] ?? 'primary') as keyof typeof tones;
   const sizeClass = {
-    sm: 'h-7 w-7 rounded-md [&_svg]:size-3.5',
-    md: 'h-9 w-9 rounded-lg [&_svg]:size-[18px]',
+    sm: 'h-[34px] w-[34px] rounded-[11px] [&_svg]:size-[18px]',
+    md: 'h-[34px] w-[34px] rounded-[11px] [&_svg]:size-[18px]',
     lg: 'h-11 w-11 rounded-lg [&_svg]:size-5',
   }[size];
 
   return (
     <div
       className={classNames(
-        'flex items-center justify-center shrink-0 shadow-sm',
+        'flex items-center justify-center shrink-0',
         sizeClass,
         solid ? solidTones[resolved] : tones[resolved],
         className,

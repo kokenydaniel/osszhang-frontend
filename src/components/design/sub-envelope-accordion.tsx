@@ -2,9 +2,10 @@
 
 import { useState } from 'react';
 import classNames from 'classnames';
-import { ChevronDown, Plus } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ProgressBar } from './ProgressBar';
+import { StatusPill } from './StatusPill';
 import { formatDate, formatHUF } from '@/utils';
 import type { MerchantBreakdown } from '@/calculations/budget-insights';
 
@@ -24,7 +25,7 @@ export function SubEnvelopeAccordion({
   frameAmount,
   spentAmount,
   onAdd,
-  addLabel = 'Költés rögzítése',
+  addLabel = '+ Új költés',
   open: openProp,
   onOpenChange,
   defaultOpen = false,
@@ -54,7 +55,7 @@ export function SubEnvelopeAccordion({
   const spent = spentAmount ?? breakdown.totalSpent;
 
   return (
-    <div className={classNames('rounded-lg border border-border bg-muted/20', className)}>
+    <div className={classNames('rounded-[14px] border border-[#E6E3F2] bg-[#FCFBFF] px-3.5 py-3', className)}>
       <button
         type="button"
         aria-expanded={open}
@@ -62,57 +63,43 @@ export function SubEnvelopeAccordion({
           e.stopPropagation();
           toggle();
         }}
-        className="flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-left"
+        className="flex w-full flex-wrap items-center justify-between gap-2.5 text-left"
       >
-        <span className="inline-flex min-w-0 items-center gap-1.5 text-xs font-semibold text-foreground">
-          <ChevronDown
-            size={14}
-            aria-hidden
-            className={classNames('shrink-0 text-primary transition-transform', open && 'rotate-180')}
-          />
+        <span className="flex min-w-0 items-center gap-2 font-bold text-[#211D33]">
           <span className="truncate">{title}</span>
-          <span className="shrink-0 font-normal text-muted-foreground">
-            {breakdown.entryCount} költés
-          </span>
+          <StatusPill status="primary">saját költésnapló</StatusPill>
         </span>
-        <span className="shrink-0 text-xs font-semibold tabular-nums text-foreground">
-          {formatAmount(spent)}
-          {frameAmount !== undefined ? (
-            <span className="font-normal text-muted-foreground"> / {formatAmount(frameAmount)}</span>
-          ) : null}
+        <span className="flex shrink-0 items-center gap-2">
+          <b className="tabular-nums text-[#211D33]">{formatAmount(spent)}</b>
+          {frameAmount !== undefined ? <span className="text-[13px] text-[#6E6A82]">/ keret {formatAmount(frameAmount)}</span> : null}
+          {frameAmount ? <StatusPill status={spent/frameAmount>=0.9?'danger':spent/frameAmount>=0.7?'warning':spent/frameAmount>=0.5?'info':'success'}>{Math.round((spent/frameAmount)*100)}%</StatusPill> : null}
+          <ChevronDown size={16} aria-hidden className={classNames('shrink-0 text-[#6E6A82] transition-transform', open && 'rotate-180')} />
         </span>
       </button>
+      {frameAmount !== undefined ? (
+        <>
+          <div className="my-1"><ProgressBar value={spent} max={frameAmount} size="sm" tone="thresholds" /></div>
+          <div className="flex flex-wrap justify-between gap-2 text-[13px] text-[#6E6A82]">
+            <span>keretből marad {formatAmount(frameAmount - spent)}</span>
+            <span>{breakdown.entryCount} költés ebben a hónapban</span>
+          </div>
+        </>
+      ) : null}
 
       {open ? (
-        <div className="flex flex-col gap-4 border-t border-border px-3 py-3">
+        <div className="mt-2.5 flex flex-col gap-3 border-t border-dashed border-[#E6E3F2] pt-2.5">
           {breakdown.merchants.length > 0 ? (
             <div>
-              <p className="mb-2 text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
+              <p className="mb-1.5 text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
                 Hely szerint
               </p>
-              <ul className="flex flex-col gap-2">
+              <ul className="flex flex-col">
                 {breakdown.merchants.map((group) => (
-                  <li key={group.merchant}>
-                    <div className="mb-1 flex items-baseline justify-between gap-3 text-xs">
-                      <span className="min-w-0 truncate font-medium text-foreground">
-                        {group.merchant}
-                        <span className="ml-1.5 font-normal text-muted-foreground">
-                          {group.entryCount}×
-                          {group.sharePercent !== null
-                            ? ` · ${String(group.sharePercent).replace('.', ',')}%`
-                            : ''}
-                        </span>
-                      </span>
-                      <span className="shrink-0 font-semibold tabular-nums text-foreground">
-                        {formatAmount(group.amount)}
-                      </span>
-                    </div>
-                    <ProgressBar
-                      value={Math.max(0, group.amount)}
-                      max={Math.max(0, breakdown.totalSpent)}
-                      tone="primary"
-                    />
-                  </li>
+                  <li key={group.merchant} className="grid grid-cols-[110px_1fr_104px] items-center gap-2.5 py-1 text-[13px] max-sm:grid-cols-[88px_1fr_92px]">
+                      <b className="truncate text-[#211D33]">{group.merchant}</b>
+                      <ProgressBar value={Math.max(0, group.amount)} max={Math.max(0, breakdown.totalSpent)} size="sm" tone="primary" />
+                      <span className="text-right font-bold tabular-nums text-[#211D33]">{formatAmount(group.amount)}{group.sharePercent !== null ? ` · ${String(group.sharePercent).replace('.', ',')}%` : ''}</span>
+                    </li>
                 ))}
               </ul>
             </div>
@@ -122,23 +109,23 @@ export function SubEnvelopeAccordion({
 
           {breakdown.chronologicalEntries.length > 0 ? (
             <div>
-              <p className="mb-1.5 text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
-                Költésnapló · dátum szerint
+              <p className="mb-1 text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
+                Költések dátum szerint
               </p>
               <ul className="flex flex-col divide-y divide-border">
                 {breakdown.chronologicalEntries.map((entry) => (
-                  <li key={entry.id} className="flex items-baseline justify-between gap-3 py-1.5 text-xs">
-                    <span className="shrink-0 tabular-nums text-muted-foreground">{formatDate(entry.date)}</span>
-                    <span className="min-w-0 flex-1 truncate text-foreground">{entry.reason}</span>
+                  <li key={entry.id} className="flex items-center gap-2.5 border-b border-[#E6E3F2] py-1.5 text-[13px] last:border-0">
+                    <span className="w-11 shrink-0 font-bold tabular-nums text-[#6E6A82]">{formatDate(entry.date)}</span>
+                    <span className="min-w-0 flex-1 truncate font-bold text-[#211D33]">{entry.reason}</span>
                     <span
                       className={classNames(
                         'shrink-0 font-semibold tabular-nums',
-                        entry.spentAmount < 0 ? 'text-emerald-600' : 'text-foreground',
+                        entry.spentAmount < 0 ? 'text-[#177A4C]' : 'text-[#211D33]',
                       )}
                     >
                       {entry.spentAmount < 0
-                        ? `−${formatAmount(Math.abs(entry.spentAmount))} visszatérítés`
-                        : formatAmount(entry.spentAmount)}
+                        ? `+${formatAmount(Math.abs(entry.spentAmount))}`
+                        : `−${formatAmount(entry.spentAmount)}`}
                     </span>
                   </li>
                 ))}
@@ -157,7 +144,7 @@ export function SubEnvelopeAccordion({
                 onAdd();
               }}
             >
-              <Plus size={13} aria-hidden /> {addLabel}
+              {addLabel}
             </Button>
           ) : null}
         </div>

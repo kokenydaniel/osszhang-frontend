@@ -13,7 +13,7 @@ export interface SegmentedBarSegment {
   colorClassName?: string;
 }
 
-const DEFAULT_COLORS = ['bg-primary', 'bg-violet-300', 'bg-violet-500', 'bg-muted-foreground/40'];
+const DEFAULT_COLORS = ['bg-[#6D5DF6]', 'bg-[#E8890C]', 'bg-[#2E7CD6]', 'bg-[#1E9E6A]'];
 
 /**
  * Shared proportional bar with legend (fixed vs variable on budget;
@@ -33,7 +33,7 @@ export function SegmentedBar({
   return (
     <div className={className}>
       <div
-        className="flex h-2.5 w-full overflow-hidden rounded-full bg-muted"
+        className="my-2.5 flex h-3 w-full overflow-hidden rounded-full bg-[#ECEAF7]"
         role="img"
         aria-label={
           ariaLabel ??
@@ -50,9 +50,9 @@ export function SegmentedBar({
             ))
           : null}
       </div>
-      <ul className="mt-3 flex flex-col gap-1.5">
+      <ul className="flex flex-col">
         {segments.map((seg, i) => (
-          <li key={seg.label} className="flex items-baseline justify-between gap-3 text-xs">
+          <li key={seg.label} className="flex items-center justify-between gap-2 border-b border-[#E6E3F2] py-[7px] text-sm last:border-0">
             <span className="inline-flex min-w-0 items-center gap-1.5 text-muted-foreground">
               <span
                 className={classNames(

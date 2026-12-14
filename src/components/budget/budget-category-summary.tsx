@@ -17,17 +17,13 @@ export function BudgetCategorySummary({
   totalProjectedExpense,
   categoryColor,
 }: BudgetCategorySummaryProps) {
-  const maxValue = categoryData.length > 0 ? Math.max(...categoryData.map((d) => d.value)) : 0;
-
+  
   return (
     <SectionPanel
       title="Kategória összegzés"
       info={HELP.budget.categorySummary}
-      description="Tárgyhavi kiadások · a százalék az összes kiadáshoz viszonyít"
-      icon={Tag}
-      tone="primary"
-      noPadding
-      className="shadow-soft h-fit"
+      description={`Mire megy el a pénz ebben a hónapban, összesen ${formatHUF(totalProjectedExpense)}.`}
+      className="h-fit shadow-none"
     >
       {categoryData.length === 0 ? (
         <p className="text-xs text-muted-foreground text-center py-6 px-4">Még nincs adat.</p>
@@ -38,40 +34,25 @@ export function BudgetCategorySummary({
             return (
             <div
               key={c.name}
-              className={classNames('px-4 py-2.5 group hover:bg-muted/30 transition-colors', i > 0 && 'border-t border-border')}
+              className={classNames('py-2', i > 0 && 'border-t border-[#E6E3F2]')}
             >
               <div className="flex items-baseline justify-between gap-3">
-                <span className="min-w-0 truncate text-xs font-medium text-foreground inline-flex items-center gap-1.5">
+                <span className="inline-flex min-w-0 items-center gap-2 text-sm font-bold text-[#211D33]">
                   <span
-                    className={classNames('h-1.5 w-1.5 rounded-full shrink-0', !color && 'bg-primary')}
-                    style={color ? { backgroundColor: color } : undefined}
-                  />
+                    className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#EFEDFD] text-[#5748D6]"
+                    style={color ? { color } : undefined}
+                  ><Tag size={18} /></span>
                   <span className="truncate">{c.name}</span>
                 </span>
-                <span className="shrink-0 whitespace-nowrap text-xs font-semibold tabular-nums text-foreground">
+                <b className="shrink-0 whitespace-nowrap tabular-nums text-[#211D33]">
                   {formatHUF(c.value)}
-                </span>
+                </b>
               </div>
-              <div className="mt-1.5 flex items-center gap-2">
-                <div className="min-w-0 flex-1">
-                  <ProgressBar
-                    value={c.value}
-                    max={maxValue}
-                    tone="gradient"
-                    barStyle={color ? { backgroundColor: color } : undefined}
-                  />
-                </div>
-                <span className="shrink-0 whitespace-nowrap text-[0.65rem] tabular-nums text-muted-foreground">
-                  {calcPercent(c.value, totalProjectedExpense)}% az összes kiadásból
-                </span>
-              </div>
+              <div className="my-1.5"><ProgressBar value={c.value} max={totalProjectedExpense} size="md" tone="primary" /></div>
+              <div className="text-[13px] text-[#6E6A82]">{calcPercent(c.value, totalProjectedExpense)}% az összes kiadásból</div>
             </div>
           );
           })}
-          <div className="flex justify-between items-center px-4 py-3 border-t-2 border-border bg-muted/40">
-            <span className="text-[0.7rem] font-semibold uppercase tracking-wider">Összesen</span>
-            <span className="text-sm font-semibold text-primary tabular-nums">{formatHUF(totalProjectedExpense)}</span>
-          </div>
         </>
       )}
     </SectionPanel>

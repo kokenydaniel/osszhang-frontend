@@ -5,7 +5,9 @@ import {
   ArrowRight,
   CalendarClock,
   CalendarRange,
+  History,
   Lightbulb,
+  ListOrdered,
   Repeat,
   Scale,
 } from 'lucide-react';
@@ -34,31 +36,33 @@ export function BudgetPlannedPaidStrip({ totals }: { totals: PlannedPaidExpected
   return (
     <section
       aria-label="Tervezett, kifizetett és még fizetendő kiadás"
-      className="rounded-xl border border-border bg-card p-4 shadow-soft"
+      className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4"
     >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <h2 className="flex items-center gap-2 text-[17px] font-bold text-[#211D33]">Hónap pénzforgalma – tervezett, kifizetett, még várható</h2>
+      <p className="mb-3 mt-1 text-[13px] text-[#6E6A82]">A három összeg sosem keveredik, és az irányítópult pontosan ugyanezeket a számokat mutatja.</p>
+      <div className="mb-1 mt-3.5 grid grid-cols-1 items-stretch gap-2.5 sm:grid-cols-[1fr_auto_1fr_auto_1fr]">
         {steps.map((step, i) => (
-          <div key={step.label} className="flex items-center gap-3 sm:flex-1">
+          <div key={step.label} className="contents">
             {i > 0 ? (
-              <ArrowRight size={16} aria-hidden className="shrink-0 rotate-90 text-primary sm:rotate-0" />
+              <ArrowRight size={16} aria-hidden className="shrink-0 rotate-90 self-center justify-self-center font-extrabold text-[#6E6A82] sm:rotate-0" />
             ) : null}
-            <div className="min-w-0">
-              <p className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
+            <div className="min-w-0 rounded-[14px] border border-[#E6E3F2] bg-[#FAF9FF] p-3">
+              <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
                 {step.label}
               </p>
               <p
                 className={classNames(
-                  'whitespace-nowrap text-base font-bold tabular-nums sm:text-lg',
-                  i === 2 && step.value > 0 ? 'text-amber-600' : 'text-foreground',
+                  'mt-[3px] whitespace-nowrap text-[19px] font-extrabold tabular-nums text-[#211D33]',
                 )}
               >
                 {formatHUF(step.value)}
               </p>
+              <p className="text-[13px] text-[#6E6A82]">{i===0 && totals.income ? `bevétel ${formatHUF(totals.income.planned)}-ból` : i===1 && totals.planned>0 ? `a tervezett ${Math.round((totals.paid/totals.planned)*100)}%-a` : i===2 ? 'még várható kiadás' : ''}</p>
             </div>
           </div>
         ))}
       </div>
-      <p className="mt-3 text-xs text-muted-foreground">
+      <p className="mt-2 text-[13px] text-[#6E6A82]">
         {totals.committedOverPlanned > 0
           ? `A kifizetett és még fizetendő együtt ${formatHUF(totals.committedOverPlanned)} összeggel haladja meg a tervezettet (kerettúllépés). `
           : ''}
@@ -85,8 +89,8 @@ export function BudgetUpcomingDuesPanel({ items, today }: { items: UpcomingDueIt
   const total = items.reduce((s, i) => s + i.amount, 0);
   return (
     <InsightPanel
-      title="Következő esedékességek"
-      description="Még nem fizetett tételek határidő szerint"
+      title="Következő esedékesek"
+      description={undefined}
       icon={CalendarClock}
       className="shadow-soft"
       footer={
@@ -102,20 +106,18 @@ export function BudgetUpcomingDuesPanel({ items, today }: { items: UpcomingDueIt
       ) : (
         <ul className="flex flex-col divide-y divide-border">
           {items.map((item) => (
-            <li key={item.id} className="flex items-baseline justify-between gap-3 py-2 first:pt-0 last:pb-0">
-              <span className="min-w-0">
-                <span className="block truncate text-xs font-medium text-foreground">{item.label}</span>
-                <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[0.65rem] text-muted-foreground">
-                  {formatDate(item.dueDate)} · {item.category}
-                  {item.kindLabel ? ` · ${item.kindLabel}` : ''}
-                  {item.overdue ? <StatusBadge kind="overdue" /> : item.dueDate === today ? (
-                    <StatusBadge kind="pending" label="Ma esedékes" />
-                  ) : null}
+            <li key={item.id} className="flex items-center gap-3 border-b border-[#E6E3F2] py-[11px] last:border-0">
+              <span className={item.overdue ? 'flex h-[46px] w-[46px] shrink-0 flex-col items-center justify-center rounded-[13px] bg-[#FDEBEC] font-extrabold leading-[1.05] text-[#B42332]' : 'flex h-[46px] w-[46px] shrink-0 flex-col items-center justify-center rounded-[13px] bg-[#EFEDFD] font-extrabold leading-[1.05] text-[#5748D6]'}>
+                {Number(item.dueDate.slice(8,10))}<small className="text-[10px] font-bold uppercase">{['jan','febr','márc','ápr','máj','jún','júl','aug','szept','okt','nov','dec'][Number(item.dueDate.slice(5,7))-1]}</small>
+              </span>
+              <span className="min-w-0 flex-1">
+                <b className="block truncate text-[15px] text-[#211D33]">{item.label}</b>
+                <span className="flex flex-wrap items-center gap-1.5 text-[13px] text-[#6E6A82]">
+                  {item.overdue ? 'lejárt' : item.dueDate===today ? 'ma esedékes' : formatDate(item.dueDate)} · {item.category}{item.kindLabel ? ` · ${item.kindLabel}` : ''} · push emlékeztető megy
+                  {item.overdue ? <StatusBadge kind="overdue" /> : null}
                 </span>
               </span>
-              <span className="shrink-0 text-xs font-semibold tabular-nums text-foreground">
-                {formatHUF(item.amount)}
-              </span>
+              <b className="shrink-0 tabular-nums text-[#211D33]">{formatHUF(item.amount)}</b>
             </li>
           ))}
         </ul>
@@ -131,21 +133,21 @@ function percentLabel(value: number | null): string | undefined {
 export function BudgetFixedVariablePanel({ split }: { split: FixedVariableSplit }) {
   return (
     <InsightPanel
-      title="Fix és változó kiadások"
-      description="A tervezett kiadás megoszlása"
+      title="Elemzések és javaslatok"
+      description={undefined}
       icon={Scale}
       className="shadow-soft"
       rows={[
         {
-          label: 'Fix · kifizetve / még várható',
+          label: 'Fix · hitel, rezsi, biztosítás, előfizetés',
           value: `${formatHUF(split.fixed.paid)} / ${formatHUF(split.fixed.stillExpected)}`,
         },
         {
-          label: 'Változó · kifizetve / még várható',
+          label: 'Változó · kaja, autó, szórakozás – itt lehet spórolni',
           value: `${formatHUF(split.variable.paid)} / ${formatHUF(split.variable.stillExpected)}`,
         },
       ]}
-      footer="Fixnek számít a rezsi, lakhatás, hiteltörlesztés, biztosítás és előfizetés jellegű tétel; minden más változó."
+      footer={`Fix kifizetve / még várható: ${formatHUF(split.fixed.paid)} / ${formatHUF(split.fixed.stillExpected)} · Változó: ${formatHUF(split.variable.paid)} / ${formatHUF(split.variable.stillExpected)}`}
     >
       <SegmentedBar
         ariaLabel="Fix és változó kiadások aránya"
@@ -168,11 +170,11 @@ export function BudgetFixedVariablePanel({ split }: { split: FixedVariableSplit 
   );
 }
 
-export function BudgetLiquidityPanel({ calendar }: { calendar: LiquidityCalendarData }) {
+export function BudgetLiquidityPanel({ calendar, monthLabel }: { calendar: LiquidityCalendarData; monthLabel?: string }) {
   return (
     <InsightPanel
-      title="Likviditási naptár"
-      description="Vetített napi egyenleg a még várható tételekkel"
+      title={monthLabel ? `Likviditási naptár – ${monthLabel}` : 'Likviditási naptár'}
+      description="Napi várható egyenleg. Zöld: bevétel, rózsaszín: nagy kiadás, narancs: a hónap mélypontja."
       icon={CalendarRange}
       className="shadow-soft"
     >
@@ -186,23 +188,20 @@ export function BudgetSubscriptionsPanel({ summary }: { summary: SubscriptionsSu
   return (
     <InsightPanel
       title="Előfizetések"
-      description="Ismétlődő szolgáltatások ebben a hónapban"
+      description={undefined}
       icon={Repeat}
       className="shadow-soft"
-      rows={[
-        { label: 'Havonta összesen', value: formatHUF(summary.monthlyTotal), emphasis: true },
-        { label: 'Évente összesen', value: formatHUF(summary.yearlyTotal) },
-      ]}
-      footer="Az éves összeg a havi díj tizenkétszerese."
+      badge={<span className="rounded-full bg-[#EFEDFD] px-[9px] py-[2px] text-xs font-bold text-[#5748D6]">Évente {formatHUF(summary.yearlyTotal)}</span>}
+      footer={`Havonta összesen ${formatHUF(summary.monthlyTotal)} · az éves összeg a havi díj tizenkétszerese.`}
     >
       <ul className="flex flex-col divide-y divide-border">
         {summary.items.map((item) => (
           <li
             key={`${item.id}-${item.name}`}
-            className="flex items-baseline justify-between gap-3 py-2 first:pt-0 last:pb-0"
+            className="flex items-center justify-between gap-3 border-b border-[#E6E3F2] py-[7px] text-sm last:border-0"
           >
             <span className="min-w-0">
-              <span className="block truncate text-xs font-medium text-foreground">{item.name}</span>
+              <span className="block truncate text-[#211D33]">{item.name}</span>
               <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[0.65rem] text-muted-foreground">
                 {item.category}
                 {item.dueDate ? ` · ${formatDate(item.dueDate)}` : ''}
@@ -210,12 +209,7 @@ export function BudgetSubscriptionsPanel({ summary }: { summary: SubscriptionsSu
               </span>
             </span>
             <span className="shrink-0 text-right">
-              <span className="block text-xs font-semibold tabular-nums text-foreground">
-                {formatHUF(item.monthlyAmount)} / hó
-              </span>
-              <span className="block text-[0.65rem] tabular-nums text-muted-foreground">
-                {formatHUF(item.yearlyAmount)} / év
-              </span>
+              <span className="tabular-nums text-[#211D33]">{formatHUF(item.monthlyAmount)}/hó · <b>{formatHUF(item.yearlyAmount)}/év</b></span>
             </span>
           </li>
         ))}
@@ -262,6 +256,41 @@ export function BudgetFrameSuggestionsPanel({
           </li>
         ))}
       </ul>
+    </InsightPanel>
+  );
+}
+
+
+export function BudgetPaymentPriorityDesignPanel({ items }: { items: UpcomingDueItem[] }) {
+  const ranked = [...items].sort((a,b)=> Number(b.overdue)-Number(a.overdue) || a.dueDate.localeCompare(b.dueDate));
+  return (
+    <InsightPanel title="Fizetési prioritás" description="Esedékes tételek rangsora: lejárt és hitel elöl, opcionális hátul." icon={ListOrdered} className="shadow-none">
+      {ranked.length===0 ? <p className="text-[13px] text-[#6E6A82]">Nincs fizetendő tétel.</p> : (
+        <ul>{ranked.map((item,i)=>(
+          <li key={item.id} className="flex items-center justify-between gap-3 border-b border-[#E6E3F2] py-[7px] text-sm last:border-0">
+            <span className="min-w-0 truncate">{i+1}. {item.label} {item.overdue ? <StatusBadge kind="overdue" /> : null}</span>
+            <b className="shrink-0 tabular-nums">{formatHUF(item.amount)}</b>
+          </li>))}</ul>
+      )}
+    </InsightPanel>
+  );
+}
+
+export interface BudgetMovementItem { id: string; date: string; label: string; detail: string; amount: number; }
+export function BudgetMovementsPanel({ items }: { items: BudgetMovementItem[] }) {
+  const months=['jan','febr','márc','ápr','máj','jún','júl','aug','szept','okt','nov','dec'];
+  return (
+    <InsightPanel title="Részletes költések és mozgások" description="Mindig dátum szerinti sorrendben – a rögzítés napja nem számít, csak a tétel dátuma." icon={History} className="shadow-none">
+      {items.length===0 ? <p className="text-[13px] text-[#6E6A82]">Még nincs rögzített mozgás ebben a hónapban.</p> : items.map((item)=>(
+        <div key={item.id} className="flex items-center gap-3 border-b border-[#E6E3F2] py-2.5 last:border-0">
+          <span className="w-[52px] shrink-0 rounded-[11px] border border-[#E6E3F2] bg-[#FAF9FF] py-[5px] text-center text-[13px] font-extrabold leading-[1.15]">
+            {Number(item.date.slice(8,10))}<small className="block text-[10px] font-bold uppercase text-[#6E6A82]">{months[Number(item.date.slice(5,7))-1]}</small>
+          </span>
+          <span className="min-w-0 flex-1"><b className="block truncate text-[15px]">{item.label}</b><span className="text-[13px] text-[#6E6A82]">{item.detail}</span></span>
+          <b className={item.amount>=0?'tabular-nums text-[#177A4C]':'tabular-nums text-[#DE3B4B]'}>{item.amount>=0?'+':'−'}{formatHUF(Math.abs(item.amount))}</b>
+        </div>
+      ))}
+      <div className="mt-3 rounded-xl bg-[#EFEDFD] px-3 py-[9px] text-[13px] font-semibold text-[#5748D6]">Mindig dátum szerinti sorrendben – a rögzítés napja nem számít, csak a tétel dátuma.</div>
     </InsightPanel>
   );
 }
