@@ -484,7 +484,7 @@ export function DebtsTable({
             })}
           </ul>
           <div className="hidden lg:block">
-            <DataTable columns={columns} data={sortedDebts} rowKey={(d) => d.id} minWidth="1040px" />
+            <DataTable columns={columns} data={sortedDebts} rowKey={(d) => d.id} minWidth="880px" />
           </div>
         </>
       )}

@@ -74,20 +74,20 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
 
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-1.5 border-b border-border bg-background px-2 shadow-[0_1px_0_oklch(0.20_0.02_265/0.02)] sm:gap-3 sm:px-4 md:px-6">
-      <p className="min-w-0 flex-1 truncate text-sm font-semibold tracking-tight text-foreground landscape:lg:flex-none">
+      <p className="min-w-0 flex-1 truncate text-sm font-semibold tracking-tight text-foreground lg:hidden">
         {getPageTitle(pathname)}
       </p>
 
-      <div className="hidden flex-1 landscape:lg:block" />
+      <div className="hidden flex-1 lg:block" aria-hidden />
 
 
       {showMonthPicker && (
-      <div className="relative flex h-11 max-h-11 shrink-0 items-center self-center rounded-md border border-border bg-card">
+      <div className="relative flex h-11 max-h-11 lg:h-9 lg:max-h-9 shrink-0 items-center self-center rounded-md border border-border bg-card">
         <Button
           variant="ghost"
           size="icon-sm"
           onClick={prevMonth}
-          className="h-[42px] w-11 text-foreground/75"
+          className="h-[42px] w-11 lg:h-[34px] lg:w-9 text-foreground/75"
           id="prev-month-btn"
           aria-label="Előző hónap"
         >
@@ -109,7 +109,7 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
           variant="ghost"
           size="icon-sm"
           onClick={nextMonth}
-          className="h-[42px] w-11 text-foreground/75"
+          className="h-[42px] w-11 lg:h-[34px] lg:w-9 text-foreground/75"
           id="next-month-btn"
           aria-label="Következő hónap"
         >
@@ -192,7 +192,7 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
           <Button
             variant="ghost"
             id="user-menu-btn"
-            className="flex h-11 max-w-none items-center gap-2 pl-1.5 pr-2 text-sm sm:pr-2.5"
+            className="flex h-11 lg:h-9 max-w-none items-center gap-2 pl-1.5 pr-2 text-sm sm:pr-2.5"
             aria-label="Felhasználói menü"
           >
             <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-[0.6rem] font-semibold text-primary-foreground">

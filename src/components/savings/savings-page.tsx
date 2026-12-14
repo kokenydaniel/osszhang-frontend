@@ -85,7 +85,7 @@ export function SavingsPage() {
   };
 
   return (
-    <div className="flex flex-col gap-5 sm:gap-7 w-full max-w-[1500px] mx-auto pb-24 lg:pb-0">
+    <div className="flex flex-col gap-5 sm:gap-7 w-full max-w-[1320px] mx-auto pb-24 lg:pb-0">
       <PageHeader
         breadcrumbs={[{ label: 'Megtakarítások' }, { label: 'Széf' }]}
         title="Megtakarítások · Széf"

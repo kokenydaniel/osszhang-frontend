@@ -172,7 +172,7 @@ export function UtilitiesPageContent({
   ]);
 
   return (
-    <div className="flex flex-col gap-5 sm:gap-7 max-w-[1500px] mx-auto w-full">
+    <div className="flex flex-col gap-5 sm:gap-7 max-w-[1320px] mx-auto w-full">
       <PageHeader
         breadcrumbs={[{ label: 'Közüzem' }, { label: 'Rezsi' }]}
         title="Rezsi menedzsment"

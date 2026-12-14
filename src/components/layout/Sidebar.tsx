@@ -204,19 +204,19 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
       {mobileOpen && (
         <div
           aria-hidden
-          className="fixed inset-0 z-40 bg-foreground/35 landscape:lg:hidden animate-in fade-in duration-150"
+          className="fixed inset-0 z-40 bg-foreground/35 lg:hidden animate-in fade-in duration-150"
           onClick={onMobileClose}
         />
       )}
 
       <aside
         className={classNames(
-          'fixed landscape:lg:sticky top-0 left-0 z-50 flex h-dvh flex-col pb-[env(safe-area-inset-bottom)] landscape:lg:pb-0',
+          'fixed lg:sticky top-0 left-0 z-50 flex h-dvh flex-col pb-[env(safe-area-inset-bottom)] lg:pb-0',
           'border-r border-border bg-sidebar transition-[width,transform] duration-200 ease-out',
-          collapsed ? 'landscape:lg:w-[68px]' : 'w-[220px]',
+          collapsed ? 'lg:w-[68px]' : 'w-[220px]',
           mobileOpen
-            ? 'w-[min(280px,85vw)] translate-x-0 shadow-xl landscape:lg:w-[220px] landscape:lg:shadow-none'
-            : 'w-[220px] -translate-x-full landscape:lg:translate-x-0 portrait:max-xl:-translate-x-full',
+            ? 'w-[min(280px,85vw)] translate-x-0 shadow-xl lg:w-[220px] lg:shadow-none'
+            : 'w-[220px] -translate-x-full lg:translate-x-0',
         )}
       >
         <div
@@ -238,7 +238,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
               type="button"
               onClick={onMobileClose}
               aria-label="Menü bezárása"
-              className="ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-foreground/75 hover:bg-sidebar-accent hover:text-foreground landscape:lg:hidden"
+              className="ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-foreground/75 hover:bg-sidebar-accent hover:text-foreground lg:hidden"
             >
               <X size={18} />
             </button>
@@ -349,7 +349,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
           <button
             onClick={onToggle}
             className={classNames(
-              'hidden landscape:lg:flex w-full items-center justify-center gap-2 rounded-md py-2 px-2',
+              'hidden lg:flex w-full items-center justify-center gap-2 rounded-md py-2 px-2',
               'text-xs font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground',
             )}
           >

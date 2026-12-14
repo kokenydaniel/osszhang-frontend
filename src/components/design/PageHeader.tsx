@@ -36,7 +36,7 @@ export function PageHeader({ breadcrumbs, title, description, actions, meta, cla
             <span key={i} className="inline-flex items-center gap-1.5">
               {i > 0 && <Slash size={11} className="text-border" />}
               {b.href ? (
-                <a href={b.href} className="-my-2 inline-flex min-h-11 items-center py-2 transition-colors hover:text-foreground">{b.label}</a>
+                <a href={b.href} className="-my-2 inline-flex min-h-11 lg:min-h-9 items-center py-2 lg:py-1.5 transition-colors hover:text-foreground">{b.label}</a>
               ) : (
                 <span className={i === breadcrumbs.length - 1 ? 'font-medium text-foreground' : ''}>{b.label}</span>
               )}
@@ -57,7 +57,7 @@ export function PageHeader({ breadcrumbs, title, description, actions, meta, cla
           <div className="flex flex-col gap-2 w-full min-w-0 sm:w-auto sm:max-w-[min(100%,420px)] sm:items-end shrink-0">
             {meta}
             {actions && (
-              <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:justify-end [&_a]:min-h-11 [&_button]:min-h-11">{actions}</div>
+              <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:justify-end [&_a]:min-h-11 [&_button]:min-h-11 lg:[&_a]:min-h-9 lg:[&_button]:min-h-9">{actions}</div>
             )}
           </div>
         )}

@@ -84,7 +84,7 @@ export function MobileBottomNav({ drawerOpen, onMoreClick }: MobileBottomNavProp
       className={classNames(
         'fixed inset-x-0 bottom-0 z-30 flex border-t border-border bg-background',
         'pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_oklch(0.20_0.02_265/0.06)]',
-        'landscape:lg:hidden',
+        'lg:hidden',
       )}
     >
       {visibleItems.map((item) => {

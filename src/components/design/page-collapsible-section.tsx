@@ -44,7 +44,7 @@ export function PageCollapsibleSection({
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-sm font-semibold text-foreground">{title}</h3>
             {badge ? (
-              <span className="text-[0.65rem] font-medium uppercase tracking-wide text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
+              <span className="text-[0.65rem] lg:text-xs font-medium uppercase tracking-wide text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
                 {badge}
               </span>
             ) : null}

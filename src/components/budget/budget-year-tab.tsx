@@ -55,17 +55,19 @@ export function BudgetYearTab({
 
   return (
     <div className="flex flex-col gap-7">
-      <BudgetYearAiPanel selectedYear={selectedYear} snapshot={snapshot} />
-      <BudgetYearInsightsPanel insights={insights} />
+      <div className="lg:order-3"><BudgetYearAiPanel selectedYear={selectedYear} snapshot={snapshot} /></div>
+      <div className="lg:order-4"><BudgetYearInsightsPanel insights={insights} /></div>
 
-      <BudgetYearExtraPanels
-        selectedYear={selectedYear}
-        snapshot={snapshot}
-        showDebts={showDebts}
-        showSavings={showSavings}
-      />
+      <div className="lg:order-2">
+        <BudgetYearExtraPanels
+          selectedYear={selectedYear}
+          snapshot={snapshot}
+          showDebts={showDebts}
+          showSavings={showSavings}
+        />
+      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+      <div className="grid grid-cols-1 lg:order-1 lg:grid-cols-5 gap-6">
         <div className="lg:col-span-3">
           <SectionPanel
             title={`Havi cashflow · ${selectedYear}`}

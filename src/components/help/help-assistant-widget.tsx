@@ -127,11 +127,11 @@ export function HelpAssistantWidget() {
   if (hidden || !mounted) return null;
 
   return createPortal(
-    <div className="pointer-events-none fixed inset-x-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 flex flex-col items-end gap-3 landscape:lg:inset-x-auto landscape:lg:bottom-6 landscape:lg:right-6">
+    <div className="pointer-events-none fixed inset-x-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 flex flex-col items-end gap-3 lg:inset-x-auto lg:bottom-6 lg:right-6">
       {open && (
         <div
           className={classNames(
-            'pointer-events-auto flex max-h-[calc(100dvh-10rem)] w-full max-w-[380px] flex-col rounded-2xl border border-border bg-card shadow-xl landscape:lg:max-h-[calc(100dvh-8rem)]',
+            'pointer-events-auto flex max-h-[calc(100dvh-10rem)] w-full max-w-[380px] flex-col rounded-2xl border border-border bg-card shadow-xl lg:max-h-[calc(100dvh-8rem)]',
             'overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200',
           )}
           role="dialog"
@@ -225,7 +225,7 @@ export function HelpAssistantWidget() {
           className={classNames(
             'pointer-events-auto hidden h-12 w-12 rounded-full shadow-lg border border-border',
             'bg-card text-foreground hover:bg-muted/80 transition-colors',
-            'landscape:lg:flex items-center justify-center',
+            'lg:flex items-center justify-center',
           )}
           aria-label="Súgó megnyitása"
         >

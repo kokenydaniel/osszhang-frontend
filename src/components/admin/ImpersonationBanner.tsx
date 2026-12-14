@@ -71,7 +71,7 @@ export function ImpersonationBanner() {
       role="status"
       aria-live="polite"
     >
-      <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-3">
+      <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-200/80 text-amber-900 dark:bg-amber-900/80 dark:text-amber-100">
             <AlertTriangle size={18} />

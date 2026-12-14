@@ -33,7 +33,7 @@ export function HelpIndexPage() {
   const totalTopics = sections.reduce((sum, section) => sum + section.topicCount, 0);
 
   return (
-    <div className="flex flex-col gap-7 w-full max-w-[1500px] mx-auto pb-10">
+    <div className="flex flex-col gap-7 w-full max-w-[1320px] mx-auto pb-10">
       <PageHeader
         title="Súgó és útmutatók"
         description="Válassz egy témakört — minden modulhoz részletes leírást, lépéseket és mezőmagyarázatokat találsz."
