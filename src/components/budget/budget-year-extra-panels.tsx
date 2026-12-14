@@ -348,10 +348,6 @@ export function BudgetYearDebtsSavingsPanel({
                     </div>
                   );
                 })}
-                <p className="text-[0.65rem] text-muted-foreground">
-                  A sáv hossza és színe azt mutatja, az összes kivét mekkora része volt az adott
-                  ok: zöld 10% alatt, kék 10–25%, narancs 25–50%, piros 50% felett.
-                </p>
               </div>
             ) : null}
             <p className="text-[0.65rem] text-muted-foreground">
