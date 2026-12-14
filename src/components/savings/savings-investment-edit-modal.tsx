@@ -11,6 +11,7 @@ import { ModalFormFooter } from '@/components/design';
 import type { Investment } from '@/types';
 import type { SavingsSettings } from '@/settings/savings';
 import { OwnerSelector } from './new-asset-modal';
+import { NativeSelect } from '@/components/ui/native-select';
 
 type SavingsInvestmentEditModalProps = {
   investment: Investment | null;
@@ -96,15 +97,14 @@ export function SavingsInvestmentEditModal({
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <FieldLabel info={HELP.savings.invType}>Típus</FieldLabel>
-            <select
-              className="h-9 w-full rounded-[8px] border border-[#E6E3F2] bg-white text-[#211D33] px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
+            <NativeSelect
               value={type}
               onChange={(e) => setType(e.target.value)}
             >
               <option value="bond">Állampapír</option>
               <option value="stock">Részvény</option>
               <option value="other">Egyéb</option>
-            </select>
+            </NativeSelect>
           </div>
           <div className="space-y-1.5">
             <FieldLabel info={HELP.savings.owner}>Tulajdonos</FieldLabel>

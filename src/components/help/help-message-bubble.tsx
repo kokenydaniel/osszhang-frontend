@@ -15,7 +15,7 @@ function renderSimpleMarkdown(text: string): React.ReactNode[] {
     const content = parts.map((part, partIndex) => {
       if (part.startsWith('**') && part.endsWith('**')) {
         return (
-          <strong key={partIndex} className="font-semibold text-foreground">
+          <strong key={partIndex} className="font-bold">
             {part.slice(2, -2)}
           </strong>
         );
@@ -32,11 +32,11 @@ function renderSimpleMarkdown(text: string): React.ReactNode[] {
 }
 
 const ACCESS_BADGE: Record<HelpAccessInfo['kind'], { label: string; className: string }> = {
-  available: { label: 'Elérhető', className: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400' },
-  enable_module: { label: 'Bekapcsolás szükséges', className: 'bg-amber-500/10 text-amber-700 dark:text-amber-400' },
-  no_permission: { label: 'Nincs jogosultság', className: 'bg-destructive/10 text-destructive' },
-  tier_locked: { label: 'Magasabb csomag', className: 'bg-primary/10 text-primary' },
-  coming_soon: { label: 'Hamarosan', className: 'bg-muted text-muted-foreground' },
+  available: { label: 'Elérhető', className: 'bg-[#E7F6EE] text-[#177A4C]' },
+  enable_module: { label: 'Bekapcsolás szükséges', className: 'bg-[#FDF0DC] text-[#9A5F04]' },
+  no_permission: { label: 'Nincs jogosultság', className: 'bg-[#FDEBEC] text-[#B42332]' },
+  tier_locked: { label: 'Magasabb csomag', className: 'bg-[#EFEDFD] text-[#5748D6]' },
+  coming_soon: { label: 'Hamarosan', className: 'bg-[#F4F2FE] text-[#6E6A82]' },
 };
 
 type HelpMessageBubbleProps = {
@@ -76,10 +76,10 @@ export function HelpMessageBubble({
         className={classNames(
           'max-w-[92%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed',
           isUser
-            ? 'bg-primary text-primary-foreground rounded-br-md'
+            ? 'bg-[#6D5DF6] text-white rounded-br-[8px]'
             : rejected
-              ? 'bg-muted/50 text-muted-foreground border border-border/60 rounded-bl-md'
-              : 'bg-muted/80 text-foreground border border-border/60 rounded-bl-md',
+              ? 'bg-[#FAF9FF] text-[#6E6A82] border border-[#E6E3F2] rounded-bl-[8px]'
+              : 'bg-[#F4F2FE] text-[#211D33] border border-[#E6E3F2] rounded-bl-[8px]',
           compact && 'text-[13px] px-3 py-2',
         )}
       >
@@ -87,7 +87,7 @@ export function HelpMessageBubble({
 
         {!isUser && access && (
           <div className="mt-2.5 flex flex-wrap items-center gap-2">
-            <span className={classNames('text-[11px] font-medium px-2 py-0.5 rounded-full', ACCESS_BADGE[access.kind].className)}>
+            <span className={classNames('text-xs font-bold px-[9px] py-[2px] rounded-full', ACCESS_BADGE[access.kind].className)}>
               {ACCESS_BADGE[access.kind].label}
               {access.tierLabel ? ` · ${access.tierLabel}` : ''}
             </span>

@@ -83,22 +83,6 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-screen w-full bg-background relative overflow-hidden">
-      <div
-        className="absolute inset-0 -z-10"
-        style={{
-          background: `
-            radial-gradient(circle at 15% 15%, oklch(0.56 0.24 275 / 0.10) 0%, transparent 45%),
-            radial-gradient(circle at 85% 85%, oklch(0.62 0.16 200 / 0.08) 0%, transparent 50%)
-          `,
-        }}
-      />
-      <div
-        className="absolute inset-0 -z-10 opacity-[0.05]"
-        style={{
-          backgroundImage: 'radial-gradient(circle, oklch(0.20 0.02 265) 1px, transparent 1px)',
-          backgroundSize: '22px 22px',
-        }}
-      />
 
       <div className="min-h-screen flex items-center justify-center px-4 py-10">
         <motion.div
@@ -111,26 +95,26 @@ export default function RegisterPage() {
             <Link href="/login" className="mb-5">
               <AppLogo size="lg" />
             </Link>
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/8 px-3 py-1 mb-3">
-              <Sparkles size={11} className="text-primary" strokeWidth={2.3} />
-              <span className="text-[0.65rem] font-semibold uppercase tracking-wider text-primary">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#E6E3F2] bg-[#EFEDFD] px-[9px] py-[2px] mb-3">
+              <Sparkles size={11} className="text-[#5748D6]" strokeWidth={2.3} />
+              <span className="text-xs font-bold text-[#5748D6]">
                 Új háztartás
               </span>
             </div>
-            <h1 className="text-3xl font-semibold tracking-tight text-foreground">
-              Indítsd el a <span className="text-gradient">családi pénztárcát</span>
+            <h1 className="text-3xl font-bold tracking-tight text-[#211D33]">
+              Indítsd el a <span className="text-[#6D5DF6]">családi pénztárcát</span>
             </h1>
             <p className="mt-2 text-sm text-muted-foreground text-center max-w-sm">
               Néhány adattal készíthetsz egy saját, privát háztartást — később meghívhatsz másokat.
             </p>
           </div>
 
-          <div className="rounded-lg border border-border bg-card p-6 sm:p-8 shadow-lift">
+          <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4">
             {error && (
               <motion.div
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="mb-5 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-sm text-destructive"
+                className="mb-5 rounded-[8px] border border-destructive/30 bg-[#FDEBEC]/60 px-3 py-2.5 text-sm text-destructive"
               >
                 {error}
               </motion.div>
@@ -138,13 +122,13 @@ export default function RegisterPage() {
 
             <form onSubmit={handleSubmit} className="space-y-5">
               <div className="space-y-3">
-                <div className="flex items-center gap-2 text-[0.7rem] font-semibold uppercase tracking-wider text-muted-foreground">
-                  <Users size={12} className="text-primary" strokeWidth={2.3} />
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
+                  <Users size={12} className="text-[#5748D6]" strokeWidth={2.3} />
                   Adminisztrátor adatai
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <FieldLabel className="text-xs font-medium text-foreground" info={HELP.auth.lastName}>
+                    <FieldLabel info={HELP.auth.lastName}>
                       Vezetéknév
                     </FieldLabel>
                     <Input
@@ -155,7 +139,7 @@ export default function RegisterPage() {
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <FieldLabel className="text-xs font-medium text-foreground" info={HELP.auth.firstName}>
+                    <FieldLabel info={HELP.auth.firstName}>
                       Keresztnév
                     </FieldLabel>
                     <Input
@@ -168,7 +152,7 @@ export default function RegisterPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <FieldLabel className="text-xs font-medium text-foreground" info={HELP.auth.username}>
+                  <FieldLabel info={HELP.auth.username}>
                     Felhasználónév
                   </FieldLabel>
                   <div className="relative">
@@ -191,7 +175,7 @@ export default function RegisterPage() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <FieldLabel className="text-xs font-medium text-foreground" info={HELP.auth.password}>
+                    <FieldLabel info={HELP.auth.password}>
                       Jelszó
                     </FieldLabel>
                     <div className="relative">
@@ -210,7 +194,7 @@ export default function RegisterPage() {
                     </div>
                   </div>
                   <div className="space-y-1.5">
-                    <FieldLabel className="text-xs font-medium text-foreground" info={HELP.auth.passwordConfirm}>
+                    <FieldLabel info={HELP.auth.passwordConfirm}>
                       Megerősítés
                     </FieldLabel>
                     <div className="relative">
@@ -233,13 +217,13 @@ export default function RegisterPage() {
                 </div>
               </div>
 
-              <div className="space-y-2 pt-2 border-t border-border">
-                <div className="flex items-center gap-2 text-[0.7rem] font-semibold uppercase tracking-wider text-muted-foreground">
-                  <ShieldCheck size={12} className="text-primary" strokeWidth={2.3} />
+              <div className="space-y-2 pt-3 border-t border-[#E6E3F2]">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
+                  <ShieldCheck size={12} className="text-[#5748D6]" strokeWidth={2.3} />
                   Háztartás
                 </div>
                 <div className="space-y-1.5">
-                  <FieldLabel className="text-xs font-medium text-foreground" info={HELP.auth.householdName}>
+                  <FieldLabel info={HELP.auth.householdName}>
                     Megnevezés
                   </FieldLabel>
                   <Input
@@ -254,7 +238,7 @@ export default function RegisterPage() {
                 </div>
               </div>
 
-              <Button type="submit" disabled={loading} size="lg" className="w-full shadow-glow">
+              <Button type="submit" disabled={loading} size="lg" className="w-full">
                 {loading ? (
                   <Loader2 size={16} className="animate-spin" />
                 ) : (

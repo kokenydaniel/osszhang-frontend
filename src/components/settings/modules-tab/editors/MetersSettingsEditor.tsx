@@ -8,6 +8,7 @@ import { Switch } from '@/components/ui/switch';
 import { FormField } from '@/components/ui/FormField';
 import { Card, CardContent } from '@/components/ui/card';
 import type { MeterLocationGroup, MeterTemplate, MetersSettings } from '@/settings/meters';
+import { NativeSelect } from '@/components/ui/native-select';
 
 const emptyTemplate = (location: string): MeterTemplate => ({
   name: '',
@@ -95,8 +96,7 @@ export function MetersSettingsEditor({
               <Input value={row.name} onChange={(e) => updateTemplate(index, { name: e.target.value })} placeholder="Villany" />
             </FormField>
             <FormField label="Egység">
-              <select
-                className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-2 text-sm appearance-none focus:border-ring outline-none"
+              <NativeSelect
                 value={row.unit}
                 onChange={(e) => updateTemplate(index, { unit: e.target.value })}
               >
@@ -105,7 +105,7 @@ export function MetersSettingsEditor({
                     {unit}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             </FormField>
             <FormField label="Helyszín">
               <Input value={row.location} onChange={(e) => updateTemplate(index, { location: e.target.value })} placeholder={value.default_location} />

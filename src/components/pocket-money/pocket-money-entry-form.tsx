@@ -74,7 +74,7 @@ export function PocketMoneyEntryForm({
           <div className="rounded-[10px] border border-dashed border-[#E6E3F2] p-4 text-sm text-[#6E6A82]">
             Még nincs gyerek a névsorban.{' '}
             {onAddMember ? (
-              <button type="button" className="text-primary font-medium hover:underline" onClick={onAddMember}>
+              <button type="button" className="min-h-11 text-[13px] font-bold text-[#5748D6] hover:underline sm:min-h-0" onClick={onAddMember}>
                 Add hozzá az elsőt
               </button>
             ) : null}

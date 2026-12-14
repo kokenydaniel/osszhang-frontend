@@ -11,12 +11,12 @@ interface StatusPillProps {
 }
 
 const styles: Record<Status, { bg: string; text: string; dot: string }> = {
-  success: { bg: 'bg-emerald-50', text: 'text-emerald-700', dot: 'bg-emerald-500' },
-  danger: { bg: 'bg-rose-50', text: 'text-rose-700', dot: 'bg-rose-500' },
-  warning: { bg: 'bg-amber-50', text: 'text-amber-700', dot: 'bg-amber-500' },
-  info: { bg: 'bg-sky-50', text: 'text-sky-700', dot: 'bg-sky-500' },
-  primary: { bg: 'bg-primary/10', text: 'text-primary', dot: 'bg-primary' },
-  neutral: { bg: 'bg-muted', text: 'text-muted-foreground', dot: 'bg-muted-foreground' },
+  success: { bg: 'bg-[#E7F6EE]', text: 'text-[#177A4C]', dot: 'bg-[#177A4C]' },
+  danger: { bg: 'bg-[#FDEBEC]', text: 'text-[#B42332]', dot: 'bg-[#B42332]' },
+  warning: { bg: 'bg-[#FDF0DC]', text: 'text-[#9A5F04]', dot: 'bg-[#9A5F04]' },
+  info: { bg: 'bg-[#E8F1FC]', text: 'text-[#1F5FA8]', dot: 'bg-[#1F5FA8]' },
+  primary: { bg: 'bg-[#EFEDFD]', text: 'text-[#5748D6]', dot: 'bg-[#6D5DF6]' },
+  neutral: { bg: 'bg-[#F4F2FE]', text: 'text-[#6E6A82]', dot: 'bg-[#6E6A82]' },
 };
 
 export function StatusPill({ status = 'neutral', dot, children, className, size = 'sm' }: StatusPillProps) {

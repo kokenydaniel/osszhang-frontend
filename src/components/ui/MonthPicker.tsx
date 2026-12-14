@@ -90,9 +90,9 @@ export function MonthPicker({
       <div className={classNames('relative w-full', className)}>
         <div
           className={classNames(
-            'flex w-full items-center gap-2 h-9 px-3 bg-input border border-border rounded-md',
-            'hover:border-foreground/20 transition-colors text-sm touch-manipulation',
-            (isOpen || isFocused) && !disabled && 'border-primary/50 ring-2 ring-primary/20',
+            'flex w-full items-center gap-2 h-9 max-md:h-11 px-3 bg-white border border-[#E6E3F2] rounded-[8px] text-[#211D33]',
+            'transition-colors text-sm touch-manipulation',
+            (isOpen || isFocused) && !disabled && 'border-ring ring-2 ring-ring/30',
             inputInvalid && 'border-destructive ring-2 ring-destructive/20',
             disabled && 'opacity-50 pointer-events-none cursor-not-allowed',
           )}
@@ -108,7 +108,7 @@ export function MonthPicker({
                   setIsOpen(false);
                 }
               }}
-              className="text-muted-foreground hover:text-foreground transition-colors shrink-0 -ml-0.5"
+              className="text-[#6E6A82] hover:text-[#211D33] transition-colors shrink-0 -ml-0.5"
             >
               <CalendarIcon size={15} />
             </button>
@@ -149,7 +149,7 @@ export function MonthPicker({
                 setIsOpen(true);
               }
             }}
-            className="flex-1 min-w-0 bg-transparent outline-none text-foreground placeholder:text-muted-foreground capitalize"
+            className="flex-1 min-w-0 bg-transparent outline-none text-[#211D33] placeholder:text-muted-foreground capitalize"
           />
           {value ? (
             <button
@@ -192,7 +192,7 @@ export function MonthPicker({
           >
             <ChevronLeft size={15} />
           </Button>
-          <div className="text-sm font-medium text-foreground">{viewYear}</div>
+          <div className="text-sm font-bold text-[#211D33]">{viewYear}</div>
           <Button
             type="button"
             variant="ghost"
@@ -216,10 +216,10 @@ export function MonthPicker({
                 type="button"
                 onClick={() => selectMonth(month)}
                 className={classNames(
-                  'h-9 rounded-md text-xs font-medium capitalize transition-colors touch-manipulation',
-                  isSelected && 'bg-primary text-primary-foreground',
-                  !isSelected && isCurrent && 'border border-primary/50 text-primary',
-                  !isSelected && !isCurrent && 'hover:bg-muted text-foreground active:bg-muted',
+                  'h-9 rounded-[8px] text-xs font-medium capitalize transition-colors touch-manipulation',
+                  isSelected && 'bg-[#6D5DF6] text-white font-bold',
+                  !isSelected && isCurrent && 'border border-[#6D5DF6] text-[#5748D6] font-bold',
+                  !isSelected && !isCurrent && 'hover:bg-[#F4F2FE] text-[#211D33] active:bg-[#EFEDFD]',
                 )}
               >
                 {label}
@@ -228,7 +228,7 @@ export function MonthPicker({
           })}
         </div>
 
-        <div className="mt-3 pt-3 border-t border-border flex justify-between gap-2">
+        <div className="mt-3 pt-3 border-t border-[#E6E3F2] flex justify-between gap-2">
           <Button
             type="button"
             variant="ghost"
@@ -247,7 +247,7 @@ export function MonthPicker({
             type="button"
             variant="ghost"
             size="sm"
-            className="text-primary hover:text-primary hover:bg-primary/10"
+            className="text-[#5748D6] hover:text-[#5748D6] hover:bg-[#EFEDFD]"
             onClick={() => {
               const now = dayjs();
               const yearMonth = now.format('YYYY-MM');

@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/ui/FormField';
 import { MiniSwitch } from '@/components/design';
 import type { RentalSettings } from '@/settings/rental';
+import { NativeSelect } from '@/components/ui/native-select';
 
 export function RentalSettingsEditor({
   value,
@@ -63,8 +64,7 @@ export function RentalSettingsEditor({
         />
       </FormField>
       <FormField label="Alapértelmezett pénznem">
-        <select
-          className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-3 text-sm"
+        <NativeSelect
           value={value.default_currency}
           onChange={(e) => onChange({ ...value, default_currency: e.target.value })}
         >
@@ -73,7 +73,7 @@ export function RentalSettingsEditor({
               {c}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <FormField label="Támogatott pénznemek" hint="Vesszővel elválasztva (pl. HUF, EUR)">
         <Input

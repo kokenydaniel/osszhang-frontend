@@ -24,6 +24,7 @@ import { resolveInstallmentPayments } from '@/helpers/debt-installment-payments'
 import { formatDate, formatHUF } from '@/utils';
 import { today } from '@/utils/dates';
 import type { Debt } from '@/types';
+import { NativeSelect } from '@/components/ui/native-select';
 
 function statusNote(cost: DebtCost): string {
   switch (cost.status) {
@@ -191,8 +192,8 @@ export function DebtTrueCostPanel({ debts, total }: { debts: Debt[]; total: Tota
               <div className="mt-2 flex flex-wrap items-end gap-2">
                 <label className="flex flex-col gap-1 text-xs text-muted-foreground">
                   Tartozás
-                  <select
-                    className="min-h-11 rounded-[10px] border border-[#E6E3F2] bg-white px-2 text-sm text-[#211D33] sm:min-h-9"
+                  <NativeSelect
+                    
                     value={selectedDebt.id}
                     onChange={(e) => setSelectedDebtId(Number(e.target.value))}
                     aria-label="Tartozás az extra befizetéshez"
@@ -202,7 +203,7 @@ export function DebtTrueCostPanel({ debts, total }: { debts: Debt[]; total: Tota
                         {d.name}
                       </option>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </label>
                 <label className="flex flex-col gap-1 text-xs text-muted-foreground">
                   Extra havonta (Ft)

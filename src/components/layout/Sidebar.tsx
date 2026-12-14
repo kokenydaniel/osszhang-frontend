@@ -207,7 +207,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
       {mobileOpen && (
         <div
           aria-hidden
-          className="fixed inset-0 z-40 bg-foreground/35 lg:hidden animate-in fade-in duration-150"
+          className="fixed inset-0 z-40 bg-[#211D33]/40 lg:hidden animate-in fade-in duration-150"
           onClick={onMobileClose}
         />
       )}

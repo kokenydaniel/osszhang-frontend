@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import type { UtilityTemplate } from '@/config/utility-templates';
 import { utilitiesCalculations } from '@/calculations/utilities';
 import type { UtilitySplitRule } from '@/types';
+import { NativeSelect } from '@/components/ui/native-select';
 
 const SPLIT_RULES: UtilitySplitRule[] = ['shared', 'dani-private', 'ildi-private'];
 
@@ -78,8 +79,7 @@ export function UtilityTemplatesEditor({
               </div>
               <div className="space-y-1">
                 <span className="text-[0.65rem] font-medium uppercase tracking-wider text-[#6E6A82]">Megosztás</span>
-                <select
-                  className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-2 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
+                <NativeSelect
                   value={row.split_rule}
                   onChange={(e) => updateRow(index, { split_rule: e.target.value as UtilitySplitRule })}
                 >
@@ -88,7 +88,7 @@ export function UtilityTemplatesEditor({
                       {utilitiesCalculations.splitRuleLabel(rule, true)}
                     </option>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
               <Button type="button" variant="ghost" size="icon-sm" className="text-[#6E6A82] hover:text-destructive" onClick={() => removeRow(index)}>
                 <Trash2 size={14} />

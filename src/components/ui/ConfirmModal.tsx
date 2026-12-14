@@ -1,10 +1,8 @@
 'use client';
 
-import React from 'react';
 import { Modal } from './Modal';
 import { AlertTriangle } from 'lucide-react';
-import { Button } from './button';
-import classNames from 'classnames';
+import { ModalFormFooter } from '@/components/design/ModalFormFooter';
 
 interface ConfirmModalProps {
   isOpen: boolean;
@@ -35,32 +33,24 @@ export function ConfirmModal({
       isOpen={isOpen}
       onClose={handleClose}
       title={title}
+      icon={<AlertTriangle size={18} />}
+      tone={type === 'danger' ? 'danger' : 'default'}
       overlayZIndex={overlayZIndex}
       dismissible={!confirmLoading}
+      size="sm"
     >
       <div className="flex flex-col gap-4">
-        <div className="flex gap-3 items-start">
-          <div className={classNames(
-            'h-9 w-9 rounded-[10px] flex items-center justify-center shrink-0',
-            type === 'danger' ? 'bg-rose-50 text-rose-600' : 'bg-amber-50 text-amber-700',
-          )}>
-            <AlertTriangle size={18} />
-          </div>
-          <p className="text-sm text-foreground leading-relaxed pt-1">{message}</p>
-        </div>
-        <div className="flex gap-2 justify-end mt-1">
-          <Button variant="outline" onClick={handleClose} disabled={confirmLoading}>
-            {cancelText}
-          </Button>
-          <Button
-            variant={type === 'danger' ? 'destructive' : 'default'}
-            loading={confirmLoading}
-            disabled={confirmLoading}
-            onClick={() => void onConfirm()}
-          >
-            {confirmLoading ? 'Törlés…' : confirmText}
-          </Button>
-        </div>
+        <p className="text-sm text-[#211D33] leading-relaxed">{message}</p>
+        <ModalFormFooter
+          onCancel={handleClose}
+          cancelLabel={cancelText}
+          submitLabel={confirmText}
+          loadingLabel={`${confirmText}…`}
+          submitType="button"
+          submitVariant={type === 'danger' ? 'destructive' : 'default'}
+          loading={confirmLoading}
+          onSubmit={() => void onConfirm()}
+        />
       </div>
     </Modal>
   );

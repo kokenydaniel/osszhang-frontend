@@ -19,6 +19,7 @@ import {
   RefreshCw,
   Wallet,
 } from 'lucide-react';
+import { NativeSelect } from '@/components/ui/native-select';
 
 export type BudgetTransactionFormValues = {
   txType: 'income' | 'expense';
@@ -164,8 +165,8 @@ export function BudgetTransactionForm({
           Kategória
         </FieldLabel>
         <div className="flex gap-2">
-          <select
-            className="h-9 flex-1 rounded-md border border-border bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
+          <NativeSelect
+            wrapperClassName="min-w-0 flex-1"
             {...register('txCat', { required: true })}
             value={txCat}
           >
@@ -174,7 +175,7 @@ export function BudgetTransactionForm({
                 {c}
               </option>
             ))}
-          </select>
+          </NativeSelect>
           <TierGatedButton
             type="button"
             feature="ai"
@@ -218,14 +219,13 @@ export function BudgetTransactionForm({
           >
             Pénznem
           </FieldLabel>
-          <select
-            className="h-9 w-full rounded-md border border-border bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
+          <NativeSelect
             {...register('txCurrency')}
           >
             <option value="HUF">HUF</option>
             <option value="EUR">EUR</option>
             <option value="USD">USD</option>
-          </select>
+          </NativeSelect>
         </div>
       </div>
 

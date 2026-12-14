@@ -120,7 +120,7 @@ export function DebtPaymentHistoryModal({
       >
         {missed.length > 0 ? (
           <div className="mb-4 flex items-start gap-2.5 rounded-[10px] border border-[#E6E3F2] bg-[#FDF0DC] p-3.5 text-[#211D33]">
-            <AlertCircle className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+            <AlertCircle className="h-4 w-4 text-[#9A5F04] shrink-0 mt-0.5" />
             <div className="min-w-0 flex-1">
               <p className="text-xs font-semibold text-foreground">
                 Kihagyott hónapok (szinkron indulás óta)
@@ -174,7 +174,7 @@ export function DebtPaymentHistoryModal({
                     ) : null}
                   </dl>
                   {canEdit ? (
-                    <div className="mt-3 flex justify-end border-t border-border/70 pt-3">
+                    <div className="mt-3 flex justify-end border-t border-[#E6E3F2] pt-3.5">
                       <Button
                         type="button"
                         variant="ghost"
@@ -195,7 +195,7 @@ export function DebtPaymentHistoryModal({
           <div className="hidden overflow-x-auto -mx-1 md:block">
             <table className="w-full text-sm border-collapse min-w-[580px]">
               <thead>
-                <tr className="text-left text-[0.65rem] uppercase tracking-wide text-muted-foreground border-b border-border">
+                <tr className="text-left text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82] border-b border-[#E6E3F2]">
                   <th className="py-2 px-2 font-medium w-24">Hónap</th>
                   <th className="py-2 px-2 font-medium w-24">Dátum</th>
                   <th className="py-2 px-2 font-medium text-right w-24">Összeg</th>
@@ -208,7 +208,7 @@ export function DebtPaymentHistoryModal({
                 {payments.map((row, index) => {
                   const key = paymentKey(row, index);
                   return (
-                    <tr key={key} className="border-b border-border/60">
+                    <tr key={key} className="border-b border-[#E6E3F2]">
                       <td className="py-2.5 px-2 font-medium whitespace-nowrap">
                         {formatShortPeriodLabel(row.period)}
                       </td>

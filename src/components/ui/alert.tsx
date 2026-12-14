@@ -4,15 +4,15 @@ import { cva, type VariantProps } from "class-variance-authority"
 import classNames from "classnames"
 
 const alertVariants = cva(
-  "group/alert relative grid w-full gap-0.5 rounded-lg border px-2.5 py-2 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4",
+  "group/alert relative grid w-full gap-0.5 rounded-[10px] border px-3 py-2.5 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-card text-card-foreground",
-        primary: "border-primary/20 bg-primary/5 text-primary *:data-[slot=alert-description]:text-primary",
-        warning: "border-amber-500/25 bg-amber-500/[0.07] text-amber-700 dark:text-amber-400 *:data-[slot=alert-description]:text-amber-700 dark:*:data-[slot=alert-description]:text-amber-400",
+        default: "bg-white border-[#E6E3F2] text-[#211D33]",
+        primary: "border-[#E6E3F2] bg-[#EFEDFD]/60 text-[#5748D6] *:data-[slot=alert-description]:text-[#5748D6]",
+        warning: "border-[#F2DCAE] bg-[#FDF0DC] text-[#9A5F04] *:data-[slot=alert-description]:text-[#9A5F04]",
         destructive:
-          "bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90 *:[svg]:text-current",
+          "bg-[#FDEBEC]/60 border-destructive/30 text-destructive *:data-[slot=alert-description]:text-destructive/90 *:[svg]:text-current",
       },
     },
     defaultVariants: {

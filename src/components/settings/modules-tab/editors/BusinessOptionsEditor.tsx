@@ -145,7 +145,7 @@ export function BusinessOptionsEditor({
               <OrderStatusToneSelect
                 value={tone}
                 onChange={(next) => onChange(setOrderStatusColor(value, status, next))}
-                className="h-8 text-xs"
+                size="sm"
               />
               {value.order_statuses.length > 1 && (
                 <button

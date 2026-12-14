@@ -8,35 +8,46 @@ interface ModalFormFooterProps {
   cancelLabel?: string;
   submitDisabled?: boolean;
   loading?: boolean;
+  /** Shown while loading; defaults to "Mentés…". */
+  loadingLabel?: string;
   submitType?: 'submit' | 'button';
   onSubmit?: () => void;
   submitIcon?: React.ReactNode;
+  submitVariant?: 'default' | 'destructive';
 }
 
+/**
+ * Shared create/edit modal footer: outline cancel + primary submit,
+ * equal width, separated from the form by a hairline. Every modal
+ * form should end with this instead of a hand-rolled button row.
+ */
 export function ModalFormFooter({
   onCancel,
   submitLabel = 'Mentés',
   cancelLabel = 'Mégse',
   submitDisabled,
   loading,
+  loadingLabel = 'Mentés…',
   submitType = 'submit',
   onSubmit,
   submitIcon,
+  submitVariant = 'default',
 }: ModalFormFooterProps) {
   return (
-    <div className="flex gap-2 pt-1">
+    <div className="flex gap-2 border-t border-[#E6E3F2] pt-3.5">
       <Button type="button" variant="outline" className="flex-1" onClick={onCancel} disabled={loading}>
         {cancelLabel}
       </Button>
       <Button
         type={submitType}
+        variant={submitVariant}
         className="flex-1"
         disabled={submitDisabled || loading}
         loading={loading}
         onClick={submitType === 'button' ? onSubmit : undefined}
       >
         {submitIcon}
-        {loading ? 'Mentés…' : submitLabel}
+        {loading ? loadingLabel : submitLabel}
       </Button>
     </div>
   );

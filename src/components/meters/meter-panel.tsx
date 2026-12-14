@@ -496,14 +496,14 @@ export function MeterPanel({
         </div>
 
         {latestReading && !isReader && (
-          <div className="border-b border-border px-4 py-3 sm:px-5 bg-muted/20">
+          <div className="border-b border-[#E6E3F2] px-4 py-3 sm:px-5 bg-[#FAF9FF]">
             <form onSubmit={handleSaveCalc} className="flex flex-wrap items-end gap-3">
               <div className="min-w-[180px] flex-1">
                 <label
                   htmlFor={`quick-reading-${meter.id}`}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#211D33]"
                 >
-                  <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#6D5DF6]" aria-hidden />
                   Új állás ({unit})
                 </label>
                 <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
@@ -529,8 +529,8 @@ export function MeterPanel({
                       !calcValue
                         ? 'text-muted-foreground'
                         : diff >= 0
-                          ? 'text-emerald-600'
-                          : 'text-rose-600',
+                          ? 'text-[#177A4C]'
+                          : 'text-[#B42332]',
                     )}
                     aria-live="polite"
                   >
@@ -545,7 +545,7 @@ export function MeterPanel({
                   disabled={!calcValue || isNaN(currentVal) || diff < 0}
                   loading={isSubmitting}
                   aria-label={`${meter.name}: új állás rögzítése`}
-                  className="min-h-11 shrink-0 disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100 disabled:ring-1 disabled:ring-border sm:min-h-0"
+                  className="min-h-11 shrink-0 disabled:bg-[#F4F2FE] disabled:text-[#6E6A82] disabled:opacity-100 disabled:ring-1 disabled:ring-[#E6E3F2] sm:min-h-0"
                 >
                   Rögzítés
                 </Button>

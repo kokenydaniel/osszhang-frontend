@@ -12,7 +12,7 @@ interface MiniSwitchProps {
 }
 
 export function MiniSwitch({ checked, onChange, label, title, tone = 'primary', disabled }: MiniSwitchProps) {
-  const activeClass = tone === 'success' ? 'bg-emerald-500' : 'bg-primary';
+  const activeClass = tone === 'success' ? 'bg-[#177A4C]' : 'bg-[#6D5DF6]';
 
   return (
     <label className="inline-flex items-center gap-2 cursor-pointer select-none" title={title}>
@@ -24,7 +24,7 @@ export function MiniSwitch({ checked, onChange, label, title, tone = 'primary', 
         onClick={() => onChange(!checked)}
         className={classNames(
           'relative h-4 w-7 rounded-full transition-colors',
-          checked ? activeClass : 'bg-muted-foreground/30',
+          checked ? activeClass : 'bg-[#CFC9EC]',
           disabled && 'opacity-50 cursor-not-allowed',
         )}
       >
@@ -35,7 +35,7 @@ export function MiniSwitch({ checked, onChange, label, title, tone = 'primary', 
           )}
         />
       </button>
-      <span className="text-[0.7rem] font-medium text-muted-foreground">{label}</span>
+      <span className="text-xs font-bold text-[#6E6A82]">{label}</span>
     </label>
   );
 }

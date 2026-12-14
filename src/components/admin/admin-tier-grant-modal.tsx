@@ -8,6 +8,8 @@ import { formatDisplayName } from '@/utils/person-name';
 import { toDayjs } from '@/utils/dates';
 import type { AdminHousehold, AdminTierGrantPayload } from '@/types/admin';
 import { formatTierLabel } from '@/helpers/admin-helpers';
+import { NativeSelect } from '@/components/ui/native-select';
+import { Textarea } from '@/components/ui/textarea';
 
 type AdminTierGrantModalProps = {
   target: AdminHousehold | null;
@@ -61,12 +63,11 @@ export function AdminTierGrantModal({ target, onClose, onSubmit, loading }: Admi
     >
       <div className="flex flex-col gap-4">
         <div className="space-y-1.5">
-          <label htmlFor="grant-tier" className="text-sm font-medium text-foreground">
+          <label htmlFor="grant-tier" className="text-xs font-bold text-[#211D33]">
             Hozzáférési grant
           </label>
-          <select
+          <NativeSelect
             id="grant-tier"
-            className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
             value={grantTier}
             onChange={(e) => setGrantTier(e.target.value as '' | 'pro' | 'premium')}
           >
@@ -75,24 +76,24 @@ export function AdminTierGrantModal({ target, onClose, onSubmit, loading }: Admi
                 {opt.label}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
 
         {grantTier !== '' ? (
           <>
-            <label className="flex items-center gap-2 text-sm text-foreground cursor-pointer">
+            <label className="flex min-h-11 items-center gap-2 text-sm text-[#211D33] cursor-pointer">
               <input
                 type="checkbox"
                 checked={permanent}
                 onChange={(e) => setPermanent(e.target.checked)}
-                className="rounded border-border"
+                className="h-4 w-4 accent-[#6D5DF6]"
               />
               Örökös grant (nincs lejárat)
             </label>
 
             {!permanent ? (
               <div className="space-y-1.5">
-                <span className="text-sm font-medium text-foreground">Lejárat napja</span>
+                <span className="text-xs font-bold text-[#211D33]">Lejárat napja</span>
                 <DatePicker value={expiresAt} onChange={setExpiresAt} placeholder="Válassz dátumot" />
                 <p className="text-xs text-muted-foreground">
                   Lejárat után a háztartás visszakapja a fizetős csomagját ({billingLabel}).
@@ -101,13 +102,13 @@ export function AdminTierGrantModal({ target, onClose, onSubmit, loading }: Admi
             ) : null}
 
             <div className="space-y-1.5">
-              <label htmlFor="grant-note" className="text-sm font-medium text-foreground">
+              <label htmlFor="grant-note" className="text-xs font-bold text-[#211D33]">
                 Megjegyzés (opcionális)
               </label>
-              <textarea
+              <Textarea
                 id="grant-note"
                 rows={2}
-                className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm resize-none"
+                className="resize-none"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="pl. 1 hónap ajándék Premium"

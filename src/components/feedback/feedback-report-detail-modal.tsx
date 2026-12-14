@@ -16,6 +16,9 @@ import {
 import type { FeedbackReport, FeedbackReportAttachment } from '@/types/feedback';
 import { formatBytes } from '@/utils/format-bytes';
 import { formatDisplayName } from '@/utils/person-name';
+import { NativeSelect } from '@/components/ui/native-select';
+import { Textarea } from '@/components/ui/textarea';
+import { ModalFormFooter } from '@/components/design/ModalFormFooter';
 
 type FeedbackReportDetailModalProps = {
   isOpen: boolean;
@@ -115,9 +118,9 @@ export function FeedbackReportDetailModal({
 
         {mode === 'admin' ? (
           <label className="flex items-center gap-2 text-xs">
-            <span className="text-muted-foreground">Státusz:</span>
-            <select
-              className="h-8 rounded-md border border-border bg-input px-2 text-xs"
+            <span className="font-bold text-[#6E6A82]">Státusz:</span>
+            <NativeSelect
+              size="sm" wrapperClassName="w-auto"
               value={report.status}
               disabled={loading}
               onChange={(e) => {
@@ -130,12 +133,12 @@ export function FeedbackReportDetailModal({
                   {FEEDBACK_STATUS_LABELS[s]}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </label>
         ) : null}
 
-        <div className="rounded-md border border-border bg-muted/20 p-3 space-y-1">
-          <p className="text-xs font-medium text-muted-foreground">
+        <div className="rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-3 space-y-1">
+          <p className="text-xs font-bold text-[#6E6A82]">
             {mode === 'admin' ? 'Eredeti bejelentés' : 'Te írtad'}
           </p>
           <p className="whitespace-pre-wrap">{report.message}</p>
@@ -146,11 +149,11 @@ export function FeedbackReportDetailModal({
             key={msg.id}
             className={
               msg.author === 'admin'
-                ? 'rounded-md border border-primary/30 bg-primary/5 p-3 ml-0 mr-4'
-                : 'rounded-md border border-border bg-muted/20 p-3 ml-4 mr-0'
+                ? 'rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD]/60 p-3 ml-0 mr-4'
+                : 'rounded-[10px] border border-[#E6E3F2] bg-white p-3 ml-4 mr-0'
             }
           >
-            <p className="text-xs font-medium text-muted-foreground mb-1">
+            <p className="text-xs font-bold text-[#6E6A82] mb-1">
               {msg.author === 'admin'
                 ? 'Válasz a PenzPilot csapattól'
                 : mode === 'admin'
@@ -173,7 +176,7 @@ export function FeedbackReportDetailModal({
 
         {report.attachments.length > 0 ? (
           <div className="flex flex-col gap-1">
-            <p className="text-xs font-medium text-muted-foreground">Csatolmányok</p>
+            <p className="text-xs font-bold text-[#6E6A82]">Csatolmányok</p>
             {report.attachments.map((file) => {
               const key = `${report.id}-${file.id}`;
               const path = attachmentDownloadPath(report.id, file);
@@ -206,12 +209,12 @@ export function FeedbackReportDetailModal({
         ) : null}
 
         {report.status !== 'resolved' ? (
-          <div className="border-t border-border pt-3 space-y-2">
-            <label className="text-xs font-medium text-foreground">
+          <div className="border-t border-[#E6E3F2] pt-3.5 space-y-2">
+            <label className="text-xs font-bold text-[#211D33]">
               {mode === 'admin' ? 'Válasz a felhasználónak' : 'Pontosítás / kiegészítés'}
             </label>
-            <textarea
-              className="w-full min-h-[88px] rounded-md border border-border bg-input px-3 py-2 text-sm resize-y"
+            <Textarea
+              className="min-h-[88px] resize-y"
               placeholder={
                 mode === 'admin'
                   ? 'Írd meg a választ — a felhasználó a Visszajelzés oldalon látja.'
@@ -221,23 +224,19 @@ export function FeedbackReportDetailModal({
               onChange={(e) => setReply(e.target.value)}
               disabled={sending || loading}
             />
-            <div className="flex justify-end gap-2">
-              <Button type="button" variant="ghost" size="sm" onClick={onClose}>
-                Bezárás
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                loading={sending}
-                disabled={reply.trim().length < 2 || loading}
-                onClick={() => void submitReply()}
-              >
-                {mode === 'admin' ? 'Válasz küldése' : 'Üzenet küldése'}
-              </Button>
-            </div>
+            <ModalFormFooter
+              onCancel={onClose}
+              cancelLabel="Bezárás"
+              submitLabel={mode === 'admin' ? 'Válasz küldése' : 'Üzenet küldése'}
+              loadingLabel="Küldés…"
+              submitType="button"
+              loading={sending}
+              submitDisabled={reply.trim().length < 2 || loading}
+              onSubmit={() => void submitReply()}
+            />
           </div>
         ) : (
-          <p className="text-xs text-muted-foreground border-t border-border pt-3">
+          <p className="text-xs text-[#6E6A82] border-t border-[#E6E3F2] pt-3.5">
             Ez a bejelentés le van zárva. Új üzenet nem küldhető.
           </p>
         )}

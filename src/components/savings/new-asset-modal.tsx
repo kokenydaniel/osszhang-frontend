@@ -13,6 +13,7 @@ import { Target, TrendingUp, Wallet } from 'lucide-react';
 import type { Investment } from '@/types';
 import type { CreateSavingsPayload } from '@/types';
 import type { SavingsSettings } from '@/settings/savings';
+import { NativeSelect } from '@/components/ui/native-select';
 
 type AssetKind = 'account' | 'goal' | 'investment';
 
@@ -118,13 +119,12 @@ function NewAccountForm({ savingsSettings, onSubmit, onCancel, saving }: NewAcco
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
           <FieldLabel info={HELP.savings.currency}>Pénznem</FieldLabel>
-          <select
-            className="h-9 w-full rounded-[8px] border border-[#E6E3F2] bg-white text-[#211D33] px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
+          <NativeSelect
             value={currency}
             onChange={(e) => setCurrency(e.target.value)}
           >
             {savingsSettings.currencies.map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>
+          </NativeSelect>
         </div>
         <div className="space-y-1.5">
           <FieldLabel info={HELP.savings.owner}>Tulajdonos</FieldLabel>
@@ -240,15 +240,14 @@ function NewInvestmentForm({ savingsSettings, onSubmit, onCancel, saving }: NewI
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
           <FieldLabel info={HELP.savings.invType}>Típus</FieldLabel>
-          <select
-            className="h-9 w-full rounded-[8px] border border-[#E6E3F2] bg-white text-[#211D33] px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
+          <NativeSelect
             value={type}
             onChange={(e) => setType(e.target.value)}
           >
             <option value="bond">Állampapír</option>
             <option value="stock">Részvény</option>
             <option value="other">Egyéb</option>
-          </select>
+          </NativeSelect>
         </div>
         <div className="space-y-1.5">
           <FieldLabel info={HELP.savings.owner}>Tulajdonos</FieldLabel>
@@ -283,11 +282,11 @@ function NewInvestmentForm({ savingsSettings, onSubmit, onCancel, saving }: NewI
         <FieldLabel info={HELP.savings.payoutAmount}>Kamatkifizetés (opcionális · pl. FixMÁP)</FieldLabel>
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <FieldLabel className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]" info={HELP.savings.payoutAmount}>Összeg (Ft)</FieldLabel>
+            <FieldLabel info={HELP.savings.payoutAmount}>Összeg (Ft)</FieldLabel>
             <Input type="number" placeholder="pl. 72 630" value={nextPayoutAmount} onChange={(e) => setNextPayoutAmount(e.target.value)} />
           </div>
           <div className="space-y-1.5">
-            <FieldLabel className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]" info={HELP.savings.payoutDate}>Dátum</FieldLabel>
+            <FieldLabel info={HELP.savings.payoutDate}>Dátum</FieldLabel>
             <DatePicker value={nextPayoutDate} onChange={setNextPayoutDate} />
           </div>
         </div>
@@ -317,14 +316,13 @@ export function OwnerSelector({ owners, value, onChange }: OwnerSelectorProps) {
 
   return (
     <>
-      <select
-        className="h-9 w-full rounded-[8px] border border-[#E6E3F2] bg-white text-[#211D33] px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
+      <NativeSelect
         value={owners.includes(value) ? value : 'custom'}
         onChange={(e) => onChange(e.target.value === 'custom' ? '' : e.target.value)}
       >
         {owners.map((o) => <option key={o} value={o}>{o}</option>)}
         <option value="custom">Egyedi…</option>
-      </select>
+      </NativeSelect>
       {!owners.includes(value) && (
         <Input
           placeholder="Pl. Szandi, Dani"

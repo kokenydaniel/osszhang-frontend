@@ -11,10 +11,10 @@ export const Toaster: React.FC = () => {
   if (notifications.length === 0) return null;
 
   const config = {
-    success: { icon: CheckCircle2, className: 'bg-emerald-50 border-emerald-200 text-emerald-800', iconClass: 'text-emerald-600' },
-    error:   { icon: XCircle,      className: 'bg-red-50 border-red-200 text-red-800',             iconClass: 'text-red-600' },
-    warning: { icon: AlertTriangle,className: 'bg-amber-50 border-amber-200 text-amber-800',       iconClass: 'text-amber-600' },
-    info:    { icon: Info,         className: 'bg-blue-50 border-blue-200 text-blue-800',           iconClass: 'text-blue-600' },
+    success: { icon: CheckCircle2, className: 'bg-[#E7F6EE] border-[#E6E3F2] text-[#211D33]', iconClass: 'text-[#177A4C]' },
+    error:   { icon: XCircle,      className: 'bg-[#FDEBEC] border-[#E6E3F2] text-[#211D33]',        iconClass: 'text-[#B42332]' },
+    warning: { icon: AlertTriangle,className: 'bg-[#FDF0DC] border-[#F2DCAE] text-[#211D33]',       iconClass: 'text-[#9A5F04]' },
+    info:    { icon: Info,         className: 'bg-[#E8F1FC] border-[#E6E3F2] text-[#211D33]',           iconClass: 'text-[#1F5FA8]' },
   };
 
   return (
@@ -26,7 +26,7 @@ export const Toaster: React.FC = () => {
           <div
             key={n.id}
             className={classNames(
-              "flex items-center gap-3 p-3.5 rounded-xl border shadow-md animate-in slide-in-from-right-8 duration-200",
+              "flex items-center gap-3 p-3.5 rounded-[10px] border shadow-lg animate-in slide-in-from-right-8 duration-200",
               c.className
             )}
           >
@@ -34,7 +34,7 @@ export const Toaster: React.FC = () => {
             <p className="flex-1 text-sm font-semibold leading-snug">{n.message}</p>
             <button
               onClick={() => removeNotification(n.id)}
-              className="shrink-0 p-1 rounded-lg opacity-60 hover:opacity-100 transition-opacity"
+              className="shrink-0 flex h-8 w-8 items-center justify-center rounded-[8px] text-[#6E6A82] hover:bg-white/60 hover:text-[#211D33] transition-colors"
             >
               <X size={14} />
             </button>

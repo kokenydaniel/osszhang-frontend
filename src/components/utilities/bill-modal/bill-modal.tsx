@@ -5,7 +5,6 @@ import { useForm, Controller } from 'react-hook-form';
 import { Modal } from '@/components/ui/Modal';
 import { DatePicker } from '@/components/ui/DatePicker';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
 import { FormField } from '@/components/ui/FormField';
 import { useNotificationStore } from '@/stores/useNotificationStore';
 import { utilitiesClient } from '@/lib/api-client';
@@ -14,6 +13,8 @@ import { useAuthStore } from '@/stores/useAuthStore';
 import { today } from '@/utils/dates';
 import { StatusCodes } from '@/types/api';
 import type { UtilityBill, UtilitySplitRule } from '@/types';
+import { NativeSelect } from '@/components/ui/native-select';
+import { ModalFormFooter } from '@/components/design/ModalFormFooter';
 
 interface BillFormValues {
   type: string;
@@ -134,9 +135,8 @@ export function UtilitiesBillModal({ open, editingBill, onClose, onSaved }: Util
 
         {utilitySplitEnabled ? (
           <FormField label="Megosztás módja">
-            <select
+            <NativeSelect
               aria-label="Megosztás módja"
-              className="h-11 w-full appearance-none rounded-[10px] border border-[#E6E3F2] bg-white px-3 text-sm text-[#211D33] outline-none focus:border-[#6D5DF6] focus:ring-2 focus:ring-[#6D5DF6]/30 sm:h-9"
               {...form.register('splitRule')}
             >
               {settlementOptions.map((opt) => (
@@ -144,18 +144,15 @@ export function UtilitiesBillModal({ open, editingBill, onClose, onSaved }: Util
                   {opt.title}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </FormField>
         ) : null}
 
-        <div className="flex justify-end gap-2 pt-2">
-          <Button type="button" variant="outline" onClick={onClose} className="max-md:min-h-11 max-md:flex-1">
-            Mégse
-          </Button>
-          <Button type="submit" loading={saving} className="max-md:min-h-11 max-md:flex-1">
-            {editingBill ? 'Mentés' : 'Rögzítés'}
-          </Button>
-        </div>
+        <ModalFormFooter
+          onCancel={onClose}
+          submitLabel={editingBill ? 'Mentés' : 'Rögzítés'}
+          loading={saving}
+        />
       </form>
     </Modal>
   );

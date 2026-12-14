@@ -35,27 +35,21 @@ export function ChoiceCardGroup({ value, onChange, options, className }: ChoiceC
             type="button"
             onClick={() => onChange(opt.id)}
             className={classNames(
-              'group relative overflow-hidden rounded-lg border p-4 text-left transition-all',
+              'group relative overflow-hidden rounded-[10px] border p-4 text-left transition-colors',
               active
-                ? 'border-primary/40 bg-gradient-to-br from-primary/[0.08] via-card to-card shadow-glow'
-                : 'border-border bg-card hover:border-foreground/20 hover:shadow-soft',
+                ? 'border-[#6D5DF6] bg-[#EFEDFD]/60 ring-1 ring-[#6D5DF6]/20'
+                : 'border-[#E6E3F2] bg-white hover:bg-[#F4F2FE]',
             )}
           >
-            {active ? (
-              <span className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-primary via-violet-500 to-primary" />
-            ) : null}
             <div className="flex items-start gap-3">
               <div
-                className={classNames(
-                  'flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-gradient-to-br text-white shadow-sm',
-                  opt.gradient ?? 'from-primary to-violet-500',
-                )}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#EFEDFD] text-[#5748D6]"
               >
                 <Icon size={16} strokeWidth={2.2} />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <p className="text-sm font-semibold text-foreground">{opt.label}</p>
+                  <p className="text-sm font-bold text-[#211D33]">{opt.label}</p>
                   {active ? <StatusPill status="primary" size="xs">aktív</StatusPill> : null}
                 </div>
                 {opt.subtitle ? <p className="text-[0.7rem] text-muted-foreground font-medium mt-0.5">{opt.subtitle}</p> : null}

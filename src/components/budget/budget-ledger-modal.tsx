@@ -17,6 +17,7 @@ import { StatusCodes } from '@/types/api';
 import { isSavingsGoalTransaction, type CashTransaction, type LedgerEntry } from '@/types';
 import { syncSavingsForWallet } from '@/helpers/wallet-data-sync';
 import type { ConfirmDeleteOptions } from '@/hooks/useConfirmDelete';
+import { ModalFormFooter } from '@/components/design/ModalFormFooter';
 
 export type BudgetLedgerModalTarget = {
   txId: number | string;
@@ -215,29 +216,18 @@ export function BudgetLedgerModal({
           />
         </div>
 
-        <Button
-          type="submit"
-          loading={formState.isSubmitting}
-          disabled={
-            formState.isSubmitting ||
-            !ledgerAmount.trim() ||
-            Number(ledgerAmount.replace(',', '.')) <= 0
+        <ModalFormFooter
+          onCancel={onClose}
+          cancelLabel="Bezárás"
+          submitLabel={isGoal || editingLedgerId ? 'Mentés' : 'Rögzítés'}
+          submitIcon={
+            isGoal ? <Check size={13} /> : editingLedgerId ? <Pencil size={13} /> : <Plus size={13} />
           }
-        >
-          {isGoal ? (
-            <>
-              <Check size={13} /> Mentés
-            </>
-          ) : editingLedgerId ? (
-            <>
-              <Pencil size={13} /> Mentés
-            </>
-          ) : (
-            <>
-              <Plus size={13} /> Rögzítés
-            </>
-          )}
-        </Button>
+          loading={formState.isSubmitting}
+          submitDisabled={
+            !ledgerAmount.trim() || Number(ledgerAmount.replace(',', '.')) <= 0
+          }
+        />
 
         {!isGoal ? (
           <LedgerHistoryPanel

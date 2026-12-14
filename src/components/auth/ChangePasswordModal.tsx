@@ -83,15 +83,15 @@ export function ChangePasswordModal() {
       description="Az admin ideiglenes jelszót adott meg. Első belépéskor kötelező saját jelszót választanod."
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <div className="flex items-start gap-3 rounded-md border border-primary/20 bg-primary/5 px-3 py-2.5 text-sm text-foreground">
-          <ShieldAlert size={16} className="text-primary shrink-0 mt-0.5" />
+        <div className="flex items-start gap-3 rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD]/60 px-3 py-2.5 text-sm text-[#211D33]">
+          <ShieldAlert size={16} className="text-[#5748D6] shrink-0 mt-0.5" />
           <p>
-            Belépési név: <span className="font-semibold">{user?.username}</span>
+            Belépési név: <span className="font-bold">{user?.username}</span>
           </p>
         </div>
 
         {error && (
-          <p className="text-sm text-destructive rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2">
+          <p className="text-sm text-destructive rounded-[8px] border border-destructive/30 bg-[#FDEBEC]/60 px-3 py-2">
             {error}
           </p>
         )}

@@ -40,28 +40,28 @@ export function ToggleOptionCard({
         }
       }}
       className={classNames(
-        'flex w-full cursor-pointer gap-3 rounded-xl border p-3.5 text-left transition-all outline-none',
-        'focus-visible:ring-2 focus-visible:ring-primary/30',
+        'flex w-full cursor-pointer gap-3 rounded-[10px] border p-3.5 text-left transition-colors outline-none',
+        'focus-visible:ring-2 focus-visible:ring-[#6D5DF6]/30',
         disabled && 'cursor-not-allowed opacity-50',
         checked
-          ? classNames('border-primary/30 bg-primary/5 shadow-sm ring-1 ring-primary/10', activeClassName)
-          : 'border-border bg-muted/15 hover:border-border/80 hover:bg-muted/25',
+          ? classNames('border-[#6D5DF6] bg-[#EFEDFD]/60 ring-1 ring-[#6D5DF6]/20', activeClassName)
+          : 'border-[#E6E3F2] bg-white hover:bg-[#F4F2FE]',
       )}
     >
       <div
         className={classNames(
-          'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg shadow-sm transition-colors',
+          'flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] transition-colors',
           checked
-            ? iconClassName ?? 'bg-primary/15 text-primary'
-            : 'bg-muted text-muted-foreground',
+            ? iconClassName ?? 'bg-[#EFEDFD] text-[#5748D6]'
+            : 'bg-[#F4F2FE] text-[#6E6A82]',
         )}
       >
         <Icon size={18} strokeWidth={2.2} />
       </div>
       <div className="min-w-0 flex-1 pt-0.5">
-        <p className="text-sm font-semibold text-foreground leading-snug">{title}</p>
+        <p className="text-sm font-bold text-[#211D33] leading-snug">{title}</p>
         {description ? (
-          <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{description}</p>
+          <p className="text-xs text-[#6E6A82] mt-1 leading-relaxed">{description}</p>
         ) : null}
       </div>
       <div className="flex h-10 shrink-0 items-center" onClick={(e) => e.stopPropagation()}>

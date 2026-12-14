@@ -351,19 +351,19 @@ export function HouseholdOnboardingWizard() {
   const activeVibe = HOUSEHOLD_VIBE_PRESETS.find((v) => v.id === selectedVibe);
 
   return (
-    <div className="fixed inset-0 z-[600] flex items-center justify-center p-4 sm:p-6">
+    <div className="fixed inset-0 z-[600] flex items-end justify-center p-0 sm:items-center sm:p-4">
       <div
-        className="absolute inset-0 bg-background/75 backdrop-blur-[20px] saturate-150"
+        className="absolute inset-0 bg-[#211D33]/40"
         aria-hidden
       />
 
-      <div className="relative z-10 w-full max-w-2xl flex flex-col max-h-[min(92dvh,880px)] rounded-[10px] border border-[#E6E3F2] bg-white text-[#211D33] shadow-2xl overflow-hidden">
+      <div className="relative z-10 w-full max-w-2xl flex flex-col max-h-[min(92dvh,880px)] rounded-t-[10px] sm:rounded-[10px] border border-[#E6E3F2] bg-white text-[#211D33] shadow-xl overflow-hidden">
         <div className="shrink-0 border-b border-[#E6E3F2] bg-white px-[22px] py-4 max-sm:px-4 relative">
           <Button
             type="button"
             variant="ghost"
             size="icon-sm"
-            className="absolute top-4 right-4 text-muted-foreground hover:text-foreground"
+            className="absolute top-3 right-3 rounded-[10px] text-[#6E6A82] hover:bg-[#EFEDFD] hover:text-[#211D33]"
             disabled={saving}
             aria-label="Beállítás későbbre halasztása"
             onClick={() => setSkipModalOpen(true)}
@@ -376,10 +376,10 @@ export function HouseholdOnboardingWizard() {
               <Command size={20} strokeWidth={2.5} />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-[0.65rem] font-bold uppercase tracking-wider text-primary">
+              <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#5748D6]">
                 Első beállítás · {step + 1} / {STEP_TITLES.length}
               </p>
-              <h2 className="text-lg font-semibold text-foreground tracking-tight mt-0.5">
+              <h2 className="text-base font-bold text-[#211D33] tracking-tight mt-0.5">
                 {STEP_TITLES[step]}
               </h2>
               <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
@@ -398,7 +398,7 @@ export function HouseholdOnboardingWizard() {
                 key={i}
                 className={classNames(
                   'h-1 flex-1 rounded-full transition-colors',
-                  i <= step ? 'bg-primary' : 'bg-muted',
+                  i <= step ? 'bg-[#6D5DF6]' : 'bg-[#E6E3F2]',
                 )}
               />
             ))}
@@ -427,7 +427,7 @@ export function HouseholdOnboardingWizard() {
 
                   <div className="space-y-2">
                     <div>
-                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                      <p className="text-xs font-bold text-[#6E6A82] uppercase tracking-[0.06em]">
                         Milyen háztartás vagytok?
                       </p>
                       <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
@@ -449,18 +449,18 @@ export function HouseholdOnboardingWizard() {
                               }
                             }}
                             className={classNames(
-                              'flex items-start gap-3 rounded-xl border-2 px-3 py-3 text-left transition-colors',
+                              'flex items-start gap-3 rounded-[10px] border px-3 py-3 text-left transition-colors',
                               selectedVibe === vibe.id
-                                ? 'border-primary bg-primary/10 text-primary'
-                                : 'border-border bg-muted/20 text-muted-foreground hover:border-primary/20',
+                                ? 'border-[#6D5DF6] bg-[#EFEDFD] text-[#211D33] ring-1 ring-[#6D5DF6]/20'
+                                : 'border-[#E6E3F2] bg-white text-[#6E6A82] hover:bg-[#F4F2FE]',
                             )}
                           >
                             <div
                               className={classNames(
-                                'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg',
+                                'flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px]',
                                 selectedVibe === vibe.id
                                   ? 'bg-primary/15 text-primary'
-                                  : 'bg-muted text-muted-foreground',
+                                  : 'bg-[#F4F2FE] text-[#6E6A82]',
                               )}
                             >
                               <VibeIcon size={18} strokeWidth={1.75} />
@@ -546,19 +546,19 @@ export function HouseholdOnboardingWizard() {
                           whileTap={locked ? undefined : { scale: 0.98 }}
                           onClick={() => toggleModule(mod.id)}
                           className={classNames(
-                            'flex flex-col gap-2 rounded-xl border p-4 text-left transition-all',
+                            'flex flex-col gap-2 rounded-[10px] border p-4 text-left transition-colors',
                             active
-                              ? 'border-primary/40 bg-primary/5 ring-1 ring-primary/15'
-                              : 'border-border bg-muted/20 hover:border-border hover:bg-muted/40',
-                            recommended && active && 'shadow-sm shadow-amber-500/10',
+                              ? 'border-[#6D5DF6] bg-[#EFEDFD]/60 ring-1 ring-[#6D5DF6]/20'
+                              : 'border-[#E6E3F2] bg-white hover:bg-[#F4F2FE]',
+                            
                             locked && 'cursor-default opacity-95',
                           )}
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div
                               className={classNames(
-                                'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg',
-                                active ? 'bg-primary/15 text-primary' : 'bg-muted text-muted-foreground',
+                                'flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px]',
+                                active ? 'bg-[#EFEDFD] text-[#5748D6]' : 'bg-[#F4F2FE] text-[#6E6A82]',
                               )}
                             >
                               <Icon size={18} />
@@ -566,16 +566,16 @@ export function HouseholdOnboardingWizard() {
                             <div className="flex flex-col items-end gap-1 shrink-0">
                               {mod.tier && <TierBadge tier={mod.tier} />}
                               {recommended && (
-                                <span className="text-[0.55rem] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full border border-amber-500/30 bg-amber-500/15 text-amber-700 dark:text-amber-400 whitespace-nowrap">
+                                <span className="rounded-full border border-[#F2DCAE] bg-[#FDF0DC] px-[9px] py-[2px] text-xs font-bold text-[#9A5F04] whitespace-nowrap">
                                   Ajánlott
                                 </span>
                               )}
                               <span
                                 className={classNames(
-                                  'text-[0.6rem] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border whitespace-nowrap',
+                                  'rounded-full border px-[9px] py-[2px] text-xs font-bold whitespace-nowrap',
                                   active
-                                    ? 'border-primary/30 bg-primary/10 text-primary'
-                                    : 'border-border text-muted-foreground',
+                                    ? 'border-[#E6E3F2] bg-[#EFEDFD] text-[#5748D6]'
+                                    : 'border-[#E6E3F2] bg-white text-[#6E6A82]',
                                 )}
                               >
                                 {active ? 'Be' : 'Ki'}
@@ -625,10 +625,10 @@ export function HouseholdOnboardingWizard() {
                               whileTap={{ scale: 0.95 }}
                               onClick={() => toggleCategory(cat)}
                               className={classNames(
-                                'inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors',
+                                'inline-flex min-h-11 items-center gap-1 rounded-full border px-[13px] py-1.5 text-[13px] font-bold transition-colors sm:min-h-0',
                                 active
-                                  ? 'border-primary/40 bg-primary/10 text-primary'
-                                  : 'border-border bg-card text-muted-foreground hover:bg-muted/50',
+                                  ? 'border-[#6D5DF6] bg-[#6D5DF6] text-white'
+                                  : 'border-[#E6E3F2] bg-white text-[#211D33] hover:bg-[#F4F2FE]',
                               )}
                             >
                               {fromPersonalization && active && <Sparkles size={11} className="shrink-0" />}
@@ -703,7 +703,7 @@ export function HouseholdOnboardingWizard() {
                   )}
 
                   {!modules.budget && !modules.utilities && !modules.savings && !modules.business && (
-                    <p className="text-sm text-muted-foreground rounded-lg border border-dashed border-border px-4 py-3">
+                    <p className="text-sm text-[#6E6A82] rounded-[10px] border border-dashed border-[#E6E3F2] bg-[#FAF9FF] px-4 py-3">
                       A kiválasztott modulokhoz nincs extra kérdés — mehetsz tovább az összegzéshez.
                     </p>
                   )}
@@ -715,7 +715,7 @@ export function HouseholdOnboardingWizard() {
                   <motion.div
                     initial={{ opacity: 0, scale: 0.98 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    className="rounded-xl border border-primary/20 bg-gradient-to-br from-primary/[0.06] to-card p-4 space-y-4"
+                    className="rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4 space-y-4"
                   >
                     {[
                       {
@@ -750,11 +750,11 @@ export function HouseholdOnboardingWizard() {
                         transition={{ delay: row.delay, duration: 0.35 }}
                         className="flex items-center gap-3"
                       >
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#EFEDFD] text-[#5748D6]">
                           <row.icon size={16} />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
+                          <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
                             {row.label}
                           </p>
                           <p className="text-sm font-semibold text-foreground truncate">{row.value}</p>
@@ -768,9 +768,9 @@ export function HouseholdOnboardingWizard() {
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.35 }}
-                        className="pt-2 border-t border-border/60"
+                        className="pt-2 border-t border-[#E6E3F2]"
                       >
-                        <p className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground mb-2">
+                        <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82] mb-2">
                           Kategória előnézet
                         </p>
                         <div className="flex flex-wrap gap-1.5">
@@ -780,7 +780,7 @@ export function HouseholdOnboardingWizard() {
                               initial={{ opacity: 0, scale: 0.9 }}
                               animate={{ opacity: 1, scale: 1 }}
                               transition={{ delay: 0.4 + i * 0.03 }}
-                              className="rounded-md border border-border bg-card px-2 py-0.5 text-[0.65rem] font-medium text-muted-foreground"
+                              className="rounded-full border border-[#E6E3F2] bg-white px-[9px] py-[2px] text-xs font-bold text-[#6E6A82]"
                             >
                               {cat}
                             </motion.span>
@@ -804,7 +804,7 @@ export function HouseholdOnboardingWizard() {
           </AnimatePresence>
         </div>
 
-        <div className="shrink-0 border-t border-border bg-muted/20 px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="shrink-0 border-t border-[#E6E3F2] bg-white px-[22px] py-3.5 max-sm:px-4 max-sm:pb-[max(0.875rem,env(safe-area-inset-bottom))] flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <Button
               type="button"

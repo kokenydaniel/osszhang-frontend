@@ -2,15 +2,8 @@
 
 import { TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Modal } from '@/components/ui/Modal';
+import { ModalFormFooter } from '@/components/design/ModalFormFooter';
 import { Input } from '@/components/ui/input';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { householdClient } from '@/lib/api-client';
@@ -64,75 +57,72 @@ export function SettingsDeleteHouseholdModal({ isOpen, onClose }: SettingsDelete
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="max-w-md p-0! overflow-hidden border-destructive/20 gap-0">
-        <div className="bg-destructive/10 px-[22px] pt-[22px] pb-4 max-sm:px-4 max-sm:pt-4 border-b border-destructive/10 flex flex-col items-center text-center">
-          <div className="w-12 h-12 rounded-[10px] bg-destructive/20 text-destructive flex items-center justify-center mb-4">
-            <TriangleAlert size={24} />
-          </div>
-          <DialogHeader>
-            <DialogTitle className="text-xl text-destructive font-bold">Veszélyes művelet!</DialogTitle>
-            <DialogDescription className="text-destructive/80 font-medium">
-              A háztartás törlése végleges és nem vonható vissza.
-            </DialogDescription>
-          </DialogHeader>
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title="Veszélyes művelet!"
+      description="A háztartás törlése végleges és nem vonható vissza."
+      icon={<TriangleAlert size={18} />}
+      tone="danger"
+      dismissible={!isDeletingHousehold}
+    >
+      <div className="space-y-4">
+        <div className="space-y-3">
+          <p className="text-sm text-[#6E6A82] leading-relaxed">
+            Minden adat, ami ehhez a háztartáshoz tartozik, azonnal törlődik az adatbázisunkból, beleértve:
+          </p>
+          <ul className="text-sm font-medium text-[#211D33] space-y-2 pl-4 list-disc marker:text-destructive">
+            <li>Minden bejegyzés, kiadás, bevétel, tranzakció</li>
+            <li>Minden regisztrált családtag fiókja</li>
+            <li>Rezsi számlák, megtakarítások, hitelek</li>
+            <li>A vállalkozás rendelései</li>
+          </ul>
         </div>
 
-        <div className="p-[22px] max-sm:p-4 space-y-6 bg-white">
-          <div className="space-y-4">
-            <p className="text-sm text-[#6E6A82] leading-relaxed">
-              Minden adat, ami ehhez a háztartáshoz tartozik, azonnal törlődik az adatbázisunkból, beleértve:
-            </p>
-            <ul className="text-sm font-medium text-[#211D33] space-y-2 pl-4 list-disc marker:text-destructive">
-              <li>Minden bejegyzés, kiadás, bevétel, tranzakció</li>
-              <li>Minden regisztrált családtag fiókja</li>
-              <li>Rezsi számlák, megtakarítások, hitelek</li>
-              <li>A vállalkozás rendelései</li>
-            </ul>
-          </div>
-
-          <div className="space-y-3 rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD]/60 p-4">
-            <label className="flex items-start gap-3 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={deleteAcknowledged}
-                onChange={(e) => setDeleteAcknowledged(e.target.checked)}
-                className="mt-1 flex-shrink-0 w-4 h-4 text-destructive border-[#E6E3F2] rounded focus:ring-destructive"
-              />
-              <span className="text-sm text-[#6E6A82] leading-snug">
-                Megértettem, hogy a törlés végleges és az adatok nem állíthatók helyre.
-              </span>
-            </label>
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-[#211D33]">
-              Kérlek gépeld be a háztartás nevét a megerősítéshez:
-              <br />
-              <span className="text-destructive font-bold tracking-tight select-none mt-1 inline-block">
-                {householdDisplayName}
-              </span>
-            </label>
-            <Input
-              value={deleteConfirmName}
-              onChange={(e) => setDeleteConfirmName(e.target.value)}
-              placeholder={householdDisplayName}
-              className="border-destructive/30 focus-visible:ring-destructive/30"
-              autoComplete="off"
-              spellCheck="false"
+        <div className="rounded-[10px] border border-[#E6E3F2] bg-[#FDEBEC]/60 p-4">
+          <label className="flex items-start gap-3 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={deleteAcknowledged}
+              onChange={(e) => setDeleteAcknowledged(e.target.checked)}
+              className="mt-1 shrink-0 h-4 w-4 accent-[#B42332]"
             />
-          </div>
+            <span className="text-sm text-[#6E6A82] leading-snug">
+              Megértettem, hogy a törlés végleges és az adatok nem állíthatók helyre.
+            </span>
+          </label>
         </div>
 
-        <DialogFooter className="mx-0! mb-0! px-[22px] py-3.5 max-sm:px-4 bg-[#EFEDFD]/60 border-t border-[#E6E3F2] rounded-b-[10px] flex sm:justify-between items-center gap-2">
-          <Button variant="ghost" onClick={handleClose} disabled={isDeletingHousehold}>
-            Mégsem, visszalépek
-          </Button>
-          <Button variant="destructive" onClick={handleDeleteHousehold} disabled={!canConfirmDelete}>
-            {isDeletingHousehold ? 'Törlés folyamatban…' : 'Igen, mindent törlök'}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        <div className="space-y-2">
+          <label className="text-sm font-bold text-[#211D33]">
+            Kérlek gépeld be a háztartás nevét a megerősítéshez:
+            <br />
+            <span className="text-destructive font-bold tracking-tight select-none mt-1 inline-block">
+              {householdDisplayName}
+            </span>
+          </label>
+          <Input
+            value={deleteConfirmName}
+            onChange={(e) => setDeleteConfirmName(e.target.value)}
+            placeholder={householdDisplayName}
+            className="border-destructive/30 focus-visible:ring-destructive/30"
+            autoComplete="off"
+            spellCheck="false"
+          />
+        </div>
+
+        <ModalFormFooter
+          onCancel={handleClose}
+          cancelLabel="Mégsem, visszalépek"
+          submitLabel="Igen, mindent törlök"
+          loadingLabel="Törlés folyamatban…"
+          submitType="button"
+          submitVariant="destructive"
+          loading={isDeletingHousehold}
+          submitDisabled={!canConfirmDelete}
+          onSubmit={() => void handleDeleteHousehold()}
+        />
+      </div>
+    </Modal>
   );
 }

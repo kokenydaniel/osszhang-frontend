@@ -7,6 +7,7 @@ import { HELP } from '@/config/help';
 import { Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { DebtsSettings } from '@/settings/debts';
+import { NativeSelect } from '@/components/ui/native-select';
 
 export function DebtsSettingsEditor({
   value,
@@ -18,14 +19,13 @@ export function DebtsSettingsEditor({
   return (
     <div className="space-y-4">
       <FormField label="Alap stratégia" info={HELP.debts.strategy}>
-        <select
-          className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-3 text-sm appearance-none focus:border-ring focus:ring-2 focus:ring-ring/30 outline-none"
+        <NativeSelect
           value={value.default_strategy}
           onChange={(e) => onChange({ ...value, default_strategy: e.target.value as DebtsSettings['default_strategy'] })}
         >
           <option value="avalanche">Avalanche — legmagasabb kamat először</option>
           <option value="snowball">Snowball — legkisebb tartozás először</option>
-        </select>
+        </NativeSelect>
       </FormField>
 
       <FormField label="Alap extra törlesztés / hó" info="A gyorsított törlesztés szimulátor kezdőértéke.">

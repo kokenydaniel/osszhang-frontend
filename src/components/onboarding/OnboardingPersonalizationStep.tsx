@@ -140,8 +140,8 @@ export function OnboardingPersonalizationStep({
               onClick={() => goToQuestion(i)}
               className={classNames(
                 'h-1.5 rounded-full transition-all',
-                i === questionIndex ? 'w-5 bg-primary' : 'w-1.5 bg-muted hover:bg-muted-foreground/30',
-                isQuestionAnswered(q, answers[q.id]) && i !== questionIndex && 'bg-primary/40',
+                i === questionIndex ? 'w-5 bg-[#6D5DF6]' : 'w-1.5 bg-[#E6E3F2] hover:bg-[#CFC9EC]',
+                isQuestionAnswered(q, answers[q.id]) && i !== questionIndex && 'bg-[#CFC9EC]',
               )}
             />
           ))}
@@ -158,11 +158,11 @@ export function OnboardingPersonalizationStep({
             animate="center"
             exit="exit"
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="rounded-2xl border border-border bg-muted/15 p-5 sm:p-6 shadow-sm"
+            className="rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-[22px] max-sm:p-4"
           >
             <div className="text-center space-y-2 mb-5">
               <motion.div
-                className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/12 text-primary"
+                className="inline-flex h-14 w-14 items-center justify-center rounded-[10px] bg-[#EFEDFD] text-[#5748D6]"
                 initial={{ scale: 0.6, rotate: -8 }}
                 animate={{ scale: 1, rotate: 0 }}
                 transition={{ type: 'spring', stiffness: 300, damping: 18 }}
@@ -172,7 +172,7 @@ export function OnboardingPersonalizationStep({
               <h3 className="text-lg font-semibold text-foreground tracking-tight">{question.title}</h3>
               <p className="text-sm text-muted-foreground leading-relaxed max-w-md mx-auto">{question.subtitle}</p>
               {question.infoNote && (
-                <p className="text-xs text-muted-foreground leading-relaxed max-w-md mx-auto rounded-lg border border-border bg-muted/30 px-3 py-2 text-left">
+                <p className="text-xs text-[#6E6A82] leading-relaxed max-w-md mx-auto rounded-[10px] border border-[#E6E3F2] bg-white px-3 py-2 text-left">
                   {question.infoNote}
                 </p>
               )}
@@ -184,10 +184,10 @@ export function OnboardingPersonalizationStep({
                 whileTap={{ scale: 0.97 }}
                 onClick={() => handleYesNo(true)}
                 className={classNames(
-                  'flex-1 rounded-xl border-2 px-4 py-3 text-sm font-semibold transition-colors',
+                  'flex-1 min-h-11 rounded-[10px] border px-4 py-3 text-sm font-bold transition-colors',
                   answer.yes === true
-                    ? 'border-primary bg-primary text-primary-foreground shadow-md shadow-primary/20'
-                    : 'border-border bg-card text-foreground hover:border-primary/30 hover:bg-primary/5',
+                    ? 'border-[#6D5DF6] bg-[#6D5DF6] text-white'
+                    : 'border-[#E6E3F2] bg-white text-[#211D33] hover:bg-[#F4F2FE]',
                 )}
               >
                 {question.yesLabel ?? 'Igen'}
@@ -197,10 +197,10 @@ export function OnboardingPersonalizationStep({
                 whileTap={{ scale: 0.97 }}
                 onClick={() => handleYesNo(false)}
                 className={classNames(
-                  'flex-1 rounded-xl border-2 px-4 py-3 text-sm font-semibold transition-colors',
+                  'flex-1 min-h-11 rounded-[10px] border px-4 py-3 text-sm font-bold transition-colors',
                   answer.yes === false
-                    ? 'border-foreground/20 bg-muted text-foreground'
-                    : 'border-border bg-card text-muted-foreground hover:bg-muted/60',
+                    ? 'border-[#211D33] bg-[#EFEDFD] text-[#211D33]'
+                    : 'border-[#E6E3F2] bg-white text-[#6E6A82] hover:bg-[#F4F2FE]',
                 )}
               >
                 {question.noLabel ?? 'Nem'}
@@ -213,7 +213,7 @@ export function OnboardingPersonalizationStep({
                 animate={{ opacity: 1, y: 0 }}
                 className="mt-5 max-w-sm mx-auto space-y-2"
               >
-                <label className="text-xs font-semibold text-foreground">{question.followUp?.label}</label>
+                <label className="text-xs font-bold text-[#211D33]">{question.followUp?.label}</label>
                 <Input
                   value={answer.detail ?? ''}
                   onChange={(e) =>
@@ -246,10 +246,10 @@ export function OnboardingPersonalizationStep({
                           whileTap={{ scale: 0.96 }}
                           onClick={() => toggleProvider(provider)}
                           className={classNames(
-                            'inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-2 text-xs font-semibold transition-colors',
+                            'inline-flex min-h-11 items-center gap-1.5 rounded-full border px-[13px] py-1.5 text-[13px] font-bold transition-colors sm:min-h-0',
                             active
-                              ? 'border-primary bg-primary/10 text-primary'
-                              : 'border-border bg-card text-muted-foreground hover:border-primary/20',
+                              ? 'border-[#6D5DF6] bg-[#EFEDFD] text-[#211D33] ring-1 ring-[#6D5DF6]/20'
+                              : 'border-[#E6E3F2] bg-white text-[#211D33] hover:bg-[#F4F2FE]',
                           )}
                         >
                           {provider}
@@ -261,7 +261,7 @@ export function OnboardingPersonalizationStep({
                 </div>
                 {question.followUp && (
                   <div className="space-y-2">
-                    <label className="text-xs font-semibold text-foreground">{question.followUp.label}</label>
+                    <label className="text-xs font-bold text-[#211D33]">{question.followUp.label}</label>
                     <Input
                       value={answer.detail ?? ''}
                       onChange={(e) =>
@@ -283,7 +283,7 @@ export function OnboardingPersonalizationStep({
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  className="mt-4 text-center text-xs font-medium text-primary"
+                  className="mt-4 text-center text-xs font-bold text-[#5748D6]"
                 >
                   {reaction}
                 </motion.p>
@@ -301,7 +301,7 @@ export function OnboardingPersonalizationStep({
                   {latestAddedCategories.map((cat) => (
                     <span
                       key={cat}
-                      className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-[0.65rem] font-semibold text-primary"
+                      className="inline-flex items-center gap-1 rounded-full border border-[#E6E3F2] bg-[#EFEDFD] px-[9px] py-[2px] text-xs font-bold text-[#5748D6]"
                     >
                       <Check size={10} /> + {cat}
                     </span>

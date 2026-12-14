@@ -159,7 +159,7 @@ export function TravelCostEditor({
                     <label className="flex min-h-11 cursor-pointer items-center gap-2 text-xs sm:min-h-0">
                       <input
                         type="checkbox"
-                        className="h-5 w-5 shrink-0 rounded border-border"
+                        className="h-5 w-5 shrink-0 accent-[#6D5DF6]"
                         checked={Boolean(item.split_enabled)}
                         disabled={isExcluded}
                         onChange={(e) => onSplitChange(item.id, e.target.checked)}

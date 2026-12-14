@@ -10,27 +10,27 @@ import classNames from 'classnames';
 function softComingSoonIconClass(iconClassName?: string): string {
   const base = 'border';
   if (!iconClassName) {
-    return `${base} bg-sky-100 text-sky-700 border-sky-200/90`;
+    return `${base} bg-[#E8F1FC] text-[#1F5FA8] border-[#E6E3F2]`;
   }
   if (iconClassName.includes('emerald')) {
-    return `${base} bg-emerald-100 text-emerald-700 border-emerald-200/90`;
+    return `${base} bg-[#E7F6EE] text-[#177A4C] border-[#E6E3F2]`;
   }
   if (iconClassName.includes('violet')) {
-    return `${base} bg-violet-100 text-violet-700 border-violet-200/90`;
+    return `${base} bg-[#EFEDFD] text-[#5748D6] border-[#E6E3F2]`;
   }
   if (iconClassName.includes('rose')) {
-    return `${base} bg-rose-100 text-rose-700 border-rose-200/90`;
+    return `${base} bg-[#FDEBEC] text-[#B42332] border-[#E6E3F2]`;
   }
   if (iconClassName.includes('sky')) {
-    return `${base} bg-sky-100 text-sky-700 border-sky-200/90`;
+    return `${base} bg-[#E8F1FC] text-[#1F5FA8] border-[#E6E3F2]`;
   }
   if (iconClassName.includes('amber')) {
-    return `${base} bg-amber-100 text-amber-800 border-amber-200/90`;
+    return `${base} bg-[#FDF0DC] text-[#9A5F04] border-[#F2DCAE]`;
   }
   if (iconClassName.includes('teal')) {
     return `${base} bg-teal-100 text-teal-700 border-teal-200/90`;
   }
-  return `${base} bg-sky-100 text-sky-700 border-sky-200/90`;
+  return `${base} bg-[#E8F1FC] text-[#1F5FA8] border-[#E6E3F2]`;
 }
 
 function ModuleComingSoonCard({

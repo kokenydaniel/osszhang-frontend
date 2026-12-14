@@ -24,6 +24,7 @@ import {
 import type { FeedbackReport } from '@/types/feedback';
 import { formatBytes } from '@/utils/format-bytes';
 import { formatDisplayName } from '@/utils/person-name';
+import { NativeSelect } from '@/components/ui/native-select';
 
 export function FeedbackReportsPage() {
   const { addNotification } = useNotificationStore();
@@ -164,10 +165,10 @@ export function FeedbackReportsPage() {
       </InsightBanner>
 
       <div className="flex flex-wrap gap-3">
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex items-center gap-2 text-sm font-bold text-[#211D33]">
           <span className="text-muted-foreground">Státusz:</span>
-          <select
-            className="h-9 rounded-md border border-border bg-input px-2 text-sm"
+          <NativeSelect
+            wrapperClassName="w-auto"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as FeedbackStatus | 'all')}
           >
@@ -177,12 +178,12 @@ export function FeedbackReportsPage() {
                 {FEEDBACK_STATUS_LABELS[s]}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </label>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex items-center gap-2 text-sm font-bold text-[#211D33]">
           <span className="text-muted-foreground">Típus:</span>
-          <select
-            className="h-9 rounded-md border border-border bg-input px-2 text-sm"
+          <NativeSelect
+            wrapperClassName="w-auto"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value as FeedbackCategory | 'all')}
           >
@@ -192,13 +193,13 @@ export function FeedbackReportsPage() {
                 {feedbackCategoryLabel(c)}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </label>
       </div>
 
       {loading ? (
-        <div className="rounded-lg border border-border bg-card p-12 flex justify-center">
-          <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+        <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-12 flex justify-center">
+          <div className="h-8 w-8 rounded-full border-2 border-[#6D5DF6] border-t-transparent animate-spin" />
         </div>
       ) : (
         <DataTable

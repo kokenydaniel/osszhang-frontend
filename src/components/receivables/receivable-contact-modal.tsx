@@ -3,12 +3,13 @@
 import { useEffect, useState } from 'react';
 import { UserRound } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/ui/FormField';
 import { receivablesClient } from '@/lib/api-client';
 import { StatusCodes } from '@/types/api';
 import type { ReceivableContact } from '@/types/receivables';
+import { Textarea } from '@/components/ui/textarea';
+import { ModalFormFooter } from '@/components/design/ModalFormFooter';
 
 type ReceivableContactModalProps = {
   open: boolean;
@@ -62,22 +63,15 @@ export function ReceivableContactModal({ open, contact, onClose, onSaved }: Rece
           <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Pl. Péter, Anna" maxLength={120} required />
         </FormField>
         <FormField label="Megjegyzés (opcionális)">
-          <textarea
-            className="min-h-[72px] w-full rounded-md border border-[#E6E3F2] bg-input px-3 py-2 text-sm"
+          <Textarea
+            className="min-h-[72px]"
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="Pl. közös vásárlás, lakbér előleg…"
             maxLength={500}
           />
         </FormField>
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="ghost" onClick={onClose}>
-            Mégse
-          </Button>
-          <Button type="submit" loading={saving} disabled={!name.trim()}>
-            Mentés
-          </Button>
-        </div>
+        <ModalFormFooter onCancel={onClose} loading={saving} submitDisabled={!name.trim()} />
       </form>
     </Modal>
   );

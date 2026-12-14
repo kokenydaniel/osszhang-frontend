@@ -21,7 +21,7 @@ export function AttachmentFileRow({
   downloading = false,
 }: AttachmentFileRowProps) {
   return (
-    <div className="flex items-center gap-2 rounded-lg border border-border/80 bg-card px-3 py-2">
+    <div className="flex items-center gap-2 rounded-[10px] border border-[#E6E3F2] bg-white px-3 py-2">
       <FileText size={16} className="shrink-0 text-muted-foreground" />
       <div className="min-w-0 flex-1">
         <p className="text-xs font-medium text-foreground truncate">{file.originalName}</p>

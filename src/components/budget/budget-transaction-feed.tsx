@@ -62,6 +62,23 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
   const [dateModalTx, setDateModalTx] = useState<CashTransaction | null>(null);
   const [selectedDate, setSelectedDate] = useState<string>(todayDate());
   const [openEnvelopeIds, setOpenEnvelopeIds] = useState<ReadonlySet<string>>(new Set());
+  // Categories/sections start collapsed (summary only); choice remembered per session.
+  const storageKey = `budget-open:${title}`;
+  const [openGroups, setOpenGroups] = useState<ReadonlySet<string>>(() => {
+    try {
+      const raw = sessionStorage.getItem(storageKey);
+      return raw ? new Set(JSON.parse(raw) as string[]) : new Set();
+    } catch { return new Set(); }
+  });
+  const persistGroups = (next: ReadonlySet<string>) => {
+    setOpenGroups(next);
+    try { sessionStorage.setItem(storageKey, JSON.stringify([...next])); } catch { /* session only */ }
+  };
+  const toggleGroup = (group: string) => {
+    const next = new Set(openGroups);
+    if (next.has(group)) next.delete(group); else next.add(group);
+    persistGroups(next);
+  };
   const [menuId, setMenuId] = useState<string | null>(null);
   const toggleEnvelope = (id: number | string, open?: boolean) =>
     setOpenEnvelopeIds((prev) => {
@@ -175,9 +192,23 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
 
   return (
     <section className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4" aria-label={title}>
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h2 className="text-[17px] font-bold leading-tight text-[#211D33]">{title}</h2>
-        <b className="text-[15px] tabular-nums text-[#211D33]">{totalLabel ?? formatHUF(Math.round(total))}</b>
+        <span className="flex items-center gap-3">
+          {flat.length > 0 ? (
+            <button
+              type="button"
+              className="text-[13px] font-bold text-[#5748D6] hover:underline"
+              onClick={() => {
+                const keys = groupedView ? Object.keys(grouped) : ['__section__'];
+                persistGroups(openGroups.size >= keys.length ? new Set() : new Set(keys));
+              }}
+            >
+              {openGroups.size >= (groupedView ? Object.keys(grouped).length : 1) ? 'Összes becsukása' : 'Összes kinyitása'}
+            </button>
+          ) : null}
+          <b className="text-[15px] tabular-nums text-[#211D33]">{totalLabel ?? formatHUF(Math.round(total))}</b>
+        </span>
       </div>
       {subtitle ? <p className="mb-3 mt-1 text-[13px] text-[#6E6A82]">{subtitle}</p> : <div className="mb-2" />}
       {flat.length === 0 ? (
@@ -192,8 +223,8 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
             const pct = groupTotal > 0 ? Math.round((paid / groupTotal) * 100) : 0;
             const Icon = budgetCategoryIcon(group);
             return (
-              <details key={group} open className="border-b border-[#E6E3F2] py-3.5 last:border-0">
-                <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2.5 [&::-webkit-details-marker]:hidden">
+              <div key={group} className="border-b border-[#E6E3F2] py-3.5 last:border-0">
+                <button type="button" aria-expanded={openGroups.has(group)} onClick={() => toggleGroup(group)} className="flex w-full cursor-pointer flex-wrap items-center justify-between gap-2.5 text-left">
                   <span className="flex items-center gap-[9px] font-bold text-[#211D33]">
                     <span className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#EFEDFD] text-[#5748D6]"><Icon size={18} /></span>
                     {group}
@@ -202,19 +233,23 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
                     <b className="tabular-nums">{formatHUF(Math.round(allEnvelopes ? paid : groupTotal))}</b>
                     {allEnvelopes ? <span className="text-[13px] text-[#6E6A82]">/ keret {formatHUF(Math.round(groupTotal))}</span> : null}
                     <StatusPill status={percentPill(pct)}>{pct}%</StatusPill>
-                    <ChevronDown size={16} className="text-[#6E6A82]" />
+                    <ChevronDown size={16} className={classNames('text-[#6E6A82] transition-transform', openGroups.has(group) && 'rotate-180')} />
                   </span>
-                </summary>
+                </button>
                 <div className="my-2.5"><ProgressBar value={paid} max={groupTotal} size="md" tone="thresholds" /></div>
                 <div className="mb-1.5 flex flex-wrap justify-between gap-2 text-[13px] text-[#6E6A82]">
                   <span>Kifizetve {formatHUF(Math.round(paid))} · még fizetendő {formatHUF(Math.round(Math.max(0, groupTotal - paid)))}</span>
                   {allEnvelopes ? <span>keretből marad {formatHUF(Math.round(groupTotal - paid))}</span> : null}
                 </div>
-                {rows.some((r) => r.isBudget && !r.isSavingsGoal) ? (
-                  <p className="mb-1 mt-0.5 text-[13px] text-[#6E6A82]">Alkeretek saját költésnaplóval. A sorra kattintva helyben nyílik a részletezés, nem új oldalon.</p>
+                {openGroups.has(group) ? (
+                  <>
+                    {rows.some((r) => r.isBudget && !r.isSavingsGoal) ? (
+                      <p className="mb-1 mt-0.5 text-[13px] text-[#6E6A82]">Alkeretek saját költésnaplóval. A sorra kattintva helyben nyílik a részletezés, nem új oldalon.</p>
+                    ) : null}
+                    <div>{rows.map(renderItem)}</div>
+                  </>
                 ) : null}
-                <div>{rows.map(renderItem)}</div>
-              </details>
+              </div>
             );
           })}
           <div className="mt-3 flex flex-wrap gap-x-3.5 gap-y-1 text-xs text-[#6E6A82]">
@@ -225,7 +260,18 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
           </div>
         </>
       ) : (
-        <div>{flat.map(renderItem)}</div>
+        <>
+          <button type="button" aria-expanded={openGroups.has('__section__')} onClick={() => toggleGroup('__section__')}
+            className="flex w-full flex-wrap items-center justify-between gap-2 py-1 text-left text-[13px] text-[#6E6A82]">
+            <span>
+              {flat.length} tétel · {type === 'income' ? 'befolyt' : 'kifizetve'}{' '}
+              {formatHUF(Math.round(flat.reduce((s, r) => s + paidOf(r), 0)))} · még várható{' '}
+              {formatHUF(Math.round(Math.max(0, total - flat.reduce((s, r) => s + paidOf(r), 0))))}
+            </span>
+            <ChevronDown size={16} className={classNames('transition-transform', openGroups.has('__section__') && 'rotate-180')} />
+          </button>
+          {openGroups.has('__section__') ? <div>{flat.map(renderItem)}</div> : null}
+        </>
       )}
       <Modal
         isOpen={dateModalTx !== null}

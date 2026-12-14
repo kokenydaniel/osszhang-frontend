@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown, MousePointerClick } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import classNames from 'classnames';
 
 export interface ClickableSelectOption {
@@ -27,17 +27,17 @@ export function ClickableSelect({
 }) {
   const toneClass =
     tone === 'success'
-      ? 'border-emerald-200/80 bg-emerald-50 text-emerald-800 hover:border-emerald-300'
+      ? 'border-[#E6E3F2] bg-[#E7F6EE] text-[#177A4C] hover:bg-[#E7F6EE]'
       : tone === 'warning'
-        ? 'border-amber-200/80 bg-amber-50 text-amber-800 hover:border-amber-300'
-        : 'border-border bg-muted/30 text-foreground hover:border-primary/30 hover:bg-muted/50';
+        ? 'border-[#F2DCAE] bg-[#FDF0DC] text-[#9A5F04] hover:bg-[#FDF0DC]'
+        : 'border-[#E6E3F2] bg-white text-[#211D33] hover:bg-[#F4F2FE]';
 
   return (
     <label
       title={title}
       className={classNames(
-        'group relative inline-flex max-w-full items-center gap-1 rounded-lg border px-2 py-1 transition-all',
-        'cursor-pointer focus-within:ring-2 focus-within:ring-primary/30',
+        'group relative inline-flex max-w-full items-center gap-1 rounded-[8px] border px-2 py-1 transition-colors',
+        'cursor-pointer focus-within:ring-2 focus-within:ring-[#6D5DF6]/30',
         disabled && 'cursor-not-allowed opacity-60',
         toneClass,
         className,
@@ -62,13 +62,7 @@ export function ClickableSelect({
       <ChevronDown
         size={12}
         strokeWidth={2.5}
-        className="pointer-events-none absolute right-1.5 text-muted-foreground/70 group-hover:text-primary/80"
-        aria-hidden
-      />
-      <MousePointerClick
-        size={10}
-        strokeWidth={2.2}
-        className="pointer-events-none shrink-0 text-muted-foreground/30 group-hover:text-primary/70"
+        className="pointer-events-none absolute right-1.5 text-[#6E6A82]"
         aria-hidden
       />
     </label>

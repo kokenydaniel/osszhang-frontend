@@ -65,7 +65,7 @@ export function DebtForm({
                 key={tpl.label}
                 type="button"
                 aria-label={`Sablon használata: ${tpl.label}`}
-                className="inline-flex min-h-11 items-center rounded-md border border-border bg-muted/30 px-3 py-1 text-xs font-medium hover:border-primary/40 sm:min-h-0 sm:px-2"
+                className="inline-flex min-h-11 items-center rounded-full border border-[#E6E3F2] bg-white px-[13px] py-1.5 text-[13px] font-bold text-[#211D33] transition-colors hover:bg-[#F4F2FE] sm:min-h-0"
                 onClick={() => {
                   setValue('name', tpl.label);
                   if (tpl.default_interest_rate_annual > 0) {
@@ -123,7 +123,7 @@ export function DebtForm({
         </FormField>
       </div>
 
-      <div className="rounded-lg border border-border bg-muted/20 px-4 py-3 space-y-3">
+      <div className="rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] px-4 py-3 space-y-3">
         <MiniSwitch
           checked={budgetSyncEnabled}
           onChange={(checked) => setValue('budgetSyncEnabled', checked)}

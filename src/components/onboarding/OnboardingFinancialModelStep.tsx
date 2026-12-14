@@ -44,22 +44,22 @@ export function OnboardingFinancialModelStep({ value, onChange }: OnboardingFina
               whileTap={{ scale: 0.99 }}
               onClick={() => onChange(option.id)}
               className={classNames(
-                'flex items-start gap-3 rounded-xl border-2 p-4 text-left transition-colors w-full',
+                'flex items-start gap-3 rounded-[10px] border p-4 text-left transition-colors w-full',
                 selected
                   ? option.tier
                     ? 'border-violet-500/40 bg-violet-500/[0.07] ring-1 ring-violet-500/15'
-                    : 'border-primary bg-primary/10 ring-1 ring-primary/15'
-                  : 'border-border bg-muted/20 hover:border-primary/25 hover:bg-muted/40',
+                    : 'border-[#6D5DF6] bg-[#EFEDFD] ring-1 ring-[#6D5DF6]/20'
+                  : 'border-[#E6E3F2] bg-white hover:bg-[#F4F2FE]',
               )}
             >
               <div
                 className={classNames(
-                  'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl',
+                  'flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px]',
                   selected
                     ? option.tier
                       ? 'bg-violet-500/15 text-violet-600 dark:text-violet-400'
-                      : 'bg-primary/15 text-primary'
-                    : 'bg-muted text-muted-foreground',
+                      : 'bg-[#EFEDFD] text-[#5748D6]'
+                    : 'bg-[#F4F2FE] text-[#6E6A82]',
                 )}
               >
                 <Icon size={20} />
@@ -84,8 +84,8 @@ export function OnboardingFinancialModelStep({ value, onChange }: OnboardingFina
                   selected
                     ? option.tier
                       ? 'border-violet-500 bg-violet-500 text-white'
-                      : 'border-primary bg-primary text-primary-foreground'
-                    : 'border-border bg-background',
+                      : 'border-[#6D5DF6] bg-[#6D5DF6] text-white'
+                    : 'border-[#E6E3F2] bg-white',
                 )}
                 aria-hidden
               >
@@ -96,7 +96,7 @@ export function OnboardingFinancialModelStep({ value, onChange }: OnboardingFina
         })}
       </div>
 
-      <p className="text-xs text-muted-foreground rounded-lg border border-dashed border-border px-3 py-2.5 leading-relaxed">
+      <p className="text-xs text-[#6E6A82] rounded-[10px] border border-dashed border-[#E6E3F2] bg-[#FAF9FF] px-3 py-2.5 leading-relaxed">
         A Pro csomag privát kasszái később is kipróbálhatók — a varázsló végén segítünk beállítani őket, ha ezt
         választottad.
       </p>

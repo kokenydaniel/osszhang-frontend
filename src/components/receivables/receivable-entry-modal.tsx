@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeftRight } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DatePicker } from '@/components/ui/DatePicker';
 import { FormField } from '@/components/ui/FormField';
@@ -19,6 +18,8 @@ import {
   type ReceivableSource,
 } from '@/config/receivables';
 import type { ReceivableContact, ReceivableEntry } from '@/types/receivables';
+import { NativeSelect } from '@/components/ui/native-select';
+import { ModalFormFooter } from '@/components/design/ModalFormFooter';
 
 type ReceivableEntryModalProps = {
   open: boolean;
@@ -94,8 +95,7 @@ export function ReceivableEntryModal({
     >
       <form onSubmit={(e) => void submit(e)} className="space-y-4">
         <FormField label="Típus">
-          <select
-            className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-2 text-sm"
+          <NativeSelect
             value={entryType}
             onChange={(e) => setEntryType(e.target.value as ReceivableEntryType)}
           >
@@ -104,7 +104,7 @@ export function ReceivableEntryModal({
                 {RECEIVABLE_ENTRY_TYPE_LABELS[t]}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </FormField>
         <FormField label="Összeg (Ft)">
           <Input
@@ -117,8 +117,7 @@ export function ReceivableEntryModal({
           />
         </FormField>
         <FormField label="Honnan / hogyan">
-          <select
-            className="h-9 w-full rounded-md border border-[#E6E3F2] bg-input px-2 text-sm"
+          <NativeSelect
             value={source}
             onChange={(e) => setSource(e.target.value as ReceivableSource)}
           >
@@ -127,7 +126,7 @@ export function ReceivableEntryModal({
                 {RECEIVABLE_SOURCE_LABELS[s]}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </FormField>
         <FormField label="Dátum">
           <DatePicker value={entryDate} onChange={setEntryDate} placeholder="Válassz dátumot" />
@@ -135,14 +134,7 @@ export function ReceivableEntryModal({
         <FormField label="Megjegyzés (opcionális)">
           <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Pl. közös bevásárlás" maxLength={500} />
         </FormField>
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="ghost" onClick={onClose}>
-            Mégse
-          </Button>
-          <Button type="submit" loading={saving}>
-            Mentés
-          </Button>
-        </div>
+        <ModalFormFooter onCancel={onClose} loading={saving} />
       </form>
     </Modal>
   );
