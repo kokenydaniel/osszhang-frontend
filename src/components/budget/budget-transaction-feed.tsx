@@ -2,10 +2,8 @@
 
 import { useState } from 'react';
 import classNames from 'classnames';
-import {
-  Car, Check, ChevronDown, Heart, HeartPulse, Home, MoreHorizontal, PiggyBank,
-  ReceiptText, ShieldCheck, ShoppingCart, Sparkles, Wallet, type LucideIcon,
-} from 'lucide-react';
+import { Check, ChevronDown, MoreHorizontal, PiggyBank } from 'lucide-react';
+import { budgetCategoryIcon } from './category-icon';
 import { formatHUF, formatDate, isDueOverdue, hasSettlementDate, today as todayDate } from '@/utils';
 import { formatTransactionAmount, toHuf } from '@/utils/money';
 import type { CashTransaction, UtilityBill } from '@/types';
@@ -50,19 +48,6 @@ function shortDate(dateStr: string): string {
 function yesterdayDate(): string {
   const [y, m, d] = todayDate().split('-').map(Number);
   return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
-}
-function categoryIcon(name: string): LucideIcon {
-  const n = name.toLocaleLowerCase('hu');
-  if (/lakhat|rezsi|otthon/.test(n)) return Home;
-  if (/élelmiszer|kaja|bevásárl/.test(n)) return ShoppingCart;
-  if (/autó|közlek/.test(n)) return Car;
-  if (/gyerek/.test(n)) return Heart;
-  if (/egészség/.test(n)) return HeartPulse;
-  if (/előfizet/.test(n)) return Wallet;
-  if (/tartozás|hitel/.test(n)) return ReceiptText;
-  if (/biztosítás/.test(n)) return ShieldCheck;
-  if (/szórakoz/.test(n)) return Sparkles;
-  return PiggyBank;
 }
 function percentPill(pct: number) {
   return pct >= 90 ? 'danger' : pct >= 70 ? 'warning' : pct >= 50 ? 'info' : 'success';
@@ -205,7 +190,7 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
             const paid = rows.reduce((s, r) => s + paidOf(r), 0);
             const allEnvelopes = rows.length > 0 && rows.every((r) => r.isBudget && !r.isSavingsGoal);
             const pct = groupTotal > 0 ? Math.round((paid / groupTotal) * 100) : 0;
-            const Icon = categoryIcon(group);
+            const Icon = budgetCategoryIcon(group);
             return (
               <details key={group} open className="border-b border-[#E6E3F2] py-3.5 last:border-0">
                 <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2.5 [&::-webkit-details-marker]:hidden">

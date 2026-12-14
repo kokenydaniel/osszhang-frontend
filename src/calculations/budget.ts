@@ -84,6 +84,23 @@ export const budgetCalculations = {
     return toHuf(raw, currency, rates);
   },
 
+  /**
+   * Signed cash-flow amount (HUF) of one költésnapló entry for the movements
+   * list: money out is negative, money in positive. Envelope entries are
+   * already stored that way (spending negative, refund positive), so they
+   * pass through unchanged. Savings-goal entries are stored opposite
+   * (deposit positive), and a deposit is money leaving the account, so the
+   * sign flips: deposit negative, withdrawal positive.
+   */
+  ledgerMovementAmount(
+    tx: Pick<CashTransaction, 'id' | 'isSavingsGoal' | 'currency'>,
+    entryAmount: number,
+    rates: Record<string, number>,
+  ): number {
+    const huf = toHuf(entryAmount, tx.currency, rates);
+    return isSavingsGoalTransaction(tx) ? -huf : huf;
+  },
+
   dedupeDebtInstallmentExpenses,
 
   actualExpenseSpentAmount(tx: TxAmount, rates: Record<string, number>): number {
