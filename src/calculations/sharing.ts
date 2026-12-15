@@ -225,3 +225,17 @@ export function transactionSharingFields(input: {
     sharingRule: isSharingRule(input.sharingRule) ? input.sharingRule : null,
   };
 }
+
+/**
+ * Dashboard visibility for the settlement panel: fully shared households
+ * with nothing open and no history get no panel at all (no clutter);
+ * everyone else sees it collapsed with the total in the summary row.
+ */
+export function shouldShowSettlementPanel(
+  mode: SharingMode,
+  totalDebt: number,
+  historyCount: number,
+): boolean {
+  if (mode === 'fully_shared' && totalDebt <= 0 && historyCount <= 0) return false;
+  return true;
+}
