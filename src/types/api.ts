@@ -7,8 +7,11 @@ export enum StatusCodes {
   Http401 = '401',
   Http403 = '403',
   Http404 = '404',
+  Http409 = '409',
   Http422 = '422',
+  Http429 = '429',
   Http500 = '500',
+  Http502 = '502',
   Http503 = '503',
 }
 
@@ -21,8 +24,11 @@ export type SupportedStatusCodes =
   | StatusCodes.Http401
   | StatusCodes.Http403
   | StatusCodes.Http404
+  | StatusCodes.Http409
   | StatusCodes.Http422
+  | StatusCodes.Http429
   | StatusCodes.Http500
+  | StatusCodes.Http502
   | StatusCodes.Http503;
 
 export type Nullable<T> = T | null;

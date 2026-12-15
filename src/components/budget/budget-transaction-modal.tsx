@@ -16,6 +16,7 @@ import { useAuthStore } from '@/stores/useAuthStore';
 import { StatusCodes } from '@/types/api';
 import { aiHelpers } from '@/helpers/ai-helpers';
 import type { CashTransaction } from '@/types';
+import { TransactionAttachments } from '@/components/attachments/transaction-attachments';
 import {
   BudgetTransactionForm,
   type BudgetTransactionFormValues,
@@ -214,6 +215,9 @@ export function BudgetTransactionModal({
           onSubmit={submit}
           sharing={sharing}
         />
+        {isEdit && editTx && !editTx.isBudget && /^\d+$/.test(String(editTx.id)) ? (
+          <TransactionAttachments transactionId={Number(editTx.id)} readOnly={isReader} />
+        ) : null}
         {isEdit && editTx && !isReader && onDelete ? (
           <Button
             type="button"

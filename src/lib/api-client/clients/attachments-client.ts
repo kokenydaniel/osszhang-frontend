@@ -50,6 +50,42 @@ export class AttachmentsClient {
     return null;
   }
 
+  async listForTransaction(transactionId: number): CollectionResponse<FileAttachment> {
+    try {
+      const [status, response] = await this.apiClient.getJson(
+        `transactions/${transactionId}/attachments`,
+      );
+      const items = unwrapApiCollection<FileAttachment>(response, ['id']);
+      if (status === StatusCodes.Http200 && items) {
+        return this.apiClient.response(status, items);
+      }
+    } catch (err) {
+      console.log('err', err);
+    }
+    return null;
+  }
+
+  async uploadToTransaction(
+    transactionId: number,
+    file: File,
+  ): SingleEntityResponse<FileAttachment> {
+    try {
+      const form = new FormData();
+      form.append('file', file);
+      const [status, response] = await this.apiClient.postFormData(
+        `transactions/${transactionId}/attachments`,
+        form,
+      );
+      const entity = unwrapApiEntity<FileAttachment>(response, ['id']);
+      if (status === StatusCodes.Http201 && entity) {
+        return this.apiClient.response(StatusCodes.Http201, entity);
+      }
+    } catch (err) {
+      console.log('err', err);
+    }
+    return null;
+  }
+
   async listForLedger(ledgerEntryId: number): CollectionResponse<FileAttachment> {
     try {
       const [status, response] = await this.apiClient.getJson(`ledger-entries/${ledgerEntryId}/attachments`);

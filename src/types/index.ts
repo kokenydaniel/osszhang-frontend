@@ -75,3 +75,11 @@ export type {
   BankApiResult,
   BankApiResponse,
 } from './bank';
+export type {
+  AiReceiptField,
+  AiReceiptUsage,
+  AiReceiptDuplicate,
+  AiReceiptExtraction,
+  AiReceiptAttachResult,
+  AiReceiptError,
+} from './ai-receipt';

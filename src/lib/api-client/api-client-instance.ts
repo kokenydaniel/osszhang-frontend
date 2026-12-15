@@ -1,6 +1,7 @@
 import { ApiClient } from './api-client';
 import {
   AiFinanceClient,
+  AiReceiptClient,
   AuthClient,
   BudgetClient,
   BusinessClient,
@@ -38,6 +39,7 @@ export class ApiClientFacade extends ApiClient {
   readonly savings: SavingsClient;
   readonly investments: InvestmentsClient;
   readonly aiFinance: AiFinanceClient;
+  readonly aiReceipt: AiReceiptClient;
   readonly wallets: WalletClient;
   readonly subscription: SubscriptionClient;
   readonly admin: AdminClient;
@@ -65,6 +67,7 @@ export class ApiClientFacade extends ApiClient {
     this.savings = new SavingsClient(this);
     this.investments = new InvestmentsClient(this);
     this.aiFinance = new AiFinanceClient(this);
+    this.aiReceipt = new AiReceiptClient(this);
     this.wallets = new WalletClient(this);
     this.subscription = new SubscriptionClient(this);
     this.admin = new AdminClient(this);
