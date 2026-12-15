@@ -332,10 +332,6 @@ export function BankSyncPanel({
     <div className="flex flex-col gap-3">
       <dl className="grid grid-cols-1 gap-x-4 gap-y-2 text-[13px] sm:grid-cols-2">
         <div>
-          <dt className="font-bold text-[#6E6A82]">Bank</dt>
-          <dd className="break-words font-bold text-[#211D33]">{connection.aspspName}</dd>
-        </div>
-        <div>
           <dt className="font-bold text-[#6E6A82]">Banki egyenleg</dt>
           <dd className="whitespace-nowrap font-bold tabular-nums text-[#211D33]">
             {connection.bankBalance !== null
@@ -576,11 +572,11 @@ export function BankSyncPanel({
           type="button"
           aria-expanded={mobileOpen || urgent}
           onClick={() => setMobileOpen((v) => !v)}
-          className="flex min-h-11 w-full items-center justify-between gap-2 text-left text-[13px] font-bold text-[#5748D6] sm:hidden"
+          className="flex min-h-11 w-full items-center justify-between gap-2 text-left text-[13px] font-bold text-[#5748D6]"
         >
           <span className="inline-flex min-w-0 items-center gap-1.5">
             <Landmark size={15} aria-hidden className="shrink-0" />
-            <span className="truncate">Banki szinkron részletei</span>
+            <span className="truncate">Részletek</span>
           </span>
           <ChevronDown
             size={16}
@@ -588,7 +584,7 @@ export function BankSyncPanel({
             className={classNames('shrink-0 transition-transform', (mobileOpen || urgent) && 'rotate-180')}
           />
         </button>
-        <div className={classNames(!mobileOpen && !urgent && 'max-sm:hidden')}>{body}</div>
+        <div className={classNames(!mobileOpen && !urgent && 'hidden')}>{body}</div>
       </div>
     );
   }

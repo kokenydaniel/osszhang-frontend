@@ -1,10 +1,6 @@
 'use client';
 
-import { useState } from 'react';
-import classNames from 'classnames';
-import { ChevronDown, CircleHelp } from 'lucide-react';
 import { formatHUF } from '@/utils';
-import { IconPod, StatusPill } from '@/components/design';
 import type { MoneyExplanation } from './budget-money-explanation';
 
 /**
@@ -13,7 +9,7 @@ import type { MoneyExplanation } from './budget-money-explanation';
  * waterfall to the current balance. The full category/frame breakdown
  * and the method note live in the collapsed detail.
  */
-export function BudgetMoneyExplanationPanel({
+export function BudgetMoneyExplanationContent({
   explanation,
   monthLabel,
   balanceSourceLabel,
@@ -23,47 +19,12 @@ export function BudgetMoneyExplanationPanel({
   balanceSourceLabel: string;
 }) {
   const e = explanation;
-  // Mobile: one compact row (title + balance); the narrative repeats
-  // the hero/balance figures, so it opens on tap. sm+ unchanged.
-  const [open, setOpen] = useState(false);
   const biggest = e.lines[0];
   const signed = (amount: number) =>
     `${amount < 0 ? '−' : '+'}${formatHUF(Math.abs(amount))}`;
 
   return (
-    <section
-      aria-label="Miért ennyi a pénzünk?"
-      className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-3.5"
-    >
-      <div className="flex min-w-0 flex-row items-center gap-x-3">
-        <span className="flex min-w-0 flex-1 items-center gap-3 max-sm:gap-2.5">
-          <IconPod icon={CircleHelp} size="sm" />
-          <h2 className="min-w-0 flex-1 truncate text-[17px] font-bold leading-tight text-[#211D33] sm:whitespace-normal">
-            Miért ennyi a pénzünk?
-          </h2>
-        </span>
-        <span className="flex shrink-0 items-center gap-x-3">
-          <span className="max-sm:hidden">
-            <StatusPill status={e.stillSpendable >= 0 ? 'success' : 'danger'}>
-              még elkölthető {formatHUF(e.stillSpendable)}
-            </StatusPill>
-          </span>
-          <b className="shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#211D33] max-sm:text-base">
-            {formatHUF(e.currentBalance)}
-          </b>
-        </span>
-      </div>
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-        className="flex min-h-11 w-full items-center justify-between text-left text-[13px] font-bold text-[#5748D6] sm:hidden"
-      >
-        {open ? 'Magyarázat becsukása' : 'Miért? A magyarázat megnyitása'}
-        <ChevronDown size={16} aria-hidden className={classNames('shrink-0 transition-transform', open && 'rotate-180')} />
-      </button>
-      <div className={classNames(!open && 'max-sm:hidden')}>
-
+    <div className="min-w-0">
       <p className="mt-2 text-sm leading-relaxed text-[#211D33]">
         Ebben a hónapban ({monthLabel}) eddig{' '}
         <b className="whitespace-nowrap tabular-nums">{formatHUF(e.incomeReceived)}</b> bevétel
@@ -196,7 +157,6 @@ export function BudgetMoneyExplanationPanel({
           </p>
         </div>
       </details>
-      </div>
-    </section>
+    </div>
   );
 }

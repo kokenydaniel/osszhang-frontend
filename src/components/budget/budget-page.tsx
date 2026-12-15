@@ -55,7 +55,6 @@ import type { BankSyncStatus } from '@/types/bank';
 import { BudgetMissedIncomeBanner } from './budget-missed-income-banner';
 import { BudgetCategorySummary } from './budget-category-summary';
 import { buildMoneyExplanation } from './budget-money-explanation';
-import { BudgetMoneyExplanationPanel } from './budget-money-explanation-panel';
 import { BudgetTransactionFeed } from './budget-transaction-feed';
 import {
   BudgetTransactionModal,
@@ -726,17 +725,6 @@ export function BudgetPage() {
       {activeView === 'month' ? (
         data.isLoading ? <BudgetPageGridSkeleton /> : (
         <div className="flex min-w-0 flex-col gap-4 max-sm:gap-3">
-          {isCurrentMonth ? (
-            <BudgetMoneyExplanationPanel
-              explanation={moneyExplanation}
-              monthLabel={monthName}
-              balanceSourceLabel={
-                bankStatus?.status === 'connected' && !bankStatus.connection?.manualOverride
-                  ? 'banki egyenleg'
-                  : 'kézzel megadott egyenleg'
-              }
-            />
-          ) : null}
           {/* Design: hero grid 1.4fr/1fr */}
           <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] max-sm:gap-3">
             <HeroCard
@@ -774,7 +762,7 @@ export function BudgetPage() {
                 onManualBalanceChange={(v) => { setManualBalanceInput(v); setBalanceSaved(false); }}
                 balanceSaving={balanceSaving} balanceSaved={balanceSaved}
                 onSave={() => void handleManualBalanceSave()} isReader={data.isReader || !canEditHousehold(data.user)}
-                remainingLabel={formatHUF(insights.stillSpendable.amount)}
+                explanation={isCurrentMonth ? moneyExplanation : null} monthLabel={monthName}
                 bankStatus={bankStatus} onBankStatusChange={setBankStatus}
               />
             ) : null}
