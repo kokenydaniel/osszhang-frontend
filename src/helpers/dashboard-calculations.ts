@@ -1,8 +1,7 @@
 import { formatDate, formatHUF, compareDates, hasSettlementDate, isDueOverdue } from '@/utils';
 import { resolveEffectiveBalance } from '@/calculations/bank-sync';
 import type { BankSyncStatus } from '@/types/bank';
-import { isUpcomingWithinDays } from '@/helpers/debt-budget';
-import { dayjs, formatTodayLong, toDayjs } from '@/utils/dates';
+import { dayjs, formatTodayLong } from '@/utils/dates';
 import { utilitiesCalculations } from '@/calculations/utilities';
 import { metersCalculations } from '@/calculations/meters';
 import { savingsCalculations } from '@/calculations/savings';
@@ -526,7 +525,10 @@ export function computeDashboardSnapshot(input: DashboardSnapshotInput) {
         }))
       : []),
   ]
-    .filter((item) => isUpcomingWithinDays(item.dueDate, todayStr, 3) || toDayjs(item.dueDate).isBefore(toDayjs(todayStr), 'day'))
+    // One upcoming list: every unpaid item of the month, nearest first.
+    // The dashboard shows the first few plus a remainder row; the KPI
+    // counts the ones due within 7 days (overdue included).
+    .filter((item) => item.amount > 0)
     .sort((a, b) => compareDates(a.dueDate, b.dueDate));
 
   const consumptionData: DashboardConsumptionItem[] = input.meters.map((m) => {

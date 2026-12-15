@@ -8,6 +8,7 @@ import { ProgressBar } from './ProgressBar';
 import { StatusPill } from './StatusPill';
 import { SummaryHeader } from './summary-header';
 import { formatDate, formatHUF } from '@/utils';
+import { frameRemainingText } from '@/utils/frame-label';
 import type { MerchantBreakdown, MerchantEntry } from '@/calculations/budget-insights';
 
 /**
@@ -70,7 +71,7 @@ export function SubEnvelopeAccordion({
   const spent = spentAmount ?? breakdown.totalSpent;
 
   return (
-    <div data-inner-card className={classNames('rounded-[10px] border border-[#E6E3F2] bg-[#FCFBFF] p-4 max-sm:p-3', className)}>
+    <div data-inner-card className={classNames('rounded-[10px] border border-[#E6E3F2] bg-[#FCFBFF] p-3 max-sm:p-2.5', className)}>
       <div className="flex min-w-0 items-center gap-1">
       <button
         type="button"
@@ -86,8 +87,7 @@ export function SubEnvelopeAccordion({
           titleClassName="text-base text-[#211D33]"
           pills={
             <>
-              <StatusPill status="primary">saját költésnapló</StatusPill>
-              {frameAmount ? <StatusPill status={spent/frameAmount>=0.9?'danger':spent/frameAmount>=0.7?'warning':spent/frameAmount>=0.5?'info':'success'}>{Math.round((spent/frameAmount)*100)}%</StatusPill> : null}
+<StatusPill status="primary">saját költésnapló</StatusPill>
             </>
           }
           amount={
@@ -117,14 +117,14 @@ export function SubEnvelopeAccordion({
         <>
           <div className="my-2"><ProgressBar value={spent} max={frameAmount} size="sm" tone="thresholds" /></div>
           <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-[13px] leading-snug text-[#6E6A82] max-sm:flex-nowrap max-sm:truncate">
-            <span>keretből marad {formatAmount(frameAmount - spent)}</span>
+            <span className={frameAmount - spent < 0 ? 'font-bold text-[#DE3B4B]' : undefined}>{frameRemainingText(frameAmount - spent, formatAmount)}</span>
             <span>{breakdown.entryCount} költés ebben a hónapban</span>
           </div>
         </>
       ) : null}
 
       {open ? (
-        <div className="mt-2.5 flex flex-col gap-3 border-t border-dashed border-[#E6E3F2] pt-2.5">
+        <div className="mt-2 flex flex-col gap-2 border-t border-dashed border-[#E6E3F2] pt-2">
           {breakdown.merchants.length > 0 ? (
             <div>
               <p className="mb-1.5 text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">

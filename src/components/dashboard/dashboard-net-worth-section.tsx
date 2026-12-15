@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useBudgetStore } from '@/stores/budgetStore';
 import { useUtilitiesStore } from '@/stores/utilitiesStore';
@@ -34,14 +34,20 @@ import { activeWalletManualBalance } from '@/utils/wallet-balance';
 import { formatMonthYear, today as todayDate } from '@/utils';
 import { isSavingsGoalTransaction, type UtilityBill } from '@/types';
 import {
-  DashboardDecisionPanel,
   DashboardEmergencySavingsPanel,
+  DashboardFlowChart,
+  DashboardForecastStrip,
   DashboardGoalOrderPanel,
+  DashboardKpiRow,
   DashboardNetWorthEmpty,
   DashboardNetWorthPanel,
-  DashboardUpcomingPanel,
   type DashboardDecisionData,
+  type DashboardKpiData,
+  type DashboardMonthFlow,
 } from './dashboard-net-worth-panels';
+import { DashboardUnpaidSection } from './dashboard-unpaid-section';
+import { toHuf } from '@/utils/money';
+import { hasSettlementDate } from '@/utils/dates';
 import type { DashboardUnpaidItem } from '@/helpers/dashboard-types';
 import {
   computeDashboardMoneyWaterfall,
@@ -52,12 +58,12 @@ import { DashboardMoneyExplanationPanel } from './dashboard-money-explanation';
 import { useDashboardBankStatus } from './dashboard-bank-balance';
 
 /**
- * Dashboard decision section, in decision order: még elkölthető with
- * the month-end forecast and liquidity low, upcoming/overdue payments,
- * net worth with its breakdown, emergency cover + set-aside rate, and
- * the goal order. Each figure appears once, with its formula; the old
- * KPI strip / hero / summary duplicates are gone and the remaining
- * detail is in collapsible sections inside the panels.
+ * Normal dashboard layout: KPI row (balance, still spendable, due in
+ * 7 days, month income/expense, savings), then a two-column grid —
+ * "Miért ennyi a pénzünk?" + 6-month flow chart + forecast strip on
+ * the left, the single upcoming list + alerts on the right — then net
+ * worth, emergency cover and the goal order. Each figure appears
+ * once; main panels are open, only secondary detail collapses.
  *
  * Data comes from the stores the dashboard already loads (see
  * `useDashboardPageData` / module-data-plan); the only fetch is the
@@ -75,13 +81,20 @@ export function DashboardNetWorthSection({
   unpaidItems,
   todayStr,
   bankState: bankStateProp,
+  alerts,
+  handlePayItem,
+  isReader = true,
 }: {
   canUse: DashboardModuleAccess;
-  /** Same overdue + next-3-days list the unpaid widget below renders. */
+  /** Every unpaid item of the month, nearest first (single list). */
   unpaidItems: DashboardUnpaidItem[];
   todayStr: string;
   /** Live bank-sync status from the page; fetched here when not given. */
   bankState?: DashboardBankState;
+  /** Alert banners, shown under the upcoming list (right column). */
+  alerts?: ReactNode;
+  handlePayItem?: (item: DashboardUnpaidItem) => void | Promise<void>;
+  isReader?: boolean;
 }) {
   const ownBankState = useDashboardBankStatus(bankStateProp === undefined);
   const bankState = bankStateProp ?? ownBankState;
@@ -163,7 +176,7 @@ export function DashboardNetWorthSection({
   const balanceSource = dashboardBalanceSource(bankState, manualBalance);
   const balance = balanceSource.effectiveBalance;
 
-  const { data, decision, stillExpectedTotal, excludedModules, moneyWaterfall } = useMemo(() => {
+  const { data, decision, excludedModules, moneyWaterfall, kpi, flowMonths } = useMemo(() => {
     const prefix = `${selectedYear}-${String(selectedMonth).padStart(2, '0')}`;
     const monthTransactions = transactions.filter((t) => t.dueDate.startsWith(prefix));
     const expenses = canUse('budget')
@@ -313,6 +326,87 @@ export function DashboardNetWorthSection({
           })
         : null;
 
+    // KPI row figures: due within 7 days (overdue included) from the
+    // same unpaid list the right column itemises; month income/expense
+    // from the waterfall when current, else the planned/paid totals.
+    const dueLimit = new Date(`${todayStr.slice(0, 10)}T00:00:00Z`);
+    dueLimit.setUTCDate(dueLimit.getUTCDate() + 7);
+    const dueLimitStr = dueLimit.toISOString().slice(0, 10);
+    const dueWithin7 = unpaidItems.filter((item) => item.dueDate.slice(0, 10) <= dueLimitStr);
+    const savingsTotal =
+      canUse('savings') && netWorth.breakdown.hasAnyData
+        ? netWorth.breakdown.liquidAccountsTotal +
+          netWorth.breakdown.goalsTotal +
+          netWorth.breakdown.investmentsTotal
+        : null;
+    const kpi: DashboardKpiData | null =
+      stillSpendable && plannedPaidExpected
+        ? {
+            monthLabel,
+            balance,
+            stillSpendable,
+            dueWithin7Total: Math.round(
+              dueWithin7.reduce(
+                (sum, item) => sum + toHuf(item.amount, item.currency, exchangeRates),
+                0,
+              ),
+            ),
+            dueWithin7Count: dueWithin7.length,
+            overdueCount: unpaidItems.filter((item) => item.dueDate.slice(0, 10) < todayStr.slice(0, 10)).length,
+            incomeReceived: moneyWaterfall?.incomeReceived ?? plannedPaidExpected.income?.received ?? 0,
+            expensePaid: moneyWaterfall?.totalOutflows ?? plannedPaidExpected.paid,
+            savingsTotal,
+            emergencyMonths: netWorth.emergency.monthsCovered,
+          }
+        : null;
+
+    // Income vs expense, last 6 months ending at the selected month:
+    // received income and paid expenses (envelope költésnapló entries
+    // by their own date, paid rezsi at the household share). Reserves
+    // and savings-goal set-asides are not spending, so they stay out.
+    const shortMonths = ['jan.', 'febr.', 'márc.', 'ápr.', 'máj.', 'jún.', 'júl.', 'aug.', 'szept.', 'okt.', 'nov.', 'dec.'];
+    const flowMonths: DashboardMonthFlow[] = [];
+    for (let offset = 5; offset >= 0; offset--) {
+      const date = new Date(Date.UTC(selectedYear, selectedMonth - 1 - offset, 1));
+      const y = date.getUTCFullYear();
+      const m = date.getUTCMonth() + 1;
+      const pfx = `${y}-${String(m).padStart(2, '0')}`;
+      let income = 0;
+      let expense = 0;
+      if (canUse('budget')) {
+        for (const tx of transactions) {
+          if (tx.isReserve || isSavingsGoalTransaction(tx)) continue;
+          if (tx.type === 'income') {
+            if (tx.dueDate.startsWith(pfx) && hasSettlementDate(tx.paidDate)) {
+              income += toHuf(tx.amount, tx.currency, exchangeRates);
+            }
+          } else if (tx.isBudget) {
+            const spent = -(tx.subItems ?? [])
+              .filter((entry) => entry.date.startsWith(pfx))
+              .reduce((sum, entry) => sum + entry.amount, 0);
+            expense += toHuf(spent, tx.currency, exchangeRates);
+          } else if (tx.dueDate.startsWith(pfx) && hasSettlementDate(tx.paidDate)) {
+            expense += toHuf(tx.amount, tx.currency, exchangeRates);
+          }
+        }
+      }
+      if (canUse('utilities')) {
+        expense += bills
+          .filter(
+            (b) =>
+              b.dueDate.startsWith(pfx) &&
+              hasSettlementDate(b.paidDate) &&
+              !utilitiesCalculations.isLegacySettlementBill(b),
+          )
+          .reduce((sum, b) => sum + getBillPaidPortion(b), 0);
+      }
+      flowMonths.push({
+        label: shortMonths[m - 1],
+        income: Math.round(income),
+        expense: Math.round(expense),
+      });
+    }
+
     const excluded: string[] = [];
     if (!canUse('savings')) excluded.push('Megtakarítás');
     if (!canUse('debts')) excluded.push('Tartozások');
@@ -321,9 +415,10 @@ export function DashboardNetWorthSection({
     return {
       data: netWorth,
       decision: decisionData,
-      stillExpectedTotal: plannedPaidExpected?.stillExpected ?? 0,
       excludedModules: excluded,
       moneyWaterfall,
+      kpi,
+      flowMonths,
     };
   }, [
     bills,
@@ -344,30 +439,41 @@ export function DashboardNetWorthSection({
     selectedYear,
     transactions,
     utilitySplitEnabled,
+    unpaidItems,
+    todayStr,
   ]);
 
   return (
-    <section aria-label="Döntési számok, nettó vagyon és tartalék" className="flex flex-col gap-4 max-sm:gap-3">
-      {decision ? (
-        <DashboardMoneyExplanationPanel
-          data={moneyWaterfall}
-          monthLabel={monthLabel}
-          balanceSource={balanceSource}
-        />
-      ) : null}
+    <section aria-label="Fő számok és döntési panelek" className="flex flex-col gap-4 max-sm:gap-3">
+      {kpi ? <DashboardKpiRow data={kpi} balanceSource={balanceSource} /> : null}
 
-      {decision ? (
-        <div className="grid items-start gap-4 max-sm:gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-          <DashboardDecisionPanel data={decision} balanceSource={balanceSource} />
-          <DashboardUpcomingPanel
-            items={unpaidItems}
-            todayStr={todayStr}
-            exchangeRates={exchangeRates}
-            stillExpectedTotal={stillExpectedTotal}
-            monthLabel={monthLabel}
-          />
+      <div className="grid items-start gap-4 max-sm:gap-3 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-4 max-sm:gap-3">
+          {decision ? (
+            <DashboardMoneyExplanationPanel
+              data={moneyWaterfall}
+              monthLabel={monthLabel}
+              balanceSource={balanceSource}
+            />
+          ) : null}
+          {canUse('budget') ? <DashboardFlowChart months={flowMonths} /> : null}
+          {decision ? (
+            <DashboardForecastStrip data={decision} balanceSource={balanceSource} />
+          ) : null}
         </div>
-      ) : null}
+        <div className="flex min-w-0 flex-col gap-4 max-sm:gap-3">
+          {canUse('budget') ? (
+            <DashboardUnpaidSection
+              unpaidItemsList={unpaidItems}
+              todayStr={todayStr}
+              exchangeRates={exchangeRates}
+              handlePayItem={handlePayItem ?? (() => undefined)}
+              isReader={isReader}
+            />
+          ) : null}
+          {alerts}
+        </div>
+      </div>
 
       {data.breakdown.hasAnyData ? (
         <div className="grid items-start gap-4 max-sm:gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">

@@ -84,6 +84,7 @@ export function DashboardBusinessChart({ businessEnabled, chartData }: Props) {
   return (
     <DashboardCollapsiblePanel
       id="business-chart"
+      defaultOpen
       title="Árbevétel · utolsó 6 hónap"
       summary={latest ? `${formatMonthLabel(latest.name)}: ${formatHUF(latest.amount)}` : undefined}
       description="Vállalkozás havi forgalom trend"

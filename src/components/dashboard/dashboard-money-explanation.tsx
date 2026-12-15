@@ -1,9 +1,6 @@
 'use client';
 
-import { useState } from 'react';
 import classNames from 'classnames';
-import { ChevronDown, Info } from 'lucide-react';
-import { IconPod } from '@/components/design';
 import { formatHUF } from '@/utils';
 import type {
   DashboardBalanceSource,
@@ -12,11 +9,12 @@ import type {
 import { DashboardHowItWorks } from './dashboard-collapsible-panel';
 
 /**
- * "Miért ennyi a pénzünk?" — instant plain-language explanation of the
- * current balance, biggest reasons first, with the exact waterfall
- * behind a tap. Exported for reuse (e.g. on the budget page): feed it
- * `computeDashboardMoneyWaterfall(...)` from
- * `@/helpers/dashboard-calculations` plus the live balance source.
+ * "Miért ennyi a pénzünk?" — compact, always-open derivation of the
+ * current balance: opening + income received − paid out = balance,
+ * then what is still payable / set aside and what remains spendable.
+ * The full bucket-by-bucket waterfall stays one tap away. The balance
+ * itself is not repeated as a hero number here — it lives once in the
+ * KPI row above; this panel only shows how it comes out.
  * Pass `data: null` for a non-current month: a past month cannot be
  * tied to today's balance, so the panel says so instead of faking it.
  */
@@ -29,61 +27,73 @@ export function DashboardMoneyExplanationPanel({
   monthLabel: string;
   balanceSource: DashboardBalanceSource;
 }) {
-  // Mobile preamble is one compact row (title + balance); the
-  // narrative that repeats the hero figures opens on tap. sm+ always
-  // shows it, exactly as before.
-  const [open, setOpen] = useState(false);
+  const biggest = data?.buckets.filter((bucket) => bucket.amount > 0).slice(0, 3) ?? [];
   return (
     <section
       aria-label="Miért ennyi a pénzünk?"
-      className="min-w-0 rounded-[10px] border border-[#E6E3F2] bg-white p-3.5 sm:p-[22px]"
+      className="min-w-0 rounded-[10px] border border-[#E6E3F2] bg-white p-4 sm:p-5"
     >
-      <div className="flex flex-row items-center justify-between gap-x-3 sm:items-start sm:gap-x-4">
-        <div className="flex min-w-0 flex-1 items-center gap-3 max-sm:gap-2.5">
-          <IconPod icon={Info} tone="primary" size="sm" />
-          <div className="min-w-0">
-            <h2 className="truncate text-[17px] font-bold leading-tight text-[#211D33] sm:whitespace-normal">
-              Miért ennyi a pénzünk?
-            </h2>
-            <p className="mt-0.5 truncate text-[13px] text-[#6E6A82] sm:whitespace-normal">
-              {monthLabel} · {balanceSource.hint}
-            </p>
-          </div>
-        </div>
-        {data ? (
-          <p className="shrink-0 whitespace-nowrap text-[26px] font-extrabold leading-tight tabular-nums text-[#211D33] max-sm:text-xl sm:text-right">
-            {formatHUF(data.currentBalance)}
-          </p>
-        ) : null}
-      </div>
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-        className="flex min-h-11 w-full items-center justify-between text-left text-[13px] font-bold text-[#5748D6] sm:hidden"
-      >
-        {open ? 'Magyarázat becsukása' : 'Miért? A magyarázat megnyitása'}
-        <ChevronDown size={16} aria-hidden className={classNames('shrink-0 transition-transform', open && 'rotate-180')} />
-      </button>
-      <div className={classNames(!open && 'max-sm:hidden')}>
+      <h2 className="text-[17px] font-bold leading-tight text-[#211D33]">
+        Miért ennyi a pénzünk?
+      </h2>
+      <p className="mt-0.5 text-[13px] text-[#6E6A82]">
+        {monthLabel} · {balanceSource.hint}
+      </p>
 
       {data ? (
         <>
-          <div className="mt-3 flex flex-col gap-1.5 text-sm leading-relaxed text-[#211D33]">
-            <p>
-              Most <strong>{formatHUF(data.currentBalance)}</strong> az egyenlegünk.{' '}
-              {data.incomeReceived > 0 ? (
-                <>
-                  Ebben a hónapban eddig <strong>{formatHUF(data.incomeReceived)}</strong>{' '}
-                  bevétel érkezett be.
-                </>
-              ) : (
-                <>Ebben a hónapban még nem érkezett be rögzített bevétel.</>
-              )}
-            </p>
-            <BiggestReasons data={data} />
-            <p>{closingSentence(data)}</p>
+          <div className="mt-2 divide-y divide-[#E6E3F2]">
+            <WhyRow
+              label="Hónap eleji egyenleg"
+              hint="visszaszámolt nyitó"
+              value={formatHUF(data.derivedOpening)}
+            />
+            <WhyRow
+              label="Befolyt bevétel"
+              value={`+${formatHUF(data.incomeReceived)}`}
+              tone="positive"
+            />
+            <WhyRow
+              label="Kifizetett kiadások"
+              hint={
+                biggest.length > 0
+                  ? `legnagyobb: ${biggest.map((bucket) => bucket.label.toLowerCase()).join(', ')}`
+                  : undefined
+              }
+              value={`−${formatHUF(data.totalOutflows)}`}
+              tone="negative"
+            />
           </div>
+          <div className="mt-3 flex items-baseline justify-between gap-3 rounded-[8px] bg-[#EFEDFD] px-3.5 py-3">
+            <span className="font-bold text-[#211D33]">Jelenlegi egyenleg</span>
+            <span className="whitespace-nowrap text-[17px] font-extrabold tabular-nums text-[#211D33]">
+              {formatHUF(data.currentBalance)}
+            </span>
+          </div>
+          <p className="mt-2.5 text-[13px] leading-relaxed text-[#6E6A82]">
+            Ebből még fizetendő{' '}
+            <b className="whitespace-nowrap tabular-nums text-[#211D33]">
+              {formatHUF(data.stillPayable)}
+            </b>
+            {data.reservesTotal > 0 ? (
+              <>
+                , tartalékba félretéve{' '}
+                <b className="whitespace-nowrap tabular-nums text-[#211D33]">
+                  {formatHUF(data.reservesTotal)}
+                </b>
+              </>
+            ) : null}{' '}
+            → még elkölthető{' '}
+            <b
+              className={classNames(
+                'whitespace-nowrap tabular-nums',
+                data.stillSpendable < 0 ? 'text-[#DE3B4B]' : 'text-[#211D33]',
+              )}
+            >
+              {formatHUF(data.stillSpendable)}
+            </b>
+            .
+          </p>
 
           <div className="mt-3">
             <DashboardHowItWorks
@@ -117,43 +127,42 @@ export function DashboardMoneyExplanationPanel({
         <p className="mt-3 text-sm leading-relaxed text-[#211D33]">
           Ez a magyarázat csak az aktuális hónapra készül, mert a mostani egyenleghez csak
           az aktuális hónap bevételei és kifizetései köthetők. A kiválasztott hónap
-          számai lent láthatók.
+          számai a KPI-sorban láthatók.
         </p>
       )}
-      </div>
     </section>
   );
 }
 
-function BiggestReasons({ data }: { data: DashboardMoneyWaterfall }) {
-  const reasons = data.buckets.filter((bucket) => bucket.amount > 0).slice(0, 3);
-  if (reasons.length === 0) {
-    return <p>Rögzített kifizetés még nincs ebben a hónapban.</p>;
-  }
-  const [first, ...rest] = reasons;
+function WhyRow({
+  label,
+  hint,
+  value,
+  tone,
+}: {
+  label: string;
+  hint?: string;
+  value: string;
+  tone?: 'positive' | 'negative';
+}) {
   return (
-    <p>
-      A legtöbb pénz erre ment el: <strong>{first.label}</strong> {formatHUF(first.amount)}
-      {rest.map((bucket) => (
-        <span key={bucket.id}>
-          {'; utána '}
-          <strong>{bucket.label}</strong> {formatHUF(bucket.amount)}
-        </span>
-      ))}
-      .
-    </p>
+    <div className="flex items-baseline justify-between gap-3 py-2">
+      <span className="min-w-0 text-[15px] text-[#211D33]">
+        {label}
+        {hint ? <span className="block truncate text-xs text-[#6E6A82]">{hint}</span> : null}
+      </span>
+      <span
+        className={classNames(
+          'shrink-0 whitespace-nowrap text-[15px] font-semibold tabular-nums',
+          tone === 'positive' && 'text-[#1E9E6A]',
+          tone === 'negative' && 'text-[#DE3B4B]',
+          !tone && 'text-[#211D33]',
+        )}
+      >
+        {value}
+      </span>
+    </div>
   );
-}
-
-function closingSentence(data: DashboardMoneyWaterfall): string {
-  const reserves =
-    data.reservesTotal > 0
-      ? ` és ${formatHUF(data.reservesTotal)} tartalékba van félretéve`
-      : '';
-  if (data.stillSpendable >= 0) {
-    return `Még ${formatHUF(data.stillPayable)} fizetendő van hátra${reserves}, így még ${formatHUF(data.stillSpendable)} költhető el.`;
-  }
-  return `Még ${formatHUF(data.stillPayable)} fizetendő van hátra${reserves}, ezért a még elkölthető ${formatHUF(data.stillSpendable)}: ${formatHUF(-data.stillSpendable)}-tal több a hátra lévő kötelezettség, mint az egyenleg.`;
 }
 
 function WaterfallRows({ data }: { data: DashboardMoneyWaterfall }) {

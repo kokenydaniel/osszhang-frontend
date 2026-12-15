@@ -3,10 +3,11 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import classNames from 'classnames';
-import { Check, MoreHorizontal, Pencil, PiggyBank, Plus, Trash2 } from 'lucide-react';
+import { Check, MoreHorizontal, PiggyBank } from 'lucide-react';
 import { budgetCategoryIcon } from './category-icon';
 import { formatHUF, formatDate, isDueOverdue, hasSettlementDate, today as todayDate } from '@/utils';
 import { formatTransactionAmount, toHuf } from '@/utils/money';
+import { frameRemainingText } from '@/utils/frame-label';
 import type { CashTransaction, UtilityBill } from '@/types';
 import { savingsCalculations } from '@/calculations/savings';
 import { budgetCalculations } from '@/calculations/budget';
@@ -250,7 +251,7 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
       const spent = paidOf(t);
       const original = items.find((i) => String(i.id) === String(t.id));
       return (
-        <div key={t.id} className="min-w-0 py-2.5">
+        <div key={t.id} className="min-w-0 py-1.5">
           <SubEnvelopeAccordion
             title={t.description}
             breakdown={computeMerchantBreakdown(t.subItems ?? [], { currency: t.currency, exchangeRates })}
@@ -262,30 +263,33 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
             onMerchantTap={isReader ? undefined : () => onOpenLedger(t.id)}
           />
           {!isReader ? (
-            <div className="mt-2 grid grid-cols-3 gap-2">
+            <div className="mt-1.5 grid grid-cols-3 gap-1.5">
               <Button
                 type="button"
                 variant="outline"
-                className="min-h-11 min-w-0 px-2"
+                size="sm"
+                className="min-h-11 min-w-0 px-1 text-[13px]"
                 aria-label={`${t.description} keret szerkesztése`}
                 disabled={!original}
                 onClick={() => { if (original) onEdit(original); }}
               >
-                <Pencil size={15} /> Szerkesztés
+                Szerkesztés
               </Button>
               <Button
                 type="button"
                 variant="outline"
-                className="min-h-11 min-w-0 px-2"
+                size="sm"
+                className="min-h-11 min-w-0 px-1 text-[13px]"
                 aria-label={`Új költés rögzítése a ${t.description} keretbe`}
                 onClick={() => onOpenLedger(t.id)}
               >
-                <Plus size={15} /> Új költés
+                Új költés
               </Button>
               <Button
                 type="button"
                 variant="outline"
-                className="min-h-11 min-w-0 px-2 text-[#B42332] hover:bg-[#FDEBEC]"
+                size="sm"
+                className="min-h-11 min-w-0 px-1 text-[13px] text-[#B42332] hover:bg-[#FDEBEC]"
                 aria-label={`${t.description} keret törlése`}
                 onClick={() =>
                   requestDelete({
@@ -295,7 +299,7 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
                   })
                 }
               >
-                <Trash2 size={15} /> Törlés
+                Törlés
               </Button>
             </div>
           ) : null}
@@ -562,15 +566,12 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
                     <div className="my-2.5 max-sm:my-1.5"><ProgressBar value={paid} max={groupTotal} size="md" tone="thresholds" /></div>
                     <div className="mb-1.5 flex flex-wrap justify-between gap-2 text-[13px] text-[#6E6A82] max-sm:text-xs">
                       <span className="min-w-0">Kifizetve <span className="whitespace-nowrap tabular-nums">{formatHUF(Math.round(paid))}</span> · még fizetendő <span className="whitespace-nowrap tabular-nums">{formatHUF(Math.round(Math.max(0, groupTotal - paid)))}</span>{allEnvelopes ? <> · keret <span className="whitespace-nowrap tabular-nums">{formatHUF(Math.round(groupTotal))}</span></> : null}</span>
-                      {allEnvelopes ? <span className="whitespace-nowrap">keretből marad <span className="tabular-nums">{formatHUF(Math.round(groupTotal - paid))}</span></span> : null}
+                      {allEnvelopes ? <span className={classNames('whitespace-nowrap tabular-nums', groupTotal - paid < 0 && 'font-bold text-[#DE3B4B]')}>{frameRemainingText(Math.round(groupTotal - paid), formatHUF)}</span> : null}
                     </div>
                   </>
                 ) : null}
                 {openGroups.has(group) ? (
                   <>
-                    {rows.some((r) => r.isBudget && !r.isSavingsGoal) ? (
-                      <p className="mb-1 mt-0.5 text-[13px] text-[#6E6A82]">Alkeretek saját költésnaplóval. A keret nevére koppintva nyílik a költésnapló; a keretet magát a „Szerkesztés” gombbal módosítod, a költésre koppintva azt a költést szerkeszted.</p>
-                    ) : null}
                     <div>{rows.map(renderItem)}</div>
                   </>
                 ) : null}

@@ -15,15 +15,16 @@ function sessionKey(id: string): string {
   return `osszhang:dashboard-panel:${id}`;
 }
 
-function useSessionOpen(id: string): [boolean, () => void] {
-  const [open, setOpen] = useState(false);
+function useSessionOpen(id: string, defaultOpen = false): [boolean, () => void] {
+  const [open, setOpen] = useState(defaultOpen);
 
   useEffect(() => {
     try {
+      const stored = window.sessionStorage.getItem(sessionKey(id));
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (window.sessionStorage.getItem(sessionKey(id)) === '1') setOpen(true);
+      if (stored !== null) setOpen(stored === '1');
     } catch {
-      // Session storage unavailable (private mode): stay collapsed.
+      // Session storage unavailable (private mode): keep the default.
     }
   }, [id]);
 
@@ -53,6 +54,7 @@ export function DashboardCollapsiblePanel({
   action,
   children,
   className,
+  defaultOpen = false,
 }: {
   /** Stable id for the session-remembered open state. */
   id: string;
@@ -68,8 +70,10 @@ export function DashboardCollapsiblePanel({
   action?: ReactNode;
   children: ReactNode;
   className?: string;
+  /** Main dashboard panels start open; only secondary detail collapses. */
+  defaultOpen?: boolean;
 }) {
-  const [open, toggle] = useSessionOpen(id);
+  const [open, toggle] = useSessionOpen(id, defaultOpen);
   const contentId = `dashboard-panel-${id}`;
 
   return (
@@ -101,7 +105,7 @@ export function DashboardCollapsiblePanel({
         />
       </button>
       {open ? (
-        <div id={contentId} className="section-panel-body min-w-0 border-t border-[#E6E3F2] p-3.5 sm:p-[22px]">
+        <div id={contentId} className="section-panel-body min-w-0 border-t border-[#E6E3F2] p-3.5 sm:p-5">
           {description ? (
             <p className="mb-3 text-[13px] leading-relaxed text-[#6E6A82]">{description}</p>
           ) : null}

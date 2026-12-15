@@ -33,6 +33,7 @@ export function DashboardSideColumn({
       {showMetersConsumption && canUse('meters') && consumptionData.length > 0 && (
         <DashboardCollapsiblePanel
           id="meters-consumption"
+          defaultOpen
           title="Közműfogyasztás"
           summary={`${consumptionData.length} közmű`}
           description="Naptári hónapra felosztott értékek"
@@ -97,6 +98,7 @@ export function DashboardSideColumn({
       {canUse('savings') && (
         <DashboardCollapsiblePanel
           id="investment-payouts"
+          defaultOpen
           title="Állampapír kifizetések"
           summary={formatHUF(totalUpcomingPayouts)}
           description="Soron következő kamatok"

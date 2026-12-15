@@ -30,7 +30,6 @@ const FIELD_QUESTIONS: Record<string, string> = {
   rentalOutstanding: 'Mit jelent a hátralékos bérleti díj?',
   rentalOverdue: 'Mit jelent a lejárt bérleti díj?',
   receivablesOutstanding: 'Mit mutat a kintlévőség összesítő?',
-  expectedInflows: 'Mit jelent a „Várható bevétel” összesítő?',
   manualBalance: 'Mi a kézi egyenleg a költségvetésben?',
   missedIncome: 'Mit jelent az „Elmaradt bevétel”?',
   plannedExpense: 'Mit jelent a „Tervezett kiadás”?',

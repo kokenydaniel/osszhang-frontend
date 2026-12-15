@@ -41,6 +41,7 @@ export function AiCfoWidget({ context, financialDataReady, enabled = true }: AiC
     return (
       <DashboardCollapsiblePanel
         id="ai-cfo"
+        defaultOpen
         title={aiFeatureLabel('monthly_advisor')}
         summary="Betöltés…"
         description="Személyre szabott havi összefoglaló, tanácsok és figyelmeztetések a rögzített adataidból"
@@ -71,6 +72,7 @@ export function AiCfoWidget({ context, financialDataReady, enabled = true }: AiC
   return (
     <DashboardCollapsiblePanel
       id="ai-cfo"
+      defaultOpen
       title={aiFeatureLabel('monthly_advisor')}
       summary={
         brief.warnings.length > 0

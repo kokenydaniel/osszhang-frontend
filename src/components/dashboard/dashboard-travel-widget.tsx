@@ -32,6 +32,7 @@ export function DashboardTravelWidget() {
   return (
     <DashboardCollapsiblePanel
       id="travel-plans"
+      defaultOpen
       icon={MapPinned}
       title="Közelgő utazások"
       summary={
