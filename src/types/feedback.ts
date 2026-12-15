@@ -18,6 +18,7 @@ export type FeedbackReportAttachment = {
   mime: string | null;
   sizeBytes: number;
   legacy?: boolean;
+  scanStatus?: import('./attachments').AttachmentScanStatus | null;
 };
 
 export type FeedbackReportMessage = {

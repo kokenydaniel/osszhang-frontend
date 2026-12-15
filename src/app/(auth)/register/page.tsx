@@ -7,11 +7,13 @@ import { useForm } from 'react-hook-form';
 import {
   ArrowLeft,
   ArrowRight,
+  CheckCircle2,
+  Clock3,
   Crown,
   Home,
   Loader2,
   Mail,
-  Sparkles,
+  TicketCheck,
   Users,
 } from 'lucide-react';
 import { useAuthStore } from '@/stores/useAuthStore';
@@ -45,6 +47,7 @@ export default function RegisterPage() {
   const router = useRouter();
   const { user, register: registerAccount } = useAuthStore();
   const [error, setError] = useState('');
+  const [waitlistedMessage, setWaitlistedMessage] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
@@ -70,7 +73,7 @@ export default function RegisterPage() {
   const onSubmit = async (values: RegisterFormValues) => {
     setError('');
     try {
-      await registerAccount({
+      const result = await registerAccount({
         first_name: values.firstName.trim(),
         last_name: values.lastName.trim(),
         email: values.email.trim().toLowerCase(),
@@ -78,9 +81,14 @@ export default function RegisterPage() {
         password_confirmation: values.passwordConfirmation,
         household_name: values.householdName.trim(),
       });
+      if (result.status === 'waitlisted') {
+        // No auto-login: the account starts only after approval.
+        setWaitlistedMessage(result.message);
+        return;
+      }
       router.replace('/');
     } catch (err) {
-      setError(typeof err === 'string' ? err : 'Hiba történt a regisztráció során.');
+      setError(typeof err === 'string' ? err : 'Hiba történt a jelentkezés során.');
     }
   };
 
@@ -90,17 +98,63 @@ export default function RegisterPage() {
 
   const owner = HOUSEHOLD_ROLE_META.admin;
 
+  if (waitlistedMessage !== null) {
+    return (
+      <AuthShell
+        badgeIcon={Clock3}
+        badgeLabel="Várólista"
+        title={
+          <>
+            Jelentkezésed <span className="text-[#6D5DF6]">megérkezett</span>
+          </>
+        }
+        subtitle="Jóváhagyás után tudsz majd belépni ezzel az e-mail-címmel és jelszóval."
+      >
+        <div className="space-y-4">
+          <AuthAlert tone="success">{waitlistedMessage}</AuthAlert>
+          <div className="flex items-start gap-3 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4">
+            <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#EFEDFD] text-[#5748D6]">
+              <TicketCheck size={18} strokeWidth={2} />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-bold leading-snug text-[#211D33]">
+                Meghívóval azonnal csatlakozhatsz
+              </p>
+              <p className="mt-1 text-[13px] leading-relaxed text-[#6E6A82]">
+                Ha egy meglévő háztartástól meghívó linket kaptál, azzal nem kell
+                várnod: a link megnyitásával rögtön beléphetsz.
+              </p>
+            </div>
+          </div>
+          <Button asChild size="lg" className="w-full">
+            <Link href="/login">
+              <CheckCircle2 size={16} />
+              Vissza a bejelentkezéshez
+            </Link>
+          </Button>
+        </div>
+      </AuthShell>
+    );
+  }
+
   return (
     <AuthShell
-      badgeIcon={Sparkles}
-      badgeLabel="Új háztartás"
+      badgeIcon={Clock3}
+      badgeLabel="Várólista"
       title={
         <>
-          Indítsd el a <span className="text-[#6D5DF6]">családi pénztárcát</span>
+          Jelentkezz a <span className="text-[#6D5DF6]">családi pénztárcára</span>
         </>
       }
-      subtitle="Néhány adattal készíthetsz egy saját, privát háztartást — később meghívhatsz másokat."
+      subtitle="Ez jelentkezés, nem azonnali regisztráció: jóváhagyás után lehet belépni. Meghívóval viszont azonnal csatlakozhatsz."
     >
+      <div className="mb-5">
+        <AuthAlert tone="info">
+          Töltsd ki az adataidat, és várólistára kerülsz. A fiókod jóváhagyás
+          után indul, addig nem tudsz belépni. Ha meghívó linked van, azt nyisd
+          meg — azzal azonnal csatlakozhatsz.
+        </AuthAlert>
+      </div>
       {error && (
         <div className="mb-5">
           <AuthAlert tone="error">{error}</AuthAlert>
@@ -211,7 +265,7 @@ export default function RegisterPage() {
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-bold leading-snug text-[#211D33]">
-                Te leszel a háztartás tulajdonosa
+                Jóváhagyás után te leszel a háztartás tulajdonosa
               </p>
               <p className="mt-1 text-[13px] leading-relaxed text-[#6E6A82]">
                 {owner.summary} A többieket utána meghívóval tudod hozzáadni: lehetnek
@@ -229,7 +283,7 @@ export default function RegisterPage() {
             <Loader2 size={16} className="animate-spin" />
           ) : (
             <>
-              Háztartás létrehozása
+              Jelentkezés elküldése
               <ArrowRight size={16} />
             </>
           )}

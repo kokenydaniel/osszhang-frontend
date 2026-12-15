@@ -18,6 +18,8 @@ import { formatBytes } from '@/utils/format-bytes';
 import { formatDisplayName } from '@/utils/person-name';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
+import { AttachmentScanPill } from '@/components/attachments/attachment-scan-pill';
+import { attachmentScanMeta } from '@/utils/security';
 import { ModalFormFooter } from '@/components/design/ModalFormFooter';
 
 type FeedbackReportDetailModalProps = {
@@ -180,29 +182,37 @@ export function FeedbackReportDetailModal({
             {report.attachments.map((file) => {
               const key = `${report.id}-${file.id}`;
               const path = attachmentDownloadPath(report.id, file);
+              const scanMeta = attachmentScanMeta(file.scanStatus);
+              const downloadBlocked = scanMeta !== null && !scanMeta.downloadable;
               if (!path) {
                 return (
-                  <p key={key} className="text-xs text-muted-foreground">
-                    {file.originalName ?? 'fájl'} ({formatBytes(file.sizeBytes)})
-                  </p>
+                  <div key={key} className="flex min-w-0 flex-wrap items-center gap-2">
+                    <p className="min-w-0 break-words text-xs text-muted-foreground">
+                      {file.originalName ?? 'fájl'} ({formatBytes(file.sizeBytes)})
+                    </p>
+                    <AttachmentScanPill scanStatus={file.scanStatus} />
+                  </div>
                 );
               }
               return (
-                <Button
-                  key={key}
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="min-h-11 justify-start px-2.5 text-[13px]"
-                  loading={downloadingKey === key}
-                  disabled={downloadingKey !== null}
-                  onClick={() => void handleDownload(file)}
-                >
-                  <Download size={16} />
-                  <span className="min-w-0 truncate">
-                    {file.originalName ?? 'fájl'} ({formatBytes(file.sizeBytes)})
-                  </span>
-                </Button>
+                <div key={key} className="flex min-w-0 flex-wrap items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="min-h-11 min-w-0 justify-start px-2.5 text-[13px]"
+                    loading={downloadingKey === key}
+                    disabled={downloadingKey !== null || downloadBlocked}
+                    title={downloadBlocked ? scanMeta.label : undefined}
+                    onClick={() => void handleDownload(file)}
+                  >
+                    <Download size={16} />
+                    <span className="min-w-0 truncate">
+                      {file.originalName ?? 'fájl'} ({formatBytes(file.sizeBytes)})
+                    </span>
+                  </Button>
+                  <AttachmentScanPill scanStatus={file.scanStatus} />
+                </div>
               );
             })}
           </div>

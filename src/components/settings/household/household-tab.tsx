@@ -43,6 +43,7 @@ import type { LucideIcon } from 'lucide-react';
 import { NativeSelect } from '@/components/ui/native-select';
 import { HouseholdInvitations } from '@/components/settings/household/household-invitations';
 import { SharingPanel } from '@/components/settings/household/sharing-panel';
+import { AuditLogPanel } from '@/components/settings/household/audit-log-panel';
 import { householdRoleLabel, isHouseholdReader } from '@/utils/household-role';
 import type { HouseholdUserRole } from '@/types';
 
@@ -502,6 +503,8 @@ export function SettingsHouseholdTab() {
       )}
 
       <SharingPanel />
+
+      <AuditLogPanel />
 
       <ConfirmDeleteModal />
     </>

@@ -1,6 +1,7 @@
 export enum StatusCodes {
   Http200 = '200',
   Http201 = '201',
+  Http202 = '202',
   Http204 = '204',
   Http400 = '400',
   Http401 = '401',
@@ -14,6 +15,7 @@ export enum StatusCodes {
 export type SupportedStatusCodes =
   | StatusCodes.Http200
   | StatusCodes.Http201
+  | StatusCodes.Http202
   | StatusCodes.Http204
   | StatusCodes.Http400
   | StatusCodes.Http401

@@ -1,9 +1,20 @@
+export type AttachmentScanStatus =
+  | 'pending_scan'
+  | 'scanned'
+  | 'rejected'
+  | 'legacy_unscanned';
+
 export type FileAttachment = {
   id: number;
   originalName: string;
   mime: string | null;
   sizeBytes: number;
   createdAt: string | null;
+  /**
+   * Virus-scan state from the backend. Absent on older backends; the UI
+   * shows no pill then instead of guessing.
+   */
+  scanStatus?: AttachmentScanStatus | null;
 };
 
 export type BusinessDocumentType =
