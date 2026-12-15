@@ -31,7 +31,13 @@ export { LoadableStatus, isStoreLoading, isNotFoundStatus } from '@/utils/loadab
 export { pickList } from '@/utils/pick-list';
 export { fetchExchangeRates } from '@/utils/exchange-rates';
 export { activeWalletManualBalance, resolveActiveWallet } from '@/utils/wallet-balance';
-export { isHouseholdReader, canEditHousehold } from '@/utils/household-role';
+export {
+  isHouseholdReader,
+  canEditHousehold,
+  isPartialHouseholdUser,
+  householdRoleLabel,
+  postLoginPath,
+} from '@/utils/household-role';
 
 export function formatHUF(amount: number, compact = false): string {
   if (isImpersonationMoneyMasked()) return IMPERSONATION_MONEY_PLACEHOLDER;

@@ -4,6 +4,7 @@ export function MemberCard({
   initials,
   name,
   username,
+  email,
   badges,
   actions,
   permissions,
@@ -11,6 +12,7 @@ export function MemberCard({
   initials: string;
   name: string;
   username: string;
+  email?: string | null;
   badges?: React.ReactNode;
   actions?: React.ReactNode;
   permissions: React.ReactNode;
@@ -24,7 +26,7 @@ export function MemberCard({
           </div>
           <div className="min-w-0 flex-1">
             <p className="flex flex-wrap items-center gap-2 text-[15px] font-bold text-[#211D33]">{name}</p>
-            <p className="mt-0.5 truncate text-[13px] text-[#6E6A82]">@{username}</p>
+            <p className="mt-0.5 truncate text-[13px] text-[#6E6A82]">{email ? email : `@${username}`}</p>
             {badges && <div className="flex flex-wrap gap-1.5 mt-2 max-sm:mt-1">{badges}</div>}
           </div>
         </div>

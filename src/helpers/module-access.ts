@@ -1,6 +1,7 @@
 import config, { type ModuleId } from '@/config/config';
 import { isPlatformModuleReleased } from '@/config/platform-modules';
 import type { UserProfile } from '@/types';
+import { isPartialHouseholdUser } from '@/utils/household-role';
 import { canAccessModuleByTier } from '@/helpers/check-access';
 
 export type { ModuleId };
@@ -41,6 +42,9 @@ export function canAccessModule(
     return false;
   }
   if (!isModuleEnabled(user.household, moduleId)) return false;
+  // Partial participant (e.g. only shares the utilities): never any other
+  // module, whatever stale permissions the account may carry.
+  if (isPartialHouseholdUser(user)) return moduleId === 'utilities';
   if (user.role === 'admin') return true;
   return user.permissions?.includes(moduleId) ?? false;
 }

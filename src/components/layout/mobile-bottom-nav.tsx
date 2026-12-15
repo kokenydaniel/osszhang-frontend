@@ -8,6 +8,7 @@ import { useAuthStore } from '@/stores/useAuthStore';
 import { canAccessModule, type ModuleId } from '@/helpers/module-access';
 import { requiresUpgradeForModule } from '@/helpers/check-access';
 import { useUpgradeModalStore } from '@/stores/useUpgradeModalStore';
+import { isPartialHouseholdUser } from '@/utils/household-role';
 
 interface MobileBottomNavProps {
   drawerOpen: boolean;
@@ -44,9 +45,13 @@ export function MobileBottomNav({ drawerOpen, onMoreClick }: MobileBottomNavProp
   const { user } = useAuthStore();
   const openUpgrade = useUpgradeModalStore((s) => s.open);
 
-  const visibleItems = ITEMS.filter(
-    (item) => item.moduleId === null || (user !== null && canAccessModule(user, item.moduleId)),
-  );
+  const partialUser = isPartialHouseholdUser(user);
+  const visibleItems = ITEMS.filter((item) => {
+    // Partial participant: only the utilities tab (plus "Több" for
+    // settings/help in the drawer).
+    if (partialUser) return item.moduleId === 'utilities';
+    return item.moduleId === null || (user !== null && canAccessModule(user, item.moduleId));
+  });
   const onBottomNavRoute = visibleItems.some((item) => isItemActive(pathname, item.href));
   // "Több" carries the active state for every route not shown in the bar.
   const moreActive = drawerOpen || !onBottomNavRoute;

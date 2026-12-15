@@ -52,14 +52,25 @@ interface AuthState {
   login: (credentials: { username: string; password?: string }) => Promise<UserProfile | null>;
   loginWithPasskey: () => Promise<UserProfile | null>;
   register: (data: {
-    username: string;
+    username?: string;
+    email?: string;
     password?: string;
     password_confirmation?: string;
     first_name?: string;
     last_name?: string;
     household_name?: string;
   }) => Promise<UserProfile | null>;
-  updateUser: (u: Partial<UserProfile>) => Promise<void>;
+  acceptInvitation: (
+    token: string,
+    data: {
+      first_name: string;
+      last_name: string;
+      email: string;
+      password: string;
+      password_confirmation: string;
+    },
+  ) => Promise<UserProfile | null>;
+  updateUser: (u: Partial<UserProfile> & { current_password?: string }) => Promise<void>;
   patchHousehold: (household: Partial<HouseholdProfile>) => void;
   setAiDashboardAdvice: (advice: string, fingerprint: string) => void;
   logout: () => Promise<void>;
@@ -351,6 +362,67 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
   },
 
+  // Accepting an invitation creates the account and logs straight in,
+  // exactly like register; the role comes from the invitation.
+  acceptInvitation: async (token, data) => {
+    fetchUserPromise = null;
+    removeAuthToken();
+    resetSessionData();
+    set({
+      loginStatus: LoadableStatus.Loading,
+      user: null,
+      authToken: null,
+      status: LoadableStatus.Loading,
+    });
+
+    try {
+      const [status, body] = await authClient.acceptInvitation(token, data);
+      const entity =
+        body && typeof body === 'object'
+          ? ((body as { data?: unknown }).data ?? body)
+          : null;
+      const payload =
+        entity && typeof entity === 'object'
+          ? (entity as { access_token?: string; user?: UserProfile })
+          : null;
+      if (
+        (status !== StatusCodes.Http200 && status !== StatusCodes.Http201) ||
+        !payload?.access_token ||
+        !payload.user
+      ) {
+        if (body && isValidationErrorApiResponse(body)) {
+          const first = Object.values(body.errors)[0]?.[0];
+          throw new ApiClientError(first ?? 'Érvénytelen adatok.', Number(status), body);
+        }
+        if (body && isGeneralErrorApiResponse(body)) {
+          throw new ApiClientError(body.message, Number(status), body);
+        }
+        throw new ApiClientError(
+          'A meghívó elfogadása nem sikerült. Lehet, hogy lejárt vagy már felhasználták.',
+          Number(status),
+          body,
+        );
+      }
+      get().setAuthToken(payload.access_token);
+      const user = payload.user;
+      set({ user, loginStatus: LoadableStatus.Loaded, status: LoadableStatus.Loaded });
+      if (!isMaintenanceBlockedForUser(user)) {
+        syncBudgetCategories(user);
+        useWalletStore.getState().syncFromUser(user.wallets, user.household?.id);
+      }
+      return user;
+    } catch (e) {
+      removeAuthToken();
+      set({
+        loginStatus: LoadableStatus.Error,
+        user: null,
+        authToken: null,
+        status: LoadableStatus.Loaded,
+      });
+      throw e;
+    }
+  },
+
   patchHousehold: (household) => {
     const user = get().user;
     if (!user?.household) return;
@@ -368,20 +440,36 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const payload: Record<string, string | undefined> = {};
       if (u.first_name !== undefined) payload.firstName = u.first_name;
       if (u.last_name !== undefined) payload.lastName = u.last_name;
+      if (u.email !== undefined && u.email !== null) payload.email = u.email;
+      if (u.current_password !== undefined) payload.current_password = u.current_password;
       const pw = u as { password?: string; password_confirmation?: string };
       if (pw.password !== undefined) {
         payload.password = pw.password;
         payload.password_confirmation = pw.password_confirmation;
       }
 
-      const res = await authClient.updateProfile(payload);
-      if (!res || res[0] !== StatusCodes.Http200) throw new Error('API Error');
-      const profile = res[1] as UserProfile & { firstName?: string; lastName?: string };
+      const [status, body] = await authClient.updateProfile(payload);
+      if (status !== StatusCodes.Http200 || !body) {
+        if (body && isValidationErrorApiResponse(body)) {
+          const first = Object.values(body.errors)[0]?.[0];
+          throw new ApiClientError(first ?? 'Érvénytelen adatok.', Number(status), body);
+        }
+        if (body && isGeneralErrorApiResponse(body)) {
+          throw new ApiClientError(body.message, Number(status), body);
+        }
+        throw new ApiClientError('A mentés nem sikerült.', Number(status), body);
+      }
+      const entity = ((body as { data?: unknown }).data ?? body) as UserProfile & {
+        firstName?: string;
+        lastName?: string;
+      };
+      const profile = entity;
       set({
         user: {
           ...currentUser,
           first_name: profile.first_name ?? profile.firstName ?? currentUser.first_name,
           last_name: profile.last_name ?? profile.lastName ?? currentUser.last_name,
+          email: profile.email !== undefined ? profile.email : currentUser.email,
           must_change_password:
             profile.must_change_password !== undefined
               ? Boolean(profile.must_change_password)

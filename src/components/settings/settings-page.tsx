@@ -11,7 +11,11 @@ import { SettingsModulesTab } from '@/components/settings/modules-tab/modules-ta
 import { SettingsDeleteHouseholdModal } from '@/components/settings/household/delete-household-modal';
 import { BillingSettings } from '@/components/settings/billing/billing-settings';
 import { BankSyncPanel } from '@/components/bank/bank-sync-panel';
-import { isHouseholdReader } from '@/utils/household-role';
+import {
+  householdRoleLabel,
+  isHouseholdReader,
+  isPartialHouseholdUser,
+} from '@/utils/household-role';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { CreditCard, Home, Landmark, LayoutGrid, ShieldCheck, User, Users } from 'lucide-react';
 
@@ -49,8 +53,8 @@ export default function SettingsPage() {
         household.utility_split_enabled,
       ].filter(Boolean).length
     : null;
-  const roleLabel =
-    user?.role === 'admin' ? 'Adminisztrátor' : user?.role === 'editor' ? 'Szerkesztő' : user ? 'Olvasó' : '—';
+  const partialUser = isPartialHouseholdUser(user);
+  const roleLabel = user ? householdRoleLabel(user.role) : '—';
   const summaryMetrics: MetricItem[] = user
     ? [
         {
@@ -70,7 +74,7 @@ export default function SettingsPage() {
         {
           label: 'Szerepköröd',
           value: roleLabel,
-          hint: user.username ? `@${user.username}` : undefined,
+          hint: user.email ?? (user.username ? `@${user.username}` : undefined),
           icon: ShieldCheck,
           tone: 'success',
         },
@@ -84,13 +88,18 @@ export default function SettingsPage() {
       ]
     : [];
 
-  const settingsTabs = [
+  const allSettingsTabs = [
     { id: 'profile' as const, label: 'Profilom', icon: User, hint: 'Személyes adatok, jelszó, fiók törlése' },
     { id: 'household' as const, label: 'Háztartás', icon: Home, hint: 'Név, családtagok, jogosultságok' },
     { id: 'modules' as const, label: 'Modulok', icon: LayoutGrid, hint: 'Bekapcsolható funkciók és beállításaik' },
     { id: 'bank' as const, label: 'Banki szinkron', icon: Landmark, hint: 'Banki egyenleg összekapcsolása' },
     { id: 'billing' as const, label: 'Előfizetés', icon: CreditCard, hint: 'Csomag, fizetés, számlák' },
   ];
+  // Partial participant: only their own profile (name, e-mail, password).
+  const settingsTabs = partialUser
+    ? allSettingsTabs.filter((tab) => tab.id === 'profile')
+    : allSettingsTabs;
+  const visibleTab: SettingsTabId = partialUser ? 'profile' : activeTab;
 
   return (
     <div className="mx-auto flex w-full min-w-0 max-w-[1320px] flex-col gap-4 pb-28 max-sm:gap-3 lg:pb-0">
@@ -106,22 +115,22 @@ export default function SettingsPage() {
         </div>
       ) : null}
 
-      <SettingsTopTabs tabs={settingsTabs} active={activeTab} onChange={setActiveTab} />
+      <SettingsTopTabs tabs={settingsTabs} active={visibleTab} onChange={setActiveTab} />
 
       <AnimatePresence mode="wait">
         <motion.div
-          key={activeTab}
+          key={visibleTab}
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
           className="flex w-full flex-col gap-4"
         >
-          {activeTab === 'profile' && <SettingsProfileTab openDeleteModal={() => setIsDeleteModalOpen(true)} />}
-          {activeTab === 'household' && <SettingsHouseholdTab />}
-          {activeTab === 'modules' && <SettingsModulesTab />}
-          {activeTab === 'bank' && <BankSyncPanel readOnly={isHouseholdReader(user)} />}
-          {activeTab === 'billing' && <BillingSettings user={user} />}
+          {visibleTab === 'profile' && <SettingsProfileTab openDeleteModal={() => setIsDeleteModalOpen(true)} />}
+          {visibleTab === 'household' && <SettingsHouseholdTab />}
+          {visibleTab === 'modules' && <SettingsModulesTab />}
+          {visibleTab === 'bank' && <BankSyncPanel readOnly={isHouseholdReader(user) || partialUser} />}
+          {visibleTab === 'billing' && <BillingSettings user={user} />}
         </motion.div>
       </AnimatePresence>
 

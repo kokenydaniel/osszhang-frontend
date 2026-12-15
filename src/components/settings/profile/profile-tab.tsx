@@ -1,6 +1,6 @@
 'use client';
 
-import { Key, Lock, Save, Trash2, User } from 'lucide-react';
+import { Key, Lock, Mail, Save, Trash2, User } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,7 +10,9 @@ import { PushNotificationsBlock } from '@/components/settings/profile/push-notif
 import { PasskeysBlock } from '@/components/settings/profile/passkeys-block';
 import { SettingsBlock } from '@/components/settings/blocks/settings-block';
 import { SettingsSectionHeading } from '@/components/settings/blocks/settings-section-heading';
-import { authClient } from '@/lib/api-client';
+import { ApiClientError, authClient } from '@/lib/api-client';
+import { authFormErrorMessage } from '@/helpers/auth-form-error';
+import { EMAIL_PATTERN } from '@/components/auth/auth-shell';
 import config from '@/config/config';
 import { getPasswordChangeErrorMessage } from '@/helpers/api-error-message';
 import { useAuthStore } from '@/stores/useAuthStore';
@@ -29,6 +31,9 @@ export function SettingsProfileTab({ openDeleteModal }: SettingsProfileTabProps)
   const isAdmin = user?.role === 'admin';
 
   const [localProfile, setLocalProfile] = useState({ firstName: '', lastName: '' });
+  const [email, setEmail] = useState('');
+  const [emailCurrentPassword, setEmailCurrentPassword] = useState('');
+  const [profileError, setProfileError] = useState('');
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -39,20 +44,47 @@ export function SettingsProfileTab({ openDeleteModal }: SettingsProfileTabProps)
   useEffect(() => {
     if (user) {
       setLocalProfile({ firstName: user.first_name || '', lastName: user.last_name || '' });
+      setEmail(user.email || '');
     }
   }, [user]);
 
+  const trimmedEmail = email.trim().toLowerCase();
+  const emailChanged = trimmedEmail !== (user?.email || '').trim().toLowerCase();
+
   const handleProfileSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    setProfileError('');
+    if (emailChanged && trimmedEmail && !EMAIL_PATTERN.test(trimmedEmail)) {
+      setProfileError('Ez nem tűnik érvényes e-mail-címnek.');
+      return;
+    }
+    if (emailChanged && !emailCurrentPassword) {
+      setProfileError('Az e-mail-cím módosításához add meg a jelenlegi jelszavadat.');
+      return;
+    }
     setIsSaving(true);
     try {
       await updateUser({
         first_name: localProfile.firstName,
         last_name: localProfile.lastName,
+        ...(emailChanged
+          ? { email: trimmedEmail, current_password: emailCurrentPassword }
+          : {}),
       });
+      setEmailCurrentPassword('');
       addNotification('Profil sikeresen mentve!', 'success');
-    } catch {
-      addNotification('Sikertelen mentés.', 'error');
+    } catch (err) {
+      if (err instanceof ApiClientError) {
+        setProfileError(
+          authFormErrorMessage(
+            err.status ?? 500,
+            err.data && typeof err.data === 'object' ? err.data : null,
+            'Sikertelen mentés.',
+          ),
+        );
+      } else {
+        setProfileError('Sikertelen mentés. Ellenőrizd a kapcsolatot, majd próbáld újra.');
+      }
     } finally {
       setIsSaving(false);
     }
@@ -113,7 +145,7 @@ export function SettingsProfileTab({ openDeleteModal }: SettingsProfileTabProps)
 
       <SettingsBlock
         title="Személyes adatok"
-        description="A neved megjelenik a többi családtag felé. A felhasználónév itt nem módosítható."
+        description="A neved megjelenik a többi családtag felé. Az e-mail-címeddel tudsz belépni."
         icon={User}
         toneClassName="bg-[#EFEDFD] text-[#5748D6]"
         footer={
@@ -124,6 +156,14 @@ export function SettingsProfileTab({ openDeleteModal }: SettingsProfileTabProps)
         }
       >
         <form id="profile-form" onSubmit={handleProfileSave} className="flex flex-col gap-4">
+          {profileError && (
+            <p
+              role="alert"
+              className="rounded-[8px] border border-destructive/30 bg-[#FDEBEC]/60 px-3 py-2 text-sm leading-relaxed text-destructive"
+            >
+              {profileError}
+            </p>
+          )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <FormField label="Vezetéknév">
               <Input
@@ -154,9 +194,48 @@ export function SettingsProfileTab({ openDeleteModal }: SettingsProfileTabProps)
               />
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-[#6E6A82]">
-              Bejelentkezéshez használt azonosító — a többi családtag ezt látja a neved mellett.
+              Régi belépési azonosító — ezzel is be tudsz lépni.
             </p>
           </FormField>
+          <FormField label="E-mail-cím">
+            <div className="relative">
+              <Mail
+                size={14}
+                aria-hidden
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#6E6A82]"
+              />
+              <Input
+                type="email"
+                className="pl-9"
+                placeholder="pl. anna@pelda.hu"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+              />
+            </div>
+            <p className="mt-1.5 text-xs leading-relaxed text-[#6E6A82]">
+              {user?.email
+                ? 'Ezzel az e-mail-címmel is be tudsz lépni, és erre küldjük a jelszó-visszaállító linket.'
+                : 'Még nincs e-mail-címed. Add meg, hogy e-maillel is be tudj lépni, és elfelejtett jelszónál visszaállító linket kaphass.'}
+            </p>
+          </FormField>
+          {emailChanged && (
+            <FormField label="Jelenlegi jelszó (az e-mail módosításához)">
+              <Input
+                type="password"
+                placeholder="••••••••"
+                value={emailCurrentPassword}
+                onChange={(e) => setEmailCurrentPassword(e.target.value)}
+                autoComplete="current-password"
+              />
+              <p className="mt-1.5 text-xs leading-relaxed text-[#6E6A82]">
+                Biztonságból kérjük: így csak te tudod megváltoztatni a belépési e-mail-címedet.
+              </p>
+            </FormField>
+          )}
         </form>
       </SettingsBlock>
 

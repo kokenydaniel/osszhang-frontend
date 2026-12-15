@@ -1,6 +1,7 @@
 export const help = {
   auth: {
-    username: 'Egyedi belépési név (kisbetű, szám, aláhúzás). Ezzel lépsz be — nincs e-mail.',
+    username: 'Az e-mail-címeddel vagy a régi felhasználóneveddel is beléphetsz.',
+    email: 'Ezzel az e-mail-címmel lépsz be, és erre küldjük a jelszó-visszaállító linket.',
     password: 'A fiókod jelszava. Minimum 12 karakter a regisztrációnál.',
     passwordConfirm: 'Ismételd meg a jelszót — egyeznie kell az előző mezővel.',
     firstName: 'Megjelenik az üdvözlésben és a háztartás taglistájában.',
@@ -258,9 +259,9 @@ export const help = {
     sumupApiKey:
       'SumUp API kulcs (sup_sk_…). SumUp Developer / Dashboard → API kulcsok. Szükséges jogosultság: tranzakció előzmények (transactions.history) és profil / kifizetések (user.profile vagy user.profile_readonly). Titkosítva tároljuk.',
     splitPartner: 'Rezsi megosztásnál a másik fél háztartási tagja.',
-    inviteUsername: 'Az új tag ezzel a felhasználónévvel lép be (kisbetű, pl. ildi).',
+    inviteUsername: 'Az új tag ezzel a felhasználónévvel lép be (kisbetű, pl. anna).',
     invitePassword: 'Ideiglenes jelszó — első belépés után érdemes cserélni.',
-    inviteRole: 'Admin: minden modul. Olvasó: csak megtekintés. Egyéni: modulonkénti jog.',
+    inviteRole: 'Tulajdonos: mindent lát és szerkeszt, meghívhat másokat. Szerkesztő: látja és szerkeszti a közös pénzügyeket. Csak néző: mindent lát, semmit nem módosít. Részleges résztvevő: csak a rezsit és a saját részét látja.',
     invitePermissions: 'Mely modulokat láthatja az új tag (ha nem admin).',
     categoryName: 'Költségkategória neve a költségvetésben.',
     pocketMoneyEntryType:

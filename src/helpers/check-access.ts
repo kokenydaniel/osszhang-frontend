@@ -1,6 +1,7 @@
 import config from '@/config/config';
 import type { ModuleId } from '@/helpers/module-access';
 import type { SubscriptionTier, UserProfile } from '@/types';
+import { isPartialHouseholdUser } from '@/utils/household-role';
 
 const { subscription: sub } = config;
 
@@ -37,6 +38,9 @@ export function effectiveTier(user: UserProfile | null | undefined): Subscriptio
 
 export function canAccessModuleByTier(user: UserProfile | null | undefined, moduleId: ModuleId): boolean {
   if (!user) return false;
+  // A partial participant's only module is utilities (their own share);
+  // the household tier must never lock them out of it.
+  if (isPartialHouseholdUser(user)) return moduleId === 'utilities';
   if (user.lifetime_admin || isBetaMode(user)) return true;
 
   const tier = effectiveTier(user);
@@ -56,6 +60,9 @@ export function canAccessModuleByTier(user: UserProfile | null | undefined, modu
 
 export function canUseFeature(user: UserProfile | null | undefined, featureId: PremiumFeatureId): boolean {
   if (!user) return false;
+  // A partial participant exists precisely to see their utilities share,
+  // so the split view is never tier-locked for them.
+  if (isPartialHouseholdUser(user)) return featureId === 'utility_split';
   if (user.lifetime_admin || isBetaMode(user)) return true;
 
   const tier = effectiveTier(user);

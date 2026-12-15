@@ -19,6 +19,12 @@ import { openUpgradeModal } from '@/stores/useUpgradeModalStore';
 import { needsHouseholdOnboarding } from '@/helpers/household-onboarding';
 import { loadRouteData } from '@/helpers/route-data';
 import { formatDisplayName } from '@/utils/person-name';
+import {
+  isPartialHouseholdUser,
+  isPathAllowedForPartial,
+  PARTIAL_HOME_PATH,
+  postLoginPath,
+} from '@/utils/household-role';
 import { ImpersonationBanner } from '@/components/admin/ImpersonationBanner';
 import { IMPERSONATION_SESSION_CHANGED } from '@/helpers/impersonation-session';
 import { SystemAnnouncementBanner } from '@/components/layout/SystemAnnouncementBanner';
@@ -97,19 +103,28 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const isMaintenanceRoute = pathname.startsWith('/maintenance');
   const maintenanceOnly = shouldUseMaintenanceOnlySession(user);
 
+  const partialUser = isPartialHouseholdUser(user);
+  const partialBlocked = partialUser && !isPathAllowedForPartial(pathname);
+
   useLayoutEffect(() => {
     if (isStoreLoading(status) || !user) return;
     if (maintenanceOnly && !isMaintenanceRoute) {
       router.replace('/maintenance');
+      return;
     }
-  }, [isMaintenanceRoute, maintenanceOnly, router, status, user]);
+    // Partial participant (only utilities + own share): every other route,
+    // including the dashboard, lands on the utilities page.
+    if (partialBlocked) {
+      router.replace(PARTIAL_HOME_PATH);
+    }
+  }, [isMaintenanceRoute, maintenanceOnly, partialBlocked, router, status, user]);
 
   useEffect(() => {
-    if (isMaintenanceRoute || maintenanceOnly) return;
+    if (isMaintenanceRoute || maintenanceOnly || partialBlocked) return;
     if (isStoreLoading(status)) return;
     if (!user || appLockActive) return;
     void loadRouteData(pathname, user);
-  }, [appLockActive, isMaintenanceRoute, maintenanceOnly, pathname, status, user?.id]);
+  }, [appLockActive, isMaintenanceRoute, maintenanceOnly, partialBlocked, pathname, status, user?.id]);
 
   useEffect(() => {
     if (isMaintenanceRoute || maintenanceOnly) return;
@@ -129,7 +144,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         moduleId: tierBlocked.moduleId,
         featureId: tierBlocked.featureId,
       });
-      router.replace('/');
+      router.replace(postLoginPath(user));
     }
   }, [pathname, router, status, user]);
 
@@ -282,6 +297,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     return <AppLockScreen />;
   }
 
+  if (partialBlocked) {
+    return <DashboardSkeleton />;
+  }
+
   return (
     <div className={classNames('flex min-h-screen flex-col bg-background', showOnboarding && 'overflow-hidden')}>
       <ChangePasswordModal />
@@ -322,10 +341,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     : 'Ez a modul nincs bekapcsolva a háztartásban, vagy nincs hozzáférésed hozzá.'}
               </p>
               <Link
-                href="/"
+                href={postLoginPath(user)}
                 className="inline-flex min-h-11 items-center px-4 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:bg-primary/90 transition-colors"
               >
-                Vissza az Irányítópultra
+                {partialUser ? 'Vissza a Rezsi oldalra' : 'Vissza az Irányítópultra'}
               </Link>
             </div>
           ) : (
@@ -338,7 +357,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <MobileBottomNav drawerOpen={mobileOpen} onMoreClick={() => setMobileOpen((p) => !p)} />
       )}
       {showOnboarding && <HouseholdOnboardingWizard />}
-      {!showOnboarding && <HelpAssistantWidget />}
+      {!showOnboarding && !partialUser && <HelpAssistantWidget />}
     </div>
   );
 }
