@@ -42,6 +42,7 @@ export const debtsClient = apiClient.debts;
 export const savingsClient = apiClient.savings;
 export const investmentsClient = apiClient.investments;
 export const aiFinanceClient = apiClient.aiFinance;
+export const aiReceiptClient = apiClient.aiReceipt;
 export const walletClient = apiClient.wallets;
 export const subscriptionClient = apiClient.subscription;
 export const adminClient = apiClient.admin;

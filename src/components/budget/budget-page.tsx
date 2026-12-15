@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { HeroCard, PageHeader, MetricStrip, SegmentedControl, ModulePageSkeleton } from '@/components/design';
-import { BarChart3, CalendarDays, Copy, Plus, Sparkles } from 'lucide-react';
+import { BarChart3, CalendarDays, Camera, Copy, Plus, Sparkles } from 'lucide-react';
 import { useBudgetYearData } from '@/hooks/useBudgetYearData';
 import { BudgetYearTab } from './budget-year-tab';
 import { WalletSwitcherContainer as WalletSwitcher } from '@/components/layout/wallet-switcher-container';
@@ -61,6 +61,8 @@ import {
   type BudgetTxModalTarget,
 } from './budget-transaction-modal';
 import { BudgetLedgerModal, type BudgetLedgerModalTarget } from './budget-ledger-modal';
+import { BudgetAiReceiptModal } from './budget-ai-receipt-modal';
+import { TierGatedButton } from '@/components/subscription/TierGatedButton';
 import { BudgetPageGridSkeleton } from './budget-page-skeleton';
 import {
   BudgetFixedVariablePanel,
@@ -92,6 +94,7 @@ export function BudgetPage() {
   const [balanceSaving, setBalanceSaving] = useState(false);
   const [txModal, setTxModal] = useState<BudgetTxModalTarget | null>(null);
   const [ledgerModal, setLedgerModal] = useState<BudgetLedgerModalTarget | null>(null);
+  const [receiptModalOpen, setReceiptModalOpen] = useState(false);
   const [editingBill, setEditingBill] = useState<UtilityBill | null>(null);
   const [activeView, setActiveView] = useState<'month' | 'year'>('month');
   const [previousMonths, setPreviousMonths] = useState<{ key: string; months: Array<{ yearMonth: string; transactions: CashTransaction[] }> }>({ key: '', months: [] });
@@ -701,8 +704,14 @@ export function BudgetPage() {
         <div className="grid grid-cols-2 items-stretch gap-2.5 max-sm:gap-2 sm:flex sm:flex-wrap sm:items-center">
           {!data.isReader && canEditHousehold(data.user) ? (
             <>
-              <Button variant="outline" loading={cloning} disabled={data.isLoading} onClick={clonePreviousMonth}
+              <TierGatedButton feature="ai" featureLabel="AI nyugta beolvasása" variant="outline"
+                disabled={data.isLoading} onClick={() => setReceiptModalOpen(true)}
                 className="min-h-11 min-w-0 w-full max-sm:order-2 sm:w-auto"
+                aria-label="Nyugta fotózása és AI beolvasása">
+                <Camera size={16} /> Nyugta fotózása
+              </TierGatedButton>
+              <Button variant="outline" loading={cloning} disabled={data.isLoading} onClick={clonePreviousMonth}
+                className="min-h-11 min-w-0 w-full max-sm:order-3 sm:w-auto"
                 aria-label="Előző hónap tételeinek másolása az aktuális hónapba">
                 {!cloning && <Copy size={16} />} {cloning ? 'Másolás…' : 'Előző hónap másolása'}
               </Button>
@@ -712,10 +721,10 @@ export function BudgetPage() {
               </Button>
             </>
           ) : null}
-          <div className="col-span-2 min-w-0 [&_button]:min-h-11 [&_button]:w-full max-sm:order-3 max-sm:col-span-1 sm:col-span-1 sm:[&_button]:w-auto">
+          <div className="col-span-2 min-w-0 [&_button]:min-h-11 [&_button]:w-full max-sm:order-4 max-sm:col-span-1 sm:col-span-1 sm:[&_button]:w-auto">
             <WalletSwitcher />
           </div>
-          <details className="col-span-2 min-w-0 text-[13px] text-[#6E6A82] max-sm:order-4 sm:col-span-1">
+          <details className="col-span-2 min-w-0 text-[13px] text-[#6E6A82] max-sm:order-5 sm:col-span-1">
             <summary className="flex min-h-11 cursor-pointer items-center font-bold text-[#5748D6]">Pénznemekről</summary>
             <p>Külföldi pénznemű tétel eredetiben látszik, az összesítők forintra számolnak élő árfolyamon.</p>
           </details>
@@ -859,6 +868,25 @@ export function BudgetPage() {
         onClose={() => setLedgerModal(null)}
         onSaved={handleLedgerSaved}
         requestDelete={requestDelete}
+      />
+
+      <BudgetAiReceiptModal
+        open={receiptModalOpen && !data.isReader && canEditHousehold(data.user)}
+        onClose={() => setReceiptModalOpen(false)}
+        categories={data.categories}
+        frames={data.expenses.filter(
+          (t) => t.isBudget && !t.isSavingsGoal && /^\d+$/.test(String(t.id)),
+        )}
+        exchangeRates={exchangeRates}
+        activeWalletId={data.activeWalletId}
+        onSaved={(saved) => {
+          const exists = data.transactions.some((t) => String(t.id) === String(saved.id));
+          data.setTransactions(
+            exists
+              ? data.transactions.map((t) => (String(t.id) === String(saved.id) ? saved : t))
+              : [...data.transactions, saved],
+          );
+        }}
       />
 
       <UtilitiesBillModal
