@@ -54,9 +54,6 @@ export type {
   AiDebtPlan,
   AiCfoBrief,
   AiCfoContextPayload,
-  AiTravelPlan,
-  AiTravelDayPlan,
-  AiTravelCostBreakdown,
 } from './ai';
 export type { BillingSummary, BillingInvoice, BillingPaymentMethod } from './billing';
 export type { PaymentStatus, Notification, Currency, Month } from './system';

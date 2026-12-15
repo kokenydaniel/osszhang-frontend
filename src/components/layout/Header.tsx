@@ -39,7 +39,6 @@ const pageTitles: Record<string, string> = {
   '/business': 'Vállalkozás',
   '/utilities': 'Rezsi',
   '/meters': 'Közműórák',
-  '/tools/travel': 'Utazástervező',
   '/help': 'Súgó',
   '/feedback': 'Visszajelzés',
   '/settings': 'Beállítások',

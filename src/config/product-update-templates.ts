@@ -65,11 +65,6 @@ const MODULE_BULLETS: Partial<Record<ModuleId, string[]>> = {
     'Visszafizetések követése',
     'Nyitott és lezárt tételek',
   ],
-  travel_planner: [
-    'Úti cél és napok alapján költségbecslés',
-    'Napi költségkeret javaslat',
-    'Külön eszköz — nem írja felül a költségvetést',
-  ],
 };
 
 const MODULE_SIDEBAR: Partial<Record<ModuleId, string>> = {
@@ -83,7 +78,6 @@ const MODULE_SIDEBAR: Partial<Record<ModuleId, string>> = {
   insurance: 'Biztosítások',
   rental: 'Bérbeadás',
   receivables: 'Kintlévőség',
-  travel_planner: 'Utazástervező',
 };
 
 function moduleLocationHint(moduleId: ModuleId, label: string): string {
@@ -140,7 +134,6 @@ function moduleHeroIcon(moduleId: ModuleId): string {
     insurance: 'Shield',
     rental: 'Building2',
     receivables: 'HandCoins',
-    travel_planner: 'MapPinned',
   };
   return map[moduleId] ?? 'Sparkles';
 }
@@ -163,29 +156,6 @@ const FEATURE_TEMPLATES: ProductUpdateTemplate[] = [
       ],
       location_hint: 'Irányítópult → AI / heti jelentés szekció',
       kind: 'update',
-      required_tier: 'premium',
-      audience_role: 'all',
-      priority: 8,
-    },
-  },
-  {
-    id: 'feature:ai-travel',
-    category: 'feature',
-    label: 'AI utazástervező',
-    description: 'Költségbecslés úti cél és napok alapján.',
-    heroIcon: 'MapPinned',
-    payload: {
-      title: 'Új eszköz: AI utazástervező',
-      subtitle: 'Tervezd meg az utazás költségkeretét intelligensen.',
-      body: 'Az Utazástervező segít becsülni a napi és teljes költségeket — külön eszköz, nem módosítja automatikusan a költségvetésed.',
-      bullets: [
-        'Úti cél, napok és keret megadása',
-        'Napi költségjavaslat',
-        'Premium csomag szükséges',
-      ],
-      location_hint: 'Oldalsáv → Okos eszközök → Utazástervező',
-      kind: 'new',
-      module_id: 'travel_planner',
       required_tier: 'premium',
       audience_role: 'all',
       priority: 8,

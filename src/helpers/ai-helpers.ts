@@ -12,7 +12,6 @@ import type {
   AiDebtPlan,
   AiUtilityAnomalies,
   AiCfoBrief,
-  AiTravelPlan,
   AiCfoContextPayload,
 } from '@/types';
 
@@ -177,27 +176,6 @@ export const aiHelpers = {
         console.error('[aiHelpers] getAiCfo failed', error);
       }
       return { brief: null, errorMessage: null };
-    }
-  },
-
-  async planTravel(
-    payload: { destination: string; durationDays: number; totalBudget: number },
-    options?: { silent?: boolean },
-  ): Promise<AiTravelPlan | null> {
-    try {
-      const res = await aiFinanceClient.planTravel(
-        {
-          destination: payload.destination,
-          duration_days: payload.durationDays,
-          total_budget: payload.totalBudget,
-        },
-        { silent: options?.silent },
-      );
-      if (!res || res[0] !== StatusCodes.Http200) throw new Error('API Error');
-      return unwrapApiData<AiTravelPlan>(res[1]);
-    } catch (error) {
-      console.error('[aiHelpers] planTravel failed', error);
-      throw error;
     }
   }
 };

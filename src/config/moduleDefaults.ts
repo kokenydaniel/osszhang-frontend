@@ -28,7 +28,6 @@ export const moduleDefaults = {
     widget_order: [
       'alerts',
       'ai_cfo',
-      'travel_plans',
       'primary_metrics',
       'secondary_metrics',
       'main_grid',

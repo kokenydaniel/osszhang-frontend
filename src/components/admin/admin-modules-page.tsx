@@ -26,11 +26,7 @@ function moduleTierLabel(key: string): string {
   return 'Alap modul';
 }
 
-function moduleScopeLabel(key: string): string {
-  const moduleId = key.replace(/^enable_module_/, '') as ModuleId;
-  if (moduleId === 'travel_planner') {
-    return 'App modul — menü és oldal (+ külön AI kapcsoló kell)';
-  }
+function moduleScopeLabel(): string {
   return 'App modul — menü, oldal, háztartási beállítás';
 }
 

@@ -25,8 +25,6 @@ export function formatFeatureFlagLabelLegacy(key: string): string {
   switch (key) {
     case 'enable_ai_cfo':
       return aiFeatureLabel('monthly_advisor');
-    case 'enable_ai_travel_planner':
-      return aiFeatureLabel('travel_planner');
     case 'beta_mode':
       return 'Béta üzemmód';
     default:
@@ -159,7 +157,6 @@ export const ADMIN_MODULE_LABELS: Record<string, string> = {
   insurance: 'Biztosítások',
   rental: 'Bérbeadás',
   receivables: 'Kintlévőség',
-  travel_planner: 'Utazástervező',
   utility_split: 'Rezsi megosztás',
 };
 
@@ -270,7 +267,6 @@ export const ADMIN_AI_FEATURE_LABELS: Record<string, string> = {
   auto_categorize: 'Kategória javaslat',
   overspend_analysis: 'Túlköltés elemzés',
   monthly_advisor: 'Havi tanácsadó',
-  travel_planner: 'Utazástervező',
   ai_query: 'AI kérdés',
   cost_reduction: 'Spórolási javaslat',
 };

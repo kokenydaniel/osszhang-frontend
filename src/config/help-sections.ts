@@ -3,12 +3,11 @@ import {
   Briefcase,
   Home,
   LayoutDashboard,
-  Sparkles,
   Wallet,
 } from 'lucide-react';
 import type { IconPodTone } from '@/components/design/IconPod';
 
-export type HelpSectionId = 'general' | 'finance' | 'household' | 'business' | 'tools';
+export type HelpSectionId = 'general' | 'finance' | 'household' | 'business';
 
 export type HelpSectionConfig = {
   id: HelpSectionId;
@@ -66,17 +65,6 @@ export const HELP_SECTIONS: HelpSectionConfig[] = [
     tone: 'warning',
     gradient: 'from-amber-500 to-orange-600',
     topicIds: ['business'],
-  },
-  {
-    id: 'tools',
-    slug: 'okos-eszkozok',
-    title: 'Okos eszközök',
-    description: 'AI-alapú tervezők és speciális funkciók a háztartásodhoz.',
-    cardTeaser: 'Utazásköltség-tervező, megtakarítási terv, PDF export és „belefér” elemzés.',
-    icon: Sparkles,
-    tone: 'primary',
-    gradient: 'from-violet-500 to-fuchsia-600',
-    topicIds: ['travel_planner'],
   },
 ];
 

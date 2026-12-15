@@ -106,9 +106,4 @@ export const PLATFORM_MODULE_META: Record<
     description: 'Kintlévőségek nyilvántartása.',
     tier: 'pro',
   },
-  travel_planner: {
-    label: config.modules.labels.travel_planner,
-    description: 'AI utazásköltség-tervező.',
-    tier: 'premium',
-  },
 };

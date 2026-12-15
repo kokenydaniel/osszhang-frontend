@@ -15,7 +15,7 @@ import type { MerchantBreakdown, MerchantEntry } from '@/calculations/budget-ins
  * Shared sub-envelope (alkeret) accordion: place/merchant breakdown with
  * share bars, then the newest-first költésnapló entries, then an add
  * action. Budget envelope rows are the first consumer; the same shape
- * serves savings-goal / pocket-money / travel sub-frames later.
+ * serves savings-goal / pocket-money sub-frames later.
  *
  * Data comes from `computeMerchantBreakdown` (entries newest first,
  * refunds negative). Amounts are HUF unless `formatAmount` says

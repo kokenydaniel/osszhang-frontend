@@ -74,8 +74,7 @@ export function FeatureFlagsPage({
         ) : null}
         {filter.includes('ai') ? (
           <p className="mt-2 text-sm">
-            Ezek modulokon belüli AI eszközök — nem ugyanaz, mint a Modul kiadás. Az utazástervezőhöz két kapcsoló
-            kell: <strong>Utazástervező modul</strong> (Modul kiadás) és <strong>Utazás tervező AI</strong> (itt).
+            Ezek modulokon belüli AI eszközök — nem ugyanaz, mint a Modul kiadás.
           </p>
         ) : null}
         {filter.includes('platform') ? (

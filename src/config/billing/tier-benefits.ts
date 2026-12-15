@@ -25,7 +25,6 @@ export const PREMIUM_TIER_BULLETS: readonly string[] = [
   'Shopify, WooCommerce és UNAS webshop import',
   'AI pénzügyi funkciók — tanácsadó, fizetési sorrend, ÁFA kimutatás, spórolás',
   'Automatikus tranzakció-kategorizálás',
-  'AI utazástervező',
   'Számla és nyugta csatolás, havi könyvelési ZIP',
 ];
 
@@ -34,7 +33,6 @@ export const PREMIUM_ONLY_BULLETS: readonly string[] = [
   'Shopify, WooCommerce és UNAS webshop import',
   'AI pénzügyi funkciók — tanácsadó, fizetési sorrend, ÁFA kimutatás, spórolás',
   'Automatikus tranzakció-kategorizálás',
-  'AI utazástervező',
   'Számla és nyugta csatolás, havi könyvelési ZIP',
 ];
 
@@ -49,7 +47,7 @@ const FEATURE_UPGRADE_CONTEXT: Record<PremiumFeatureId, string> = {
     'A Premium-mal a WooCommerce rendeléseid importálhatók a vállalkozás modulba.',
   unas_import:
     'A Premium-mal az UNAS rendeléseid importálhatók a vállalkozás modulba.',
-  ai: 'A Premium-mal AI elemzéseket, előrejelzést, automatikus kategorizálást és utazástervezést kapsz.',
+  ai: 'A Premium-mal AI elemzéseket, előrejelzést és automatikus kategorizálást kapsz.',
   attachments:
     'A Premium-mal nyugtát és számlát csatolhatsz költségvetési költésekhez, és havi könyvelési csomagot tölthetsz fel a vállalkozás modulban.',
   sumup_import:
