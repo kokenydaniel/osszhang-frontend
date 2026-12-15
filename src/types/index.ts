@@ -1,4 +1,16 @@
-export type { UserProfile, RawApiUser, PlatformFeatureFlagKey, PlatformFeatureFlags } from './auth';
+export type {
+  UserProfile,
+  RawApiUser,
+  PlatformFeatureFlagKey,
+  PlatformFeatureFlags,
+  HouseholdUserRole,
+  InviteRole,
+  AuthPayload,
+  ForgotPasswordResult,
+  InvitationPreview,
+  HouseholdInvitation,
+  CreateInvitationResult,
+} from './auth';
 export type { HouseholdProfile, RawApiHousehold } from './household';
 export type { WalletProfile, RawApiWallet, SubscriptionTier, SubscriptionStatus } from './wallet';
 export type { LedgerEntry, CashTransaction, BudgetListResponse } from './budget';

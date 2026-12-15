@@ -7,7 +7,11 @@ import { useWalletStore } from '@/stores/useWalletStore';
 import { usePeriodStore } from '@/stores/usePeriodStore';
 import { syncAfterUtilitiesSettlementMutation } from '@/helpers/utilities-settlement-sync';
 import { canUseFeature } from '@/helpers/check-access';
-import { isHouseholdReader, canEditHousehold } from '@/utils/household-role';
+import {
+  isHouseholdReader,
+  canEditHousehold,
+  isPartialHouseholdUser,
+} from '@/utils/household-role';
 import { utilitiesCalculations } from '@/calculations/utilities';
 import type { UtilityBill } from '@/types';
 import type { UtilitiesIndex } from '@/types/utilities';
@@ -42,7 +46,8 @@ export function UtilitiesPageContent({
   const { addNotification } = useNotificationStore();
   const [settling, setSettling] = useState(false);
 
-  const isReader = isHouseholdReader(user);
+  // Reader and partial participant both only view the utilities page.
+  const isReader = isHouseholdReader(user) || isPartialHouseholdUser(user);
   const canEdit = canEditHousehold(user);
   const isAdmin = user?.role === 'admin';
   const utilitySplitEnabled =

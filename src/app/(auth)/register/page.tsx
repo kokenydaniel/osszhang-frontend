@@ -1,42 +1,65 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useAuthStore } from '@/stores/useAuthStore';
+import { useForm } from 'react-hook-form';
 import {
-  Mail,
-  Lock,
-  ShieldCheck,
-  Loader2,
   ArrowLeft,
   ArrowRight,
+  Crown,
+  Home,
+  Loader2,
+  Mail,
   Sparkles,
   Users,
 } from 'lucide-react';
-import Link from 'next/link';
+import { useAuthStore } from '@/stores/useAuthStore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FieldLabel } from '@/components/ui/FieldLabel';
-import { AppLogo } from '@/components/layout/app-logo';
 import { HELP } from '@/config/help';
+import { HOUSEHOLD_ROLE_META } from '@/config/household-roles';
 import config from '@/config/config';
+import {
+  AuthAlert,
+  AuthFieldError,
+  AuthIconField,
+  AuthPasswordField,
+  AuthShell,
+  EMAIL_PATTERN,
+} from '@/components/auth/auth-shell';
 
 const MIN_PASSWORD_LENGTH = config.security.minPasswordLength;
-import { motion } from 'motion/react';
+
+interface RegisterFormValues {
+  lastName: string;
+  firstName: string;
+  email: string;
+  password: string;
+  passwordConfirmation: string;
+  householdName: string;
+}
 
 export default function RegisterPage() {
   const router = useRouter();
-  const { user, register } = useAuthStore();
-  const [formData, setFormData] = useState({
-    firstName: '',
-    lastName: '',
-    username: '',
-    password: '',
-    password_confirmation: '',
-    householdName: '',
-  });
-  const [loading, setLoading] = useState(false);
+  const { user, register: registerAccount } = useAuthStore();
   const [error, setError] = useState('');
+  const {
+    register,
+    handleSubmit,
+    getValues,
+    formState: { errors, isSubmitting },
+  } = useForm<RegisterFormValues>({
+    defaultValues: {
+      lastName: '',
+      firstName: '',
+      email: '',
+      password: '',
+      passwordConfirmation: '',
+      householdName: '',
+    },
+  });
 
   useEffect(() => {
     if (user) {
@@ -44,36 +67,20 @@ export default function RegisterPage() {
     }
   }, [router, user]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const onSubmit = async (values: RegisterFormValues) => {
     setError('');
-
-    if (formData.password.length < MIN_PASSWORD_LENGTH) {
-      setError(`A jelszónak legalább ${MIN_PASSWORD_LENGTH} karakter hosszúnak kell lennie.`);
-      return;
-    }
-
-    if (formData.password !== formData.password_confirmation) {
-      setError('A két jelszó nem egyezik.');
-      return;
-    }
-
-    setLoading(true);
-
     try {
-      await register({
-        first_name: formData.firstName,
-        last_name: formData.lastName,
-        username: formData.username.trim().toLowerCase(),
-        password: formData.password,
-        password_confirmation: formData.password_confirmation,
-        household_name: formData.householdName,
+      await registerAccount({
+        first_name: values.firstName.trim(),
+        last_name: values.lastName.trim(),
+        email: values.email.trim().toLowerCase(),
+        password: values.password,
+        password_confirmation: values.passwordConfirmation,
+        household_name: values.householdName.trim(),
       });
       router.replace('/');
     } catch (err) {
       setError(typeof err === 'string' ? err : 'Hiba történt a regisztráció során.');
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -81,186 +88,162 @@ export default function RegisterPage() {
     return null;
   }
 
-  return (
-    <div className="min-h-dvh w-full bg-background relative overflow-x-clip">
+  const owner = HOUSEHOLD_ROLE_META.admin;
 
-      <div className="min-h-dvh flex items-center justify-center px-4 py-10 pt-[max(2.5rem,env(safe-area-inset-top))] pb-[max(2.5rem,env(safe-area-inset-bottom))]">
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="w-full max-w-lg"
-        >
-          <div className="flex flex-col items-center mb-6">
-            <Link href="/login" className="mb-5 inline-flex min-h-11 items-center">
-              <AppLogo size="lg" />
-            </Link>
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#E6E3F2] bg-[#EFEDFD] px-[9px] py-[2px] mb-3">
-              <Sparkles size={12} className="text-[#5748D6]" strokeWidth={2.3} />
-              <span className="text-xs font-bold text-[#5748D6]">
-                Új háztartás
-              </span>
+  return (
+    <AuthShell
+      badgeIcon={Sparkles}
+      badgeLabel="Új háztartás"
+      title={
+        <>
+          Indítsd el a <span className="text-[#6D5DF6]">családi pénztárcát</span>
+        </>
+      }
+      subtitle="Néhány adattal készíthetsz egy saját, privát háztartást — később meghívhatsz másokat."
+    >
+      {error && (
+        <div className="mb-5">
+          <AuthAlert tone="error">{error}</AuthAlert>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+        <div className="space-y-3">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
+            <Users size={14} className="shrink-0 text-[#5748D6]" strokeWidth={2.3} />
+            A te adataid
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="min-w-0 space-y-1.5">
+              <FieldLabel info={HELP.auth.lastName}>Vezetéknév</FieldLabel>
+              <Input
+                placeholder="Kovács"
+                autoComplete="family-name"
+                aria-invalid={errors.lastName ? true : undefined}
+                {...register('lastName', { required: 'Add meg a vezetéknevedet.' })}
+              />
+              <AuthFieldError message={errors.lastName?.message} />
             </div>
-            <h1 className="text-center text-[28px] font-extrabold leading-tight tracking-tight text-[#211D33]">
-              Indítsd el a <span className="text-[#6D5DF6]">családi pénztárcát</span>
-            </h1>
-            <p className="mt-2 text-sm leading-relaxed text-[#6E6A82] text-center max-w-sm">
-              Néhány adattal készíthetsz egy saját, privát háztartást — később meghívhatsz másokat.
+            <div className="min-w-0 space-y-1.5">
+              <FieldLabel info={HELP.auth.firstName}>Keresztnév</FieldLabel>
+              <Input
+                placeholder="Anna"
+                autoComplete="given-name"
+                aria-invalid={errors.firstName ? true : undefined}
+                {...register('firstName', { required: 'Add meg a keresztnevedet.' })}
+              />
+              <AuthFieldError message={errors.firstName?.message} />
+            </div>
+          </div>
+
+          <AuthIconField
+            label="E-mail-cím"
+            info={HELP.auth.email}
+            icon={Mail}
+            error={errors.email?.message}
+            inputProps={{
+              type: 'email',
+              placeholder: 'pl. anna@pelda.hu',
+              autoComplete: 'email',
+              autoCapitalize: 'none',
+              autoCorrect: 'off',
+              spellCheck: false,
+              ...register('email', {
+                required: 'Add meg az e-mail-címedet.',
+                pattern: { value: EMAIL_PATTERN, message: 'Ez nem tűnik érvényes e-mail-címnek.' },
+              }),
+            }}
+          />
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <AuthPasswordField
+              label="Jelszó"
+              info={HELP.auth.password}
+              error={errors.password?.message}
+              inputProps={{
+                autoComplete: 'new-password',
+                ...register('password', {
+                  required: 'Adj meg egy jelszót.',
+                  minLength: {
+                    value: MIN_PASSWORD_LENGTH,
+                    message: `A jelszó legalább ${MIN_PASSWORD_LENGTH} karakter legyen.`,
+                  },
+                }),
+              }}
+            />
+            <AuthPasswordField
+              label="Jelszó megerősítése"
+              info={HELP.auth.passwordConfirm}
+              error={errors.passwordConfirmation?.message}
+              inputProps={{
+                autoComplete: 'new-password',
+                ...register('passwordConfirmation', {
+                  required: 'Ismételd meg a jelszót.',
+                  validate: (value) =>
+                    value === getValues('password') || 'A két jelszó nem egyezik.',
+                }),
+              }}
+            />
+          </div>
+        </div>
+
+        <div className="space-y-3 border-t border-[#E6E3F2] pt-3">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
+            <Home size={14} className="shrink-0 text-[#5748D6]" strokeWidth={2.3} />
+            Háztartás
+          </div>
+          <div className="min-w-0 space-y-1.5">
+            <FieldLabel info={HELP.auth.householdName}>A háztartás neve</FieldLabel>
+            <Input
+              placeholder="Pl. Kovács család"
+              aria-invalid={errors.householdName ? true : undefined}
+              {...register('householdName', { required: 'Adj nevet a háztartásnak.' })}
+            />
+            <AuthFieldError message={errors.householdName?.message} />
+            <p className="text-xs leading-snug text-[#6E6A82]">
+              Bármikor változtatható a beállításokban.
             </p>
           </div>
 
-          <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4">
-            {error && (
-              <motion.div
-                initial={{ opacity: 0, y: -4 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="mb-5 rounded-[8px] border border-destructive/30 bg-[#FDEBEC]/60 px-3 py-2.5 text-sm text-destructive"
-              >
-                {error}
-              </motion.div>
-            )}
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-3">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
-                  <Users size={14} className="text-[#5748D6]" strokeWidth={2.3} />
-                  Adminisztrátor adatai
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="space-y-1.5">
-                    <FieldLabel info={HELP.auth.lastName}>
-                      Vezetéknév
-                    </FieldLabel>
-                    <Input
-                      value={formData.lastName}
-                      onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-                      required
-                      placeholder="Kovács"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <FieldLabel info={HELP.auth.firstName}>
-                      Keresztnév
-                    </FieldLabel>
-                    <Input
-                      value={formData.firstName}
-                      onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-                      required
-                      placeholder="Ildi"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <FieldLabel info={HELP.auth.username}>
-                    Felhasználónév
-                  </FieldLabel>
-                  <div className="relative">
-                    <Mail
-                      size={15}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
-                    />
-                    <Input
-                      type="text"
-                      className="pl-9"
-                      value={formData.username}
-                      onChange={(e) => setFormData({ ...formData, username: e.target.value.toLowerCase() })}
-                      required
-                      placeholder="pl. dani"
-                      pattern="[a-z0-9_]{3,32}"
-                      autoComplete="username"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="space-y-1.5">
-                    <FieldLabel info={HELP.auth.password}>
-                      Jelszó
-                    </FieldLabel>
-                    <div className="relative">
-                      <Lock
-                        size={16}
-                        className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
-                      />
-                      <Input
-                        type="password"
-                        className="pl-9"
-                        value={formData.password}
-                        onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                        required
-                        placeholder="••••••••"
-                      />
-                    </div>
-                  </div>
-                  <div className="space-y-1.5">
-                    <FieldLabel info={HELP.auth.passwordConfirm}>
-                      Megerősítés
-                    </FieldLabel>
-                    <div className="relative">
-                      <Lock
-                        size={16}
-                        className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
-                      />
-                      <Input
-                        type="password"
-                        className="pl-9"
-                        value={formData.password_confirmation}
-                        onChange={(e) =>
-                          setFormData({ ...formData, password_confirmation: e.target.value })
-                        }
-                        required
-                        placeholder="••••••••"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-2 pt-3 border-t border-[#E6E3F2]">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
-                  <ShieldCheck size={14} className="text-[#5748D6]" strokeWidth={2.3} />
-                  Háztartás
-                </div>
-                <div className="space-y-1.5">
-                  <FieldLabel info={HELP.auth.householdName}>
-                    Megnevezés
-                  </FieldLabel>
-                  <Input
-                    placeholder="Pl. Kovács Család"
-                    value={formData.householdName}
-                    onChange={(e) => setFormData({ ...formData, householdName: e.target.value })}
-                    required
-                  />
-                  <p className="text-xs leading-snug text-[#6E6A82]">
-                    Bármikor változtatható a beállításokban.
-                  </p>
-                </div>
-              </div>
-
-              <Button type="submit" disabled={loading} size="lg" className="w-full">
-                {loading ? (
-                  <Loader2 size={16} className="animate-spin" />
-                ) : (
-                  <>
-                    Háztartás létrehozása
-                    <ArrowRight size={16} />
-                  </>
-                )}
-              </Button>
-            </form>
-
-            <div className="mt-6 text-center">
-              <Link
-                href="/login"
-                className="inline-flex min-h-11 items-center gap-1.5 px-2 text-[13px] font-bold leading-snug text-[#5748D6] hover:text-[#211D33] transition-colors"
-              >
-                <ArrowLeft size={16} /> Vissza a bejelentkezéshez
-              </Link>
+          <div className="flex items-start gap-3 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4">
+            <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#EFEDFD] text-[#5748D6]">
+              <Crown size={18} strokeWidth={2} />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-bold leading-snug text-[#211D33]">
+                Te leszel a háztartás tulajdonosa
+              </p>
+              <p className="mt-1 text-[13px] leading-relaxed text-[#6E6A82]">
+                {owner.summary} A többieket utána meghívóval tudod hozzáadni: lehetnek
+                szerkesztők, csak nézők, vagy részleges résztvevők, akik csak a rezsit látják.
+              </p>
+              <p className="mt-1 text-xs italic leading-snug text-[#6E6A82]">
+                Példa: {owner.example}
+              </p>
             </div>
           </div>
-        </motion.div>
+        </div>
+
+        <Button type="submit" disabled={isSubmitting} size="lg" className="w-full">
+          {isSubmitting ? (
+            <Loader2 size={16} className="animate-spin" />
+          ) : (
+            <>
+              Háztartás létrehozása
+              <ArrowRight size={16} />
+            </>
+          )}
+        </Button>
+      </form>
+
+      <div className="mt-4 text-center">
+        <Link
+          href="/login"
+          className="inline-flex min-h-11 items-center gap-1.5 px-2 text-[13px] font-bold leading-snug text-[#5748D6] transition-colors hover:text-[#211D33]"
+        >
+          <ArrowLeft size={16} className="shrink-0" /> Vissza a bejelentkezéshez
+        </Link>
       </div>
-    </div>
+    </AuthShell>
   );
 }

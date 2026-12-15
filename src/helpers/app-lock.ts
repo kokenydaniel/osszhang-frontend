@@ -48,7 +48,16 @@ export function resolveAppLockMode(
 }
 
 /** Paths that must never be locked (auth + bank consent return). */
-const EXEMPT_PREFIXES = ['/login', '/register', '/bank/callback', '/maintenance', '/pricing'];
+const EXEMPT_PREFIXES = [
+  '/login',
+  '/register',
+  '/forgot-password',
+  '/reset-password',
+  '/invite',
+  '/bank/callback',
+  '/maintenance',
+  '/pricing',
+];
 
 export function isAppLockExemptPath(pathname: string): boolean {
   return EXEMPT_PREFIXES.some(

@@ -42,6 +42,9 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { NativeSelect } from '@/components/ui/native-select';
+import { HouseholdInvitations } from '@/components/settings/household/household-invitations';
+import { householdRoleLabel } from '@/utils/household-role';
+import type { HouseholdUserRole } from '@/types';
 
 const HOUSEHOLD_MODULE_UI: Record<
   ModuleId,
@@ -74,7 +77,7 @@ export function SettingsHouseholdTab() {
     lastName: '',
     username: '',
     password: '',
-    role: 'editor' as 'admin' | 'editor' | 'reader',
+    role: 'editor' as HouseholdUserRole,
     permissions: ['budget', 'utilities'],
   });
   const [pendingPermissionKeys, setPendingPermissionKeys] = useState<Set<string>>(new Set());
@@ -149,7 +152,7 @@ export function SettingsHouseholdTab() {
 
       await fetchMe();
       addNotification('Új családtag sikeresen létrehozva!', 'success');
-      setNewMemberData({ firstName: '', lastName: '', username: '', password: '', role: 'editor' as 'admin' | 'editor' | 'reader', permissions: ['budget', 'utilities'] });
+      setNewMemberData({ firstName: '', lastName: '', username: '', password: '', role: 'editor' as HouseholdUserRole, permissions: ['budget', 'utilities'] });
     } catch {
       addNotification('Hiba történt a regisztráció során.', 'error');
     } finally {
@@ -269,6 +272,7 @@ export function SettingsHouseholdTab() {
               </FormField>
             </form>
           </SettingsBlock>
+          <HouseholdInvitations />
         </div>
       )}
 
@@ -294,13 +298,24 @@ export function SettingsHouseholdTab() {
                 initials={initials}
                 name={formatDisplayName(member.first_name, member.last_name)}
                 username={member.username}
+                email={member.email}
                 badges={
                   <>
-                    {isMemberAdmin && (
-                      <StatusPill status="primary" size="xs">
-                        <ShieldAlert size={10} /> admin
-                      </StatusPill>
-                    )}
+                    <StatusPill
+                      status={
+                        isMemberAdmin
+                          ? 'primary'
+                          : member.role === 'partial'
+                            ? 'warning'
+                            : member.role === 'reader'
+                              ? 'info'
+                              : 'success'
+                      }
+                      size="xs"
+                    >
+                      {isMemberAdmin && <ShieldAlert size={10} />}
+                      {householdRoleLabel(member.role)}
+                    </StatusPill>
                     {member.id === user?.id && <StatusPill status="neutral" size="xs">Én</StatusPill>}
                   </>
                 }
@@ -310,7 +325,7 @@ export function SettingsHouseholdTab() {
                       <NativeSelect
                         value={member.role || 'editor'}
                         onChange={(e) => {
-                          const role = e.target.value as 'admin' | 'editor' | 'reader';
+                          const role = e.target.value as HouseholdUserRole;
                           const updateRole = async () => {
                             try {
                               const res = await householdClient.updateMember(member.id, { role });
@@ -327,9 +342,10 @@ export function SettingsHouseholdTab() {
                         className="font-medium"
                         aria-label={`${formatDisplayName(member.first_name, member.last_name)} szerepköre`}
                       >
-                        <option value="admin">Admin</option>
+                        <option value="admin">Tulajdonos</option>
                         <option value="editor">Szerkesztő</option>
-                        <option value="reader">Olvasó</option>
+                        <option value="reader">Csak néző</option>
+                        <option value="partial">Részleges résztvevő (csak rezsi)</option>
                       </NativeSelect>
                       <Button
                         variant="ghost"
@@ -360,9 +376,13 @@ export function SettingsHouseholdTab() {
                   ) : undefined
                 }
                 permissions={activeAssignablePermissions.map((mod) => {
-                  const hasAccess = isMemberAdmin || memberPermissions.includes(mod.id);
+                  const isPartialMember = member.role === 'partial';
+                  const hasAccess = isPartialMember
+                    ? mod.id === 'utilities'
+                    : isMemberAdmin || memberPermissions.includes(mod.id);
                   const Icon = mod.icon;
-                  const disabled = !isAdmin || member.id === user?.id || isMemberAdmin;
+                  const disabled =
+                    !isAdmin || member.id === user?.id || isMemberAdmin || isPartialMember;
                   const pending = pendingPermissionKeys.has(permissionPendingKey(member.id, mod.id));
                   return (
                     <PermissionChip
@@ -386,7 +406,7 @@ export function SettingsHouseholdTab() {
       {isAdmin && (
         <SettingsBlock
           title="Új családtag"
-          description="Felhasználónév + ideiglenes jelszó — első belépéskor kötelező új jelszót választania."
+          description="Felhasználónév + ideiglenes jelszó — első belépéskor kötelező új jelszót választania. E-mailes meghívóhoz használd a fenti meghívót."
           icon={UserPlus}
           toneClassName="bg-[#E7F6EE] text-[#177A4C]"
           footer={
@@ -407,7 +427,7 @@ export function SettingsHouseholdTab() {
               </FormField>
               <FormField label="Keresztnév">
                 <Input
-                  placeholder="Ildi"
+                  placeholder="Anna"
                   value={newMemberData.firstName}
                   onChange={(e) => setNewMemberData({ ...newMemberData, firstName: e.target.value })}
                   required
@@ -416,7 +436,7 @@ export function SettingsHouseholdTab() {
               <FormField label="Felhasználónév" info={HELP.settings.inviteUsername}>
                 <Input
                   type="text"
-                  placeholder="ildi"
+                  placeholder="anna"
                   value={newMemberData.username}
                   onChange={(e) => {
                     setUsernameError('');
@@ -450,12 +470,13 @@ export function SettingsHouseholdTab() {
                   <NativeSelect
                     value={newMemberData.role}
                     onChange={(e) =>
-                      setNewMemberData({ ...newMemberData, role: e.target.value as 'admin' | 'editor' | 'reader' })
+                      setNewMemberData({ ...newMemberData, role: e.target.value as HouseholdUserRole })
                     }
                   >
-                    <option value="reader">Olvasó (csak megtekintés)</option>
-                    <option value="editor">Szerkesztő (kezelheti a pénzügyeket)</option>
-                    <option value="admin">Adminisztrátor (teljes hozzáférés)</option>
+                    <option value="editor">Szerkesztő (látja és szerkeszti a közös pénzügyeket)</option>
+                    <option value="reader">Csak néző (mindent lát, semmit nem módosít)</option>
+                    <option value="partial">Részleges résztvevő (csak a rezsit és a saját részét látja)</option>
+                    <option value="admin">Tulajdonos (mindent lát és szerkeszt, meghívhat másokat)</option>
                   </NativeSelect>
                 </FormField>
               </div>

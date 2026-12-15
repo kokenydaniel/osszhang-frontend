@@ -37,7 +37,9 @@ export class AuthClient {
   }
 
   async register(data: {
-    username: string;
+    /** Legacy login name; new registrations use e-mail instead. */
+    username?: string;
+    email?: string;
     password?: string;
     password_confirmation?: string;
     first_name?: string;
@@ -100,22 +102,67 @@ export class AuthClient {
     return this.apiClient.response(status as StatusCodes, response);
   }
 
+  /*
+   * Surfaces the real status/body on failure (e.g. 422 when the e-mail is
+   * taken or the current password required for an e-mail change is wrong)
+   * so the form can show the backend's error. Network errors are rethrown.
+   */
   async updateProfile(data: {
     firstName?: string;
     lastName?: string;
+    email?: string;
+    current_password?: string;
     password?: string;
     password_confirmation?: string;
-  }): SingleEntityResponse<RawApiUser> {
-    try {
-      const [status, response] = await this.apiClient.putJson(`${this.baseEndpoint}/me`, data);
-      const entity = unwrapApiEntity<RawApiUser>(response, ['username']);
-      if (status === StatusCodes.Http200 && entity) {
-        return this.apiClient.response(status, entity);
-      }
-    } catch (err) {
-      console.log('err', err);
-    }
-    return null;
+  }): Promise<[string, object | null]> {
+    return this.apiClient.putJson(`${this.baseEndpoint}/me`, data);
+  }
+
+  /*
+   * Password reset + invitation flows. These surface the raw
+   * [status, body] tuple so callers can show the backend's Hungarian
+   * error message and the honest `mail_configured` flag; network errors
+   * are rethrown by the underlying client.
+   */
+  async forgotPassword(data: { email: string }): Promise<[string, object | null]> {
+    return this.apiClient.postJson(`${this.baseEndpoint}/forgot-password`, data, {
+      silent: true,
+    });
+  }
+
+  async resetPassword(data: {
+    email: string;
+    token: string;
+    password: string;
+    password_confirmation: string;
+  }): Promise<[string, object | null]> {
+    return this.apiClient.postJson(`${this.baseEndpoint}/reset-password`, data, {
+      silent: true,
+    });
+  }
+
+  async getInvitation(token: string): Promise<[string, object | null]> {
+    return this.apiClient.getJson(
+      `${this.baseEndpoint}/invitations/${encodeURIComponent(token)}`,
+      { silent: true },
+    );
+  }
+
+  async acceptInvitation(
+    token: string,
+    data: {
+      first_name: string;
+      last_name: string;
+      email: string;
+      password: string;
+      password_confirmation: string;
+    },
+  ): Promise<[string, object | null]> {
+    return this.apiClient.postJson(
+      `${this.baseEndpoint}/invitations/${encodeURIComponent(token)}/accept`,
+      data,
+      { silent: true },
+    );
   }
 
   /*

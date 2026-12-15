@@ -1,7 +1,7 @@
 import type { ApiClient } from '../api-client';
 import { StatusCodes, SingleEntityResponse, EmptyResponse, isSingleEntityApiResponse } from '../response';
 import { isArray, unwrapApiEntity } from '../type-guards';
-import type { UserProfile } from '@/types';
+import type { InviteRole, UserProfile } from '@/types';
 
 export class HouseholdClient {
   constructor(protected apiClient: ApiClient, protected baseEndpoint = 'household') {}
@@ -134,6 +134,26 @@ export class HouseholdClient {
       console.log('err', err);
     }
     return null;
+  }
+
+  /*
+   * Invitations (admin only). Raw [status, body] tuples so the settings UI
+   * can show the backend's error and the honest `mail_configured` flag;
+   * network errors are rethrown by the underlying client.
+   */
+  async listInvitations(): Promise<[string, object | null]> {
+    return this.apiClient.getJson(`${this.baseEndpoint}/invitations`);
+  }
+
+  async createInvitation(data: {
+    email?: string;
+    role: InviteRole;
+  }): Promise<[string, object | null]> {
+    return this.apiClient.postJson(`${this.baseEndpoint}/invitations`, data);
+  }
+
+  async deleteInvitation(invitationId: number): Promise<[string, object | null]> {
+    return this.apiClient.deleteJson(`${this.baseEndpoint}/invitations/${invitationId}`);
   }
 
   async destroy(confirmName: string): EmptyResponse {

@@ -23,6 +23,7 @@ import {
 import { TierBadge } from '@/components/subscription/TierBadge';
 import { useAdminFeedbackAttentionCount } from '@/hooks/useAdminFeedbackAttentionCount';
 import { useUserFeedbackUnreadCount } from '@/hooks/useUserFeedbackUnreadCount';
+import { isPartialHouseholdUser } from '@/utils/household-role';
 
 interface SidebarProps {
   collapsed: boolean;
@@ -155,8 +156,14 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
   const isActive = (href: string) =>
     href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
 
+  const partialUser = isPartialHouseholdUser(user);
+
   const isNavVisible = (id: string) => {
     if (!user) return false;
+    // Partial participant: only utilities, help and settings exist.
+    if (partialUser) {
+      return id === 'utilities' || id === 'help' || id === 'settings';
+    }
     if (globalNavIds.includes(id as (typeof globalNavIds)[number])) {
       return true;
     }
@@ -309,6 +316,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
           })}
         </nav>
 
+        {!partialUser && (
         <div className="mt-auto shrink-0 border-t border-border/80 px-3 pb-0.5 pt-3">
           <button
             type="button"
@@ -323,8 +331,9 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
             {showLabels && <span className="min-w-0 flex-1 truncate">Súgó asszisztens</span>}
           </button>
         </div>
+        )}
 
-        {!platformAdmin ? (
+        {!platformAdmin && !partialUser ? (
           <div className="shrink-0 px-3 pb-3 pt-0.5">
             <Link
               href="/feedback"
