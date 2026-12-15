@@ -1,7 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useForm } from 'react-hook-form';
 import {
   CalendarClock,
   Check,
@@ -13,6 +13,7 @@ import {
   MailWarning,
   PencilLine,
   ReceiptText,
+  ShieldAlert,
   Trash2,
   UserPlus,
   type LucideIcon,
@@ -26,23 +27,30 @@ import { SettingsBlock } from '@/components/settings/blocks/settings-block';
 import { SettingsCollapsibleSection } from '@/components/settings/blocks/settings-collapsible-section';
 import { householdClient } from '@/lib/api-client';
 import { StatusCodes } from '@/types/api';
-import type { CreateInvitationResult, HouseholdInvitation, InviteRole } from '@/types';
-import { INVITE_ROLE_META, inviteRoleMeta } from '@/config/household-roles';
+import type { CreateInvitationResult, HouseholdInvitation, HouseholdUserRole, InviteRole } from '@/types';
+import { HOUSEHOLD_ROLE_META, inviteRoleMeta } from '@/config/household-roles';
 import { authFormErrorMessage } from '@/helpers/auth-form-error';
 import { useNotificationStore } from '@/stores/useNotificationStore';
 import { useConfirmDelete } from '@/hooks/useConfirmDelete';
 import { formatDate } from '@/utils/dates';
 import { EMAIL_PATTERN } from '@/components/auth/auth-shell';
 
-const ROLE_ICONS: Record<InviteRole, LucideIcon> = {
+const ROLE_ICONS: Record<HouseholdUserRole, LucideIcon> = {
+  admin: ShieldAlert,
   editor: PencilLine,
   reader: Eye,
   partial: ReceiptText,
 };
 
+const ADD_MEMBER_ROLE_META = [
+  HOUSEHOLD_ROLE_META.editor,
+  HOUSEHOLD_ROLE_META.reader,
+  HOUSEHOLD_ROLE_META.partial,
+  HOUSEHOLD_ROLE_META.admin,
+];
+
 interface InviteFormValues {
   email: string;
-  role: InviteRole;
 }
 
 function absoluteInviteUrl(inviteUrl: string): string {
@@ -66,12 +74,23 @@ function parseInvitations(body: object | null): HouseholdInvitation[] {
 }
 
 /**
- * Admin invitation UI: pick a role with a plain-language example, optionally
- * add an e-mail address, then copy the invite link. When the server has no
- * mail configured the UI says so honestly instead of pretending a letter
- * was sent — the copied link always works.
+ * "Tag hozzáadása" block: one shared role selector for both ways in.
+ * The invite link is primary; creating an account by hand (username +
+ * temporary password, passed as children) is the collapsed alternative.
+ * Owners cannot be invited by link, so the admin role only enables the
+ * manual form. When the server has no mail configured the UI says so
+ * honestly instead of pretending a letter was sent.
  */
-export function HouseholdInvitations() {
+export function HouseholdInvitations({
+  role,
+  onRoleChange,
+  children,
+}: {
+  role: HouseholdUserRole;
+  onRoleChange: (role: HouseholdUserRole) => void;
+  /** Manual account-creation form, shown collapsed inside this block. */
+  children?: ReactNode;
+}) {
   const { addNotification } = useNotificationStore();
   const { requestDelete, ConfirmDeleteModal } = useConfirmDelete();
   const [pending, setPending] = useState<HouseholdInvitation[]>([]);
@@ -85,12 +104,10 @@ export function HouseholdInvitations() {
   const {
     register,
     handleSubmit,
-    control,
-    setValue,
     reset,
     formState: { errors, isSubmitting },
-  } = useForm<InviteFormValues>({ defaultValues: { email: '', role: 'editor' } });
-  const selectedRole = useWatch({ control, name: 'role' });
+  } = useForm<InviteFormValues>({ defaultValues: { email: '' } });
+  const inviteRole: InviteRole | null = role === 'admin' ? null : role;
 
   const loadPending = useCallback(async () => {
     try {
@@ -134,11 +151,12 @@ export function HouseholdInvitations() {
   }, []);
 
   const onSubmit = async (values: InviteFormValues) => {
+    if (!inviteRole) return;
     const email = values.email.trim().toLowerCase();
     try {
       const [status, body] = await householdClient.createInvitation({
         ...(email ? { email } : {}),
-        role: values.role,
+        role: inviteRole,
       });
       const entity =
         body && typeof body === 'object'
@@ -163,7 +181,7 @@ export function HouseholdInvitations() {
       });
       setCreatedForEmail(email);
       setCopied(false);
-      reset({ email: '', role: values.role });
+      reset({ email: '' });
       addNotification('Meghívó létrehozva.', 'success');
       void loadPending();
     } catch {
@@ -214,12 +232,17 @@ export function HouseholdInvitations() {
   return (
     <>
       <SettingsBlock
-        title="Új tag meghívása"
-        description="Válaszd ki, mit láthat és mit szerkeszthet az új tag, majd küldd el neki a meghívó linkjét."
+        title="Tag hozzáadása"
+        description="Először válaszd ki, mit láthat és mit szerkeszthet az új tag. Utána meghívó linkkel hívhatod meg, vagy kézzel is létrehozhatod a fiókját."
         icon={UserPlus}
         toneClassName="bg-[#EFEDFD] text-[#5748D6]"
         footer={
-          <Button type="submit" form="household-invite-form" disabled={isSubmitting}>
+          <Button
+            type="submit"
+            form="household-invite-form"
+            className="min-h-11 w-full sm:w-auto"
+            disabled={isSubmitting || !inviteRole}
+          >
             {isSubmitting ? <Loader2 size={13} className="animate-spin" /> : <Link2 size={13} />}
             {isSubmitting ? 'Létrehozás…' : 'Meghívó link készítése'}
           </Button>
@@ -227,18 +250,25 @@ export function HouseholdInvitations() {
       >
         <form id="household-invite-form" onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
           <div className="flex flex-col gap-2" role="radiogroup" aria-label="Az új tag szerepköre">
-            {INVITE_ROLE_META.map((meta) => (
+            {ADD_MEMBER_ROLE_META.map((meta) => (
               <FormChoiceCard
                 key={meta.role}
-                selected={selectedRole === meta.role}
-                onSelect={() => setValue('role', meta.role as InviteRole, { shouldDirty: true })}
+                selected={role === meta.role}
+                onSelect={() => onRoleChange(meta.role)}
                 title={meta.label}
                 description={meta.summary}
                 example={meta.example}
-                icon={ROLE_ICONS[meta.role as InviteRole]}
+                icon={ROLE_ICONS[meta.role]}
               />
             ))}
           </div>
+
+          {!inviteRole ? (
+            <p className="rounded-[8px] border border-[#E6E3F2] bg-[#FAF9FF] px-3 py-2.5 text-[13px] leading-relaxed text-[#211D33]">
+              Tulajdonost meghívó linkkel nem lehet felvenni. Lent, a kézi
+              fióklétrehozásnál tudsz tulajdonos fiókot létrehozni.
+            </p>
+          ) : null}
 
           <FormField
             label="E-mail-cím (nem kötelező)"
@@ -326,8 +356,7 @@ export function HouseholdInvitations() {
             </div>
           )}
         </form>
-      </SettingsBlock>
-
+        <div className="mt-4 flex min-w-0 flex-col gap-3">
       <SettingsCollapsibleSection
         title="Függő meghívók"
         description={
@@ -390,6 +419,17 @@ export function HouseholdInvitations() {
           </ul>
         )}
       </SettingsCollapsibleSection>
+
+          {children ? (
+            <SettingsCollapsibleSection
+              title="Fiók létrehozása kézzel"
+              description="Felhasználónév és ideiglenes jelszó, ha nem meghívó linket küldesz."
+            >
+              {children}
+            </SettingsCollapsibleSection>
+          ) : null}
+        </div>
+      </SettingsBlock>
 
       <ConfirmDeleteModal />
     </>

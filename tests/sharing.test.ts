@@ -11,6 +11,7 @@ import {
   settlementBalanceLabel,
   sharingModeLabel,
   sharingRuleLabel,
+  shouldShowSettlementPanel,
   sortSettlementBalances,
   totalSettlementAmount,
   transactionSharingFields,
@@ -228,28 +229,72 @@ describe('sharing API normalization', () => {
 
 describe('sharing wiring', () => {
   const panel = read('src/components/settings/household/sharing-panel.tsx');
+  const settlementPanel = read('src/components/dashboard/dashboard-settlement-panel.tsx');
+  const dashboardPage = read('src/components/dashboard/dashboard-page.tsx');
+  const invitations = read('src/components/settings/household/household-invitations.tsx');
   const householdTab = read('src/components/settings/household/household-tab.tsx');
   const settingsPage = read('src/components/settings/settings-page.tsx');
   const txForm = read('src/components/budget/budget-transaction-form.tsx');
   const txModal = read('src/components/budget/budget-transaction-modal.tsx');
   const client = read('src/lib/api-client/clients/sharing-client.ts');
 
-  it('panel exists in the household tab with modes, balances and history', () => {
+  it('settings panel holds only the kassza rules, no settlement', () => {
     expect(householdTab).toContain('<SharingPanel />');
-    expect(panel).toContain('Kassza és elszámolás');
+    expect(panel).toContain('Kassza szabályai');
     expect(panel).toContain('SHARING_MODE_OPTIONS');
-    expect(panel).toContain('Nincs rendezendő tartozás.');
-    expect(panel).toContain('Rendezve');
-    expect(panel).toContain('Korábbi rendezések');
+    expect(panel).not.toContain('Nincs rendezendő tartozás.');
+    expect(panel).not.toContain('Korábbi rendezések');
+    expect(panel).not.toContain('getSettlements');
     expect(panel).toContain('Privát kassza');
     expect(panel).toContain('csak maga látja');
+  });
+
+  it('settlement lives on the dashboard, collapsed, hidden when fully shared and zero', () => {
+    expect(dashboardPage).toContain('<DashboardSettlementPanel');
+    expect(settlementPanel).toContain('DashboardCollapsiblePanel');
+    expect(settlementPanel).toContain('title="Elszámolás"');
+    expect(settlementPanel).toContain('Nincs rendezendő tartozás.');
+    expect(settlementPanel).toContain('Rendezve');
+    expect(settlementPanel).toContain('Korábbi rendezések');
+    expect(settlementPanel).toContain('shouldShowSettlementPanel');
+    expect(shouldShowSettlementPanel('fully_shared', 0, 0)).toBe(false);
+    expect(shouldShowSettlementPanel('fully_shared', 5000, 0)).toBe(true);
+    expect(shouldShowSettlementPanel('fully_shared', 0, 2)).toBe(true);
+    expect(shouldShowSettlementPanel('separate', 0, 0)).toBe(true);
+    expect(shouldShowSettlementPanel('partial', 0, 0)).toBe(true);
+  });
+
+  it('household tab order: name, members, add member, kassza rules', () => {
+    const name = householdTab.indexOf('title="Háztartás neve"');
+    const members = householdTab.indexOf('title="Családtagok"');
+    const addMember = householdTab.indexOf('<HouseholdInvitations');
+    const rules = householdTab.indexOf('<SharingPanel />');
+    expect(name).toBeGreaterThan(-1);
+    expect(members).toBeGreaterThan(name);
+    expect(addMember).toBeGreaterThan(members);
+    expect(rules).toBeGreaterThan(addMember);
+  });
+
+  it('invite and manual creation share one block and one role selector', () => {
+    expect(invitations).toContain('title="Tag hozzáadása"');
+    expect(invitations).toContain('Fiók létrehozása kézzel');
+    expect(invitations).toContain('Függő meghívók');
+    expect(invitations).toContain('onRoleChange');
+    expect(householdTab).toContain('role={newMemberData.role}');
+    expect(householdTab).not.toContain('title="Új családtag"');
+    expect(householdTab).not.toContain('title="Új tag meghívása"');
+    // Manual creation keeps every field, including module permissions.
+    expect(householdTab).toContain('id="new-member-form"');
+    expect(householdTab).toContain('Ideiglenes jelszó');
+    expect(householdTab).toContain('Alapértelmezett modul jogosultságok');
   });
 
   it('reader is read-only and partial users never get the panel', () => {
     expect(panel).toContain('disabled={isReader}');
     expect(panel).toContain('disabled={isReader || isSaving}');
-    expect(panel).toContain('disabled={isReader || isSettling}');
+    expect(settlementPanel).toContain('disabled={isReader || isSettling}');
     expect(panel).toContain('if (isPartial) return null;');
+    expect(settlementPanel).toContain('isPartial');
     // Settings already hides the household tab for partial participants.
     expect(settingsPage).toContain("tab.id === 'profile'");
   });

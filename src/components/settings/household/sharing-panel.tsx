@@ -2,8 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  ArrowRight,
-  Check,
   Eye,
   Loader2,
   Lock,
@@ -16,21 +14,18 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { FormChoiceCard } from '@/components/ui/FormChoiceCard';
 import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { SettingsBlock } from '@/components/settings/blocks/settings-block';
 import { SettingsCollapsibleSection } from '@/components/settings/blocks/settings-collapsible-section';
-import { normalizeSettlements, sharingClient } from '@/lib/api-client';
+import { sharingClient } from '@/lib/api-client';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useNotificationStore } from '@/stores/useNotificationStore';
 import { StatusCodes } from '@/types/api';
 import type {
   HouseholdSharing,
-  SettlementBalance,
-  SettlementHistoryEntry,
   SharingMember,
   SharingMode,
   SharingRule,
@@ -41,14 +36,9 @@ import {
   amountInputValue,
   buildSharingUpdate,
   isSharingRule,
-  settlementBalanceLabel,
   sharingMembers,
   sharingModeLabel,
-  sortSettlementBalances,
-  totalSettlementAmount,
 } from '@/calculations/sharing';
-import { formatHUF } from '@/utils';
-import { formatDate } from '@/utils/dates';
 import {
   householdRoleLabel,
   isHouseholdReader,
@@ -65,12 +55,13 @@ const MODE_ICONS: Record<SharingMode, LucideIcon> = {
 const FALLBACK_CATEGORIES = ['Fizetés', 'Élelmiszer', 'Rezsi'];
 
 /**
- * "Kassza és elszámolás" panel in the household settings: how the pot is
+ * "Kassza szabályai" panel in the household settings: how the pot is
  * shared (fully common / separate / partly common with a fixed
- * contribution), the per-member amounts and category rules behind it, and
- * who owes whom right now. Readers see everything but cannot change it;
- * partial participants never reach this panel (settings hides the tab),
- * and it renders nothing for them just in case.
+ * contribution) plus the per-member amounts and category rules behind
+ * it. Who owes whom lives on the dashboard (daily use, not a setting).
+ * Readers see everything but cannot change it; partial participants
+ * never reach this panel (settings hides the tab), and it renders
+ * nothing for them just in case.
  */
 export function SharingPanel() {
   const user = useAuthStore((s) => s.user);
@@ -86,12 +77,7 @@ export function SharingPanel() {
   const [savedCategoryNames, setSavedCategoryNames] = useState<string[]>([]);
   const [memberIncomes, setMemberIncomes] = useState<Record<string, string>>({});
   const [fixedContributions, setFixedContributions] = useState<Record<string, string>>({});
-  const [balances, setBalances] = useState<SettlementBalance[]>([]);
-  const [history, setHistory] = useState<SettlementHistoryEntry[]>([]);
-  const [settlementsError, setSettlementsError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
-  const [pendingSettlement, setPendingSettlement] = useState<SettlementBalance | null>(null);
-  const [isSettling, setIsSettling] = useState(false);
 
   const householdCategories = useMemo(() => {
     const categories = user?.household?.categories?.filter((c) => c.trim()) ?? [];
@@ -140,51 +126,28 @@ export function SharingPanel() {
     );
   }, []);
 
-  const loadSettlements = useCallback(async () => {
-    const res = await sharingClient.getSettlements();
-    if (!res || res[0] !== StatusCodes.Http200) {
-      setSettlementsError('Az elszámolás betöltése nem sikerült.');
-      return;
-    }
-    setSettlementsError('');
-    setBalances(sortSettlementBalances(res[1].balances));
-    setHistory(res[1].history);
-  }, []);
-
   const load = useCallback(async () => {
     setLoading(true);
     setLoadError('');
-    const [sharingRes] = await Promise.all([
-      sharingClient.getSharing(),
-      loadSettlements(),
-    ]);
+    const sharingRes = await sharingClient.getSharing();
     if (!sharingRes || sharingRes[0] !== StatusCodes.Http200) {
       setLoadError('A kassza beállításainak betöltése nem sikerült.');
     } else {
       applySharing(sharingRes[1]);
     }
     setLoading(false);
-  }, [applySharing, loadSettlements]);
+  }, [applySharing]);
 
   useEffect(() => {
     if (isPartial) return;
     let cancelled = false;
     void (async () => {
-      const [sharingRes, settlementsRes] = await Promise.all([
-        sharingClient.getSharing(),
-        sharingClient.getSettlements(),
-      ]);
+      const sharingRes = await sharingClient.getSharing();
       if (cancelled) return;
       if (!sharingRes || sharingRes[0] !== StatusCodes.Http200) {
         setLoadError('A kassza beállításainak betöltése nem sikerült.');
       } else {
         applySharing(sharingRes[1]);
-      }
-      if (!settlementsRes || settlementsRes[0] !== StatusCodes.Http200) {
-        setSettlementsError('Az elszámolás betöltése nem sikerült.');
-      } else {
-        setBalances(sortSettlementBalances(settlementsRes[1].balances));
-        setHistory(settlementsRes[1].history);
       }
       setLoading(false);
     })();
@@ -214,48 +177,16 @@ export function SharingPanel() {
       }
       applySharing(res[1]);
       addNotification('Kassza beállításai mentve.', 'success');
-      void loadSettlements();
     } finally {
       setIsSaving(false);
     }
   };
 
-  const handleSettle = async () => {
-    if (!pendingSettlement || isReader || isSettling) return;
-    setIsSettling(true);
-    try {
-      const res = await sharingClient.createSettlement({
-        fromUserId: pendingSettlement.from_user_id,
-        toUserId: pendingSettlement.to_user_id,
-        amount: pendingSettlement.amount,
-      });
-      if (!res || (res[0] !== StatusCodes.Http200 && res[0] !== StatusCodes.Http201)) {
-        addNotification('A rendezés mentése nem sikerült.', 'error');
-        return;
-      }
-      addNotification('Tartozás rendezve.', 'success');
-      setPendingSettlement(null);
-      // POST returns the fresh balances/history; fall back to a reload.
-      const fresh = normalizeSettlements(res[1]);
-      if (fresh) {
-        setSettlementsError('');
-        setBalances(sortSettlementBalances(fresh.balances));
-        setHistory(fresh.history);
-      } else {
-        await loadSettlements();
-      }
-    } finally {
-      setIsSettling(false);
-    }
-  };
-
-  const totalDebt = totalSettlementAmount(balances);
 
   return (
-    <>
       <SettingsBlock
-        title="Kassza és elszámolás"
-        description="Hogyan osztoztok a pénzen, és ki tartozik kinek. Teljesen közös kasszánál minden marad a régiben."
+        title="Kassza szabályai"
+        description="Hogyan osztoztok a pénzen. Ki tartozik kinek, az irányítópulton látszik. Teljesen közös kasszánál minden marad a régiben."
         icon={Scale}
         toneClassName="bg-[#EFEDFD] text-[#5748D6]"
       >
@@ -287,7 +218,7 @@ export function SharingPanel() {
               <p className="flex items-start gap-2 rounded-[8px] border border-[#E6E3F2] bg-[#F4F2FE] px-3 py-2.5 text-[13px] leading-relaxed text-[#211D33]">
                 <Eye size={16} className="mt-0.5 shrink-0 text-[#5748D6]" aria-hidden />
                 <span className="min-w-0">
-                  Csak néző vagy: a kassza beállításait és az elszámolást megnézheted, de
+                  Csak néző vagy: a kassza beállításait megnézheted, de
                   módosítani nem tudod.
                 </span>
               </p>
@@ -464,131 +395,9 @@ export function SharingPanel() {
               </Button>
             </div>
 
-            <div className="flex min-w-0 flex-col gap-3 border-t border-[#E6E3F2] pt-4">
-              <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                <h4 className="text-[15px] font-bold leading-tight text-[#211D33]">
-                  Elszámolás
-                </h4>
-                {totalDebt > 0 ? (
-                  <p className="text-[13px] font-medium text-[#6E6A82]">
-                    Összesen rendezendő:{' '}
-                    <span className="whitespace-nowrap font-bold text-[#211D33]">
-                      {formatHUF(totalDebt)}
-                    </span>
-                  </p>
-                ) : null}
-              </div>
-
-              {settlementsError ? (
-                <div className="flex min-w-0 flex-col gap-2">
-                  <p
-                    role="alert"
-                    className="rounded-[8px] border border-destructive/30 bg-[#FDEBEC]/60 px-3 py-2.5 text-sm leading-relaxed text-destructive"
-                  >
-                    {settlementsError}
-                  </p>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="min-h-11 w-full sm:w-auto sm:self-start"
-                    onClick={() => void loadSettlements()}
-                  >
-                    <RefreshCw size={14} aria-hidden /> Újrapróbálom
-                  </Button>
-                </div>
-              ) : balances.length === 0 ? (
-                <p className="flex items-center gap-2 rounded-[8px] border border-[#BFE6D2] bg-[#E7F6EE] px-3 py-2.5 text-sm font-medium leading-relaxed text-[#177A4C]">
-                  <Check size={16} className="shrink-0" aria-hidden />
-                  Nincs rendezendő tartozás.
-                </p>
-              ) : (
-                <ul className="flex min-w-0 flex-col gap-2">
-                  {balances.map((balance) => (
-                    <li
-                      key={`${balance.from_user_id}-${balance.to_user_id}`}
-                      className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] px-3 py-2.5"
-                    >
-                      <p className="min-w-0 flex-1 break-words text-sm font-bold leading-snug text-[#211D33]">
-                        {settlementBalanceLabel(balance, formatHUF)}
-                      </p>
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        className="min-h-11 shrink-0"
-                        disabled={isReader || isSettling}
-                        aria-label={`${settlementBalanceLabel(balance, formatHUF)} — rendezve jelölése`}
-                        onClick={() => setPendingSettlement(balance)}
-                      >
-                        <Check size={14} aria-hidden /> Rendezve
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-
-              <SettingsCollapsibleSection
-                title="Korábbi rendezések"
-                description={
-                  history.length === 0
-                    ? 'Még nincs rendezett tartozás.'
-                    : `${history.length} rendezett tartozás`
-                }
-              >
-                {history.length === 0 ? (
-                  <p className="text-sm leading-relaxed text-[#6E6A82]">
-                    Amikor egy tartozást rendezettnek jelölsz, itt fog megjelenni.
-                  </p>
-                ) : (
-                  <ul className="flex min-w-0 flex-col gap-2">
-                    {history.map((entry) => (
-                      <li
-                        key={entry.id}
-                        className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-[10px] border border-[#E6E3F2] bg-white px-3 py-2.5"
-                      >
-                        <p className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm leading-snug text-[#211D33]">
-                          <span className="min-w-0 break-words font-bold">{entry.from_name}</span>
-                          <ArrowRight size={14} className="shrink-0 text-[#6E6A82]" aria-hidden />
-                          <span className="min-w-0 break-words font-bold">{entry.to_name}</span>
-                          {entry.created_at ? (
-                            <span className="text-xs text-[#6E6A82]">
-                              {formatDate(entry.created_at)}
-                            </span>
-                          ) : null}
-                          {entry.note ? (
-                            <span className="min-w-0 break-words text-xs text-[#6E6A82]">
-                              {entry.note}
-                            </span>
-                          ) : null}
-                        </p>
-                        <span className="whitespace-nowrap text-sm font-bold text-[#211D33]">
-                          {formatHUF(entry.amount)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </SettingsCollapsibleSection>
-            </div>
           </div>
         )}
       </SettingsBlock>
 
-      <ConfirmModal
-        isOpen={pendingSettlement !== null}
-        onClose={() => {
-          if (!isSettling) setPendingSettlement(null);
-        }}
-        onConfirm={() => void handleSettle()}
-        confirmLoading={isSettling}
-        type="info"
-        title="Tartozás rendezése"
-        message={
-          pendingSettlement
-            ? `${settlementBalanceLabel(pendingSettlement, formatHUF)}. Biztosan rendeztétek ezt az összeget?`
-            : ''
-        }
-        confirmText="Rendezve"
-      />
-    </>
   );
 }

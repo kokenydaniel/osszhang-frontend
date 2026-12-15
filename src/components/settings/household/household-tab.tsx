@@ -11,7 +11,6 @@ import { HELP } from '@/config/help';
 import { formatDisplayInitials, formatDisplayName } from '@/utils/person-name';
 import { InsightBanner, StatusPill } from '@/components/design';
 import { SettingsBlock } from '@/components/settings/blocks/settings-block';
-import { SettingsDivider } from '@/components/settings/blocks/settings-divider';
 import { SettingsSectionHeading } from '@/components/settings/blocks/settings-section-heading';
 import { MemberCard } from '@/components/settings/blocks/member-card';
 import { PermissionChip } from '@/components/settings/chips/permission-chip';
@@ -250,12 +249,11 @@ export function SettingsHouseholdTab() {
         >
           {isHouseholdReader(user)
             ? 'Csak néző vagy: mindent megnézhetsz, de semmit nem módosíthatsz. A háztartás nevét és a tagokat a tulajdonos állítja.'
-            : 'A háztartás nevét és a tagokat csak a tulajdonos módosíthatja. A kasszát és az elszámolást lent te is állíthatod.'}
+            : 'A háztartás nevét és a tagokat csak a tulajdonos módosíthatja. A kassza szabályait lent te is állíthatod, az elszámolást az irányítópulton látod.'}
         </InsightBanner>
       )}
 
       {isAdmin && (
-        <div className="flex flex-col gap-4">
           <SettingsBlock
             title="Háztartás neve"
             description="Ez a megjelenő név az egész család számára."
@@ -279,13 +277,7 @@ export function SettingsHouseholdTab() {
               </FormField>
             </form>
           </SettingsBlock>
-          <HouseholdInvitations />
-        </div>
       )}
-
-      <SharingPanel />
-
-      <SettingsDivider label="Család" />
 
       <div className="flex flex-col gap-4">
         <SettingsSectionHeading
@@ -413,111 +405,104 @@ export function SettingsHouseholdTab() {
       </div>
 
       {isAdmin && (
-        <SettingsBlock
-          title="Új családtag"
-          description="Felhasználónév + ideiglenes jelszó — első belépéskor kötelező új jelszót választania. E-mailes meghívóhoz használd a fenti meghívót."
-          icon={UserPlus}
-          toneClassName="bg-[#E7F6EE] text-[#177A4C]"
-          footer={
-            <Button type="submit" form="new-member-form" loading={isMemberCreating} disabled={isMemberCreating}>
-              <UserPlus size={13} /> {isMemberCreating ? 'Létrehozás…' : 'Fiók létrehozása'}
-            </Button>
-          }
+        <HouseholdInvitations
+          role={newMemberData.role}
+          onRoleChange={(role) => setNewMemberData((prev) => ({ ...prev, role }))}
         >
-          <form id="new-member-form" onSubmit={handleAddMember} className="flex flex-col gap-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <FormField label="Vezetéknév">
+        <form id="new-member-form" onSubmit={handleAddMember} className="flex flex-col gap-4">
+          <p className="text-[13px] leading-relaxed text-[#6E6A82]">
+            Felhasználónév és ideiglenes jelszó — első belépéskor kötelező új
+            jelszót választania. A szerepkör a fent kiválasztott lesz.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <FormField label="Vezetéknév">
+              <Input
+                placeholder="Kovács"
+                value={newMemberData.lastName}
+                onChange={(e) => setNewMemberData({ ...newMemberData, lastName: e.target.value })}
+                required
+              />
+            </FormField>
+            <FormField label="Keresztnév">
+              <Input
+                placeholder="Anna"
+                value={newMemberData.firstName}
+                onChange={(e) => setNewMemberData({ ...newMemberData, firstName: e.target.value })}
+                required
+              />
+            </FormField>
+            <FormField label="Felhasználónév" info={HELP.settings.inviteUsername}>
+              <Input
+                type="text"
+                placeholder="anna"
+                value={newMemberData.username}
+                onChange={(e) => {
+                  setUsernameError('');
+                  setNewMemberData({ ...newMemberData, username: e.target.value.toLowerCase() });
+                }}
+                required
+                pattern="[a-z0-9_]{3,32}"
+                autoComplete="off"
+                aria-invalid={!!usernameError}
+              />
+              {usernameError ? <FieldHint className="text-destructive">{usernameError}</FieldHint> : null}
+            </FormField>
+            <FormField label="Ideiglenes jelszó" info={HELP.settings.invitePassword}>
+              <div className="relative">
+                <Lock
+                  size={14}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6E6A82] pointer-events-none"
+                />
                 <Input
-                  placeholder="Kovács"
-                  value={newMemberData.lastName}
-                  onChange={(e) => setNewMemberData({ ...newMemberData, lastName: e.target.value })}
+                  type="password"
+                  className="pl-8"
+                  placeholder="••••••••"
+                  value={newMemberData.password}
+                  onChange={(e) => setNewMemberData({ ...newMemberData, password: e.target.value })}
                   required
                 />
-              </FormField>
-              <FormField label="Keresztnév">
-                <Input
-                  placeholder="Anna"
-                  value={newMemberData.firstName}
-                  onChange={(e) => setNewMemberData({ ...newMemberData, firstName: e.target.value })}
-                  required
-                />
-              </FormField>
-              <FormField label="Felhasználónév" info={HELP.settings.inviteUsername}>
-                <Input
-                  type="text"
-                  placeholder="anna"
-                  value={newMemberData.username}
-                  onChange={(e) => {
-                    setUsernameError('');
-                    setNewMemberData({ ...newMemberData, username: e.target.value.toLowerCase() });
-                  }}
-                  required
-                  pattern="[a-z0-9_]{3,32}"
-                  autoComplete="off"
-                  aria-invalid={!!usernameError}
-                />
-                {usernameError ? <FieldHint className="text-destructive">{usernameError}</FieldHint> : null}
-              </FormField>
-              <FormField label="Ideiglenes jelszó" info={HELP.settings.invitePassword}>
-                <div className="relative">
-                  <Lock
-                    size={14}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6E6A82] pointer-events-none"
-                  />
-                  <Input
-                    type="password"
-                    className="pl-8"
-                    placeholder="••••••••"
-                    value={newMemberData.password}
-                    onChange={(e) => setNewMemberData({ ...newMemberData, password: e.target.value })}
-                    required
-                  />
-                </div>
-              </FormField>
-              <div className="sm:col-span-2">
-                <FormField label="Szerepkör" info={HELP.settings.inviteRole}>
-                  <NativeSelect
-                    value={newMemberData.role}
-                    onChange={(e) =>
-                      setNewMemberData({ ...newMemberData, role: e.target.value as HouseholdUserRole })
-                    }
-                  >
-                    <option value="editor">Szerkesztő (látja és szerkeszti a közös pénzügyeket)</option>
-                    <option value="reader">Csak néző (mindent lát, semmit nem módosít)</option>
-                    <option value="partial">Részleges résztvevő (csak a rezsit és a saját részét látja)</option>
-                    <option value="admin">Tulajdonos (mindent lát és szerkeszt, meghívhat másokat)</option>
-                  </NativeSelect>
-                </FormField>
               </div>
+            </FormField>
+          </div>
+          <div className="space-y-2 pt-2 border-t border-[#E6E3F2]">
+            <FieldLabel info={HELP.settings.invitePermissions}>Alapértelmezett modul jogosultságok</FieldLabel>
+            <div className="flex flex-wrap gap-1.5">
+              {activeAssignablePermissions.map((mod) => {
+                const Icon = mod.icon;
+                const active = newMemberData.permissions.includes(mod.id);
+                return (
+                  <PermissionChip
+                    key={mod.id}
+                    label={mod.label}
+                    icon={Icon}
+                    active={active}
+                    onClick={() => {
+                      const current = newMemberData.permissions;
+                      const updated = current.includes(mod.id)
+                        ? current.filter((p) => p !== mod.id)
+                        : [...current, mod.id];
+                      setNewMemberData({ ...newMemberData, permissions: updated });
+                    }}
+                    title={mod.description}
+                  />
+                );
+              })}
             </div>
-            <div className="space-y-2 pt-2 border-t border-[#E6E3F2]">
-              <FieldLabel info={HELP.settings.invitePermissions}>Alapértelmezett modul jogosultságok</FieldLabel>
-              <div className="flex flex-wrap gap-1.5">
-                {activeAssignablePermissions.map((mod) => {
-                  const Icon = mod.icon;
-                  const active = newMemberData.permissions.includes(mod.id);
-                  return (
-                    <PermissionChip
-                      key={mod.id}
-                      label={mod.label}
-                      icon={Icon}
-                      active={active}
-                      onClick={() => {
-                        const current = newMemberData.permissions;
-                        const updated = current.includes(mod.id)
-                          ? current.filter((p) => p !== mod.id)
-                          : [...current, mod.id];
-                        setNewMemberData({ ...newMemberData, permissions: updated });
-                      }}
-                      title={mod.description}
-                    />
-                  );
-                })}
-              </div>
-            </div>
-          </form>
-        </SettingsBlock>
+          </div>
+          <Button
+            type="submit"
+            className="min-h-11 w-full sm:w-auto sm:self-start"
+            loading={isMemberCreating}
+            disabled={isMemberCreating}
+          >
+            <UserPlus size={13} /> {isMemberCreating ? 'Létrehozás…' : 'Fiók létrehozása'}
+          </Button>
+        </form>
+        </HouseholdInvitations>
       )}
+
+      <SharingPanel />
+
       <ConfirmDeleteModal />
     </>
   );

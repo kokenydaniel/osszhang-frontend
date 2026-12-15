@@ -22,6 +22,7 @@ import { DashboardBusinessChart } from './dashboard-business-chart';
 import { AiCfoWidget } from './ai-cfo-widget';
 import { DashboardTravelWidget } from './dashboard-travel-widget';
 import { DashboardNetWorthSection } from './dashboard-net-worth-section';
+import { DashboardSettlementPanel } from './dashboard-settlement-panel';
 import { WalletSwitcherContainer as WalletSwitcher } from '@/components/layout/wallet-switcher-container';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { aiFeatureLabel } from '@/config/ai-features';
@@ -192,7 +193,11 @@ export function DashboardPage() {
         bankState={bankState}
       />
     );
-    return [alerts, netWorthSection, ...rest.map((entry) => entry.node)];
+    // Settlement ("ki tartozik kinek") is daily-use information, so it
+    // lives here under the decision figures — collapsed, and hidden
+    // entirely for fully shared households with nothing to settle.
+    const settlementPanel = <DashboardSettlementPanel key="settlement" />;
+    return [alerts, netWorthSection, settlementPanel, ...rest.map((entry) => entry.node)];
   }, [state, showAiBriefing, showAiCfo, bankState]);
 
   const contentReady = isDashboardContentReady({
