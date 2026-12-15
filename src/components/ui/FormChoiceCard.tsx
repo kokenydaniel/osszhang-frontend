@@ -13,6 +13,7 @@ export interface FormChoiceCardProps {
   badge?: string;
   warning?: string;
   className?: string;
+  disabled?: boolean;
 }
 
 export function FormChoiceCard({
@@ -25,15 +26,17 @@ export function FormChoiceCard({
   badge,
   warning,
   className,
+  disabled = false,
 }: FormChoiceCardProps) {
   return (
     <button
       type="button"
       role="radio"
       aria-checked={selected}
+      disabled={disabled}
       onClick={onSelect}
       className={classNames(
-        'min-h-11 w-full cursor-pointer rounded-[10px] border p-4 text-left transition-colors',
+        'min-h-11 w-full cursor-pointer rounded-[10px] border p-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60',
         selected
           ? 'border-[#6D5DF6] bg-[#EFEDFD]/60 ring-1 ring-[#6D5DF6]/20'
           : 'border-[#E6E3F2] bg-white hover:bg-[#F4F2FE]',

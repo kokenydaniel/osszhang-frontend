@@ -21,3 +21,8 @@ export { ReceivablesClient } from './receivables-client';
 export { TravelClient } from './travel-client';
 export { PushNotificationsClient } from './push-notifications-client';
 export { BankClient } from './bank-client';
+export {
+  SharingClient,
+  normalizeHouseholdSharing,
+  normalizeSettlements,
+} from './sharing-client';

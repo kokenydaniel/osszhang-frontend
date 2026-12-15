@@ -1,3 +1,5 @@
+import type { SharingRule } from './sharing';
+
 export interface LedgerEntry {
   id: number;
   date: string;
@@ -21,6 +23,15 @@ export interface CashTransaction {
   isSavingsGoal?: boolean;
   savingGoalId?: number;
   subItems?: LedgerEntry[];
+  /** Who paid the expense (separate / partly shared pot only). */
+  payerUserId?: number | null;
+  /**
+   * How the expense is borne. Null/absent means the category rule applies
+   * (see household sharing settings); fully shared households ignore it.
+   */
+  sharingRule?: SharingRule | null;
+  /** userId -> amount (Ft) that member bears of this expense. */
+  bearerShares?: Record<string, number>;
 }
 
 export interface BudgetListResponse {
