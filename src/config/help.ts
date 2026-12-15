@@ -43,8 +43,6 @@ export const help = {
     rentalOverdue: 'Esedékesség után (türelmi nap) még nem befizetett bérleti díjak.',
     receivablesOutstanding:
       'Magán kölcsönök és előlegek — összesen ennyi pénz van még nálad másoknál (a Kintlévőség modulból).',
-    expectedInflows:
-      'Nettó várható pénz: elmaradt bevétel + kintlévőség + rezsi egyenleg. Ha a rezsi negatív, te tartozol a partnernek — ez csökkenti az összeget.',
   },
 
   budget: {

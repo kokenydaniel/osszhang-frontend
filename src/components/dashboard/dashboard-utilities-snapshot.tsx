@@ -32,6 +32,7 @@ export function DashboardUtilitiesSnapshot({ monthBills, todayStr, utilitySplitE
   return (
     <DashboardCollapsiblePanel
       id="utilities-snapshot"
+      defaultOpen
       title="Aktuális rezsi"
       summary={
         monthBills.length > 0

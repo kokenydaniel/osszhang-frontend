@@ -16,6 +16,7 @@ import type { AiMeta, AiTravelPlan } from '@/types';
 import type { SavedTravelPlanRecord } from '@/types/travel';
 import { Lock, MapPinned, Wallet } from 'lucide-react';
 import { formatHUF, sortByEntryDateDesc } from '@/utils';
+import { frameRemainingStat } from '@/utils/frame-label';
 import { transportVisual } from './travel-visual';
 import { TravelForm } from './travel-form';
 import { TravelResult } from './travel-result';
@@ -200,8 +201,7 @@ export function TravelPage() {
                   stats={[
                     { label: 'Költségkeret', value: formatHUF(latestSavedPlan.total_budget) },
                     {
-                      label: 'Keretből marad',
-                      value: formatHUF(latestSavedPlan.total_budget - latestSavedPlan.total_estimated_cost),
+                      ...frameRemainingStat(latestSavedPlan.total_budget - latestSavedPlan.total_estimated_cost, formatHUF),
                       hint:
                         latestSavedPlan.total_budget >= latestSavedPlan.total_estimated_cost
                           ? 'A becsült költség belefér a keretbe'

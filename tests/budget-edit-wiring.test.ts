@@ -23,9 +23,9 @@ describe('budget envelope edit/delete wiring', () => {
     expect(feed).toContain('onClick={() => onOpenLedger(t.id)}');
     expect(feed).toContain('keret törlése');
     expect(feed).toContain('onConfirm: () => onDeleteTransaction(t.id)');
-    // Actions are a 3-column grid of 44px buttons under the accordion,
-    // not squeezed into the accordion header.
-    expect(feed).toContain('mt-2 grid grid-cols-3 gap-2');
+    // Actions are a compact 3-column grid of 44px buttons under the
+    // accordion, not squeezed into the accordion header or a menu.
+    expect(feed).toContain('mt-1.5 grid grid-cols-3 gap-1.5');
     expect(feed).not.toContain('actions={rowMenu(t.id');
   });
 

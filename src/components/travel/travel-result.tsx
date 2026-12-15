@@ -13,6 +13,7 @@ import {
 import { DisclosureSection } from './travel-disclosure';
 import { Button } from '@/components/ui/button';
 import { formatHUF } from '@/utils';
+import { frameRemainingStat, frameRemainingText } from '@/utils/frame-label';
 import type { AiMeta, AiTravelPlan } from '@/types/ai';
 import type { TravelFormInput } from '@/types/travel';
 import { travelCostBreakdownEntries } from '@/calculations/travel';
@@ -171,8 +172,7 @@ export function TravelResult({
         stats={[
           { label: 'Költségkeret', value: formatHUF(adjustedPlan.total_budget) },
           {
-            label: 'Keretből marad',
-            value: formatHUF(budgetLeft),
+            ...frameRemainingStat(budgetLeft, formatHUF),
             hint: budgetLeft >= 0 ? 'A kereten belül' : 'A keret felett',
           },
           { label: 'Kifizetve', value: formatHUF(paid) },
@@ -197,7 +197,7 @@ export function TravelResult({
           {
             label: 'Költségkeret',
             value: formatHUF(adjustedPlan.total_budget),
-            hint: `Keretből marad: ${formatHUF(budgetLeft)}`,
+            hint: frameRemainingText(budgetLeft, formatHUF),
             icon: Wallet,
             tone: budgetLeft >= 0 ? 'primary' : 'danger',
           },

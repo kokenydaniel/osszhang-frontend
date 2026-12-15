@@ -7,7 +7,6 @@ import {
   CalendarRange,
   History,
   Lightbulb,
-  ListOrdered,
   Repeat,
   Scale,
 } from 'lucide-react';
@@ -282,25 +281,6 @@ export function BudgetFrameSuggestionsPanel({
   );
 }
 
-
-export function BudgetPaymentPriorityDesignPanel({ items }: { items: UpcomingDueItem[] }) {
-  const ranked = [...items].sort((a,b)=> Number(b.overdue)-Number(a.overdue) || a.dueDate.localeCompare(b.dueDate));
-  return (
-    <BudgetCollapsibleSection storageKey="payment-priority" title="Fizetési prioritás" icon={ListOrdered} totalLabel={ranked.length > 0 ? formatHUF(ranked.reduce((sum, i) => sum + i.amount, 0)) : undefined} statusLabel={`${ranked.length} tétel`} statusTone={ranked.some((i) => i.overdue) ? 'danger' : 'primary'}>
-      <p className="mb-2 text-[13px] text-[#6E6A82]">Esedékes tételek rangsora: lejárt és hitel elöl, opcionális hátul.</p>
-      {ranked.length===0 ? <p className="text-[13px] text-[#6E6A82]">Nincs fizetendő tétel.</p> : (
-        <ul>{ranked.map((item,i)=>(
-          <li key={item.id} className="flex flex-row items-center gap-x-3 border-b border-[#E6E3F2] py-[7px] text-sm last:border-0 max-sm:py-2">
-            <span className="min-w-0 flex-1 truncate sm:whitespace-normal">{i+1}. {item.label}</span>
-            <span className="flex shrink-0 items-center gap-x-3">
-              {item.overdue ? <span className="max-sm:hidden"><StatusBadge kind="overdue" /></span> : null}
-              <b className="shrink-0 whitespace-nowrap tabular-nums">{formatHUF(item.amount)}</b>
-            </span>
-          </li>))}</ul>
-      )}
-    </BudgetCollapsibleSection>
-  );
-}
 
 export interface BudgetMovementItem { id: string; date: string; label: string; detail: string; amount: number; }
 export function BudgetMovementsPanel({ items }: { items: BudgetMovementItem[] }) {

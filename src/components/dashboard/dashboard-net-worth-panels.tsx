@@ -1,19 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import classNames from 'classnames';
-import {
-  CalendarClock,
-  CheckCircle2,
-  Landmark,
-  ListOrdered,
-  PiggyBank,
-  Wallet,
-} from 'lucide-react';
+import { CheckCircle2, Landmark, ListOrdered, PiggyBank } from 'lucide-react';
 import {
   EmptyState,
-  HeroCard,
-  InsightPanel,
   ProgressBar,
   SegmentedBar,
   Sparkline,
@@ -26,7 +16,6 @@ import {
 } from './dashboard-collapsible-panel';
 import type { DashboardBalanceSource } from '@/helpers/dashboard-calculations';
 import { formatDate, formatHUF } from '@/utils';
-import { toHuf } from '@/utils/money';
 import type {
   DailyAllowance,
   LiquidityCalendar as LiquidityCalendarData,
@@ -38,18 +27,12 @@ import {
   type DashboardNetWorth,
   type GoalStep,
 } from '@/calculations/net-worth';
-import type { DashboardUnpaidItem } from '@/helpers/dashboard-types';
 
 /**
- * Dashboard decision panels. One figure, one place: the old layout
- * repeated net worth / emergency / savings rate in a KPI strip, a
- * hero and a summary panel, and balance/pending/remaining/overdue in
- * two more metric strips. Now each number lives in exactly one panel
- * with its formula as the subtitle, and the supporting detail sits in
- * collapsible panels so nothing is lost, just not shouted twice. The
- * decision panel and the payables stay visible; net worth, emergency
- * cover and the goal order start collapsed to their total/status, and
- * every long explanation sits behind "Hogyan jön ki?".
+ * Dashboard panels in the normal-dashboard layout: KPI row, forecast
+ * strip, net worth, emergency cover and goal order. Each figure lives
+ * in exactly one place with its formula; the main panels start open,
+ * only the goal order and the long explanations collapse.
  */
 
 function signedHUF(amount: number): string {
@@ -95,7 +78,197 @@ function Row({
 }
 
 // ---------------------------------------------------------------------------
-// Decision panel: még elkölthető + forecast + liquidity low + balance source
+// KPI row: the decision figures once, in one row (preview layout)
+// ---------------------------------------------------------------------------
+
+export interface DashboardKpiData {
+  monthLabel: string;
+  balance: number;
+  stillSpendable: StillSpendable;
+  /** Unpaid items due within 7 days, overdue included. */
+  dueWithin7Total: number;
+  dueWithin7Count: number;
+  overdueCount: number;
+  incomeReceived: number;
+  expensePaid: number;
+  /** Liquid accounts + goals + investments; null when nothing recorded. */
+  savingsTotal: number | null;
+  emergencyMonths: number | null;
+}
+
+export function DashboardKpiRow({
+  data,
+  balanceSource,
+}: {
+  data: DashboardKpiData;
+  balanceSource: DashboardBalanceSource;
+}) {
+  const kpis: {
+    label: string;
+    value: string;
+    note: string;
+    hero?: boolean;
+    tone?: 'positive' | 'negative' | 'warning';
+  }[] = [
+    {
+      label: 'Egyenleg',
+      value: formatHUF(data.balance),
+      note: balanceSource.hint,
+      hero: true,
+    },
+    {
+      label: 'Még elkölthető',
+      value: formatHUF(data.stillSpendable.amount),
+      note: 'esedékes és tartalék után',
+      tone: data.stillSpendable.isNegative ? 'negative' : undefined,
+    },
+    {
+      label: 'Esedékes 7 napon belül',
+      value: formatHUF(data.dueWithin7Total),
+      note:
+        data.dueWithin7Count === 0
+          ? 'nincs tétel'
+          : `${data.dueWithin7Count} tétel${data.overdueCount > 0 ? ` · ${data.overdueCount} lejárt` : ''}`,
+      tone: data.overdueCount > 0 ? 'negative' : data.dueWithin7Total > 0 ? 'warning' : undefined,
+    },
+    {
+      label: `Bevétel · ${data.monthLabel}`,
+      value: `+${formatHUF(data.incomeReceived)}`,
+      note: 'befolyt',
+      tone: 'positive',
+    },
+    {
+      label: `Kiadás · ${data.monthLabel}`,
+      value: `−${formatHUF(data.expensePaid)}`,
+      note: 'kifizetett',
+      tone: 'negative',
+    },
+    {
+      label: 'Megtakarítás összesen',
+      value: data.savingsTotal === null ? '—' : formatHUF(data.savingsTotal),
+      note:
+        data.savingsTotal === null
+          ? 'nincs rögzítve'
+          : data.emergencyMonths !== null
+            ? `vésztartalék: ${monthsHu(data.emergencyMonths)}`
+            : 'számlák, célok, befektetések',
+    },
+  ];
+
+  return (
+    <section
+      aria-label="Fő számok"
+      className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-6"
+    >
+      {kpis.map((kpi) => (
+        <div
+          key={kpi.label}
+          className={classNames(
+            'min-w-0 rounded-[10px] border p-3.5 sm:p-4',
+            kpi.hero
+              ? 'border-[#6D5DF6] bg-[#6D5DF6] text-white'
+              : 'border-[#E6E3F2] bg-white text-[#211D33]',
+          )}
+        >
+          <p
+            className={classNames(
+              'truncate text-xs font-bold uppercase tracking-[0.04em]',
+              kpi.hero ? 'text-[#DCD6FF]' : 'text-[#6E6A82]',
+            )}
+          >
+            {kpi.label}
+          </p>
+          <p
+            className={classNames(
+              'mt-1.5 truncate text-[19px] font-extrabold tabular-nums leading-tight sm:text-[21px]',
+              !kpi.hero && kpi.tone === 'positive' && 'text-[#1E9E6A]',
+              !kpi.hero && kpi.tone === 'negative' && 'text-[#DE3B4B]',
+              !kpi.hero && kpi.tone === 'warning' && 'text-[#E8890C]',
+            )}
+          >
+            {kpi.value}
+          </p>
+          <p
+            className={classNames(
+              'mt-0.5 truncate text-xs',
+              kpi.hero ? 'text-[#DCD6FF]' : 'text-[#6E6A82]',
+            )}
+          >
+            {kpi.note}
+          </p>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Income vs expense, last 6 months (paid/received only)
+// ---------------------------------------------------------------------------
+
+export interface DashboardMonthFlow {
+  label: string;
+  income: number;
+  expense: number;
+}
+
+export function DashboardFlowChart({ months }: { months: DashboardMonthFlow[] }) {
+  const max = Math.max(1, ...months.flatMap((m) => [m.income, m.expense]));
+  const hasData = months.some((m) => m.income > 0 || m.expense > 0);
+  return (
+    <section
+      aria-label="Bevétel és kiadás, utolsó 6 hónap"
+      className="min-w-0 rounded-[10px] border border-[#E6E3F2] bg-white p-4 sm:p-5"
+    >
+      <h2 className="text-[17px] font-bold leading-tight text-[#211D33]">
+        Bevétel és kiadás, utolsó 6 hónap
+      </h2>
+      <div className="mt-1.5 flex gap-4 text-[13px] text-[#6E6A82]">
+        <span>
+          <i className="mr-1.5 inline-block h-3 w-3 rounded-[3px] bg-[#1E9E6A] align-[-1px]" />
+          Bevétel (befolyt)
+        </span>
+        <span>
+          <i className="mr-1.5 inline-block h-3 w-3 rounded-[3px] bg-[#6D5DF6] align-[-1px]" />
+          Kiadás (kifizetett)
+        </span>
+      </div>
+      {hasData ? (
+        <div className="mt-3 flex h-[170px] items-end gap-2 sm:gap-4">
+          {months.map((month) => (
+            <div
+              key={month.label}
+              className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5"
+              title={`${month.label}: bevétel ${formatHUF(month.income)}, kiadás ${formatHUF(month.expense)}`}
+            >
+              <div className="flex h-[132px] items-end gap-1">
+                <div
+                  className="w-3 rounded-t-[4px] bg-[#1E9E6A] sm:w-4"
+                  style={{ height: `${Math.max(2, (month.income / max) * 132)}px` }}
+                />
+                <div
+                  className="w-3 rounded-t-[4px] bg-[#6D5DF6] sm:w-4"
+                  style={{ height: `${Math.max(2, (month.expense / max) * 132)}px` }}
+                />
+              </div>
+              <span className="truncate text-xs font-semibold text-[#6E6A82]">
+                {month.label}
+              </span>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="mt-3 text-sm text-[#6E6A82]">
+          Még nincs befolyt bevétel vagy kifizetett kiadás az utolsó 6 hónapban.
+        </p>
+      )}
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Forecast strip: month-end forecast, liquidity low, daily allowance.
+// These used to live in the hero card that duplicated the KPI figures.
 // ---------------------------------------------------------------------------
 
 export interface DashboardDecisionData {
@@ -107,68 +280,73 @@ export interface DashboardDecisionData {
   liquidity: LiquidityCalendarData | null;
 }
 
-export function DashboardDecisionPanel({
+export function DashboardForecastStrip({
   data,
   balanceSource,
 }: {
   data: DashboardDecisionData;
-  /** Live bank/manual balance source; drives every balance wording here. */
   balanceSource: DashboardBalanceSource;
 }) {
-  const { monthLabel, stillSpendable, dailyAllowance, forecast, liquidity } = data;
+  const { stillSpendable, dailyAllowance, forecast, liquidity } = data;
   const forecastBalance = forecast?.projectedMonthEndBalance ?? null;
   const balanceLabel = balanceSource.shortLabel;
+  const stats = [
+    {
+      label: 'Hónap végi előrejelzés',
+      value: forecastBalance === null ? '—' : formatHUF(forecastBalance),
+      hint:
+        forecast === null
+          ? 'csak az aktuális hónapra számolható'
+          : `${balanceLabel} + még várható bevétel − előrejelzett költés − fizetetlen tartalék`,
+      danger: forecastBalance !== null && forecastBalance < 0,
+    },
+    {
+      label: 'Likviditási mélypont',
+      value: liquidity ? formatHUF(liquidity.lowestPoint.balance) : '—',
+      hint: liquidity
+        ? `${formatDate(liquidity.lowestPoint.date)} · napi vetítés a határidők alapján`
+        : 'a Költségvetés adataiból számolódik',
+      danger: liquidity?.goesNegative ?? false,
+    },
+    {
+      label: 'Napi keret',
+      value:
+        dailyAllowance.dailyAmount !== null ? formatHUF(dailyAllowance.dailyAmount) : '—',
+      hint:
+        dailyAllowance.dailyAmount !== null
+          ? `még elkölthető ÷ hátralévő ${dailyAllowance.daysRemaining} nap`
+          : stillSpendable.isNegative
+            ? `az egyenleg ${formatHUF(stillSpendable.shortfall)}-tal kevesebb a kötelezettségeknél`
+            : 'a hónap utolsó napja után nem számolható',
+      danger: stillSpendable.isNegative,
+    },
+  ];
 
   return (
-    <HeroCard
-      label={`Még elkölthető · ${monthLabel}`}
-      value={formatHUF(stillSpendable.amount)}
-      negative={stillSpendable.isNegative}
-      icon={Wallet}
-      className="min-w-0"
-      hint={`${balanceSource.label} ${formatHUF(stillSpendable.balance)} − még fizetendő ${formatHUF(stillSpendable.stillExpected)} − tartalékba félretett ${formatHUF(stillSpendable.reservesTotal)}`}
-      note={
-        stillSpendable.isNegative ? (
-          <>A {balanceLabel} {formatHUF(stillSpendable.shortfall)}-tal kevesebb, mint ami még fizetendő és félretett.</>
-        ) : dailyAllowance.dailyAmount !== null ? (
-          <>
-            Ez a hátralévő {dailyAllowance.daysRemaining} napra napi{' '}
-            {formatHUF(dailyAllowance.dailyAmount)} keretet ad.
-          </>
-        ) : undefined
-      }
-      stats={[
-        {
-          label: 'Hónap végi előrejelzés',
-          value: forecastBalance === null ? '—' : formatHUF(forecastBalance),
-          hint:
-            forecast === null
-              ? 'csak az aktuális hónapra számolható'
-              : `${balanceLabel} + még várható bevétel − előrejelzett költés − fizetetlen tartalék`,
-          tone: forecastBalance !== null && forecastBalance < 0 ? 'danger' : 'default',
-        },
-        {
-          label: 'Likviditási mélypont',
-          value: liquidity ? formatHUF(liquidity.lowestPoint.balance) : '—',
-          hint: liquidity
-            ? `${formatDate(liquidity.lowestPoint.date)} · napi vetítés a határidők alapján`
-            : 'a Költségvetés adataiból számolódik',
-          tone: liquidity?.goesNegative ? 'danger' : 'default',
-        },
-        {
-          label: 'Egyenleg forrása',
-          value: formatHUF(stillSpendable.balance),
-          hint: balanceSource.hint,
-          tone: balanceSource.tone,
-        },
-      ]}
+    <section
+      aria-label="Előrejelzés"
+      className="min-w-0 rounded-[10px] border border-[#E6E3F2] bg-white p-4 sm:p-5"
     >
-      <div className="mt-4 flex flex-col gap-2">
-        <DashboardHowItWorks
-          id="decision-how"
-          summary="Hogyan jön ki? A három szám nem ugyanaz"
-          variant="onDark"
-        >
+      <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-3">
+        {stats.map((stat) => (
+          <div key={stat.label} className="min-w-0">
+            <p className="truncate text-xs font-bold uppercase tracking-[0.04em] text-[#6E6A82]">
+              {stat.label}
+            </p>
+            <p
+              className={classNames(
+                'mt-1 truncate text-[19px] font-extrabold tabular-nums leading-tight',
+                stat.danger ? 'text-[#DE3B4B]' : 'text-[#211D33]',
+              )}
+            >
+              {stat.value}
+            </p>
+            <p className="mt-0.5 text-xs leading-snug text-[#6E6A82]">{stat.hint}</p>
+          </div>
+        ))}
+      </div>
+      <div className="mt-3">
+        <DashboardHowItWorks id="decision-how" summary="Hogyan jön ki? A három szám nem ugyanaz">
           <p>
             <strong>Még elkölthető</strong> = {balanceLabel}{' '}
             {formatHUF(stillSpendable.balance)} − még fizetendő{' '}
@@ -201,8 +379,7 @@ export function DashboardDecisionPanel({
           )}
           {liquidity ? (
             <p>
-              <strong>Likviditási mélypont</strong> (
-              {formatHUF(liquidity.lowestPoint.balance)},{' '}
+              <strong>Likviditási mélypont</strong> ({formatHUF(liquidity.lowestPoint.balance)},{' '}
               {formatDate(liquidity.lowestPoint.date)}): napi vetítés az induló egyenlegtől (
               {formatHUF(liquidity.startingBalance)}) a hónap végéig (
               {formatHUF(liquidity.endingBalance)}). A várható bevétel a határidején érkezik, a
@@ -217,89 +394,7 @@ export function DashboardDecisionPanel({
           </p>
         </DashboardHowItWorks>
       </div>
-    </HeroCard>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Upcoming / overdue
-// ---------------------------------------------------------------------------
-
-export function DashboardUpcomingPanel({
-  items,
-  todayStr,
-  exchangeRates,
-  stillExpectedTotal,
-  monthLabel,
-}: {
-  /** Same list the "Közelgő kifizetések" widget below shows in detail. */
-  items: DashboardUnpaidItem[];
-  todayStr: string;
-  exchangeRates: Record<string, number>;
-  /** Everything still to pay this month (stillSpendable.stillExpected). */
-  stillExpectedTotal: number;
-  monthLabel: string;
-}) {
-  const sumHuf = (list: DashboardUnpaidItem[]) =>
-    Math.round(list.reduce((s, item) => s + toHuf(item.amount, item.currency, exchangeRates), 0));
-  const overdue = items.filter((item) => item.dueDate < todayStr);
-  const upcoming = items.filter((item) => item.dueDate >= todayStr);
-
-  return (
-    <InsightPanel
-      title="Fizetendők"
-      description={`${monthLabel} · lejárt és a következő 3 napban esedékes tételek`}
-      icon={CalendarClock}
-      className="min-w-0"
-      tone={overdue.length > 0 ? 'danger' : 'warning'}
-      badge={
-        overdue.length > 0 ? (
-          <StatusBadge kind="overdue" label={`${overdue.length} lejárt`} />
-        ) : (
-          <StatusBadge kind="paid" label="Nincs lejárt" />
-        )
-      }
-      rows={[
-        // Exceptions first, zeros demoted on mobile: a 0 Ft overdue /
-        // upcoming row is noise next to the still-payable total.
-        ...(overdue.length > 0
-          ? [
-              {
-                label: 'Lejárt',
-                hint: `${overdue.length} tétel határideje elmúlt`,
-                value: formatHUF(sumHuf(overdue)),
-                emphasis: true,
-              },
-            ]
-          : []),
-        ...(upcoming.length > 0
-          ? [
-              {
-                label: 'Következő 3 napban esedékes',
-                hint: `${upcoming.length} tétel`,
-                value: formatHUF(sumHuf(upcoming)),
-              },
-            ]
-          : []),
-        {
-          label: 'Még fizetendő összesen a hónapban',
-          hint: 'ez vonódik le a még elkölthetőből',
-          value: formatHUF(stillExpectedTotal),
-          emphasis: true,
-        },
-      ]}
-      footer={
-        <span>
-          <span className="max-sm:hidden">
-            A tételek listája lent, a „Közelgő kifizetések” alatt van, ott jelölhetők
-            kifizetettnek.{' '}
-          </span>
-          <Link href="/budget" className="inline-flex min-h-11 items-center font-bold text-accent-foreground hover:underline">
-            Költségvetés megnyitása
-          </Link>
-        </span>
-      }
-    />
+    </section>
   );
 }
 
@@ -347,6 +442,7 @@ export function DashboardNetWorthPanel({
   return (
     <DashboardCollapsiblePanel
       id="net-worth"
+      defaultOpen
       title="Nettó vagyon"
       summary={formatHUF(breakdown.netWorth)}
       description="Számlák + célok + befektetések + kintlévőség − tartozások, a jelenlegi egyenlegek alapján"
@@ -481,6 +577,7 @@ export function DashboardEmergencySavingsPanel({
   return (
     <DashboardCollapsiblePanel
       id="emergency-savings"
+      defaultOpen
       title="Vésztartalék és félretétel"
       summary={
         emergency.monthsCovered === null

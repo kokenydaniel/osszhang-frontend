@@ -126,6 +126,7 @@ export function DashboardSettlementPanel() {
     <>
       <DashboardCollapsiblePanel
         id="settlement"
+        defaultOpen
         title="Elszámolás"
         icon={Scale}
         summary={error ? 'Hiba' : totalDebt > 0 ? formatHUF(totalDebt) : 'Nincs tartozás'}

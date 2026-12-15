@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import Link from 'next/link';
 import { AccentPanel } from '@/components/design';
 import { AlertCircle, ChevronRight, Gauge } from 'lucide-react';
@@ -18,8 +17,6 @@ import type { InsuranceUpcomingReminder } from '@/types/insurance';
 import type { RentalOverdueRent } from '@/types/rental';
 import type { AiUtilityAnomalies } from '@/types';
 import { DashboardRentalOverdueLink } from './dashboard-rental-overdue-link';
-import { computeDashboardExpectedInflows } from '@/helpers/dashboard-expected-inflows';
-import { DashboardExpectedInflowsSummary } from './dashboard-expected-inflows-summary';
 
 type Props = {
   overdueUnpaidBills: UtilityBill[];
@@ -69,7 +66,8 @@ export function DashboardAlertBanners({
   const showMissedIncome = !!missedIncomeSummary && canUse('budget');
   const showUtilitiesRezsiDebt = utilitySplitEnabled && rezsiBalance !== 0 && canUse('utilities');
   const showReceivables = receivablesOutstanding > 0.005 && canUse('receivables');
-  const showUtilitiesOverdue = overdueUnpaidBills.length > 0 && canUse('utilities');
+  const showUtilitiesOverdue =
+    overdueUnpaidBills.length > 0 && canUse('utilities') && !canUse('budget');
   const showInsurance = insuranceUpcoming.length > 0 && canUse('insurance');
   const showRentalOverdue = rentalOverdueRents.length > 0 && canUse('rental');
   const showPocketMoney = !!pocketMoneyInterestAlert && canUse('pocket_money');
@@ -79,28 +77,6 @@ export function DashboardAlertBanners({
   const showMissingMeters = missingMeters.length > 0 && canUse('utilities');
 
   const showFinancialRow = showMissedIncome || showUtilitiesRezsiDebt || showReceivables;
-
-  const expectedInflows = useMemo(
-    () =>
-      computeDashboardExpectedInflows({
-        showMissedIncome,
-        missedIncomeSummary,
-        showReceivables,
-        receivablesOutstanding,
-        showUtilitiesRezsiDebt,
-        rezsiBalance,
-        counterpartyLabel,
-      }),
-    [
-      showMissedIncome,
-      missedIncomeSummary,
-      showReceivables,
-      receivablesOutstanding,
-      showUtilitiesRezsiDebt,
-      rezsiBalance,
-      counterpartyLabel,
-    ],
-  );
 
   const hasSecondary =
     showUtilitiesOverdue ||
@@ -116,35 +92,28 @@ export function DashboardAlertBanners({
   }
 
   return (
-    <div className="flex flex-col gap-4 max-sm:gap-3">
+    <section aria-label="Figyelmeztetések" className="flex min-w-0 flex-col gap-3">
+      <h2 className="text-[17px] font-bold leading-tight text-[#211D33]">Figyelmeztetések</h2>
       {showFinancialRow ? (
-        <div className="grid grid-cols-1 gap-4 max-sm:gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {expectedInflows && expectedInflows.lines.length >= 2 ? (
-            <DashboardExpectedInflowsSummary summary={expectedInflows} />
+        <div className="flex min-w-0 flex-col gap-3">
+          {showMissedIncome ? <DashboardMissedIncomeBanner summary={missedIncomeSummary} /> : null}
+          {showUtilitiesRezsiDebt ? (
+            <DashboardUtilitiesRezsiDebtBanner
+              rezsiBalance={rezsiBalance}
+              counterpartyLabel={counterpartyLabel}
+            />
           ) : null}
-          {/* When the summary above already lists these amounts, the
-              individual banners are duplicates on mobile (their links
-              are the summary lines); sm+ keeps every banner. */}
-          <div className={expectedInflows && expectedInflows.lines.length >= 2 ? 'max-sm:hidden sm:contents' : 'contents'}>
-            {showMissedIncome ? <DashboardMissedIncomeBanner summary={missedIncomeSummary} /> : null}
-            {showUtilitiesRezsiDebt ? (
-              <DashboardUtilitiesRezsiDebtBanner
-                rezsiBalance={rezsiBalance}
-                counterpartyLabel={counterpartyLabel}
-              />
-            ) : null}
-            {showReceivables ? (
-              <DashboardReceivablesBanner
-                totalOutstanding={receivablesOutstanding}
-                openContactCount={receivablesOpenContactCount}
-              />
-            ) : null}
-          </div>
+          {showReceivables ? (
+            <DashboardReceivablesBanner
+              totalOutstanding={receivablesOutstanding}
+              openContactCount={receivablesOpenContactCount}
+            />
+          ) : null}
         </div>
       ) : null}
 
       {hasSecondary ? (
-        <div className="grid grid-cols-1 gap-4 max-sm:gap-3 lg:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-3">
           {showMissingMeters && (
             <AccentPanel
               tone="danger"
@@ -207,6 +176,6 @@ export function DashboardAlertBanners({
           )}
         </div>
       ) : null}
-    </div>
+    </section>
   );
 }

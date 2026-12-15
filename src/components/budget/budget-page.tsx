@@ -53,7 +53,6 @@ import { BudgetBalancePanel } from './budget-balance-panel';
 import { resolveEffectiveBalance } from '@/calculations/bank-sync';
 import type { BankSyncStatus } from '@/types/bank';
 import { BudgetMissedIncomeBanner } from './budget-missed-income-banner';
-import { BudgetMonthInsightsSection } from './budget-month-insights-section';
 import { BudgetCategorySummary } from './budget-category-summary';
 import { buildMoneyExplanation } from './budget-money-explanation';
 import { BudgetMoneyExplanationPanel } from './budget-money-explanation-panel';
@@ -69,7 +68,6 @@ import {
   BudgetFrameSuggestionsPanel,
   BudgetLiquidityPanel,
   BudgetMovementsPanel,
-  BudgetPaymentPriorityDesignPanel,
   BudgetPlannedPaidStrip,
   BudgetSubscriptionsPanel,
   BudgetUpcomingDuesPanel,
@@ -815,12 +813,10 @@ export function BudgetPage() {
             <aside className="flex min-w-0 flex-col gap-4 max-sm:gap-3">
               <BudgetCategorySummary categoryData={data.categoryData} totalProjectedExpense={data.totalProjectedExpense} categoryColor={data.categoryColor} />
               <BudgetUpcomingDuesPanel items={insights.upcoming} today={todayDate()} />
-              <BudgetPaymentPriorityDesignPanel items={insights.upcoming} />
               <BudgetFixedVariablePanel split={insights.split} />
               {insights.frameSuggestions.length > 0 ? <BudgetFrameSuggestionsPanel suggestions={insights.frameSuggestions} /> : null}
               <BudgetLiquidityPanel calendar={insights.liquidity} monthLabel={monthName} />
               {insights.subscriptions.items.length > 0 ? <BudgetSubscriptionsPanel summary={insights.subscriptions} /> : null}
-              <BudgetMonthInsightsSection year={data.selectedYear} month={data.selectedMonth} walletId={data.activeWalletId} aiOverspend={data.aiOverspend} />
             </aside>
           </div>
         </div>

@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo, type ReactNode } from 'react';
-import classNames from 'classnames';
 import { formatDisplayInitials, formatDisplayName, formatGivenName } from '@/utils/person-name';
 import { PageHeader, MetricStrip, ModulePageSkeleton } from '@/components/design';
 import { useDashboardBankStatus } from './dashboard-bank-balance';
@@ -15,7 +14,6 @@ import { Sparkles } from 'lucide-react';
 import { useDashboardPageData } from '@/hooks/useDashboardPageData';
 import type { DashboardWidgetId } from '@/settings/dashboard';
 import { DashboardAlertBanners } from './dashboard-alert-banners';
-import { DashboardUnpaidSection } from './dashboard-unpaid-section';
 import { DashboardUtilitiesSnapshot } from './dashboard-utilities-snapshot';
 import { DashboardSideColumn } from './dashboard-side-column';
 import { DashboardBusinessChart } from './dashboard-business-chart';
@@ -114,23 +112,8 @@ export function DashboardPage() {
       main_grid: (
         <div
           key="main_grid"
-          className={classNames(
-            'grid grid-cols-1 items-start gap-4 max-sm:gap-3',
-            state.canUse('budget') || state.canUse('utilities')
-              ? 'lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]'
-              : '',
-          )}
+          className="grid grid-cols-1 items-start gap-4 max-sm:gap-3 lg:grid-cols-2"
         >
-          {state.canUse('budget') && (
-            <DashboardUnpaidSection
-              unpaidItemsList={state.unpaidItemsList}
-              todayStr={state.todayStr}
-              exchangeRates={state.exchangeRates}
-              handlePayItem={state.handlePayItem}
-              isReader={state.isReader}
-            />
-          )}
-
           {!state.canUse('budget') && state.canUse('utilities') && (
             <DashboardUtilitiesSnapshot
               monthBills={state.monthBills}
@@ -138,7 +121,6 @@ export function DashboardPage() {
               utilitySplitEnabled={state.utilitySplitEnabled}
             />
           )}
-
           <DashboardSideColumn
             canUse={state.canUse}
             consumptionData={state.consumptionData}
@@ -172,10 +154,8 @@ export function DashboardPage() {
       .map((id) => ({ id, node: widgets[id] }))
       .filter((entry): entry is { id: DashboardWidgetId; node: ReactNode } => entry.node != null);
 
-    // Exceptions first: overdue/missed/expired banners outrank the
-    // decision figures; everything else keeps the saved widget order
-    // below them. (The alerts node renders null when nothing is wrong.)
-    const alerts = widgets.alerts;
+    // Alerts render inside the decision section's right column, under
+    // the single upcoming list; everything else keeps the saved order.
     const rest = ordered.filter((entry) => entry.id !== 'alerts');
 
     // Decision section first: még elkölthető/forecast/liquidity,
@@ -191,13 +171,16 @@ export function DashboardPage() {
         unpaidItems={state.unpaidItemsList}
         todayStr={state.todayStr}
         bankState={bankState}
+        alerts={widgets.alerts}
+        handlePayItem={state.handlePayItem}
+        isReader={state.isReader}
       />
     );
     // Settlement ("ki tartozik kinek") is daily-use information, so it
-    // lives here under the decision figures — collapsed, and hidden
-    // entirely for fully shared households with nothing to settle.
+    // lives here under the decision figures, open, and hidden entirely
+    // for fully shared households with nothing to settle.
     const settlementPanel = <DashboardSettlementPanel key="settlement" />;
-    return [alerts, netWorthSection, settlementPanel, ...rest.map((entry) => entry.node)];
+    return [netWorthSection, settlementPanel, ...rest.map((entry) => entry.node)];
   }, [state, showAiBriefing, showAiCfo, bankState]);
 
   const contentReady = isDashboardContentReady({
@@ -217,7 +200,7 @@ export function DashboardPage() {
         title="Irányítópult"
         description={
           <span className="flex flex-col gap-0.5">
-            <span>Még elkölthető, fizetendők, vagyon és tartalék – minden szám egyszer, a képletével</span>
+            <span>Egyenleg, még elkölthető, esedékesek és figyelmeztetések – minden szám egyszer</span>
             <span className="inline-flex flex-wrap items-center gap-2">
               <GreetingIcon size={14} className="shrink-0 text-[#5748D6]" />
               <span>
