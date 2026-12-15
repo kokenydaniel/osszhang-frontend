@@ -1,0 +1,227 @@
+import type {
+  HouseholdSharingUpdate,
+  SettlementBalance,
+  SharingMember,
+  SharingMode,
+  SharingRule,
+} from '@/types/sharing';
+
+/**
+ * Pure labels and display math for the household pot ("kassza") sharing:
+ * mode/rule wording, the settlement balance sentence and the save payload.
+ * No fetching and no formatting of money here — callers pass a formatter.
+ */
+
+export interface SharingModeOption {
+  mode: SharingMode;
+  title: string;
+  description: string;
+  example: string;
+}
+
+export const SHARING_MODE_OPTIONS: SharingModeOption[] = [
+  {
+    mode: 'fully_shared',
+    title: 'Teljesen közös',
+    description:
+      'Minden pénz egy közös kasszában van. Semmi nem változik a mostani működéshez képest, és tételenként sem kell választanod.',
+    example: 'Bármelyikőtök fizet a boltban, a közös pénzből megy.',
+  },
+  {
+    mode: 'separate',
+    title: 'Külön kassza',
+    description:
+      'Külön pénzkezelés: minden kiadásnál megadod, ki fizette és ki viseli. A különbséget az elszámolás mutatja meg.',
+    example: 'Az egyikőtök fizeti a bevásárlást, de fele-fele viselitek.',
+  },
+  {
+    mode: 'partial',
+    title: 'Részben közös fix hozzájárulás',
+    description:
+      'Mindenki fix összeget tesz be havonta a közösbe, a közös költségek ebből mennek. A saját költés külön marad.',
+    example: 'Mindketten betesztek egy fix összeget, a rezsi és a bevásárlás abból megy.',
+  },
+];
+
+export interface SharingRuleOption {
+  value: SharingRule;
+  label: string;
+}
+
+export const SHARING_RULE_OPTIONS: SharingRuleOption[] = [
+  { value: 'equal', label: 'Fele-fele' },
+  { value: 'income', label: 'Jövedelemarányos' },
+  { value: 'fixed', label: 'Fix hozzájárulás arányában' },
+  { value: 'own', label: 'Saját' },
+];
+
+/** Empty value in the transaction form: use the category's rule. */
+export const CATEGORY_RULE_VALUE = '';
+
+export interface TransactionSharingRuleOption {
+  value: SharingRule | typeof CATEGORY_RULE_VALUE;
+  label: string;
+}
+
+export const TRANSACTION_SHARING_RULE_OPTIONS: TransactionSharingRuleOption[] = [
+  { value: CATEGORY_RULE_VALUE, label: 'Kategória szabálya' },
+  ...SHARING_RULE_OPTIONS,
+];
+
+export const DEFAULT_SHARING_MODE: SharingMode = 'fully_shared';
+export const DEFAULT_SHARING_RULE: SharingRule = 'equal';
+
+export function isSharingMode(value: unknown): value is SharingMode {
+  return value === 'fully_shared' || value === 'separate' || value === 'partial';
+}
+
+/**
+ * Read-side tolerance: the backend mode is `partial`, but older payloads may
+ * carry `partial_shared` / `partially_shared`. Unknown values fall back to
+ * the fully shared default so the UI never breaks on a new mode string.
+ */
+export function normalizeSharingMode(value: unknown): SharingMode {
+  if (value === 'partial_shared' || value === 'partially_shared') return 'partial';
+  return isSharingMode(value) ? value : DEFAULT_SHARING_MODE;
+}
+
+export function isSharingRule(value: unknown): value is SharingRule {
+  return value === 'equal' || value === 'income' || value === 'fixed' || value === 'own';
+}
+
+export function sharingModeLabel(mode: SharingMode): string {
+  return SHARING_MODE_OPTIONS.find((option) => option.mode === mode)?.title ?? mode;
+}
+
+export function sharingRuleLabel(rule: SharingRule | null | undefined): string {
+  if (!rule) return 'Kategória szabálya';
+  return SHARING_RULE_OPTIONS.find((option) => option.value === rule)?.label ?? rule;
+}
+
+/** Members who take part in the pot; partial participants only share utilities. */
+export function sharingMembers(members: SharingMember[]): SharingMember[] {
+  return members.filter((member) => member.role !== 'partial');
+}
+
+/** Parse a Ft amount typed by the user ("350 000", "350000,5") to a whole Ft. */
+export function parseAmountInput(value: string | number | null | undefined): number {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) && value > 0 ? Math.round(value) : 0;
+  }
+  const cleaned = (value ?? '').replace(/[\s\u00a0]/g, '').replace(',', '.');
+  const parsed = Number(cleaned);
+  return Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed) : 0;
+}
+
+/** Input value for a saved amount; 0 / missing shows as an empty field. */
+export function amountInputValue(amount: number | null | undefined): string {
+  return amount && amount > 0 ? String(Math.round(amount)) : '';
+}
+
+/**
+ * Hungarian dative for a name: "Anna" -> "Annának", "Péter" -> "Péternek".
+ * The suffix follows the last vowel of the name (back vowel -> -nak,
+ * front vowel -> -nek); a final a/e lengthens before the suffix.
+ */
+export function hungarianDative(name: string): string {
+  const trimmed = name.trim();
+  if (!trimmed) return trimmed;
+  const vowels = [...trimmed.toLowerCase()].filter((ch) =>
+    'aáeéiíoóöőuúüű'.includes(ch),
+  );
+  const lastVowel = vowels[vowels.length - 1] ?? 'a';
+  const suffix = 'aáoóuú'.includes(lastVowel) ? 'nak' : 'nek';
+  if (trimmed.endsWith('a')) return `${trimmed.slice(0, -1)}á${suffix}`;
+  if (trimmed.endsWith('e')) return `${trimmed.slice(0, -1)}é${suffix}`;
+  return `${trimmed}${suffix}`;
+}
+
+/** "Anna tartozik Péternek: 12 500 Ft" — formatter supplied by the caller. */
+export function settlementBalanceLabel(
+  balance: Pick<SettlementBalance, 'from_name' | 'to_name' | 'amount'>,
+  formatAmount: (amount: number) => string,
+): string {
+  return `${balance.from_name} tartozik ${hungarianDative(balance.to_name)}: ${formatAmount(balance.amount)}`;
+}
+
+/** Biggest debt first, then by names, so the list is stable between loads. */
+export function sortSettlementBalances(
+  balances: SettlementBalance[],
+): SettlementBalance[] {
+  return [...balances].sort(
+    (a, b) =>
+      b.amount - a.amount ||
+      a.from_name.localeCompare(b.from_name, 'hu') ||
+      a.to_name.localeCompare(b.to_name, 'hu'),
+  );
+}
+
+/** Sum of all open debts (the netting display total). */
+export function totalSettlementAmount(balances: SettlementBalance[]): number {
+  return balances.reduce(
+    (sum, balance) => sum + (balance.amount > 0 ? balance.amount : 0),
+    0,
+  );
+}
+
+export interface SharingFormState {
+  mode: SharingMode;
+  /** Household categories shown in the panel, in display order. */
+  categories: string[];
+  categoryRules: Record<string, SharingRule>;
+  members: SharingMember[];
+  /** userId -> typed income text. */
+  memberIncomes: Record<string, string>;
+  /** userId -> typed fixed contribution text. */
+  fixedContributions: Record<string, string>;
+}
+
+/**
+ * Build the PUT /household/sharing body from the panel state: every shown
+ * category gets a rule (default fele-fele), amounts are whole Ft, and
+ * partial participants are left out of the pot amounts.
+ */
+export function buildSharingUpdate(state: SharingFormState): HouseholdSharingUpdate {
+  const category_rules: Record<string, SharingRule> = {};
+  for (const category of state.categories) {
+    const name = category.trim();
+    if (!name) continue;
+    const rule = state.categoryRules[name];
+    category_rules[name] = isSharingRule(rule) ? rule : DEFAULT_SHARING_RULE;
+  }
+
+  const member_incomes: Record<string, number> = {};
+  const fixed_contributions: Record<string, number> = {};
+  for (const member of sharingMembers(state.members)) {
+    const key = String(member.id);
+    member_incomes[key] = parseAmountInput(state.memberIncomes[key]);
+    fixed_contributions[key] = parseAmountInput(state.fixedContributions[key]);
+  }
+
+  return {
+    mode: state.mode,
+    category_rules,
+    member_incomes,
+    fixed_contributions,
+  };
+}
+
+/**
+ * Extra fields for a transaction create/update. Fully shared households and
+ * incomes send nothing, so their payload stays exactly as before; otherwise
+ * the payer and the bearing rule go along (null rule = category rule).
+ */
+export function transactionSharingFields(input: {
+  mode: SharingMode | null | undefined;
+  type: 'income' | 'expense';
+  payerUserId: number | null | undefined;
+  sharingRule: SharingRule | typeof CATEGORY_RULE_VALUE | null | undefined;
+}): { payerUserId: number | null; sharingRule: SharingRule | null } | Record<string, never> {
+  if (!input.mode || input.mode === 'fully_shared' || input.type !== 'expense') {
+    return {};
+  }
+  return {
+    payerUserId: input.payerUserId ?? null,
+    sharingRule: isSharingRule(input.sharingRule) ? input.sharingRule : null,
+  };
+}

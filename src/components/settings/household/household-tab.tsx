@@ -43,7 +43,8 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { NativeSelect } from '@/components/ui/native-select';
 import { HouseholdInvitations } from '@/components/settings/household/household-invitations';
-import { householdRoleLabel } from '@/utils/household-role';
+import { SharingPanel } from '@/components/settings/household/sharing-panel';
+import { householdRoleLabel, isHouseholdReader } from '@/utils/household-role';
 import type { HouseholdUserRole } from '@/types';
 
 const HOUSEHOLD_MODULE_UI: Record<
@@ -242,8 +243,14 @@ export function SettingsHouseholdTab() {
       />
 
       {!isAdmin && (
-        <InsightBanner tone="info" icon={ShieldAlert} title="Csak megtekintés">
-          A háztartás beállításait csak az adminisztrátor módosíthatja. A tagok listáját lent láthatod.
+        <InsightBanner
+          tone="info"
+          icon={ShieldAlert}
+          title={isHouseholdReader(user) ? 'Csak megtekintés' : 'Tulajdonosi beállítások'}
+        >
+          {isHouseholdReader(user)
+            ? 'Csak néző vagy: mindent megnézhetsz, de semmit nem módosíthatsz. A háztartás nevét és a tagokat a tulajdonos állítja.'
+            : 'A háztartás nevét és a tagokat csak a tulajdonos módosíthatja. A kasszát és az elszámolást lent te is állíthatod.'}
         </InsightBanner>
       )}
 
@@ -275,6 +282,8 @@ export function SettingsHouseholdTab() {
           <HouseholdInvitations />
         </div>
       )}
+
+      <SharingPanel />
 
       <SettingsDivider label="Család" />
 

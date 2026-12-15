@@ -23,6 +23,7 @@ import {
   HelpAssistantClient,
   PushNotificationsClient,
   BankClient,
+  SharingClient,
 } from './clients';
 import { API_URL } from './public-env';
 
@@ -50,6 +51,7 @@ export class ApiClientFacade extends ApiClient {
   readonly helpAssistant: HelpAssistantClient;
   readonly pushNotifications: PushNotificationsClient;
   readonly bank: BankClient;
+  readonly sharing: SharingClient;
 
   constructor(baseUrl: string = API_URL) {
     super(baseUrl);
@@ -76,6 +78,7 @@ export class ApiClientFacade extends ApiClient {
     this.helpAssistant = new HelpAssistantClient(this);
     this.pushNotifications = new PushNotificationsClient(this);
     this.bank = new BankClient(this);
+    this.sharing = new SharingClient(this);
   }
 }
 

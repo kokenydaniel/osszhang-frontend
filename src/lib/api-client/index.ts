@@ -55,5 +55,6 @@ export const travelClient = apiClient.travel;
 export const helpAssistantClient = apiClient.helpAssistant;
 export const pushNotificationsClient = apiClient.pushNotifications;
 export const bankClient = apiClient.bank;
+export const sharingClient = apiClient.sharing;
 export { getLastInsuranceApiFailure } from './clients/insurance-client';
 export { getLastRentalApiFailure } from './clients/rental-client';

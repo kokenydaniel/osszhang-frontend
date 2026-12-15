@@ -20,6 +20,12 @@ import {
   Wallet,
 } from 'lucide-react';
 import { NativeSelect } from '@/components/ui/native-select';
+import {
+  CATEGORY_RULE_VALUE,
+  TRANSACTION_SHARING_RULE_OPTIONS,
+  sharingMembers,
+} from '@/calculations/sharing';
+import type { HouseholdSharing, SharingRule } from '@/types';
 
 export type BudgetTransactionFormValues = {
   txType: 'income' | 'expense';
@@ -30,6 +36,10 @@ export type BudgetTransactionFormValues = {
   txDue: string;
   txIsBudget: boolean;
   txIsReserve: boolean;
+  /** Payer member id as select value ('' = not set); separate/partial pot. */
+  txPayerUserId: string;
+  /** Bearing rule; '' = the category rule from the sharing settings. */
+  txSharingRule: SharingRule | typeof CATEGORY_RULE_VALUE;
 };
 
 type BudgetTransactionFormProps = {
@@ -40,6 +50,8 @@ type BudgetTransactionFormProps = {
   onAutoCategory: () => void;
   onCancel: () => void;
   onSubmit: ReturnType<UseFormReturn<BudgetTransactionFormValues>['handleSubmit']>;
+  /** Household pot sharing; null/fully shared shows no extra fields. */
+  sharing?: HouseholdSharing | null;
 };
 
 export function BudgetTransactionForm({
@@ -50,6 +62,7 @@ export function BudgetTransactionForm({
   onAutoCategory,
   onCancel,
   onSubmit,
+  sharing = null,
 }: BudgetTransactionFormProps) {
   const {
     register,
@@ -65,6 +78,13 @@ export function BudgetTransactionForm({
   const txCat = watch('txCat');
   const categoryOptions =
     txCat && !categories.includes(txCat) ? [...categories, txCat] : categories;
+  const showSharingFields =
+    txType === 'expense' && sharing !== null && sharing.mode !== 'fully_shared';
+  const payerMembers = sharing ? sharingMembers(sharing.members) : [];
+  const txPayerUserId = watch('txPayerUserId');
+  const payerIsFormerMember =
+    txPayerUserId !== '' &&
+    !payerMembers.some((member) => String(member.id) === txPayerUserId);
 
   return (
     <form onSubmit={onSubmit} className="flex min-w-0 flex-col gap-4">
@@ -244,6 +264,47 @@ export function BudgetTransactionForm({
           />
         </div>
       </div>
+
+      {showSharingFields ? (
+        <div className="grid min-w-0 grid-cols-1 gap-3 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-3 min-[420px]:grid-cols-2">
+          <div className="min-w-0 space-y-1.5">
+            <FieldLabel hint="Aki ténylegesen kifizette ezt a kiadást.">Ki fizette?</FieldLabel>
+            <NativeSelect
+              className="min-h-11"
+              wrapperClassName="min-w-0"
+              {...register('txPayerUserId')}
+              value={txPayerUserId}
+            >
+              <option value="">Nincs megadva</option>
+              {payerIsFormerMember ? (
+                <option value={txPayerUserId}>Kiválasztott tag</option>
+              ) : null}
+              {payerMembers.map((member) => (
+                <option key={member.id} value={String(member.id)}>
+                  {member.name}
+                </option>
+              ))}
+            </NativeSelect>
+          </div>
+          <div className="min-w-0 space-y-1.5">
+            <FieldLabel hint="Kategória szabálya: a Beállításokban megadott megosztás.">
+              Ki viseli?
+            </FieldLabel>
+            <NativeSelect
+              className="min-h-11"
+              wrapperClassName="min-w-0"
+              {...register('txSharingRule')}
+              value={watch('txSharingRule')}
+            >
+              {TRANSACTION_SHARING_RULE_OPTIONS.map((option) => (
+                <option key={option.label} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </NativeSelect>
+          </div>
+        </div>
+      ) : null}
 
       <ModalFormFooter onCancel={onCancel} submitType="submit" loading={isSubmitting} />
     </form>
