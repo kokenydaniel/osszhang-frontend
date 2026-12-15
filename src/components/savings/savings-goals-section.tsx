@@ -40,7 +40,7 @@ export function SavingsGoalsSection({ goals, sumDisplayGoals, onAddGoal, ...card
         <EmptyState
           icon={Target}
           title="Még nincs megtakarítási cél"
-          description="Tűzz ki egy célt — például utazásra vagy vésztartalékra — és kövesd a haladást."
+          description="Tűzz ki egy célt — például lakásra vagy vésztartalékra — és kövesd a haladást."
           action={
             onAddGoal ? (
               <Button type="button" className="min-h-11 px-4" onClick={onAddGoal}>

@@ -9,7 +9,6 @@ import type {
   AiEnvelope,
   AiOverspendAnalysis,
   AiSavingsPlan,
-  AiTravelPlan,
   AiUtilityAnomalies,
   AiWeeklyBriefing,
 } from '@/types';
@@ -174,21 +173,6 @@ export class AiFinanceClient {
         timeoutMs: options?.timeoutMs ?? AI_REQUEST_TIMEOUT_MS,
       });
       if (status === StatusCodes.Http200 && isSingleEntityApiResponse<AiEnvelope<AiCfoBrief>>(response, ['data'])) {
-        return this.apiClient.response(status, response);
-      }
-    } catch (err) {
-      console.log('err', err);
-    }
-    return null;
-  }
-
-  async planTravel(data: { destination: string; duration_days: number; total_budget: number }, options?: RequestOptions): SingleEntityResponse<AiEnvelope<AiTravelPlan>> {
-    try {
-      const [status, response] = await this.apiClient.postJson('tools/travel/plan', data, {
-        ...options,
-        timeoutMs: options?.timeoutMs ?? AI_REQUEST_TIMEOUT_MS,
-      });
-      if (status === StatusCodes.Http200 && isSingleEntityApiResponse<AiEnvelope<AiTravelPlan>>(response, ['data'])) {
         return this.apiClient.response(status, response);
       }
     } catch (err) {

@@ -26,7 +26,6 @@ const AREA_LABELS: Record<string, string> = {
   meters: 'Közműórák',
   business: 'Vállalkozás',
   settings: 'Beállítások',
-  travel: 'Utazástervező',
   pocket_money: 'Zsebpénz',
   insurance: 'Biztosítások',
   rental: 'Bérbeadás',
@@ -168,7 +167,7 @@ function tierChunk(): KnowledgeChunk {
     body: [
       'Ingyenes: költségvetés + 1 közös kassza.',
       'Pro: megtakarítás, tartozás, rezsi, közműórák, zsebpénz, biztosítás, bérbeadás, kintlévőség, privát kasszák, rezsimegosztás.',
-      'Premium: minden Pro + vállalkozás, webshop importok, AI funkciók, utazástervező, csatolások, SumUp import.',
+      'Premium: minden Pro + vállalkozás, webshop importok, AI funkciók, csatolások, SumUp import.',
     ].join('\n'),
   };
 }

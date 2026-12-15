@@ -60,8 +60,6 @@ export function filterDashboardWidgetOrder(
     switch (id) {
       case 'ai_cfo':
         return canLoadDashboardAiCfo(user);
-      case 'travel_plans':
-        return canUseModuleWithTier(user, 'travel_planner');
       case 'ai_briefing':
         return canShowDashboardAiBriefing(user);
       case 'business_chart':

@@ -49,7 +49,6 @@ export default function SettingsPage() {
         household.insurance_enabled,
         household.rental_enabled,
         household.receivables_enabled,
-        household.travel_planner_enabled,
         household.utility_split_enabled,
       ].filter(Boolean).length
     : null;

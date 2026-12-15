@@ -286,43 +286,6 @@ export const help = {
       'Tulajdonosi költség (felújítás, karbantartás, társasházi közös ktg. ha te fizeted) — nem keverendő a bérlőtől számlázott díjjal. Adózásnál külön költségként vezethető.',
     rentalExport: 'Éves CSV export: ingatlanok és havi bevételek (pontosvesszővel elválasztva, Excelhez).',
   },
-  travel: {
-    destination: 'Úti cél — város vagy régió. Külföldnél a költség becslés forintban, de EUR árfolyam megjegyzéssel.',
-    origin: 'Indulási hely — autó/vonat költséghez. Alapértelmezés: Budapest.',
-    duration: 'Az utazás teljes napjainak száma (max. 90).',
-    budget: 'A teljes utazásra szánt keret forintban. Ha irreálisan alacsony, a terv a reális minimumot mutatja.',
-    targetDate: 'Tervezett indulás — megtakarítási terv és havi félretétel számításához.',
-    travelers: 'Utazók száma — szállás, étkezés és jegyek költségét szorozza.',
-    tripStyle: 'Utazás jellege — befolyásolja a napi program és költség szintet.',
-    accommodation: 'Szállás preferencia — hostel, apartman vagy hotel ársáv.',
-    transportMode:
-      'Közlekedés: autó (üzemanyag + útdíj + parkolás), repülő (realisztikus jegy), vonat/busz, vagy vegyes minimum.',
-    transportBooked:
-      'Ha a repülőjegy / vonatjegy / autó utazás már megvan, a közlekedési költség nem számít újra — csak a helyszíni kiadások.',
-    accommodationBooked:
-      'Ha a szállás már le van foglalva vagy megvan, a szállásköltség nem számít újra — csak étkezés, programok és egyéb kiadások.',
-    carConsumption: 'Autó fogyasztása liter/100 km — pl. 6.5 (kompakt) vagy 9 (SUV). Ez alapján számol az üzemanyagár.',
-    saveGoal: 'Megtakarítási célként menti a becsült összköltséget — megjelenik a Megtakarítások modulban és a költségvetésben.',
-    financialFit:
-      'Összefoglaló: a Marad, a megtakarítás, a rendelkezésre álló összeg és a havi kapacitás alapján dönti el, befér-e az utazás.',
-    financialFitDisposable:
-      'Az aktuális hónap szabad kerete a költségvetésben — ugyanaz, mint a „Marad” kártya. Pillanatkép az adott hónapra, nem havi átlag.',
-    financialFitTravelSavings:
-      '„Számít a felső összesítőbe” tételek forintra váltva (ugyanaz az árfolyam, mint a Megtakarítások oldalon). Kimarad: Államkincstár és a külön csoport (pl. vállalkozás). A lista a beleszámított és kimaradó tételeket mutatja.',
-    financialFitAvailable:
-      'Marad + utazásra számítható megtakarítás. Ez áll rendelkezésre az utazás fedezetére most.',
-    financialFitTripCost:
-      'Az AI által becsült teljes utazási költség. Ha a rendelkezésre álló összeg nem fedezi, a hiányt havi félretétellel lehet pótolni az indulásig.',
-    financialFitMonthlyCapacity:
-      'Az elmúlt 3 hónap átlagos többlete: bevétel − kifizetett kiadás. Megmutatja, mennyit tudsz havonta félretenni — nem ugyanaz, mint a Marad.',
-    financialFitMonthlyRequired:
-      'Ennyi Ft havi megtakarítás kellene a hiány pótlásához a megadott indulásig.',
-    comparison: 'Minimum (padló), megadott keret, aktuális terv és komfort szint összehasonlítása.',
-    costAdjustments:
-      'A tételeket kifizetettnek jelölheted (nem számít a hátralévőbe), kizárhatod (pl. nincs biztosítás), módosíthatod az összeget, vagy adhatsz hozzá újat. A „Befér az utazás?” a hátralévő költség alapján számol újra.',
-    costSplit:
-      'Megosztott tételnél a teljes összeg több fél között oszlik (pl. 2 = két házaspár felezi a szállást). A költségvetésbe és a „Belefér” számításba csak a mi részünk kerül.',
-  },
 } as const;
 
 export const HELP = help;

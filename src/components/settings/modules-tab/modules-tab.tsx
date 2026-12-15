@@ -10,7 +10,6 @@ import {
   Eye,
   Lightbulb,
   Lock,
-  MapPinned,
   PiggyBank,
   Plus,
   Save,
@@ -124,7 +123,6 @@ export function SettingsModulesTab() {
   const [insuranceEnabled, setInsuranceEnabled] = useState(false);
   const [rentalEnabled, setRentalEnabled] = useState(false);
   const [receivablesEnabled, setReceivablesEnabled] = useState(false);
-  const [travelPlannerEnabled, setTravelPlannerEnabled] = useState(false);
 
   const [businessName, setBusinessName] = useState('');
   const [shopifyImportEnabled, setShopifyImportEnabled] = useState(false);
@@ -166,7 +164,6 @@ export function SettingsModulesTab() {
   const [isInsuranceSaving, setIsInsuranceSaving] = useState(false);
   const [isRentalSaving, setIsRentalSaving] = useState(false);
   const [isReceivablesSaving, setIsReceivablesSaving] = useState(false);
-  const [isTravelPlannerSaving, setIsTravelPlannerSaving] = useState(false);
   const [newCat, setNewCat] = useState('');
 
   useEffect(() => {
@@ -184,7 +181,6 @@ export function SettingsModulesTab() {
       setInsuranceEnabled(h.insurance_enabled ?? false);
       setRentalEnabled(h.rental_enabled ?? false);
       setReceivablesEnabled(h.receivables_enabled ?? false);
-      setTravelPlannerEnabled(h.travel_planner_enabled ?? false);
       setBusinessName(h.business_name ?? h.business_name ?? '');
 
       const rawShopify = h.shopify_import_enabled ?? false;
@@ -600,7 +596,6 @@ export function SettingsModulesTab() {
   const insuranceProps = moduleCardProps('insurance', insuranceEnabled, setInsuranceEnabled);
   const rentalProps = moduleCardProps('rental', rentalEnabled, setRentalEnabled);
   const receivablesProps = moduleCardProps('receivables', receivablesEnabled, setReceivablesEnabled);
-  const travelPlannerProps = moduleCardProps('travel_planner', travelPlannerEnabled, setTravelPlannerEnabled);
 
   return (
     <>
@@ -1322,45 +1317,6 @@ export function SettingsModulesTab() {
             )}
           </ModuleFeatureCard>
 
-          <ModuleFeatureCard
-            title="Utazástervező"
-            description="AI utazásköltség-tervező — olvasó is generálhat tervet, megtakarításba mentés szerkesztőnek."
-            enabled={travelPlannerEnabled}
-            tierBadge={travelPlannerProps.tierBadge}
-            comingSoon={travelPlannerProps.comingSoon}
-            platformPreview={travelPlannerProps.platformPreview}
-            onToggle={travelPlannerProps.onToggle}
-            icon={<MapPinned size={22} strokeWidth={2} />}
-            iconClassName="bg-[#EFEDFD] text-[#5748D6] border border-[#E6E3F2]"
-            footer={
-              <Button
-                type="button"
-                onClick={() =>
-                  void handleModuleSave(
-                    'travel_planner_enabled',
-                    travelPlannerEnabled,
-                    setIsTravelPlannerSaving,
-                    'Utazástervező',
-                  )
-                }
-                loading={isTravelPlannerSaving}
-                disabled={isTravelPlannerSaving}
-              >
-                <Save size={13} />
-                {isTravelPlannerSaving ? 'Mentés…' : 'Utazástervező mentése'}
-              </Button>
-            }
-          >
-            {travelPlannerProps.tierLocked ? (
-              <InsightBanner tone="warning" icon={ShieldAlert} title="Nincs a csomagodban">
-                Ez a modul a Premium csomag része.
-              </InsightBanner>
-            ) : (
-              <p className="text-sm text-[#6E6A82]">
-                Az Okos eszközök menüben jelenik meg. A tagoknak külön jogosultságot kell adni a Háztartás fülön.
-              </p>
-            )}
-          </ModuleFeatureCard>
         </div>
       )}
 

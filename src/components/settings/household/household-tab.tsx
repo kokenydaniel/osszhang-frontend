@@ -32,7 +32,6 @@ import {
   Droplets,
   Gauge,
   HandCoins,
-  MapPinned,
   PiggyBank,
   Shield,
   ShoppingBag,
@@ -61,7 +60,6 @@ const HOUSEHOLD_MODULE_UI: Record<
   insurance: { icon: Shield, description: '/insurance — kötvények, díjak' },
   rental: { icon: Building2, description: '/rental — bérbeadás, bevételek' },
   receivables: { icon: HandCoins, description: '/receivables — kinek adtál, mi a hátralék' },
-  travel_planner: { icon: MapPinned, description: '/tools/travel — AI utazástervező' },
 };
 
 export function SettingsHouseholdTab() {

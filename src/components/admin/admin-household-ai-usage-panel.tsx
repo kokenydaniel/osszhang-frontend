@@ -218,7 +218,7 @@ export function AdminHouseholdAiUsagePanel({
 
       {!hasUsage ? (
         <p className="mt-4 text-sm text-muted-foreground">
-          Az AI funkciók használatakor (tanácsadó, kategória javaslat, utazástervező stb.) automatikusan rögzítjük a
+          Az AI funkciók használatakor (tanácsadó, kategória javaslat stb.) automatikusan rögzítjük a
           token fogyasztást és a hívás pillanatában számolt költséget háztartásonként.
         </p>
       ) : usage.by_feature.length > 0 ? (

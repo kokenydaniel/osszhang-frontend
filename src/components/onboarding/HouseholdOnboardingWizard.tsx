@@ -10,7 +10,6 @@ import {
   Shield,
   Building2,
   HandCoins,
-  MapPinned,
   Gauge,
   Home,
   PiggyBank,
@@ -83,7 +82,6 @@ const MODULE_ICONS: Record<OnboardingModuleId, React.ComponentType<{ size?: numb
   insurance: Shield,
   rental: Building2,
   receivables: HandCoins,
-  travel_planner: MapPinned,
 };
 
 type ModuleSelection = Record<OnboardingModuleId, boolean>;
@@ -111,7 +109,6 @@ export function HouseholdOnboardingWizard() {
     insurance: false,
     rental: false,
     receivables: false,
-    travel_planner: false,
   });
   const [personalization, setPersonalization] = useState<PersonalizationAnswers>(
     () => ({ ...DEFAULT_PERSONALIZATION_ANSWERS }),
@@ -664,7 +661,7 @@ export function HouseholdOnboardingWizard() {
                           <div className="min-w-0 flex-1">
                             <p className="text-sm font-medium text-foreground">Külön megtakarítási csoport</p>
                             <p className="text-xs text-muted-foreground mt-0.5">
-                              Pl. utazás vagy egy személy külön szekcióban jelenik meg.
+                              Pl. egy cél vagy egy személy külön szekcióban jelenik meg.
                             </p>
                           </div>
                           <Switch
@@ -678,7 +675,7 @@ export function HouseholdOnboardingWizard() {
                             <Input
                               value={savingsSeparateName}
                               onChange={(e) => setSavingsSeparateName(e.target.value)}
-                              placeholder="pl. utazás alap"
+                              placeholder="pl. külön alap"
                             />
                           </FormField>
                         )}

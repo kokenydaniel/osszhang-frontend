@@ -22,7 +22,6 @@ export const tierGuardedModuleRoutes: TierGuardedModuleRoute[] = [
   { prefix: '/utilities', moduleId: 'utilities' },
   { prefix: '/meters', moduleId: 'meters' },
   { prefix: '/business', moduleId: 'business' },
-  { prefix: '/tools/travel', moduleId: 'travel_planner' },
 ];
 
 export const tierGuardedFeatureRoutes: TierGuardedFeatureRoute[] = [];

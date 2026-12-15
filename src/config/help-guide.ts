@@ -38,7 +38,6 @@ export const MODULE_PATHS: Record<ModuleId, string> = {
   insurance: '/insurance',
   rental: '/rental',
   receivables: '/receivables',
-  travel_planner: '/tools/travel',
 };
 
 const labels = config.modules.labels;
@@ -134,7 +133,6 @@ export const HELP_GUIDE_TOPICS: HelpGuideTopic[] = [
       { title: 'Számlák és célok', description: 'Bankszámla, készpénz, megtakarítási cél összeggel és határidővel.' },
       { title: 'Állampapír / befektetés', description: 'Külön portfólió tételek árfolyammal.' },
       { title: 'Havi befizetés', description: 'Tervezett havi összeg a célokhoz.' },
-      { title: 'Utazás kapcsolat', description: 'Utazástervezőből menthető megtakarítási célként (Premium).' },
     ],
     tips: [
       'A megtakarítás számlák nem számítanak bele a költségvetés „Marad” összegébe — külön modul.',
@@ -337,31 +335,6 @@ export const HELP_GUIDE_TOPICS: HelpGuideTopic[] = [
     ],
   },
   {
-    id: 'travel_planner',
-    title: labels.travel_planner,
-    moduleId: 'travel_planner',
-    path: MODULE_PATHS.travel_planner,
-    keywords: ['utazás', 'travel', 'útitervező', 'nyaralás', 'költség', 'útvonal', 'pdf'],
-    summary: 'AI utazásköltség-tervező és megtakarítási terv.',
-    overview:
-      'Az Utazástervező AI-val becsüli az utazás költségét, összeveti a pénzügyeiddel, és PDF-et is készíthetsz. Premium csomag.',
-    howToStart: [
-      'Okos eszközök → Utazástervező menü.',
-      'Töltsd ki az űrlapot (úti cél, napok, keret, közlekedés).',
-      'Generálás után szerkesztheted a költségeket és letöltheted a PDF-et.',
-    ],
-    features: [
-      { title: 'Költségbontás', description: 'Szállás, étel, közlekedés, programok külön.' },
-      { title: 'Belefér elemzés', description: 'Összevetés a megtakarításoddal és havi kapacitással.' },
-      { title: 'Megosztás', description: 'Tételenként megosztható költség (pl. két pár).' },
-    ],
-    tips: [
-      'Ha a szállás vagy jegy már megvan, jelöld „megvan” — nem számolja újra a költséget.',
-      'A „Belefér” elemzés a Marad + utazásra szánt megtakarítás alapján számol — pillanatkép.',
-      'PDF exporttal elmentheted a tervet — hasznos megosztani a társaddal is.',
-    ],
-  },
-  {
     id: 'settings',
     title: 'Beállítások',
     path: '/settings',
@@ -393,7 +366,7 @@ export const HELP_GUIDE_TOPICS: HelpGuideTopic[] = [
     keywords: ['csomag', 'előfizetés', 'pro', 'premium', 'ingyenes', 'ár', 'fizetés', 'stripe', 'upgrade'],
     summary: 'Ingyenes, Pro és Premium csomagok összehasonlítása.',
     overview:
-      'Az ingyenes csomagban a költségvetés és egy közös kassza érhető el. A Pro bővíti megtakarítással, tartozással, rezsi modulokkal. A Premium vállalkozást, AI funkciókat és utazástervezőt ad.',
+      'Az ingyenes csomagban a költségvetés és egy közös kassza érhető el. A Pro bővíti megtakarítással, tartozással, rezsi modulokkal. A Premium vállalkozást és AI funkciókat ad.',
     howToStart: [
       'Menj az Árazás oldalra (/pricing) vagy Beállítások → Előfizetés.',
       'Válaszd ki a havi vagy éves számlázást.',
@@ -401,7 +374,7 @@ export const HELP_GUIDE_TOPICS: HelpGuideTopic[] = [
     ],
     features: [
       { title: 'Pro', description: 'Privát kasszák, megtakarítás, tartozás, rezsi, órák, zsebpénz, biztosítás, bérbeadás.' },
-      { title: 'Premium', description: 'Minden Pro + vállalkozás, importok, AI, utazástervező, csatolások.' },
+      { title: 'Premium', description: 'Minden Pro + vállalkozás, importok, AI, csatolások.' },
     ],
     tips: [
       'Pro modul bekapcsolása önmagában nem elég — a csomagodnak is tartalmaznia kell.',
