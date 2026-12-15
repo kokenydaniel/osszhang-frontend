@@ -36,6 +36,14 @@ export class AuthClient {
     return null;
   }
 
+  /*
+   * Registration is a waitlist application: the backend answers 202
+   * { status: 'waitlisted', message } and no token is issued until a
+   * platform admin approves. Surfaces the raw [status, body] tuple (like
+   * the invitation flows) so the caller can tell waitlisted apart from a
+   * legacy 200/201 token response and show the backend's error message.
+   * Network errors are rethrown.
+   */
   async register(data: {
     /** Legacy login name; new registrations use e-mail instead. */
     username?: string;
@@ -47,27 +55,10 @@ export class AuthClient {
     firstName?: string;
     lastName?: string;
     household_name?: string;
-  }): SingleEntityResponse<{ access_token: string; token: string; user: RawApiUser }> {
-    try {
-      const [status, response] = await this.apiClient.postJson(
-        `${this.baseEndpoint}/register`,
-        data,
-        { silent: true },
-      );
-      if (isMaintenanceModeResponse(status, response)) {
-        return this.apiClient.response(StatusCodes.Http503, response);
-      }
-      const entity = unwrapApiEntity<{ access_token: string; token: string; user: RawApiUser }>(
-        response,
-        ['access_token', 'user'],
-      );
-      if ((status === StatusCodes.Http200 || status === StatusCodes.Http201) && entity) {
-        return this.apiClient.response(status as StatusCodes.Http200 | StatusCodes.Http201, entity);
-      }
-    } catch (err) {
-      console.log('err', err);
-    }
-    return null;
+  }): Promise<[string, object | null]> {
+    return this.apiClient.postJson(`${this.baseEndpoint}/register`, data, {
+      silent: true,
+    });
   }
 
   async logout(): EmptyResponse {

@@ -24,6 +24,7 @@ import {
   PushNotificationsClient,
   BankClient,
   SharingClient,
+  SecurityClient,
 } from './clients';
 import { API_URL } from './public-env';
 
@@ -52,6 +53,7 @@ export class ApiClientFacade extends ApiClient {
   readonly pushNotifications: PushNotificationsClient;
   readonly bank: BankClient;
   readonly sharing: SharingClient;
+  readonly security: SecurityClient;
 
   constructor(baseUrl: string = API_URL) {
     super(baseUrl);
@@ -79,6 +81,7 @@ export class ApiClientFacade extends ApiClient {
     this.pushNotifications = new PushNotificationsClient(this);
     this.bank = new BankClient(this);
     this.sharing = new SharingClient(this);
+    this.security = new SecurityClient(this);
   }
 }
 

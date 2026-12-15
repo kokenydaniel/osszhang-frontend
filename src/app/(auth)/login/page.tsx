@@ -216,14 +216,14 @@ export default function LoginPage() {
               </div>
               <div className="min-w-0 flex-1">
                 <p className="inline-flex items-center gap-1.5 text-sm font-bold leading-snug text-[#211D33]">
-                  Új háztartás létrehozása
+                  Jelentkezés várólistára
                   <ArrowRight
                     size={14}
                     className="shrink-0 text-[#6D5DF6] transition-transform group-hover:translate-x-0.5"
                   />
                 </p>
                 <p className="mt-1 text-[13px] leading-relaxed text-[#6E6A82]">
-                  Indítsd el a saját családi pénzügyi rendszered néhány perc alatt.
+                  Jelentkezz új háztartással — jóváhagyás után lehet belépni. Meghívóval azonnal csatlakozhatsz.
                 </p>
               </div>
             </div>

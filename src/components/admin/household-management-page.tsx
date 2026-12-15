@@ -9,6 +9,7 @@ import { useAdminHouseholdsPageData } from '@/hooks/useAdminHouseholdsPageData';
 import type { AdminHousehold, AdminHouseholdTierFilter } from '@/types/admin';
 import { AdminHouseholdsToolbar } from './admin-households-toolbar';
 import { AdminHouseholdTable } from './admin-household-table';
+import { WaitlistPanel } from './waitlist-panel';
 
 export function HouseholdManagementPage() {
   const router = useRouter();
@@ -48,6 +49,8 @@ export function HouseholdManagementPage() {
           ) : null
         }
       />
+
+      <WaitlistPanel />
 
       <AdminHouseholdsToolbar
         search={search}

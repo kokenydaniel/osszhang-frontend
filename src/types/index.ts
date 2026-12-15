@@ -13,6 +13,12 @@ export type {
 } from './auth';
 export type { HouseholdProfile, RawApiHousehold } from './household';
 export type {
+  WaitlistStatus,
+  WaitlistEntry,
+  AuditLogEntry,
+  RegisterWaitlistedResult,
+} from './security';
+export type {
   SharingMode,
   SharingRule,
   SharingMember,

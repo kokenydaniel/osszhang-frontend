@@ -20,6 +20,7 @@ import { syncBudgetCategories } from '@/helpers/session-bootstrap';
 import { useNotificationStore } from './useNotificationStore';
 import { unwrapApiData } from '@/utils/unwrap-api-data';
 import { loginWithPasskey as runPasskeyLogin } from '@/helpers/passkeys';
+import { parseRegisterOutcome } from '@/utils/security';
 
 import { useWalletStore } from './useWalletStore';
 
@@ -59,7 +60,10 @@ interface AuthState {
     first_name?: string;
     last_name?: string;
     household_name?: string;
-  }) => Promise<UserProfile | null>;
+  }) => Promise<
+    | { status: 'waitlisted'; message: string }
+    | { status: 'registered'; user: UserProfile }
+  >;
   acceptInvitation: (
     token: string,
     data: {
@@ -337,19 +341,35 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     });
 
     try {
-      const res = await authClient.register(data);
-      if (!res || (res[0] !== StatusCodes.Http200 && res[0] !== StatusCodes.Http201)) {
-        throw new Error('API Error');
+      const [status, body] = await authClient.register(data);
+      if (isMaintenanceModeResponse(status, body)) {
+        redirectToMaintenanceIfNeeded(status, body);
+        throw new Error('Karbantartás alatt. Próbáld újra később.');
       }
-      const token = res[1].access_token;
-      get().setAuthToken(token);
-      const user = res[1].user as UserProfile;
+      const outcome = parseRegisterOutcome(status, body);
+      if (outcome.kind === 'waitlisted') {
+        // Waitlist application accepted: no token, no auto-login. The
+        // account only becomes usable after platform-admin approval.
+        removeAuthToken();
+        set({
+          loginStatus: LoadableStatus.Loaded,
+          user: null,
+          authToken: null,
+          status: LoadableStatus.Loaded,
+        });
+        return { status: 'waitlisted', message: outcome.message };
+      }
+      if (outcome.kind === 'error') {
+        throw new ApiClientError(outcome.message, Number(status), body);
+      }
+      get().setAuthToken(outcome.token);
+      const user = outcome.user as unknown as UserProfile;
       set({ user, loginStatus: LoadableStatus.Loaded, status: LoadableStatus.Loaded });
       if (!isMaintenanceBlockedForUser(user)) {
         syncBudgetCategories(user);
         useWalletStore.getState().syncFromUser(user.wallets, user.household?.id);
       }
-      return user;
+      return { status: 'registered', user };
     } catch (e) {
       removeAuthToken();
       set({
@@ -358,12 +378,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         authToken: null,
         status: LoadableStatus.Loaded,
       });
-      throw getApiErrorMessage(e, 'Hiba történt a regisztráció során.');
+      throw getApiErrorMessage(e, 'Hiba történt a jelentkezés során.');
     }
   },
 
-  // Accepting an invitation creates the account and logs straight in,
-  // exactly like register; the role comes from the invitation.
+  // Accepting an invitation creates the account and logs straight in
+  // (unlike the waitlist registration); the role comes from the invitation.
   acceptInvitation: async (token, data) => {
     fetchUserPromise = null;
     removeAuthToken();

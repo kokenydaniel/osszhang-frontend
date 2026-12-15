@@ -407,6 +407,23 @@ export class AdminClient {
     return null;
   }
 
+  /*
+   * Registration waitlist. Raw [status, body] tuples so the panel can
+   * handle a not-yet-deployed backend (404) gracefully instead of
+   * pretending the list is empty.
+   */
+  async listWaitlist(): Promise<[string, object | null]> {
+    return this.apiClient.getJson(`${this.baseEndpoint}/waitlist`);
+  }
+
+  async approveWaitlist(id: number): Promise<[string, object | null]> {
+    return this.apiClient.postJson(`${this.baseEndpoint}/waitlist/${id}/approve`);
+  }
+
+  async rejectWaitlist(id: number): Promise<[string, object | null]> {
+    return this.apiClient.postJson(`${this.baseEndpoint}/waitlist/${id}/reject`);
+  }
+
   async listAuditLogs(): SingleEntityResponse<{ data: unknown[] }> {
     try {
       const [status, response] = await this.apiClient.getJson(`${this.baseEndpoint}/audit-logs`);
