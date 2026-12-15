@@ -22,7 +22,7 @@ const config = {
   },
 
   modules: {
-    ids: ['budget', 'savings', 'debts', 'utilities', 'meters', 'business', 'pocket_money', 'insurance', 'rental', 'receivables', 'travel_planner'] as const,
+    ids: ['budget', 'savings', 'debts', 'utilities', 'meters', 'business', 'pocket_money', 'insurance', 'rental', 'receivables'] as const,
     labels: {
       budget: 'Költségvetés',
       savings: 'Megtakarítás',
@@ -34,7 +34,6 @@ const config = {
       insurance: 'Biztosítások',
       rental: 'Bérbeadás',
       receivables: 'Kintlévőség',
-      travel_planner: 'Utazástervező',
     },
     householdFlags: {
       budget: ['budget_enabled', 'budgetEnabled'] as const,
@@ -47,7 +46,6 @@ const config = {
       insurance: ['insurance_enabled', 'insuranceEnabled'] as const,
       rental: ['rental_enabled', 'rentalEnabled'] as const,
       receivables: ['receivables_enabled', 'receivablesEnabled'] as const,
-      travel_planner: ['travel_planner_enabled', 'travelPlannerEnabled'] as const,
     },
   },
 

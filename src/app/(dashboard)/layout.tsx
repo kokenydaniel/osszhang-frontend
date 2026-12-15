@@ -235,7 +235,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       ['/insurance', 'insurance'],
       ['/rental', 'rental'],
       ['/receivables', 'receivables'],
-      ['/tools/travel', 'travel_planner'],
     ];
     for (const [prefix, moduleId] of routes) {
       if (pathname.startsWith(prefix)) {
@@ -258,7 +257,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       ['/insurance', 'insurance'],
       ['/rental', 'rental'],
       ['/receivables', 'receivables'],
-      ['/tools/travel', 'travel_planner'],
     ];
     for (const [prefix, moduleId] of routes) {
       if (pathname.startsWith(prefix) && !canAccessModule(user, moduleId)) {

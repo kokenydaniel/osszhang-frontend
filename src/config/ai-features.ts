@@ -11,7 +11,6 @@ export type AiFeatureId =
   | 'consumption_estimate'
   | 'debt_payoff_plan'
   | 'business_revenue_analysis'
-  | 'travel_planner'
   | 'payment_priority'
   | 'vat_estimate'
   | 'cost_reduction';
@@ -27,7 +26,6 @@ export const AI_FEATURE_LABELS: Record<AiFeatureId, string> = {
   consumption_estimate: 'Fogyasztás becslés',
   debt_payoff_plan: 'Hitel visszafizetési terv',
   business_revenue_analysis: 'Éves bevétel elemzés',
-  travel_planner: 'Utazás költségtervező',
   payment_priority: 'Mit fizessek előbb?',
   vat_estimate: 'ÁFA kimutatás',
   cost_reduction: 'Spórolási javaslatok',
@@ -55,7 +53,6 @@ export const LEGACY_AI_FEATURE_LABELS: Record<string, string> = {
   'AI fogyasztás-becslés': AI_FEATURE_LABELS.consumption_estimate,
   'Tartozás-visszafizetési sorrend': AI_FEATURE_LABELS.debt_payoff_plan,
   'AI stratéga': AI_FEATURE_LABELS.business_revenue_analysis,
-  'AI Utazástervező': AI_FEATURE_LABELS.travel_planner,
 };
 
 export function aiFeatureLabel(id: AiFeatureId): string {

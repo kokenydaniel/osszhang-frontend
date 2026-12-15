@@ -10,7 +10,6 @@ import {
   Gauge,
   HandCoins,
   LayoutGrid,
-  MapPinned,
   Paperclip,
   PiggyBank,
   Shield,
@@ -41,7 +40,6 @@ const HERO_ICONS: Record<string, LucideIcon> = {
   Shield,
   Building2,
   HandCoins,
-  MapPinned,
   Sparkles,
   Bot,
   Paperclip,
@@ -80,7 +78,6 @@ export function resolveProductUpdateHeroIcon(heroIcon: string | null | undefined
   if (moduleId === 'insurance') return Shield;
   if (moduleId === 'rental') return Building2;
   if (moduleId === 'receivables') return HandCoins;
-  if (moduleId === 'travel_planner') return MapPinned;
   return Sparkles;
 }
 

@@ -51,7 +51,6 @@ export const insuranceClient = apiClient.insurance;
 export const rentalClient = apiClient.rental;
 export const feedbackClient = apiClient.feedback;
 export const receivablesClient = apiClient.receivables;
-export const travelClient = apiClient.travel;
 export const helpAssistantClient = apiClient.helpAssistant;
 export const pushNotificationsClient = apiClient.pushNotifications;
 export const bankClient = apiClient.bank;

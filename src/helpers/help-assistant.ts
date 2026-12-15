@@ -297,7 +297,6 @@ export const SUGGESTED_HELP_QUESTIONS: string[] = [
   'Hol találom a költségvetést?',
   'Mi kell a megtakarítás modulhoz?',
   'Hogyan kapcsolok be modult?',
-  'Elérhető az utazástervező?',
   'Mi a különbség a Pro és Premium között?',
 ];
 

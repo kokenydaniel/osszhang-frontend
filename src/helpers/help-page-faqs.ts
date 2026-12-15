@@ -181,29 +181,6 @@ const FIELD_QUESTIONS: Record<string, string> = {
   rentalIncome: 'Hogyan rögzítek bérleti bevételt?',
   rentalExpense: 'Mi a tulajdonosi költség a bérbeadásnál?',
   rentalExport: 'Hogyan exportálok bérbeadás adatot?',
-  destination_travel: 'Mi az úti cél mező?',
-  origin: 'Mi az indulási hely?',
-  duration: 'Hány napot adjak meg?',
-  'travel.budget': 'Mi a teljes utazási keret?',
-  targetDate: 'Mi a tervezett indulás dátuma?',
-  travelers: 'Mi az utazók száma?',
-  tripStyle: 'Mi az utazás stílusa?',
-  accommodation: 'Mi a szállás preferencia?',
-  transportMode: 'Milyen közlekedési módok vannak?',
-  transportBooked: 'Mit jelent, ha a közlekedés már megvan?',
-  accommodationBooked: 'Mit jelent, ha a szállás már megvan?',
-  carConsumption: 'Mi az autó fogyasztás mező?',
-  saveGoal: 'Hogyan mentek megtakarítási célként?',
-  financialFit: 'Mit jelent a „Belefér az utazás?”',
-  financialFitDisposable: 'Mi a szabad keret az utazástervezőben?',
-  financialFitTravelSavings: 'Mi számít utazásra fordítható megtakarításnak?',
-  financialFitAvailable: 'Mi a rendelkezésre álló összeg?',
-  financialFitTripCost: 'Honnan jön a teljes utazási költség?',
-  financialFitMonthlyCapacity: 'Mi a havi megtakarítási kapacitás?',
-  financialFitMonthlyRequired: 'Mennyi kell havonta félretenni?',
-  comparison: 'Mit mutat az összehasonlító táblázat?',
-  costAdjustments: 'Hogyan módosíthatom a költségeket?',
-  costSplit: 'Hogyan működik a költségmegosztás?',
 };
 
 type HelpArea = keyof typeof HELP;
@@ -226,7 +203,6 @@ const TOPIC_FAQ_SOURCES: Record<
   insurance: { settingsPrefix: 'insurance' },
   rental: { settingsPrefix: 'rental' },
   receivables: { area: 'dashboard', keys: ['receivablesOutstanding'] },
-  travel_planner: { area: 'travel' },
   settings: {
     area: 'settings',
     keys: [
@@ -317,7 +293,7 @@ const EXTRA_TOPIC_FAQS: Record<string, HelpPageFaq[]> = {
       id: 'subscription.premium',
       question: 'Mit ad a Premium csomag?',
       answer:
-        'Minden Pro funkció + vállalkozás modul, webshop importok (Shopify, WooCommerce, UNAS), AI elemzések, utazástervező, dokumentum csatolások, SumUp import.',
+        'Minden Pro funkció + vállalkozás modul, webshop importok (Shopify, WooCommerce, UNAS), AI elemzések, dokumentum csatolások, SumUp import.',
     },
     {
       id: 'subscription.billing',

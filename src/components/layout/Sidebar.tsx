@@ -16,7 +16,7 @@ import classNames from 'classnames';
 import {
   LayoutDashboard, Wallet, Home, Settings,
   TrendingUp, Gauge,   PanelLeftClose, PanelLeftOpen, X, Command,
-  PiggyBank, TrendingDown, Wrench, Megaphone, MapPinned,
+  PiggyBank, TrendingDown, Wrench, Megaphone,
   Coins, Shield, Building2, HandCoins, Plug, Bot, ScrollText, Webhook, MessageSquareWarning, Sparkles, Layers, Package,
   CircleHelp, MessageCircleQuestion,
 } from 'lucide-react';
@@ -70,17 +70,6 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
     {
       section: 'Vállalkozás',
       items: [{ href: '/business', icon: TrendingUp, label: businessName, id: 'business' as const }],
-    },
-    {
-      section: 'Okos eszközök',
-      items: [
-        {
-          href: '/tools/travel',
-          icon: MapPinned,
-          label: config.modules.labels.travel_planner,
-          id: 'travel_planner' as const,
-        },
-      ],
     },
     {
       section: 'Rendszer',

@@ -19,7 +19,6 @@ import {
   RentalClient,
   FeedbackClient,
   ReceivablesClient,
-  TravelClient,
   HelpAssistantClient,
   PushNotificationsClient,
   BankClient,
@@ -48,7 +47,6 @@ export class ApiClientFacade extends ApiClient {
   readonly rental: RentalClient;
   readonly feedback: FeedbackClient;
   readonly receivables: ReceivablesClient;
-  readonly travel: TravelClient;
   readonly helpAssistant: HelpAssistantClient;
   readonly pushNotifications: PushNotificationsClient;
   readonly bank: BankClient;
@@ -76,7 +74,6 @@ export class ApiClientFacade extends ApiClient {
     this.rental = new RentalClient(this);
     this.feedback = new FeedbackClient(this);
     this.receivables = new ReceivablesClient(this);
-    this.travel = new TravelClient(this);
     this.helpAssistant = new HelpAssistantClient(this);
     this.pushNotifications = new PushNotificationsClient(this);
     this.bank = new BankClient(this);

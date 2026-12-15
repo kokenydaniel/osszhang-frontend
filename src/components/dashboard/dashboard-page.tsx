@@ -18,7 +18,6 @@ import { DashboardUtilitiesSnapshot } from './dashboard-utilities-snapshot';
 import { DashboardSideColumn } from './dashboard-side-column';
 import { DashboardBusinessChart } from './dashboard-business-chart';
 import { AiCfoWidget } from './ai-cfo-widget';
-import { DashboardTravelWidget } from './dashboard-travel-widget';
 import { DashboardNetWorthSection } from './dashboard-net-worth-section';
 import { DashboardSettlementPanel } from './dashboard-settlement-panel';
 import { WalletSwitcherContainer as WalletSwitcher } from '@/components/layout/wallet-switcher-container';
@@ -73,7 +72,6 @@ export function DashboardPage() {
           financialDataReady={state.financialDataReady}
         />
       ) : null,
-      travel_plans: <DashboardTravelWidget key="travel_plans" />,
       // Balance/pending/remaining/overdue and wealth/debt figures
       // live once in the decision section above; the old primary
       // "További mutatók" strip only repeated them, so it is gone.
@@ -161,7 +159,7 @@ export function DashboardPage() {
     // Decision section first: még elkölthető/forecast/liquidity,
     // fizetendők, net worth, emergency + set-aside, goal order. The
     // saved widget order only governs the existing widgets below it,
-    // so a custom order (alerts/AI/travel first) can no longer push
+    // so a custom order (alerts/AI first) can no longer push
     // the decision figures below the fold. Every widget and the saved
     // order itself are preserved.
     const netWorthSection = (

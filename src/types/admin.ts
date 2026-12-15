@@ -23,7 +23,6 @@ export interface AdminHouseholdModules {
   insurance: boolean;
   rental: boolean;
   receivables: boolean;
-  travel_planner: boolean;
   utility_split: boolean;
 }
 

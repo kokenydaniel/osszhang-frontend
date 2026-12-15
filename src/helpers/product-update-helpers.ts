@@ -20,7 +20,6 @@ const MODULE_ROUTES: Partial<Record<ModuleId, string>> = {
   insurance: '/insurance',
   rental: '/rental',
   receivables: '/receivables',
-  travel_planner: '/tools/travel',
 };
 
 export const PRODUCT_UPDATE_KIND_LABELS: Record<ProductUpdateKind, string> = {

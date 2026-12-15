@@ -76,14 +76,6 @@ export const PLATFORM_FEATURE_META: Record<string, PlatformFeatureMeta> = {
     category: 'ai',
     aiFeatureId: 'monthly_advisor',
   },
-  enable_ai_travel_planner: {
-    label: AI_FEATURE_LABELS.travel_planner,
-    scope: 'Utazástervező eszköz — külön az „Utazás modul kiadás” kapcsolótól',
-    description:
-      'Eszközök → Utazás tervező: úti cél, napok és keret alapján költségbecslés és napirend. A modul menüben való megjelenéshez külön kapcsold be az Utazástervező modult a Modul kiadás oldalon is.',
-    category: 'ai',
-    aiFeatureId: 'travel_planner',
-  },
   enable_ai_weekly_briefing: {
     label: AI_FEATURE_LABELS.weekly_report,
     scope: 'Irányítópult — heti pénzügyi jelentés',

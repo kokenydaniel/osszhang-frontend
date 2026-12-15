@@ -1,7 +1,6 @@
 'use client';
 
-import { History, Lock, MapPinned, Users } from 'lucide-react';
-import Link from 'next/link';
+import { History, Lock, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { IconPod, MiniSwitch, ProgressBar, StatusPill, metricLabelClassName } from '@/components/design';
 import { savingsItemIcon } from './savings-item-icon';
@@ -66,14 +65,6 @@ export function SavingsGoalCard({
           <p className="break-words text-[13px] text-[#6E6A82]">
             {goal.owner} · {goal.currency}
           </p>
-          {(goal.travelPlanId ?? goal.travel_plan_id) ? (
-            <Link
-              href="/tools/travel"
-              className="inline-flex min-h-11 items-center gap-1 text-xs font-bold text-[#5748D6] hover:underline sm:min-h-0"
-            >
-              <MapPinned size={12} /> Utazási terv
-            </Link>
-          ) : null}
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="max-sm:hidden">
               <WalletBadge isShared={walletIsShared} name={walletName} />
