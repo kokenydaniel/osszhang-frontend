@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { HeroCard, IconPod, PageHeader, ModulePageSkeleton } from '@/components/design';
-import { AlertTriangle, History, Plus, TrendingDown } from 'lucide-react';
+import { AlertTriangle, Check, History, Plus, TrendingDown } from 'lucide-react';
 import { WalletSwitcherContainer as WalletSwitcher } from '@/components/layout/wallet-switcher-container';
 import { useDebtsStore } from '@/stores/debtsStore';
 import { useAuthStore } from '@/stores/useAuthStore';
@@ -12,6 +12,10 @@ import { usePeriodStore } from '@/stores/usePeriodStore';
 import { useNotificationStore } from '@/stores/useNotificationStore';
 import { useConfirmDelete } from '@/hooks/useConfirmDelete';
 import { budgetClient, debtsClient } from '@/lib/api-client';
+import {
+  debtFromPaymentResult,
+  paymentResultErrorMessage,
+} from '@/lib/api-client/clients/debts-client';
 import { StatusCodes } from '@/types/api';
 import { debtsCalculations } from '@/calculations/debts';
 import { computeTotalDebtCost } from '@/calculations/debt-cost';
@@ -57,6 +61,7 @@ export function DebtsPage() {
   const [payDebt, setPayDebt] = useState<Debt | null>(null);
   const [documentsDebt, setDocumentsDebt] = useState<Debt | null>(null);
   const [historyDebt, setHistoryDebt] = useState<Debt | null>(null);
+  const [dismissingWarningKey, setDismissingWarningKey] = useState<string | null>(null);
   // Real budget expenses of the active wallet, only to flag leftovers
   // of the old separate budget recording. Nothing is deleted from here.
   const [budgetTransactionsState, setBudgetTransactionsState] = useState<{
@@ -191,6 +196,30 @@ export function DebtsPage() {
     [activeWalletId, addNotification, debts, setDebts],
   );
 
+  const handleDismissDuplicateWarning = useCallback(
+    async (debtId: number, warningKey: string) => {
+      if (!activeWalletId || isReader) return;
+      setDismissingWarningKey(warningKey);
+      try {
+        const result = await debtsClient.dismissDuplicateWarning(debtId, warningKey);
+        const updated = debtFromPaymentResult(result);
+        if (!updated) {
+          addNotification(paymentResultErrorMessage(result), 'error');
+          return;
+        }
+        setDebts(
+          debts.map((d) => (d.id === updated.id ? updated : d)),
+          activeWalletId,
+        );
+        setHistoryDebt((current) => (current?.id === updated.id ? updated : current));
+        addNotification('Rendben, nem duplikációként jelölve. Az adatok változatlanul maradnak.', 'success');
+      } finally {
+        setDismissingWarningKey(null);
+      }
+    },
+    [activeWalletId, addNotification, debts, isReader, setDebts],
+  );
+
   const pageLoading = activeWalletId !== null && isStoreLoading(status);
   // The history modal always shows the freshest copy of its debt.
   const historyDebtFresh = historyDebt
@@ -288,8 +317,8 @@ export function DebtsPage() {
                   </h2>
                   <p className="mt-1 text-[13px] leading-relaxed text-[#5A6B84]">
                     Semmit nem töröltünk automatikusan, és a számításokban minden befizetés
-                    csak egyszer szerepel. Nézd át őket az előzményekben, és csak azt töröld,
-                    amelyik valóban ugyanaz a pénz.
+                    csak egyszer szerepel. Ha így jó, nyomd meg a „Nem duplikáció, maradjon”
+                    gombot: csak a figyelmeztetés tűnik el, adat nem törlődik.
                   </p>
                   <ul className="mt-2.5 flex flex-col gap-2">
                     {suspectedDuplicates.map((row) => (
@@ -302,6 +331,18 @@ export function DebtsPage() {
                           {formatHUF(Math.abs(row.transaction.amount))} külön költségvetési
                           tételként is szerepel („{row.transaction.description}”)
                         </span>
+                        {!isReader ? (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="min-h-11 shrink-0"
+                            disabled={dismissingWarningKey === row.warningKey}
+                            onClick={() => void handleDismissDuplicateWarning(row.debtId, row.warningKey)}
+                          >
+                            <Check size={13} aria-hidden /> Nem duplikáció, maradjon
+                          </Button>
+                        ) : null}
                         <Button
                           type="button"
                           variant="outline"
@@ -325,6 +366,18 @@ export function DebtsPage() {
                           {row.payments.length} részlet ugyanarra a hónapra (
                           {row.payments.map((p) => formatHUF(p.amount)).join(' + ')})
                         </span>
+                        {!isReader ? (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="min-h-11 shrink-0"
+                            disabled={dismissingWarningKey === row.warningKey}
+                            onClick={() => void handleDismissDuplicateWarning(row.debt.id, row.warningKey)}
+                          >
+                            <Check size={13} aria-hidden /> Nem duplikáció, maradjon
+                          </Button>
+                        ) : null}
                         <Button
                           type="button"
                           variant="outline"

@@ -100,6 +100,29 @@ export function paidInstallmentMonthsFromPayments(payments: DebtInstallmentPayme
 export interface DuplicateInstallmentPeriod {
   period: string;
   payments: DebtInstallmentPayment[];
+  warningKey: string;
+}
+
+function paymentFingerprint(payment: DebtInstallmentPayment): string {
+  if (payment.id) return payment.id;
+  const raw = [payment.period, payment.paidAt ?? '', payment.amount, payment.source].join('|');
+  let hash = 0;
+  for (let i = 0; i < raw.length; i += 1) hash = (hash * 31 + raw.charCodeAt(i)) >>> 0;
+  return `legacy-${hash.toString(36)}`;
+}
+
+export function duplicateInstallmentWarningKey(
+  period: string,
+  payments: DebtInstallmentPayment[],
+): string {
+  return `installment-period:${period}:${payments.map(paymentFingerprint).sort().join(':')}`;
+}
+
+export function suspectedDuplicateWarningKey(
+  payment: DebtInstallmentPayment,
+  transactionId: string | number,
+): string {
+  return `budget-transaction:${paymentFingerprint(payment)}:${transactionId}`;
 }
 
 /**
@@ -115,9 +138,15 @@ export function duplicateInstallmentPeriods(debt: Debt): DuplicateInstallmentPer
     rows.push(payment);
     byPeriod.set(payment.period, rows);
   }
+  const dismissed = new Set(debt.dismissedDuplicateWarnings ?? []);
   return [...byPeriod.entries()]
     .filter(([, payments]) => payments.length > 1)
-    .map(([period, payments]) => ({ period, payments }))
+    .map(([period, payments]) => ({
+      period,
+      payments,
+      warningKey: duplicateInstallmentWarningKey(period, payments),
+    }))
+    .filter((row) => !dismissed.has(row.warningKey))
     .sort((a, b) => b.period.localeCompare(a.period));
 }
 
@@ -127,6 +156,7 @@ export interface SuspectedDuplicateDebtPayment {
   payment: DebtInstallmentPayment;
   transaction: CashTransaction;
   period: string;
+  warningKey: string;
 }
 
 function normalizeText(value: string): string {
@@ -181,13 +211,17 @@ export function findSuspectedDuplicateDebtPayments(
 
     if (match) {
       usedTransactionIds.add(String(match.id));
-      suspected.push({
-        debtId: debt.id,
-        debtName: debt.name,
-        payment,
-        transaction: match,
-        period: payment.period,
-      });
+      const warningKey = suspectedDuplicateWarningKey(payment, match.id);
+      if (!(debt.dismissedDuplicateWarnings ?? []).includes(warningKey)) {
+        suspected.push({
+          debtId: debt.id,
+          debtName: debt.name,
+          payment,
+          transaction: match,
+          period: payment.period,
+          warningKey,
+        });
+      }
     }
   }
 

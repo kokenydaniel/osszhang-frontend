@@ -24,7 +24,7 @@ import {
   type SuspectedDuplicateDebtPayment,
 } from '@/helpers/debt-installment-payments';
 import type { Debt, DebtInstallmentPayment } from '@/types/debts';
-import { AlertCircle, Edit3, History, Trash2 } from 'lucide-react';
+import { AlertCircle, Check, Edit3, History, Trash2 } from 'lucide-react';
 import { DebtPayModal } from './debt-pay-modal';
 
 function formatShortPeriodLabel(period: string): string {
@@ -81,6 +81,7 @@ export function DebtPaymentHistoryModal({
   const { requestDelete, ConfirmDeleteModal } = useConfirmDelete();
   const [deletingKey, setDeletingKey] = useState<string | null>(null);
   const [editingPayment, setEditingPayment] = useState<DebtInstallmentPayment | null>(null);
+  const [dismissingWarningKey, setDismissingWarningKey] = useState<string | null>(null);
 
   // Newest first by payment date (period start when no day was recorded),
   // ties by later period — same order everywhere recorded items are listed.
@@ -104,9 +105,13 @@ export function DebtPaymentHistoryModal({
     [debt, selectedMonth, selectedYear],
   );
 
-  const duplicatePeriods = useMemo(
-    () => new Set(debt ? duplicateInstallmentPeriods(debt).map((row) => row.period) : []),
+  const duplicatePeriodRows = useMemo(
+    () => (debt ? duplicateInstallmentPeriods(debt) : []),
     [debt],
+  );
+  const duplicatePeriods = useMemo(
+    () => new Set(duplicatePeriodRows.map((row) => row.period)),
+    [duplicatePeriodRows],
   );
 
   const suspectedPaymentKeys = useMemo(() => {
@@ -133,6 +138,24 @@ export function DebtPaymentHistoryModal({
 
   const isDuplicateInstallment = (row: DebtInstallmentPayment) =>
     paymentKind(row) === 'installment' && duplicatePeriods.has(row.period);
+
+  const handleDismissDuplicateWarning = async (warningKey: string) => {
+    if (!debt || !canEdit) return;
+    setDismissingWarningKey(warningKey);
+    try {
+      const result = await debtsClient.dismissDuplicateWarning(debt.id, warningKey);
+      const updated = debtFromPaymentResult(result);
+      if (!updated) {
+        addNotification(paymentResultErrorMessage(result), 'error');
+        return;
+      }
+      useDebtsStore.getState().patchDebt(debt.id, updated);
+      onDebtUpdated?.(updated);
+      addNotification('Rendben, nem duplikációként jelölve. Az adatok változatlanul maradnak.', 'success');
+    } finally {
+      setDismissingWarningKey(null);
+    }
+  };
 
   const handleDelete = (row: DebtInstallmentPayment, index: number) => {
     if (!debt || !canEdit) return;
@@ -258,12 +281,24 @@ export function DebtPaymentHistoryModal({
                       ? `, ${formatDate(row.transaction.paidDate)}`
                       : ''}
                     .
+                    {canEdit ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="ml-2 min-h-11"
+                        disabled={dismissingWarningKey === row.warningKey}
+                        onClick={() => void handleDismissDuplicateWarning(row.warningKey)}
+                      >
+                        <Check size={13} aria-hidden /> Nem duplikáció, maradjon
+                      </Button>
+                    ) : null}
                   </li>
                 ))}
               </ul>
               <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
                 Semmit nem töröltünk automatikusan, és a számításokban csak egyszer szerepel.
-                Ha ugyanaz a pénz, a külön költségvetési tételt töröld a Költségvetés oldalon;
+                Ha így jó, jelöld nem duplikációnak. Ha ugyanaz a pénz, a külön költségvetési tételt töröld a Költségvetés oldalon;
                 a befizetés itt marad az egyetlen nyilvántartás.
               </p>
             </div>
@@ -281,8 +316,25 @@ export function DebtPaymentHistoryModal({
                 {[...duplicatePeriods].sort().map(formatInstallmentPeriodLabel).join(' · ')} —
                 ezek közül valószínűleg csak az egyik a valódi havi részlet. Ellenőrizd, és a
                 felesleget töröld vagy állítsd át előtörlesztésre; automatikusan nem törlünk
-                semmit.
+                semmit. Ha így jó, jelöld nem duplikációnak:
               </p>
+              {canEdit ? (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {duplicatePeriodRows.map((row) => (
+                    <Button
+                      key={row.warningKey}
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="min-h-11"
+                      disabled={dismissingWarningKey === row.warningKey}
+                      onClick={() => void handleDismissDuplicateWarning(row.warningKey)}
+                    >
+                      <Check size={13} aria-hidden /> {formatInstallmentPeriodLabel(row.period)}: nem duplikáció, maradjon
+                    </Button>
+                  ))}
+                </div>
+              ) : null}
             </div>
           </div>
         ) : null}
