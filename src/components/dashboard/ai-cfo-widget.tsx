@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { IconPod } from '@/components/design';
 import { DashboardCollapsiblePanel } from './dashboard-collapsible-panel';
 import { TierGatedAiPanel } from '@/components/subscription/TierGatedAiPanel';
@@ -15,9 +16,16 @@ interface AiCfoWidgetProps {
   context: AiCfoContextPayload | null;
   financialDataReady: boolean;
   enabled?: boolean;
+  /** Weekly briefing, rendered inside this one collapsed AI panel. */
+  extra?: ReactNode;
 }
 
-export function AiCfoWidget({ context, financialDataReady, enabled = true }: AiCfoWidgetProps) {
+/**
+ * The single AI panel at the bottom of the dashboard: monthly advisor
+ * + weekly briefing in one collapsed card, not two separate cards
+ * among the decision figures.
+ */
+export function AiCfoWidget({ context, financialDataReady, enabled = true, extra }: AiCfoWidgetProps) {
   const { brief, isLoading, waitingForData, reload } = useAiCfoWidget(context, financialDataReady, enabled);
   const { allowed } = useTierFeature('ai');
 
@@ -35,25 +43,30 @@ export function AiCfoWidget({ context, financialDataReady, enabled = true }: AiC
           description="Személyre szabott havi összefoglaló, tanácsok és figyelmeztetések a rögzített adataidból"
         >
           <AiCfoLoadingState waitingForData={waitingForData} />
+          {extra}
         </TierGatedAiPanel>
       );
     }
     return (
       <DashboardCollapsiblePanel
         id="ai-cfo"
-        defaultOpen
-        title={aiFeatureLabel('monthly_advisor')}
+        title="AI összegzés"
         summary="Betöltés…"
         description="Személyre szabott havi összefoglaló, tanácsok és figyelmeztetések a rögzített adataidból"
         icon={Bot}
       >
         <AiCfoLoadingState waitingForData={waitingForData} />
+        {extra}
       </DashboardCollapsiblePanel>
     );
   }
 
   if (!brief) {
-    return null;
+    return extra ? (
+      <DashboardCollapsiblePanel id="ai-cfo" title="AI összegzés" summary="Összegzés" icon={Bot}>
+        {extra}
+      </DashboardCollapsiblePanel>
+    ) : null;
   }
 
   if (!allowed) {
@@ -72,8 +85,7 @@ export function AiCfoWidget({ context, financialDataReady, enabled = true }: AiC
   return (
     <DashboardCollapsiblePanel
       id="ai-cfo"
-      defaultOpen
-      title={aiFeatureLabel('monthly_advisor')}
+      title="AI összegzés"
       summary={
         brief.warnings.length > 0
           ? `${brief.warnings.length} figyelmeztetés`
@@ -118,6 +130,7 @@ export function AiCfoWidget({ context, financialDataReady, enabled = true }: AiC
             </ul>
           </div>
         ) : null}
+        {extra}
       </div>
     </DashboardCollapsiblePanel>
   );

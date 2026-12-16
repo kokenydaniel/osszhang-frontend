@@ -1,4 +1,18 @@
-export type UtilitySplitRule = 'shared' | 'dani-private' | 'ildi-private';
+/**
+ * Who paid a utility bill, in generic side terms: the household side
+ * (the fully shared pot / admin side) or the split partner. Display
+ * names always come from the household members, never from the value.
+ * Older stored values are mapped onto these on read — see
+ * `normalizeUtilityPayer` in calculations/utilities.
+ */
+export type UtilityPayer = 'household' | 'partner';
+
+/**
+ * How a utility bill is borne: split 50/50, or privately by one side.
+ * Older stored values are mapped onto these on read — see
+ * `normalizeUtilitySplitRule` in calculations/utilities.
+ */
+export type UtilitySplitRule = 'shared' | 'household-private' | 'partner-private';
 
 export interface UtilityBill {
   id: number;
@@ -6,7 +20,7 @@ export interface UtilityBill {
   total: number;
   dueDate: string;
   paidDate: string | null;
-  paidBy: 'Mi' | 'Ildi' | null;
+  paidBy: UtilityPayer | null;
   splitRule: UtilitySplitRule;
 }
 
@@ -36,9 +50,14 @@ export interface CreateUtilityBillPayload {
   total?: number;
   dueDate?: string;
   paidDate?: string | null;
-  paidBy?: 'Mi' | 'Ildi' | null;
+  paidBy?: UtilityPayer | null;
   splitRule?: UtilitySplitRule;
 }
 
 export type UpdateUtilityBillPayload = Partial<CreateUtilityBillPayload>;
-export type RawUtilityBill = UtilityBill;
+
+/** A bill as it may arrive from the API, before legacy values are normalized. */
+export type RawUtilityBill = Omit<UtilityBill, 'paidBy' | 'splitRule'> & {
+  paidBy?: string | null;
+  splitRule?: string | null;
+};

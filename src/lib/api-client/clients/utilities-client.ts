@@ -2,6 +2,29 @@ import type { ApiClient } from '../api-client';
 import { StatusCodes, SingleEntityResponse, EmptyResponse, isSingleEntityApiResponse } from '../response';
 import type { RequestOptions } from '../response';
 import type { UtilitiesIndexResponse, UtilityBill, UtilitySettlement } from '@/types';
+import type { RawUtilityBill } from '@/types/utilities';
+import {
+  normalizeUtilityBill,
+  normalizeUtilityPayer,
+  normalizeUtilitySplitRule,
+} from '@/calculations/utilities';
+
+/**
+ * Bills cross the API boundary here, so this is where stored legacy
+ * payer/split values become generic ones on read — and where outgoing
+ * payloads are pinned to the generic values on write.
+ */
+function normalizeBills<T extends { bills?: UtilityBill[] }>(body: T): T {
+  if (!Array.isArray(body.bills)) return body;
+  return { ...body, bills: body.bills.map((bill) => normalizeUtilityBill(bill as RawUtilityBill)) };
+}
+
+function normalizeBillPayload<T extends Partial<Omit<UtilityBill, 'id'>>>(data: T): T {
+  const payload: Record<string, unknown> = { ...data };
+  if ('paidBy' in payload) payload.paidBy = normalizeUtilityPayer(payload.paidBy);
+  if ('splitRule' in payload) payload.splitRule = normalizeUtilitySplitRule(payload.splitRule);
+  return payload as T;
+}
 
 export class UtilitiesClient {
   constructor(protected apiClient: ApiClient, protected baseEndpoint = 'utilities') {}
@@ -10,7 +33,7 @@ export class UtilitiesClient {
     try {
       const [status, response] = await this.apiClient.getJson(this.baseEndpoint, options);
       if (status === StatusCodes.Http200 && isSingleEntityApiResponse<UtilitiesIndexResponse>(response, ['bills'])) {
-        return this.apiClient.response(status, response);
+        return this.apiClient.response(status, normalizeBills(response));
       }
     } catch (err) {
       console.log('err', err);
@@ -20,9 +43,15 @@ export class UtilitiesClient {
 
   async create(data: Omit<UtilityBill, 'id'>): SingleEntityResponse<UtilityBill> {
     try {
-      const [status, response] = await this.apiClient.postJson(this.baseEndpoint, data);
+      const [status, response] = await this.apiClient.postJson(
+        this.baseEndpoint,
+        normalizeBillPayload(data),
+      );
       if ((status === StatusCodes.Http200 || status === StatusCodes.Http201) && isSingleEntityApiResponse<UtilityBill>(response, ['id'])) {
-        return this.apiClient.response(status as StatusCodes.Http200 | StatusCodes.Http201, response);
+        return this.apiClient.response(
+          status as StatusCodes.Http200 | StatusCodes.Http201,
+          normalizeUtilityBill(response as RawUtilityBill),
+        );
       }
     } catch (err) {
       console.log('err', err);
@@ -32,9 +61,12 @@ export class UtilitiesClient {
 
   async update(id: number, data: Partial<Omit<UtilityBill, 'id'>>): SingleEntityResponse<UtilityBill> {
     try {
-      const [status, response] = await this.apiClient.putJson(`${this.baseEndpoint}/${id}`, data);
+      const [status, response] = await this.apiClient.putJson(
+        `${this.baseEndpoint}/${id}`,
+        normalizeBillPayload(data),
+      );
       if (status === StatusCodes.Http200 && isSingleEntityApiResponse<UtilityBill>(response, ['id'])) {
-        return this.apiClient.response(status, response);
+        return this.apiClient.response(status, normalizeUtilityBill(response as RawUtilityBill));
       }
     } catch (err) {
       console.log('err', err);
@@ -44,7 +76,7 @@ export class UtilitiesClient {
 
   async delete(id: number): EmptyResponse {
     try {
-      const [status, response] = await this.apiClient.deleteJson(`${this.baseEndpoint}/${id}`);
+      const [status] = await this.apiClient.deleteJson(`${this.baseEndpoint}/${id}`);
       if (status === StatusCodes.Http200 || status === StatusCodes.Http204) {
         return this.apiClient.response(status as StatusCodes.Http200 | StatusCodes.Http204, null);
       }
@@ -58,7 +90,7 @@ export class UtilitiesClient {
     try {
       const [status, response] = await this.apiClient.postJson(`${this.baseEndpoint}/clone`, { month, year });
       if (status === StatusCodes.Http200 && isSingleEntityApiResponse<{ message: string } & UtilitiesIndexResponse>(response, ['message'])) {
-        return this.apiClient.response(status, response);
+        return this.apiClient.response(status, normalizeBills(response));
       }
     } catch (err) {
       console.log('err', err);
@@ -73,7 +105,7 @@ export class UtilitiesClient {
         { month, year },
       );
       if (status === StatusCodes.Http200 && isSingleEntityApiResponse<{ message: string; settlement: UtilitySettlement } & UtilitiesIndexResponse>(response, ['message'])) {
-        return this.apiClient.response(status, response);
+        return this.apiClient.response(status, normalizeBills(response));
       }
     } catch (err) {
       console.log('err', err);
@@ -89,7 +121,7 @@ export class UtilitiesClient {
         { params: { month, year } },
       );
       if (status === StatusCodes.Http200 && isSingleEntityApiResponse<{ message: string; manual_balance?: number } & UtilitiesIndexResponse>(response, ['message'])) {
-        return this.apiClient.response(status, response);
+        return this.apiClient.response(status, normalizeBills(response));
       }
     } catch (err) {
       console.log('err', err);

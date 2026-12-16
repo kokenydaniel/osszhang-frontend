@@ -1,5 +1,11 @@
-import type { UtilityBill, UtilitySettlement, UtilitySplitRule, UserProfile } from '@/types';
-import type { CreateUtilityBillPayload } from '@/types/utilities';
+import type {
+  UtilityBill,
+  UtilityPayer,
+  UtilitySettlement,
+  UtilitySplitRule,
+  UserProfile,
+} from '@/types';
+import type { CreateUtilityBillPayload, RawUtilityBill } from '@/types/utilities';
 import { compareDates, hasSettlementDate, isPastDueDate, matchesMonthYear } from '@/utils/dates';
 import { formatDisplayName } from '@/utils/person-name';
 import { formatHUF, formatDate } from '@/utils';
@@ -79,6 +85,44 @@ export interface UtilityMetricContext {
   totalCount: number;
 }
 
+/**
+ * Stored values from before the generic payer/split values. These are
+ * the only place the old strings may appear: everything read from the
+ * API (bills, templates) is mapped onto the generic values below, and
+ * only generic values are ever written back.
+ */
+const LEGACY_HOUSEHOLD_PAYER = 'Mi';
+const LEGACY_PARTNER_PAYER = 'Ildi';
+const LEGACY_HOUSEHOLD_PRIVATE_RULE = 'dani-private';
+const LEGACY_PARTNER_PRIVATE_RULE = 'ildi-private';
+
+/** Generic payer for a stored/API value; unknown or empty = no payer. */
+export function normalizeUtilityPayer(value: unknown): UtilityPayer | null {
+  if (value === 'household' || value === LEGACY_HOUSEHOLD_PAYER) return 'household';
+  if (value === 'partner' || value === LEGACY_PARTNER_PAYER) return 'partner';
+  return null;
+}
+
+/** Generic split rule for a stored/API value; unknown = shared 50/50. */
+export function normalizeUtilitySplitRule(value: unknown): UtilitySplitRule {
+  if (value === 'household-private' || value === LEGACY_HOUSEHOLD_PRIVATE_RULE) {
+    return 'household-private';
+  }
+  if (value === 'partner-private' || value === LEGACY_PARTNER_PRIVATE_RULE) {
+    return 'partner-private';
+  }
+  return 'shared';
+}
+
+/** A bill read from the API with generic payer/split values. */
+export function normalizeUtilityBill(bill: RawUtilityBill): UtilityBill {
+  return {
+    ...bill,
+    paidBy: normalizeUtilityPayer(bill.paidBy),
+    splitRule: normalizeUtilitySplitRule(bill.splitRule),
+  };
+}
+
 const emptyBalance: UtilityBalanceResult = {
   partnerOwesUs: 0,
   weOwePartner: 0,
@@ -100,7 +144,7 @@ export const utilitiesCalculations = {
     bill: Pick<UtilityBill, 'paidDate' | 'paidBy'>,
     splitEnabled: boolean,
   ): boolean {
-    if (splitEnabled) return !bill.paidBy;
+    if (splitEnabled) return !normalizeUtilityPayer(bill.paidBy);
     return !hasSettlementDate(bill.paidDate);
   },
 
@@ -135,11 +179,13 @@ export const utilitiesCalculations = {
     let householdPaidTotal = 0;
     let partnerPaidTotal = 0;
 
-    for (const b of bills) {
+    for (const rawBill of bills) {
+      // Tolerate a legacy value that slipped past the API normalize.
+      const b = normalizeUtilityBill(rawBill);
       if (!b.paidBy) continue;
 
-      const householdPaid = b.paidBy === 'Mi';
-      const partnerPaid = b.paidBy === 'Ildi';
+      const householdPaid = b.paidBy === 'household';
+      const partnerPaid = b.paidBy === 'partner';
 
       if (householdPaid) householdPaidTotal += b.total;
       if (partnerPaid) partnerPaidTotal += b.total;
@@ -244,11 +290,11 @@ export const utilitiesCalculations = {
   },
 
   householdPrivateRule(): UtilitySplitRule {
-    return 'dani-private';
+    return 'household-private';
   },
 
   partnerPrivateRule(): UtilitySplitRule {
-    return 'ildi-private';
+    return 'partner-private';
   },
 
   viewerPrivateRule(onHouseholdSide: boolean): UtilitySplitRule {
@@ -260,11 +306,11 @@ export const utilitiesCalculations = {
   },
 
   isHouseholdPrivateRule(rule: UtilitySplitRule): boolean {
-    return rule === 'dani-private';
+    return normalizeUtilitySplitRule(rule) === 'household-private';
   },
 
   isPartnerPrivateRule(rule: UtilitySplitRule): boolean {
-    return rule === 'ildi-private';
+    return normalizeUtilitySplitRule(rule) === 'partner-private';
   },
 
   ourUtilityPortion(
@@ -273,7 +319,7 @@ export const utilitiesCalculations = {
     splitEnabled: boolean,
   ): number {
     if (!splitEnabled) return bill.total;
-    if (bill.splitRule === 'shared') return bill.total / 2;
+    if (normalizeUtilitySplitRule(bill.splitRule) === 'shared') return bill.total / 2;
     if (utilitiesCalculations.isHouseholdPrivateRule(bill.splitRule)) return onHouseholdSide ? bill.total : 0;
     if (utilitiesCalculations.isPartnerPrivateRule(bill.splitRule)) return onHouseholdSide ? 0 : bill.total;
     return 0;
@@ -286,16 +332,17 @@ export const utilitiesCalculations = {
   ): number {
     if (!hasSettlementDate(bill.paidDate)) return 0;
     if (!utilitySplitEnabled) return bill.total;
-    if (bill.paidBy) {
-      if (onHouseholdSide && bill.paidBy === 'Mi') return bill.total;
-      if (!onHouseholdSide && bill.paidBy === 'Ildi') return bill.total;
+    const paidBy = normalizeUtilityPayer(bill.paidBy);
+    if (paidBy) {
+      if (onHouseholdSide && paidBy === 'household') return bill.total;
+      if (!onHouseholdSide && paidBy === 'partner') return bill.total;
       return 0;
     }
     return utilitiesCalculations.ourUtilityPortion(bill, onHouseholdSide, utilitySplitEnabled);
   },
 
   splitRuleLabel(rule: UtilitySplitRule, onHouseholdSide: boolean): string {
-    if (rule === 'shared') return 'Közös 50/50';
+    if (normalizeUtilitySplitRule(rule) === 'shared') return 'Közös 50/50';
     if (utilitiesCalculations.isHouseholdPrivateRule(rule)) return onHouseholdSide ? 'Saját (te)' : 'Partner magán';
     return onHouseholdSide ? 'Partner magán' : 'Saját (te)';
   },
@@ -304,8 +351,9 @@ export const utilitiesCalculations = {
     paidBy: UtilityBill['paidBy'],
     labels: Pick<UtilitySplitLabels, 'onHouseholdSide' | 'householdPayerLabel' | 'partnerPayerLabel'>,
   ): string {
-    if (!paidBy) return 'Függőben';
-    const householdPaid = paidBy === 'Mi';
+    const payer = normalizeUtilityPayer(paidBy);
+    if (!payer) return 'Függőben';
+    const householdPaid = payer === 'household';
     if (labels.onHouseholdSide) {
       return householdPaid ? labels.householdPayerLabel : labels.partnerPayerLabel;
     }
@@ -372,7 +420,9 @@ export const utilitiesCalculations = {
     fields: UtilityBillFormFields,
     splitEnabled: boolean,
   ): CreateUtilityBillPayload {
-    const targetSplitRule = splitEnabled ? fields.splitRule : utilitiesCalculations.householdPrivateRule();
+    const targetSplitRule = splitEnabled
+      ? normalizeUtilitySplitRule(fields.splitRule)
+      : utilitiesCalculations.householdPrivateRule();
     return {
       type: fields.type,
       total: Number(fields.total),
@@ -390,7 +440,7 @@ export const utilitiesCalculations = {
       type: template.type,
       total: template.total,
       dueDate: `${targetYearMonth}-${String(template.due_day).padStart(2, '0')}`,
-      splitRule: template.split_rule,
+      splitRule: normalizeUtilitySplitRule(template.split_rule),
       paidBy: null,
       paidDate: null,
     };

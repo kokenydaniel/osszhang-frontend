@@ -65,10 +65,44 @@ export interface SettlementHistoryEntry {
   created_at: string;
 }
 
+/** The utility-split partner as named in the settlements payload. */
+export interface UtilitySplitPartner {
+  id: number;
+  name: string;
+}
+
+/**
+ * One month whose utility split is not settled yet. `net_amount > 0`
+ * means the partner owes the household; `< 0` the household owes the
+ * partner. `partner_owes` / `household_owes` are the gross sides.
+ */
+export interface UtilitySplitOpenMonth {
+  year: number;
+  month: number;
+  net_amount: number;
+  partner_owes: number;
+  household_owes: number;
+}
+
+/**
+ * Open utility ("rezsi") split balance riding along with
+ * GET /settlements, separate from the kassza balances: it is settled
+ * on the utilities page, never as a kassza settlement (that would
+ * double-count). `total_net_amount` follows the same sign rule as a
+ * month's `net_amount`.
+ */
+export interface UtilitySplitSettlement {
+  enabled: boolean;
+  partner: UtilitySplitPartner | null;
+  open_months: UtilitySplitOpenMonth[];
+  total_net_amount: number;
+}
+
 /** GET /settlements response body. */
 export interface SettlementsResponse {
   balances: SettlementBalance[];
   history: SettlementHistoryEntry[];
+  utility_split: UtilitySplitSettlement;
 }
 
 /** POST /settlements request body: mark a balance as settled. */

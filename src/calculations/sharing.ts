@@ -4,6 +4,7 @@ import type {
   SharingMember,
   SharingMode,
   SharingRule,
+  UtilitySplitSettlement,
 } from '@/types/sharing';
 
 /**
@@ -226,16 +227,72 @@ export function transactionSharingFields(input: {
   };
 }
 
+/** No utility split (old backend, or split not configured). */
+export function emptyUtilitySplit(): UtilitySplitSettlement {
+  return { enabled: false, partner: null, open_months: [], total_net_amount: 0 };
+}
+
+/**
+ * Is there an open utility ("rezsi") split balance to show? Enabled
+ * with a partner and either a non-zero net total or open months
+ * (months can offset each other to a zero total and still be open).
+ */
+export function hasOpenUtilitySplit(
+  utilitySplit: UtilitySplitSettlement | null | undefined,
+): boolean {
+  if (!utilitySplit?.enabled || !utilitySplit.partner) return false;
+  return utilitySplit.total_net_amount !== 0 || utilitySplit.open_months.length > 0;
+}
+
+/**
+ * "Anna tartozik a háztartásnak (rezsi): 12 500 Ft" — or the household
+ * owing the partner when the net total is negative. Null when there is
+ * nothing open. Formatter supplied by the caller.
+ */
+export function utilitySplitBalanceLabel(
+  utilitySplit: UtilitySplitSettlement | null | undefined,
+  formatAmount: (amount: number) => string,
+): string | null {
+  if (!hasOpenUtilitySplit(utilitySplit) || !utilitySplit?.partner) return null;
+  const total = utilitySplit.total_net_amount;
+  if (total > 0) {
+    return `${utilitySplit.partner.name} tartozik a háztartásnak (rezsi): ${formatAmount(total)}`;
+  }
+  if (total < 0) {
+    return `A háztartás tartozik ${utilitySplit.partner.name} felé (rezsi): ${formatAmount(-total)}`;
+  }
+  return 'Rezsi: nyitott hónapok vannak, összesen nincs tartozás.';
+}
+
+/** One open month's direction, same sign rule as the total. */
+export function utilitySplitMonthLabel(
+  month: { net_amount: number },
+  partnerName: string,
+  formatAmount: (amount: number) => string,
+): string {
+  if (month.net_amount > 0) {
+    return `${partnerName} tartozik a háztartásnak: ${formatAmount(month.net_amount)}`;
+  }
+  if (month.net_amount < 0) {
+    return `A háztartás tartozik ${partnerName} felé: ${formatAmount(-month.net_amount)}`;
+  }
+  return 'Kvitt';
+}
+
 /**
  * Dashboard visibility for the settlement panel: fully shared households
  * with nothing open and no history get no panel at all (no clutter);
  * everyone else sees it collapsed with the total in the summary row.
+ * An open utility split shows the panel even in fully shared mode —
+ * the rezsi debt is separate from the kassza.
  */
 export function shouldShowSettlementPanel(
   mode: SharingMode,
   totalDebt: number,
   historyCount: number,
+  utilitySplitOpen = false,
 ): boolean {
+  if (utilitySplitOpen) return true;
   if (mode === 'fully_shared' && totalDebt <= 0 && historyCount <= 0) return false;
   return true;
 }

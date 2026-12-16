@@ -470,8 +470,8 @@ export function UtilitiesBillsTable({
                 <div className="flex flex-wrap gap-2">
                   {(
                     [
-                      { value: 'Mi' as Payer, label: householdPayerLabel, Icon: Users },
-                      { value: 'Ildi' as Payer, label: partnerPayerLabel, Icon: User },
+                      { value: 'household' as Payer, label: householdPayerLabel, Icon: Users },
+                      { value: 'partner' as Payer, label: partnerPayerLabel, Icon: User },
                     ]
                   ).map(({ value, label, Icon }) => {
                     const selected = paymentDraft.payer === value;
@@ -652,8 +652,8 @@ function BillStatusCell({
           }}
           options={[
             { value: 'Fizetendő', label: 'Függőben' },
-            { value: 'Mi', label: householdPayerLabel },
-            { value: 'Ildi', label: partnerPayerLabel },
+            { value: 'household', label: householdPayerLabel },
+            { value: 'partner', label: partnerPayerLabel },
           ]}
         />
         <button

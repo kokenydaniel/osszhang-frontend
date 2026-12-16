@@ -57,18 +57,21 @@ export function DashboardMoneyExplanationPanel({
               label="Kifizetett kiadások"
               hint={
                 biggest.length > 0
-                  ? `legnagyobb: ${biggest.map((bucket) => bucket.label.toLowerCase()).join(', ')}`
+                  ? `legnagyobb: ${biggest
+                      .map(
+                        (bucket) =>
+                          `${bucket.label.toLowerCase()} ${formatHUF(bucket.amount)}`,
+                      )
+                      .join(' · ')}`
                   : undefined
               }
               value={`−${formatHUF(data.totalOutflows)}`}
-              tone="negative"
             />
-          </div>
-          <div className="mt-3 flex items-baseline justify-between gap-3 rounded-[8px] bg-[#E3EEF9] px-3.5 py-3">
-            <span className="font-bold text-[#13233B]">Jelenlegi egyenleg</span>
-            <span className="whitespace-nowrap text-[17px] font-extrabold tabular-nums text-[#13233B]">
-              {formatHUF(data.currentBalance)}
-            </span>
+            <WhyRow
+              label="Jelenlegi egyenleg"
+              value={formatHUF(data.currentBalance)}
+              emphasis
+            />
           </div>
           <p className="mt-2.5 text-[13px] leading-relaxed text-[#5A6B84]">
             Ebből még fizetendő{' '}
@@ -87,7 +90,7 @@ export function DashboardMoneyExplanationPanel({
             <b
               className={classNames(
                 'whitespace-nowrap tabular-nums',
-                data.stillSpendable < 0 ? 'text-[#DE3B4B]' : 'text-[#13233B]',
+                data.stillSpendable < 0 ? 'text-[#C62828]' : 'text-[#13233B]',
               )}
             >
               {formatHUF(data.stillSpendable)}
@@ -139,24 +142,31 @@ function WhyRow({
   hint,
   value,
   tone,
+  emphasis,
 }: {
   label: string;
   hint?: string;
   value: string;
-  tone?: 'positive' | 'negative';
+  /** Income is green; a paid expense is neutral, never red. */
+  tone?: 'positive';
+  emphasis?: boolean;
 }) {
   return (
     <div className="flex items-baseline justify-between gap-3 py-2">
-      <span className="min-w-0 text-[15px] text-[#13233B]">
+      <span
+        className={classNames(
+          'min-w-0 text-[15px] text-[#13233B]',
+          emphasis && 'font-bold',
+        )}
+      >
         {label}
-        {hint ? <span className="block truncate text-xs text-[#5A6B84]">{hint}</span> : null}
+        {hint ? <span className="block text-xs text-[#5A6B84]">{hint}</span> : null}
       </span>
       <span
         className={classNames(
-          'shrink-0 whitespace-nowrap text-[15px] font-semibold tabular-nums',
-          tone === 'positive' && 'text-[#1E9E6A]',
-          tone === 'negative' && 'text-[#DE3B4B]',
-          !tone && 'text-[#13233B]',
+          'shrink-0 whitespace-nowrap tabular-nums',
+          emphasis ? 'text-[17px] font-extrabold' : 'text-[15px] font-semibold',
+          tone === 'positive' ? 'text-[#177A4C]' : 'text-[#13233B]',
         )}
       >
         {value}
@@ -228,7 +238,7 @@ function WaterfallRows({ data }: { data: DashboardMoneyWaterfall }) {
         >
           <span
             className={classNames(
-              'min-w-0 flex-1 truncate sm:whitespace-normal',
+              'min-w-0 flex-1',
               row.emphasis ? 'font-bold text-foreground' : 'text-muted-foreground',
             )}
           >

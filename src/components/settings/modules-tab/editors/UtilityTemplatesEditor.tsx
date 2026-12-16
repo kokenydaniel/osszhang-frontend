@@ -8,7 +8,7 @@ import { utilitiesCalculations } from '@/calculations/utilities';
 import type { UtilitySplitRule } from '@/types';
 import { NativeSelect } from '@/components/ui/native-select';
 
-const SPLIT_RULES: UtilitySplitRule[] = ['shared', 'dani-private', 'ildi-private'];
+const SPLIT_RULES: UtilitySplitRule[] = ['shared', 'household-private', 'partner-private'];
 
 const emptyRow = (): UtilityTemplate => ({
   type: '',

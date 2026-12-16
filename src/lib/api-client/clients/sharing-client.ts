@@ -1,7 +1,11 @@
 import type { ApiClient } from '../api-client';
 import { StatusCodes, SingleEntityResponse } from '../response';
 import { isArray, isObject, unwrapApiEntity } from '../type-guards';
-import { isSharingRule, normalizeSharingMode } from '@/calculations/sharing';
+import {
+  emptyUtilitySplit,
+  isSharingRule,
+  normalizeSharingMode,
+} from '@/calculations/sharing';
 import type {
   HouseholdSharing,
   HouseholdSharingUpdate,
@@ -10,6 +14,8 @@ import type {
   SettlementHistoryEntry,
   SettlementsResponse,
   SharingMember,
+  UtilitySplitOpenMonth,
+  UtilitySplitSettlement,
   SharingRule,
 } from '@/types';
 
@@ -113,12 +119,68 @@ function settlementHistory(value: unknown): SettlementHistoryEntry[] {
   });
 }
 
+function utilitySplitOpenMonths(value: unknown): UtilitySplitOpenMonth[] {
+  if (!isArray(value)) return [];
+  return value.flatMap((item) => {
+    if (!isObject(item)) return [];
+    const year = Number(item.year);
+    const month = Number(item.month);
+    if (!Number.isFinite(year) || !Number.isFinite(month) || month < 1 || month > 12) {
+      return [];
+    }
+    const amount = (raw: unknown) => {
+      const parsed = Number(raw);
+      return Number.isFinite(parsed) ? parsed : 0;
+    };
+    return [
+      {
+        year,
+        month,
+        net_amount: amount(item.net_amount),
+        partner_owes: amount(item.partner_owes),
+        household_owes: amount(item.household_owes),
+      },
+    ];
+  });
+}
+
+/**
+ * The open utility split riding along with the settlements payload.
+ * Absent on an older backend: defaults to disabled/empty so the panel
+ * simply shows no rezsi part.
+ */
+export function normalizeUtilitySplit(value: unknown): UtilitySplitSettlement {
+  if (!isObject(value)) return emptyUtilitySplit();
+  const openMonths = utilitySplitOpenMonths(value.open_months);
+  const partnerRaw = isObject(value.partner) ? value.partner : null;
+  const partnerId = partnerRaw ? Number(partnerRaw.id) : NaN;
+  const partner = Number.isFinite(partnerId)
+    ? {
+        id: partnerId,
+        name:
+          typeof partnerRaw?.name === 'string' && partnerRaw.name.trim()
+            ? partnerRaw.name
+            : 'Partner',
+      }
+    : null;
+  const total = Number(value.total_net_amount);
+  return {
+    enabled: value.enabled === true,
+    partner,
+    open_months: openMonths,
+    total_net_amount: Number.isFinite(total)
+      ? total
+      : openMonths.reduce((sum, month) => sum + month.net_amount, 0),
+  };
+}
+
 export function normalizeSettlements(body: unknown): SettlementsResponse | null {
   const entity = unwrapApiEntity<Record<string, unknown>>(body, ['balances']);
   if (!entity) return null;
   return {
     balances: settlementBalances(entity.balances),
     history: settlementHistory(entity.history),
+    utility_split: normalizeUtilitySplit(entity.utility_split),
   };
 }
 

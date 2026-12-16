@@ -26,6 +26,9 @@ export type {
   HouseholdSharingUpdate,
   SettlementBalance,
   SettlementHistoryEntry,
+  UtilitySplitPartner,
+  UtilitySplitOpenMonth,
+  UtilitySplitSettlement,
   SettlementsResponse,
   SettlementCreate,
 } from './sharing';
@@ -34,6 +37,7 @@ export type { LedgerEntry, CashTransaction, BudgetListResponse } from './budget'
 export { isSavingsGoalTransaction } from './budget';
 export type { SavingsAccount, Investment, CreateSavingsPayload } from './savings';
 export type {
+  UtilityPayer,
   UtilitySplitRule,
   UtilityBill,
   UtilitySettlementDirection,
