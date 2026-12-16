@@ -6,10 +6,12 @@ import { savingsItemIcon } from './savings-item-icon';
 import { SavingsRowActions } from './savings-row-actions';
 import { formatHUF } from '@/utils';
 import { savingsCalculations } from '@/calculations/savings';
+import { goalNominalTargetHuf } from '@/calculations/savings-insights';
 import type { SavingsAccount } from '@/types';
 
 type SavingsGoalCardProps = {
   goal: SavingsAccount;
+  inflationPercent: number;
   updateSavingsAccount: (id: number, partial: Partial<Omit<SavingsAccount, 'id' | 'ledger'>>) => Promise<void>;
   deleteSavingsAccount: (id: number) => Promise<void>;
   requestDelete: (options: { title: string; message: string; onConfirm: () => void }) => void;
@@ -22,6 +24,7 @@ type SavingsGoalCardProps = {
 /** Compact goal row: progress, remaining and monthly need in one row. */
 export function SavingsGoalCard({
   goal,
+  inflationPercent,
   updateSavingsAccount,
   deleteSavingsAccount,
   requestDelete,
@@ -106,6 +109,22 @@ export function SavingsGoalCard({
               </>
             )}
           </span>
+          {!completed &&
+          goal.currency === 'HUF' &&
+          inflationPercent > 0 &&
+          monthsToDeadline !== null &&
+          monthsToDeadline >= 6 ? (
+            <span className="mt-1 block text-[12.5px] leading-snug text-[#64748B]">
+              Mai áron {formatHUF(goal.goalAmount)} célhoz határidőre{' '}
+              <b className="tabular-nums text-[#13233A]">
+                {formatHUF(
+                  goalNominalTargetHuf(goal.goalAmount, monthsToDeadline, inflationPercent),
+                )}
+              </b>{' '}
+              kell, ha az infláció{' '}
+              {inflationPercent.toLocaleString('hu-HU', { maximumFractionDigits: 1 })}% marad.
+            </span>
+          ) : null}
           <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] leading-tight text-[#64748B]">
             <span>
               {goal.owner} · {goal.currency}

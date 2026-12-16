@@ -9,6 +9,7 @@ import { SavingsEmptyRow, SavingsGroupLabel, SavingsSection } from './savings-se
 
 type SavingsGoalsSectionProps = {
   goals: SavingsAccount[];
+  inflationPercent: number;
   /** Counted goals total from the overview formula (HUF). */
   countedTotalHuf: number;
   convertToHUF: (amount: number, currency: string) => number;
@@ -24,6 +25,7 @@ type SavingsGoalsSectionProps = {
 
 export function SavingsGoalsSection({
   goals,
+  inflationPercent,
   countedTotalHuf,
   convertToHUF,
   onAddGoal,
@@ -58,7 +60,7 @@ export function SavingsGoalsSection({
             <div>
               {excluded.length > 0 ? <SavingsGroupLabel>Beszámító</SavingsGroupLabel> : null}
               {counted.map((goal) => (
-                <SavingsGoalCard key={goal.id} goal={goal} {...cardProps} />
+                <SavingsGoalCard key={goal.id} goal={goal} inflationPercent={inflationPercent} {...cardProps} />
               ))}
             </div>
           ) : null}
@@ -68,7 +70,7 @@ export function SavingsGoalsSection({
                 Nem számít bele
               </SavingsGroupLabel>
               {excluded.map((goal) => (
-                <SavingsGoalCard key={goal.id} goal={goal} {...cardProps} />
+                <SavingsGoalCard key={goal.id} goal={goal} inflationPercent={inflationPercent} {...cardProps} />
               ))}
             </div>
           ) : null}

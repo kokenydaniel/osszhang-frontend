@@ -219,6 +219,74 @@ export function computeRealReturn(
 }
 
 // ---------------------------------------------------------------------------
+// Inflation (KSH headline CPI, manual override possible in the UI):
+// purchasing power, goal target in today's money, emergency correction.
+// All of these assume the latest yearly rate stays for the period shown;
+// the UI labels that assumption next to every number.
+// ---------------------------------------------------------------------------
+
+export interface PurchasingPower {
+  amountHuf: number;
+  inflationPercent: number;
+  /** What the amount buys after one year, expressed in today's prices. */
+  valueAfterYearInTodayMoneyHuf: number;
+  /** amount − valueAfterYearInTodayMoney (purchasing-power loss). */
+  lossHuf: number;
+}
+
+export function computePurchasingPower(
+  amountHuf: number,
+  inflationPercent: number,
+): PurchasingPower {
+  const rate = inflationPercent / 100;
+  const value =
+    amountHuf > 0 && rate > -1 ? amountHuf / (1 + rate) : amountHuf;
+  return {
+    amountHuf,
+    inflationPercent,
+    valueAfterYearInTodayMoneyHuf: Math.round(value),
+    lossHuf: Math.round(amountHuf - value),
+  };
+}
+
+/**
+ * Nominal amount needed at the deadline so the goal is still worth
+ * `targetHuf` in today's money, if inflation stays at the given rate.
+ */
+export function goalNominalTargetHuf(
+  targetHuf: number,
+  monthsToDeadline: number,
+  inflationPercent: number,
+): number {
+  if (targetHuf <= 0 || monthsToDeadline <= 0) return Math.round(targetHuf);
+  const years = monthsToDeadline / 12;
+  return Math.round(targetHuf * Math.pow(1 + inflationPercent / 100, years));
+}
+
+/**
+ * Emergency months after one year of inflation: monthly costs rise with
+ * prices, so an unchanged reserve covers fewer months at year-end prices.
+ */
+export function emergencyMonthsAfterInflation(
+  monthsCovered: number,
+  inflationPercent: number,
+): number {
+  const rate = inflationPercent / 100;
+  return rate > -1 ? monthsCovered / (1 + rate) : monthsCovered;
+}
+
+/** Reserve target (months × monthly costs) at prices one year from now. */
+export function emergencyTargetAfterInflationHuf(
+  targetMonths: number,
+  monthlyFixedCostsHuf: number,
+  inflationPercent: number,
+): number {
+  return Math.round(
+    targetMonths * monthlyFixedCostsHuf * (1 + inflationPercent / 100),
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Annual set-aside: monthly deposits / withdrawals / net from movements,
 // with every withdrawal reason, plus the unified newest-first movements
 // list grouped by account (sub-envelope shape, savings semantics).

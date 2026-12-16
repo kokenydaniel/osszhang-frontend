@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/design';
 import { Plus } from 'lucide-react';
@@ -24,6 +24,8 @@ import { SavingsAnnualPanel } from './savings-annual-panel';
 import { useExchangeRatesStore } from '@/stores/useExchangeRatesStore';
 import { computeAnnualSetAside, computeSavingsHeroTotal } from '@/calculations/savings-insights';
 import { SavingsOverview } from './savings-overview';
+import { savingsClient, type InflationRate } from '@/lib/api-client';
+import { DEFAULT_INFLATION_ASSUMPTION_PERCENT } from '@/config/finance-insights';
 
 type AssetKind = 'account' | 'goal' | 'investment';
 
@@ -38,6 +40,26 @@ export function SavingsPage() {
   const [newAssetKind, setNewAssetKind] = useState<AssetKind>('account');
   const [ledgerAccountId, setLedgerAccountId] = useState<number | null>(null);
   const [editingInvestment, setEditingInvestment] = useState<Investment | null>(null);
+  // KSH inflation, fetched once for the whole page; manual override wins,
+  // and when KSH is unreachable the labelled default is the fallback.
+  const [kshInflation, setKshInflation] = useState<InflationRate | null>(null);
+  const [inflationLoaded, setInflationLoaded] = useState(false);
+  const [manualInflation, setManualInflation] = useState<number | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    void savingsClient.getInflation().then((rate) => {
+      if (cancelled) return;
+      setKshInflation(rate);
+      setInflationLoaded(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  const inflationPercent =
+    manualInflation ??
+    kshInflation?.yearOverYearPercent ??
+    DEFAULT_INFLATION_ASSUMPTION_PERCENT;
 
   const ledgerAccount = ledgerAccountId !== null ? data.getAccountById(ledgerAccountId) : null;
   const heroTotal = useMemo(
@@ -146,6 +168,7 @@ export function SavingsPage() {
             sumPersonal={data.sumPersonal}
             sumSeparateOwner={data.sumSeparateOwner}
             investmentRatioExcludedNote={investmentRatioExcludedNote}
+            inflationPercent={inflationPercent}
             isReader={data.isReader}
             onAddGoal={() => openNewAsset('goal')}
             onShowExcluded={showExcluded}
@@ -161,6 +184,7 @@ export function SavingsPage() {
           />
           <SavingsGoalsSection
             goals={data.goals}
+            inflationPercent={inflationPercent}
             countedTotalHuf={heroTotal.goalsHuf}
             convertToHUF={data.convertToHUF}
             onAddGoal={data.isReader ? undefined : () => openNewAsset('goal')}
@@ -180,7 +204,14 @@ export function SavingsPage() {
               isReader={data.isReader}
               onChanged={data.refresh}
             />
-            <SavingsRealReturnPanel investments={data.investments} />
+            <SavingsRealReturnPanel
+              investments={data.investments}
+              inflationPercent={inflationPercent}
+              kshInflation={kshInflation}
+              inflationLoaded={inflationLoaded}
+              manualInflation={manualInflation}
+              onManualInflationChange={setManualInflation}
+            />
           </div>
 
           <SavingsAnnualPanel

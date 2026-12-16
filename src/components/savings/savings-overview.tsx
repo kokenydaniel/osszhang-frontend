@@ -7,6 +7,11 @@ import type {
   NamedEmergencyReserve,
   SavingsHeroTotal,
 } from '@/calculations/savings-insights';
+import {
+  computePurchasingPower,
+  emergencyMonthsAfterInflation,
+  emergencyTargetAfterInflationHuf,
+} from '@/calculations/savings-insights';
 import type { EmergencyFund } from '@/calculations/net-worth';
 import { formatHUF } from '@/utils';
 
@@ -86,6 +91,7 @@ export function SavingsOverview({
   sumPersonal,
   sumSeparateOwner,
   investmentRatioExcludedNote,
+  inflationPercent,
   isReader,
   onAddGoal,
   onShowExcluded,
@@ -98,6 +104,8 @@ export function SavingsOverview({
   sumPersonal: number;
   sumSeparateOwner: number;
   investmentRatioExcludedNote: boolean;
+  /** Effective yearly inflation % (KSH or manual override). */
+  inflationPercent: number;
   isReader: boolean;
   onAddGoal: () => void;
   onShowExcluded: () => void;
@@ -165,6 +173,23 @@ export function SavingsOverview({
           {emergency.reserve.accountNames.length > 1
             ? ` · ${emergency.reserve.accountNames.join(' + ')}`
             : ''}
+          {inflationPercent > 0 ? (
+            <>
+              {' '}· {inflationPercent.toLocaleString('hu-HU', { maximumFractionDigits: 1 })}%
+              inflációval egy év múlva{' '}
+              {monthsLabel(
+                emergencyMonthsAfterInflation(fund.monthsCovered ?? 0, inflationPercent),
+              )}{' '}
+              ér, a {fund.targetMonths} hónapos cél akkor{' '}
+              {formatHUF(
+                emergencyTargetAfterInflationHuf(
+                  fund.targetMonths,
+                  fund.monthlyFixedCosts,
+                  inflationPercent,
+                ),
+              )}
+            </>
+          ) : null}
         </>
       ),
       action: undefined,
@@ -195,6 +220,22 @@ export function SavingsOverview({
               {formatHUF(sumSeparateOwner)}
             </p>
           ) : null}
+          {heroTotal.totalHuf > 0 && inflationPercent > 0
+            ? (() => {
+                const power = computePurchasingPower(heroTotal.totalHuf, inflationPercent);
+                return (
+                  <p className="mt-1 text-[13px] leading-relaxed text-[#64748B]">
+                    Vásárlóerő:{' '}
+                    {inflationPercent.toLocaleString('hu-HU', { maximumFractionDigits: 1 })}%
+                    inflációval, ha egy évig nem nő, mai áron{' '}
+                    <b className="tabular-nums text-[#13233A]">
+                      {formatHUF(power.valueAfterYearInTodayMoneyHuf)}
+                    </b>{' '}
+                    ér (−{formatHUF(power.lossHuf)}).
+                  </p>
+                );
+              })()
+            : null}
         </div>
 
         <div className="min-w-0">
