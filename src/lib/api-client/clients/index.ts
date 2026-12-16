@@ -6,7 +6,7 @@ export { UtilitiesClient } from './utilities-client';
 export { MetersClient } from './meters-client';
 export { BusinessClient } from './business-client';
 export { DebtsClient } from './debts-client';
-export { SavingsClient } from './savings-client';
+export { SavingsClient, type InflationRate } from './savings-client';
 export { InvestmentsClient } from './investments-client';
 export { AiFinanceClient } from './ai-finance-client';
 export { AiReceiptClient, type AiReceiptResult } from './ai-receipt-client';
