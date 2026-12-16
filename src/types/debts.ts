@@ -53,6 +53,8 @@ export interface Debt {
   budgetStartMonth?: number | null;
   paidInstallmentMonths?: string[];
   installmentPayments?: DebtInstallmentPayment[];
+  /** Exact suspected-duplicate warnings the user confirmed are correct. */
+  dismissedDuplicateWarnings?: string[];
   attachmentCount?: number;
 }
 

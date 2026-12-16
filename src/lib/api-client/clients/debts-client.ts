@@ -150,6 +150,29 @@ export class DebtsClient {
     }
   }
 
+  /** POST debts/{id}/duplicate-warnings/dismiss — hides one reviewed warning. */
+  async dismissDuplicateWarning(debtId: number, key: string): Promise<DebtPaymentResult> {
+    try {
+      const [status, response] = await this.apiClient.postJson(
+        `${this.baseEndpoint}/${debtId}/duplicate-warnings/dismiss`,
+        { key },
+      );
+      if (
+        (status === StatusCodes.Http200 || status === StatusCodes.Http201) &&
+        isSingleEntityApiResponse<Debt>(response, ['id'])
+      ) {
+        return this.apiClient.response(
+          status as StatusCodes.Http200 | StatusCodes.Http201,
+          response,
+        );
+      }
+      return paymentFailure(status, response);
+    } catch (err) {
+      console.log('err', err);
+      return paymentFailure(StatusCodes.Http500, null);
+    }
+  }
+
   /** DELETE debts/{id}/payments/{paymentId} — returns the whole updated Debt. */
   async deletePayment(debtId: number, paymentId: string): Promise<DebtPaymentResult> {
     try {

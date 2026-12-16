@@ -12,6 +12,8 @@ import {
   estimateDebtPaymentBreakdown,
   findNextDebtDue,
   findSuspectedDuplicateDebtPayments,
+  duplicateInstallmentWarningKey,
+  suspectedDuplicateWarningKey,
   isInstallmentPeriodPaid,
 } from '@/helpers/debt-installment-payments';
 import {
@@ -287,6 +289,21 @@ describe('suspected duplicates', () => {
     expect(duplicates).toHaveLength(1);
     expect(duplicates[0]?.period).toBe('2026-12');
     expect(duplicates[0]?.payments).toHaveLength(2);
+  });
+
+  it('dismissed warnings stay hidden without deleting either record', () => {
+    const duplicate = { ...installment, id: '13' };
+    const real = tx({ description: 'Lakáshitel törlesztés' });
+    const dismissed = debt({
+      installmentPayments: [installment, duplicate],
+      dismissedDuplicateWarnings: [
+        duplicateInstallmentWarningKey('2026-12', [installment, duplicate]),
+        suspectedDuplicateWarningKey(installment, real.id),
+      ],
+    });
+    expect(duplicateInstallmentPeriods(dismissed)).toEqual([]);
+    expect(findSuspectedDuplicateDebtPayments(dismissed, [real])).toEqual([]);
+    expect(dismissed.installmentPayments).toHaveLength(2);
   });
 
   it('dedupe drops the synthetic row, not the real expense, once', () => {
