@@ -1,5 +1,7 @@
 'use client';
 
+import { useState } from 'react';
+
 import {
   ResponsiveContainer,
   BarChart,
@@ -20,7 +22,10 @@ import {
 } from 'lucide-react';
 import { formatCompactThousands, formatHUF } from '@/utils';
 import { HELP } from '@/config/help';
-import { AccentPanel, ProgressBar, SectionPanel } from '@/components/design';
+import { ProgressBar, SectionPanel } from '@/components/design';
+import { Modal } from '@/components/ui/Modal';
+import { Button } from '@/components/ui/button';
+import { ChevronDown } from 'lucide-react';
 import {
   BUDGET_YEAR_CHART_COLORS,
   type BudgetYearLedgerGroup,
@@ -152,7 +157,7 @@ function SavingsMonthChart({
             {data.map((row) => (
               <Cell
                 key={row.name}
-                fill={row.net < 0 ? 'oklch(0.60 0.20 15)' : BUDGET_YEAR_CHART_COLORS.income}
+                fill={row.net < 0 ? '#C62828' : BUDGET_YEAR_CHART_COLORS.savings}
               />
             ))}
           </Bar>
@@ -207,30 +212,50 @@ export function BudgetYearMissedIncomePanel({
   snapshot,
   selectedYear,
 }: Pick<BudgetYearExtraPanelsProps, 'snapshot' | 'selectedYear'>) {
+  const [open, setOpen] = useState(false);
   const missed = snapshot.missedIncome;
   if (!missed) return null;
+  const months = [...missed.byMonth].sort((a, b) => b.month - a.month);
 
   return (
-    <AccentPanel
-      tone="danger"
-      icon={AlertTriangle}
-      title={`Elmaradt bevétel (${selectedYear}): ${formatHUF(missed.totalMissed)}`}
-      description={missed.headlineDescription}
-      titleInfo={HELP.budget.yearMissedIncome}
-    >
-      <div className="flex flex-wrap gap-1.5">
-        {[...missed.byMonth].sort((a, b) => b.month - a.month).map((month) => (
-          <span
-            key={month.month}
-            className="inline-flex flex-col gap-0.5 rounded-md bg-card border border-border px-2 py-1.5 text-[0.7rem] min-w-[7rem]"
-          >
-            <span className="font-medium text-foreground">{month.monthLabel}</span>
-            <span className="text-muted-foreground">{month.count} tétel</span>
-            <span className="font-semibold tabular-nums text-destructive">{formatHUF(month.amount)}</span>
+    <>
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-[12px] border border-[#F3D3A7] bg-[#FFF3E0] px-3.5 py-2 text-sm text-[#7C4A03]">
+        <span className="inline-flex min-w-0 items-center gap-2">
+          <AlertTriangle size={16} aria-hidden className="shrink-0" />
+          <span className="min-w-0">
+            <b>Elmaradt bevétel ({selectedYear}):</b> {months.length} hónap · összesen{' '}
+            <b className="whitespace-nowrap tabular-nums">{formatHUF(missed.totalMissed)}</b>{' '}
+            várt bevétel nem folyt be
           </span>
-        ))}
+        </span>
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-haspopup="dialog"
+          className="ml-auto inline-flex min-h-11 shrink-0 items-center rounded-[8px] border border-[#E8C48F] bg-white px-3 text-[13px] font-bold text-[#7C4A03] hover:bg-[#FFF8EC]"
+        >
+          Részletek
+        </button>
       </div>
-    </AccentPanel>
+      <Modal isOpen={open} onClose={() => setOpen(false)} title={`Elmaradt bevétel (${selectedYear})`} description={missed.headlineDescription} size="sm">
+        <div className="flex min-w-0 flex-col gap-3">
+          <ul className="flex min-w-0 flex-col divide-y divide-[#D9E2EF]">
+            {months.map((month) => (
+              <li key={month.month} className="flex min-w-0 items-center justify-between gap-3 py-2.5 text-sm">
+                <span className="min-w-0"><b className="text-[#13233B]">{month.monthLabel}</b> <span className="text-[#5A6B84]">· {month.count} tétel</span></span>
+                <b className="shrink-0 whitespace-nowrap tabular-nums text-[#B42332]">{formatHUF(month.amount)}</b>
+              </li>
+            ))}
+          </ul>
+          <div className="flex min-w-0 items-center justify-between gap-3 border-t border-[#D9E2EF] pt-3 text-sm">
+            <span className="text-[#5A6B84]">Összesen</span>
+            <b className="shrink-0 whitespace-nowrap tabular-nums text-[#B42332]">{formatHUF(missed.totalMissed)}</b>
+          </div>
+          <p className="text-[13px] leading-snug text-[#5A6B84]">{HELP.budget.yearMissedIncome}</p>
+          <div className="flex justify-end"><Button type="button" className="min-h-11" onClick={() => setOpen(false)}>Bezárás</Button></div>
+        </div>
+      </Modal>
+    </>
   );
 }
 
@@ -240,24 +265,25 @@ export function BudgetYearDebtsSavingsPanel({
   showDebts,
   showSavings,
 }: BudgetYearExtraPanelsProps) {
+  const [savingsOpen, setSavingsOpen] = useState(false);
   const debts = showDebts ? snapshot.debts : null;
   const savings = showSavings ? snapshot.savings : null;
   if (!debts && !savings) return null;
 
   return (
-    <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2">
+    <div className="flex min-w-0 flex-col gap-4">
       {debts ? (
         <SectionPanel
           title="Tartozás törlesztése"
           description={`${selectedYear} · havonta ténylegesen kifizetett részletek`}
           icon={Scale}
-          tone="warning"
+          tone="success"
           info={HELP.budget.yearDebts}
           className="shadow-soft"
           noPadding
         >
           <div className="flex min-w-0 flex-col gap-4 p-4">
-            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 text-xs">
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-3 text-xs">
               <div className="rounded-md border border-border bg-muted/30 px-3 py-2">
                 <p className="text-muted-foreground">Kifizetve {selectedYear}-ban</p>
                 <p className="text-base font-semibold whitespace-nowrap tabular-nums text-foreground">{formatHUF(debts.totalPaidInYear)}</p>
@@ -268,13 +294,17 @@ export function BudgetYearDebtsSavingsPanel({
                 <p className="text-base font-semibold whitespace-nowrap tabular-nums text-foreground">
                   {formatHUF(debts.totalRemainingNow)}
                 </p>
-                <p className="text-[0.65rem] text-muted-foreground mt-0.5">{debts.activeDebtsCount} aktív tartozás</p>
+              </div>
+              <div className="rounded-md border border-border bg-muted/30 px-3 py-2">
+                <p className="text-muted-foreground">Aktív tartozás</p>
+                <p className="text-base font-semibold whitespace-nowrap tabular-nums text-foreground">{debts.activeDebtsCount} db</p>
               </div>
             </div>
+            <p className="text-[0.65rem] text-muted-foreground">Zöld oszlop: a tartozás fogyása jó hír, ezért nem piros.</p>
             <MiniMonthChart
               data={debts.monthlyChart}
               dataKey="paid"
-              color={BUDGET_YEAR_CHART_COLORS.expense}
+              color={BUDGET_YEAR_CHART_COLORS.debt}
               seriesName="Kifizetett részlet"
             />
           </div>
@@ -320,6 +350,13 @@ export function BudgetYearDebtsSavingsPanel({
               </div>
             </div>
             <SavingsMonthChart data={savings.monthlyChart} />
+            <div className="rounded-[12px] border border-border bg-muted/20">
+              <button type="button" aria-expanded={savingsOpen} onClick={() => setSavingsOpen((v) => !v)} className="flex min-h-11 w-full min-w-0 items-center justify-between gap-3 px-3.5 py-2.5 text-left text-sm font-bold text-[#0B3D6E]">
+                <span className="min-w-0">Havi részletek és kivételi okok <span className="font-medium text-muted-foreground">· minden hónap, minden okkal</span></span>
+                <ChevronDown size={16} aria-hidden className={savingsOpen ? 'shrink-0 rotate-180 transition-transform' : 'shrink-0 transition-transform'} />
+              </button>
+              {savingsOpen ? (
+                <div className="flex min-w-0 flex-col gap-4 border-t border-border bg-white px-3.5 py-3">
             <div className="flex flex-col divide-y divide-border">
               {[...savings.monthlyChart]
                 .reverse()
@@ -388,9 +425,12 @@ export function BudgetYearDebtsSavingsPanel({
             ) : null}
             <p className="text-[0.65rem] text-muted-foreground">
               Csak azok a számlák számítanak bele, amelyeken be van kapcsolva a „Számít a
-              megtakarításba” kapcsoló. A vállalkozás (Little Loom) számláján kapcsold ki ezt a
+              megtakarításba” kapcsoló. A vállalkozás számláján kapcsold ki ezt a
               kapcsolót a megtakarítási kártyán, így a pénze nem kerül bele ebbe a kimutatásba.
             </p>
+                </div>
+              ) : null}
+            </div>
           </div>
         </SectionPanel>
       ) : null}
@@ -446,6 +486,7 @@ export function BudgetYearLedgerPanel({
   snapshot,
   selectedYear,
 }: Pick<BudgetYearExtraPanelsProps, 'snapshot' | 'selectedYear'>) {
+  const [open, setOpen] = useState(false);
   if (snapshot.ledgerGroups.length === 0) return null;
 
   return (
@@ -457,11 +498,17 @@ export function BudgetYearLedgerPanel({
       info={HELP.budget.yearLedger}
       className="shadow-soft"
     >
-      <div className="flex flex-col gap-4">
-        {snapshot.ledgerGroups.map((group) => (
-          <LedgerGroupCard key={group.key} group={group} />
-        ))}
-      </div>
+      <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="flex min-h-11 w-full min-w-0 items-center justify-between gap-3 rounded-[12px] border border-border bg-muted/20 px-3.5 py-2.5 text-left text-sm font-bold text-[#0B3D6E]">
+        <span className="min-w-0">Bontás megnyitása <span className="font-medium text-muted-foreground">· {snapshot.ledgerGroups.length} keret, hely/bolt szerint</span></span>
+        <ChevronDown size={16} aria-hidden className={open ? 'shrink-0 rotate-180 transition-transform' : 'shrink-0 transition-transform'} />
+      </button>
+      {open ? (
+        <div className="mt-4 flex flex-col gap-4">
+          {snapshot.ledgerGroups.map((group) => (
+            <LedgerGroupCard key={group.key} group={group} />
+          ))}
+        </div>
+      ) : null}
     </SectionPanel>
   );
 }
@@ -470,7 +517,7 @@ export function BudgetYearExtraPanels(props: BudgetYearExtraPanelsProps) {
   const hasIncome = props.snapshot.incomeCategoryRows.length > 0;
 
   return (
-    <div className="flex min-w-0 flex-col gap-7">
+    <div className="flex min-w-0 flex-col gap-4">
       {hasIncome ? (
         <BudgetYearIncomePanel snapshot={props.snapshot} selectedYear={props.selectedYear} />
       ) : null}
