@@ -11,6 +11,9 @@ import type { DashboardChartPoint } from '@/helpers/dashboard-types';
 type Props = {
   businessEnabled: boolean;
   chartData: DashboardChartPoint[];
+  /** Current-month revenue (from the old secondary-metrics strip). */
+  currentMonthRevenue?: string;
+  businessName?: string;
 };
 
 type DisplayPoint = { name: string; amount: number | null };
@@ -63,7 +66,7 @@ function withMissingMonths(data: DashboardChartPoint[]): { points: DisplayPoint[
   return { points, hasGap };
 }
 
-export function DashboardBusinessChart({ businessEnabled, chartData }: Props) {
+export function DashboardBusinessChart({ businessEnabled, chartData, currentMonthRevenue, businessName }: Props) {
   const [isNarrow, setIsNarrow] = useState(false);
 
   useEffect(() => {
@@ -85,30 +88,33 @@ export function DashboardBusinessChart({ businessEnabled, chartData }: Props) {
     <DashboardCollapsiblePanel
       id="business-chart"
       defaultOpen
-      title="Árbevétel · utolsó 6 hónap"
-      summary={latest ? `${formatMonthLabel(latest.name)}: ${formatHUF(latest.amount)}` : undefined}
-      description="Vállalkozás havi forgalom trend"
+      collapseOnMobile
+      title={businessName || 'Vállalkozás'}
+      summary={
+        currentMonthRevenue ??
+        (latest ? `${formatMonthLabel(latest.name)}: ${formatHUF(latest.amount)}` : undefined)
+      }
+      description="Tárgyhavi árbevétel · utolsó 6 hónap"
       icon={BarChart3}
       tone="info"
       action={
         <Link
           href="/business"
-          className="-my-2 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-0.5 px-2 text-xs font-bold text-[#125E9F] hover:underline"
+          className="-my-2 inline-flex min-h-11 shrink-0 items-center gap-0.5 px-2 text-[13px] font-bold text-[#125E9F] hover:underline"
         >
-          Vállalkozás <ChevronRight size={11} />
+          Vállalkozás <ChevronRight size={13} aria-hidden />
         </Link>
       }
     >
-      <div className="rounded-[10px] border border-[#D9E2EF] bg-white p-4">
-        <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-[#5A6B84]">
+      <div className="min-w-0">
+        <div className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-[#5A6B84]">
           <span className="inline-flex items-center gap-1.5 font-bold text-[#13233B]">
             <span className="h-2 w-2 rounded-full" style={{ backgroundColor: '#1673C4' }} aria-hidden />
-            Havi bevétel (Ft)
+            Havi árbevétel (Ft)
           </span>
-          <span>Érintésre / kattintásra a pontos havi összeg jelenik meg.</span>
           {hasGap ? <span>Hiányzó hónapnál a vonal megszakad — arra a hónapra nincs adat.</span> : null}
         </div>
-        <ResponsiveContainer width="100%" height={240}>
+        <ResponsiveContainer width="100%" height={160}>
           <AreaChart data={points} margin={{ top: 4, right: 8, bottom: isNarrow ? 8 : 0, left: 0 }}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#D9E2EF" />
             <XAxis

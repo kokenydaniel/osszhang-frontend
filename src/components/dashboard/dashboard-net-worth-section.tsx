@@ -34,13 +34,11 @@ import { activeWalletManualBalance } from '@/utils/wallet-balance';
 import { formatMonthYear, today as todayDate } from '@/utils';
 import { isSavingsGoalTransaction, type UtilityBill } from '@/types';
 import {
-  DashboardEmergencySavingsPanel,
   DashboardFlowChart,
   DashboardForecastStrip,
-  DashboardGoalOrderPanel,
   DashboardKpiRow,
   DashboardNetWorthEmpty,
-  DashboardNetWorthPanel,
+  DashboardWealthCard,
   type DashboardDecisionData,
   type DashboardKpiData,
   type DashboardMonthFlow,
@@ -58,12 +56,15 @@ import { DashboardMoneyExplanationPanel } from './dashboard-money-explanation';
 import { useDashboardBankStatus } from './dashboard-bank-balance';
 
 /**
- * Normal dashboard layout: KPI row (balance, still spendable, due in
- * 7 days, month income/expense, savings), then a two-column grid —
- * "Miért ennyi a pénzünk?" + 6-month flow chart + forecast strip on
- * the left, the single upcoming list + alerts on the right — then net
- * worth, emergency cover and the goal order. Each figure appears
+ * Normal dashboard layout: four KPI cards (balance, still spendable,
+ * due in 7 days, savings), then a two-column grid — "Miért ennyi a
+ * pénzünk?" + 6-month flow chart with the forecast inside it on the
+ * left, the single upcoming list + settlement on the right — then
+ * the combined "Vagyon és tartalék" card. On mobile the upcoming
+ * list (the to-do) comes before "miért ennyi". Each figure appears
  * once; main panels are open, only secondary detail collapses.
+ * Alerts render above this section (page level), only when there is
+ * a problem.
  *
  * Data comes from the stores the dashboard already loads (see
  * `useDashboardPageData` / module-data-plan); the only fetch is the
@@ -81,7 +82,7 @@ export function DashboardNetWorthSection({
   unpaidItems,
   todayStr,
   bankState: bankStateProp,
-  alerts,
+  settlement,
   handlePayItem,
   isReader = true,
 }: {
@@ -91,8 +92,8 @@ export function DashboardNetWorthSection({
   todayStr: string;
   /** Live bank-sync status from the page; fetched here when not given. */
   bankState?: DashboardBankState;
-  /** Alert banners, shown under the upcoming list (right column). */
-  alerts?: ReactNode;
+  /** Settlement panel, under the upcoming list in the right column. */
+  settlement?: ReactNode;
   handlePayItem?: (item: DashboardUnpaidItem) => void | Promise<void>;
   isReader?: boolean;
 }) {
@@ -345,6 +346,7 @@ export function DashboardNetWorthSection({
             monthLabel,
             balance,
             stillSpendable,
+            dailyAmount: decisionData?.dailyAllowance.dailyAmount ?? null,
             dueWithin7Total: Math.round(
               dueWithin7.reduce(
                 (sum, item) => sum + toHuf(item.amount, item.currency, exchangeRates),
@@ -353,8 +355,6 @@ export function DashboardNetWorthSection({
             ),
             dueWithin7Count: dueWithin7.length,
             overdueCount: unpaidItems.filter((item) => item.dueDate.slice(0, 10) < todayStr.slice(0, 10)).length,
-            incomeReceived: moneyWaterfall?.incomeReceived ?? plannedPaidExpected.income?.received ?? 0,
-            expensePaid: moneyWaterfall?.totalOutflows ?? plannedPaidExpected.paid,
             savingsTotal,
             emergencyMonths: netWorth.emergency.monthsCovered,
           }
@@ -404,6 +404,8 @@ export function DashboardNetWorthSection({
         label: shortMonths[m - 1],
         income: Math.round(income),
         expense: Math.round(expense),
+        partial:
+          y === Number(today.slice(0, 4)) && m === Number(today.slice(5, 7)),
       });
     }
 
@@ -447,49 +449,66 @@ export function DashboardNetWorthSection({
     <section aria-label="Fő számok és döntési panelek" className="flex flex-col gap-4 max-sm:gap-3">
       {kpi ? <DashboardKpiRow data={kpi} balanceSource={balanceSource} /> : null}
 
-      <div className="grid items-start gap-4 max-sm:gap-3 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
-        <div className="flex min-w-0 flex-col gap-4 max-sm:gap-3">
+      {/*
+        Desktop: two balanced columns (miért ennyi + chart/forecast |
+        esedékesek + elszámolás). Mobile: the columns dissolve
+        (contents) and order classes put the to-do list first:
+        esedékesek, miért ennyi, elszámolás, grafikon.
+      */}
+      <div className="flex flex-col gap-4 max-sm:gap-3 lg:grid lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start">
+        <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-4">
           {decision ? (
-            <DashboardMoneyExplanationPanel
-              data={moneyWaterfall}
-              monthLabel={monthLabel}
-              balanceSource={balanceSource}
-            />
+            <div className="order-2 min-w-0 lg:order-none">
+              <DashboardMoneyExplanationPanel
+                data={moneyWaterfall}
+                monthLabel={monthLabel}
+                balanceSource={balanceSource}
+              />
+            </div>
           ) : null}
-          {canUse('budget') ? <DashboardFlowChart months={flowMonths} /> : null}
-          {decision ? (
-            <DashboardForecastStrip data={decision} balanceSource={balanceSource} />
+          {canUse('budget') ? (
+            <div className="order-4 min-w-0 lg:order-none">
+              <DashboardFlowChart months={flowMonths}>
+                {decision ? (
+                  <DashboardForecastStrip data={decision} balanceSource={balanceSource} embedded />
+                ) : null}
+              </DashboardFlowChart>
+            </div>
+          ) : decision ? (
+            <div className="order-4 min-w-0 lg:order-none">
+              <DashboardForecastStrip data={decision} balanceSource={balanceSource} />
+            </div>
           ) : null}
         </div>
-        <div className="flex min-w-0 flex-col gap-4 max-sm:gap-3">
+        <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-4">
           {canUse('budget') ? (
-            <DashboardUnpaidSection
-              unpaidItemsList={unpaidItems}
-              todayStr={todayStr}
-              exchangeRates={exchangeRates}
-              handlePayItem={handlePayItem ?? (() => undefined)}
-              isReader={isReader}
-            />
+            <div className="order-1 min-w-0 lg:order-none">
+              <DashboardUnpaidSection
+                unpaidItemsList={unpaidItems}
+                todayStr={todayStr}
+                exchangeRates={exchangeRates}
+                handlePayItem={handlePayItem ?? (() => undefined)}
+                isReader={isReader}
+                monthLabel={monthLabel}
+              />
+            </div>
           ) : null}
-          {alerts}
+          {settlement ? (
+            <div className="order-3 min-w-0 lg:order-none">{settlement}</div>
+          ) : null}
         </div>
       </div>
 
       {data.breakdown.hasAnyData ? (
-        <div className="grid items-start gap-4 max-sm:gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-          <DashboardNetWorthPanel
-            data={data}
-            monthLabel={monthLabel}
-            excludedModules={excludedModules}
-            balanceSource={balanceSource}
-          />
-          <DashboardEmergencySavingsPanel data={data} monthLabel={monthLabel} />
-        </div>
+        <DashboardWealthCard
+          data={data}
+          monthLabel={monthLabel}
+          excludedModules={excludedModules}
+          balanceSource={balanceSource}
+        />
       ) : (
         <DashboardNetWorthEmpty />
       )}
-
-      <DashboardGoalOrderPanel steps={data.goalOrder} />
     </section>
   );
 }

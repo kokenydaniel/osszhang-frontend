@@ -21,6 +21,8 @@ export type DashboardConsumptionItem = {
   daysInMonth: number;
   isEstimated: boolean;
   isProvisional: boolean;
+  /** Change vs the same month last year, %; null when not comparable. */
+  yoyPercent?: number | null;
 };
 
 export type DashboardInvestmentPayout = {

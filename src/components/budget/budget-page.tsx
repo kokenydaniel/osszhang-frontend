@@ -410,8 +410,8 @@ export function BudgetPage() {
     onDeleteBill: deleteBill,
     billPayerOptions: utilitySplitEnabled
       ? [
-          { value: 'Mi' as const, label: utilityLabels.householdPayerLabel },
-          { value: 'Ildi' as const, label: utilityLabels.partnerPayerLabel },
+          { value: 'household' as const, label: utilityLabels.householdPayerLabel },
+          { value: 'partner' as const, label: utilityLabels.partnerPayerLabel },
         ]
       : null,
     requestDelete,

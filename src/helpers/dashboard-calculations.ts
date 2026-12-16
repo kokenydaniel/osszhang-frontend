@@ -533,6 +533,22 @@ export function computeDashboardSnapshot(input: DashboardSnapshotInput) {
 
   const consumptionData: DashboardConsumptionItem[] = input.meters.map((m) => {
     const monthly = metersCalculations.buildMonthlyConsumption(m, input.selectedYear, input.selectedMonth);
+    // Year-on-year only when both months are complete, recorded values.
+    const previousYear = metersCalculations.buildMonthlyConsumption(
+      m,
+      input.selectedYear - 1,
+      input.selectedMonth,
+    );
+    const yoyPercent =
+      monthly.consumption !== null &&
+      previousYear.consumption !== null &&
+      previousYear.consumption > 0 &&
+      !monthly.isPartial &&
+      !monthly.isProvisional &&
+      !previousYear.isPartial &&
+      !previousYear.isProvisional
+        ? Math.round(((monthly.consumption - previousYear.consumption) / previousYear.consumption) * 100)
+        : null;
     return {
       id: m.id,
       name: m.name,
@@ -544,6 +560,7 @@ export function computeDashboardSnapshot(input: DashboardSnapshotInput) {
       daysInMonth: monthly.daysInMonth,
       isEstimated: monthly.isEstimated,
       isProvisional: monthly.isProvisional,
+      yoyPercent,
     };
   });
 

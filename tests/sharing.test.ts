@@ -5,6 +5,8 @@ import {
   SHARING_MODE_OPTIONS,
   amountInputValue,
   buildSharingUpdate,
+  emptyUtilitySplit,
+  hasOpenUtilitySplit,
   hungarianDative,
   normalizeSharingMode,
   parseAmountInput,
@@ -15,12 +17,14 @@ import {
   sortSettlementBalances,
   totalSettlementAmount,
   transactionSharingFields,
+  utilitySplitBalanceLabel,
+  utilitySplitMonthLabel,
 } from '@/calculations/sharing';
 import {
   normalizeHouseholdSharing,
   normalizeSettlements,
 } from '@/lib/api-client/clients/sharing-client';
-import type { SettlementBalance } from '@/types';
+import type { SettlementBalance, UtilitySplitSettlement } from '@/types';
 
 const read = (rel: string) =>
   readFileSync(path.resolve(__dirname, '..', rel), 'utf8');
@@ -223,7 +227,102 @@ describe('sharing API normalization', () => {
     });
     expect(fresh?.balances).toEqual([]);
     expect(fresh?.history[0]?.amount).toBe(12500);
+    // Older backend without utility_split: disabled/empty default.
+    expect(fresh?.utility_split).toEqual(emptyUtilitySplit());
     expect(normalizeSettlements({ settlement: { id: 7 } })).toBeNull();
+  });
+
+  it('reads utility_split, dropping malformed months, total falls back to the sum', () => {
+    const parsed = normalizeSettlements({
+      balances: [],
+      history: [],
+      utility_split: {
+        enabled: true,
+        partner: { id: 3, name: 'Anna' },
+        open_months: [
+          { year: 2026, month: 11, net_amount: 5000, partner_owes: 5000, household_owes: 0 },
+          { year: 2026, month: 13, net_amount: 999 },
+          'rossz',
+          { year: 2026, month: 12, net_amount: -2000, partner_owes: 0, household_owes: 2000 },
+        ],
+      },
+    });
+    expect(parsed?.utility_split).toEqual({
+      enabled: true,
+      partner: { id: 3, name: 'Anna' },
+      open_months: [
+        { year: 2026, month: 11, net_amount: 5000, partner_owes: 5000, household_owes: 0 },
+        { year: 2026, month: 12, net_amount: -2000, partner_owes: 0, household_owes: 2000 },
+      ],
+      total_net_amount: 3000,
+    });
+    const partialUser = normalizeSettlements({
+      balances: [],
+      history: [],
+      utility_split: {
+        enabled: true,
+        partner: { id: 3, name: 'Anna' },
+        open_months: [],
+        total_net_amount: 7500,
+      },
+    });
+    expect(partialUser?.balances).toEqual([]);
+    expect(partialUser?.utility_split.total_net_amount).toBe(7500);
+  });
+});
+
+describe('utility split in the settlement panel', () => {
+  const split = (patch: Partial<UtilitySplitSettlement>): UtilitySplitSettlement => ({
+    enabled: true,
+    partner: { id: 3, name: 'Anna' },
+    open_months: [],
+    total_net_amount: 0,
+    ...patch,
+  });
+  const format = (amount: number) => `${amount} Ft`;
+
+  it('is open only when enabled with a partner and a total or open months', () => {
+    expect(hasOpenUtilitySplit(split({ total_net_amount: 5000 }))).toBe(true);
+    expect(hasOpenUtilitySplit(split({ total_net_amount: -5000 }))).toBe(true);
+    // Months offsetting to zero are still open.
+    expect(
+      hasOpenUtilitySplit(
+        split({
+          open_months: [
+            { year: 2026, month: 11, net_amount: 5000, partner_owes: 5000, household_owes: 0 },
+            { year: 2026, month: 12, net_amount: -5000, partner_owes: 0, household_owes: 5000 },
+          ],
+        }),
+      ),
+    ).toBe(true);
+    expect(hasOpenUtilitySplit(split({}))).toBe(false);
+    expect(hasOpenUtilitySplit(split({ enabled: false, total_net_amount: 5000 }))).toBe(false);
+    expect(hasOpenUtilitySplit(split({ partner: null, total_net_amount: 5000 }))).toBe(false);
+    expect(hasOpenUtilitySplit(emptyUtilitySplit())).toBe(false);
+    expect(hasOpenUtilitySplit(undefined)).toBe(false);
+  });
+
+  it('labels the direction from the net total sign', () => {
+    expect(utilitySplitBalanceLabel(split({ total_net_amount: 12500 }), format)).toBe(
+      'Anna tartozik a háztartásnak (rezsi): 12500 Ft',
+    );
+    expect(utilitySplitBalanceLabel(split({ total_net_amount: -3000 }), format)).toBe(
+      'A háztartás tartozik Anna felé (rezsi): 3000 Ft',
+    );
+    expect(utilitySplitBalanceLabel(split({}), format)).toBeNull();
+    expect(utilitySplitMonthLabel({ net_amount: 5000 }, 'Anna', format)).toBe(
+      'Anna tartozik a háztartásnak: 5000 Ft',
+    );
+    expect(utilitySplitMonthLabel({ net_amount: -5000 }, 'Anna', format)).toBe(
+      'A háztartás tartozik Anna felé: 5000 Ft',
+    );
+    expect(utilitySplitMonthLabel({ net_amount: 0 }, 'Anna', format)).toBe('Kvitt');
+  });
+
+  it('shows the panel in fully shared mode when the rezsi split is open', () => {
+    expect(shouldShowSettlementPanel('fully_shared', 0, 0, true)).toBe(true);
+    expect(shouldShowSettlementPanel('fully_shared', 0, 0, false)).toBe(false);
+    expect(shouldShowSettlementPanel('fully_shared', 0, 0)).toBe(false);
   });
 });
 
@@ -262,6 +361,15 @@ describe('sharing wiring', () => {
     expect(shouldShowSettlementPanel('fully_shared', 0, 2)).toBe(true);
     expect(shouldShowSettlementPanel('separate', 0, 0)).toBe(true);
     expect(shouldShowSettlementPanel('partial', 0, 0)).toBe(true);
+    // Open rezsi split shows it even when the kassza is fully shared,
+    // with separate kassza/rezsi subtotals and settling on /utilities.
+    expect(settlementPanel).toContain('hasOpenUtilitySplit');
+    expect(settlementPanel).toContain('utilitySplitBalanceLabel');
+    expect(settlementPanel).toContain('Rezsi elszámolás');
+    expect(settlementPanel).toContain('href="/utilities"');
+    expect(settlementPanel).toContain('Kassza:');
+    expect(settlementPanel).toContain('Rezsi:');
+    expect(settlementPanel).toContain('Nyitott hónapok');
   });
 
   it('household tab order: name, members, add member, kassza rules', () => {
@@ -289,12 +397,13 @@ describe('sharing wiring', () => {
     expect(householdTab).toContain('Alapértelmezett modul jogosultságok');
   });
 
-  it('reader is read-only and partial users never get the panel', () => {
+  it('reader is read-only; a partial user would only get the rezsi part', () => {
     expect(panel).toContain('disabled={isReader}');
     expect(panel).toContain('disabled={isReader || isSaving}');
     expect(settlementPanel).toContain('disabled={isReader || isSettling}');
     expect(panel).toContain('if (isPartial) return null;');
-    expect(settlementPanel).toContain('isPartial');
+    expect(settlementPanel).toContain('isPartial ? !utilityOpen');
+    expect(settlementPanel).toContain('!isPartial &&');
     // Settings already hides the household tab for partial participants.
     expect(settingsPage).toContain("tab.id === 'profile'");
   });

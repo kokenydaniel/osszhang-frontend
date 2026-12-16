@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { utilitiesCalculations } from '@/calculations/utilities';
+import {
+  normalizeUtilityBill,
+  normalizeUtilityPayer,
+  normalizeUtilitySplitRule,
+  utilitiesCalculations,
+} from '@/calculations/utilities';
+import { resolveUtilityTemplates } from '@/config/utility-templates';
 import { businessCalculations } from '@/calculations/business';
 import { compactUtilityPaidLabel } from '@/components/utilities/bill-payment-label';
 import type { UtilityBill } from '@/types/utilities';
@@ -61,7 +67,7 @@ describe('utilities hero summary', () => {
     expect(s.paidTotal).toBe(0);
     expect(s.unpaidTotal).toBe(45000);
     const withPayer = utilitiesCalculations.summarizeMonth(
-      [bill({ paidBy: 'Mi', paidDate: '2026-12-09' })],
+      [bill({ paidBy: 'household', paidDate: '2026-12-09' })],
       true,
       '2026-12-14',
     );
@@ -233,5 +239,80 @@ describe('business order payment date payload', () => {
   it('derives paid state from a recorded payment date', () => {
     expect(businessCalculations.deriveOrderState('2026-12-11', 'KINT_PARKOL')).toBe('RENDBEN');
     expect(businessCalculations.deriveOrderState(null, 'RENDBEN')).toBe('KINT');
+  });
+});
+
+describe('generic utility payer/split values', () => {
+  it('maps legacy stored values onto the generic ones on read', () => {
+    // The old stored strings, exactly as older rows still carry them.
+    expect(normalizeUtilityPayer('Mi')).toBe('household');
+    expect(normalizeUtilityPayer('Ildi')).toBe('partner');
+    expect(normalizeUtilitySplitRule('dani-private')).toBe('household-private');
+    expect(normalizeUtilitySplitRule('ildi-private')).toBe('partner-private');
+    expect(normalizeUtilityBill({
+      id: 9, type: 'Gáz', total: 20000, dueDate: '2026-12-10',
+      paidDate: '2026-12-09', paidBy: 'Ildi', splitRule: 'ildi-private',
+    })).toMatchObject({ paidBy: 'partner', splitRule: 'partner-private' });
+  });
+
+  it('passes generic values through and defaults unknown ones safely', () => {
+    expect(normalizeUtilityPayer('household')).toBe('household');
+    expect(normalizeUtilityPayer('partner')).toBe('partner');
+    expect(normalizeUtilityPayer(null)).toBeNull();
+    expect(normalizeUtilityPayer('valaki')).toBeNull();
+    expect(normalizeUtilitySplitRule('shared')).toBe('shared');
+    expect(normalizeUtilitySplitRule('household-private')).toBe('household-private');
+    expect(normalizeUtilitySplitRule('partner-private')).toBe('partner-private');
+    expect(normalizeUtilitySplitRule(undefined)).toBe('shared');
+    expect(utilitiesCalculations.householdPrivateRule()).toBe('household-private');
+    expect(utilitiesCalculations.partnerPrivateRule()).toBe('partner-private');
+  });
+
+  it('ledger math is identical for legacy and generic bills', () => {
+    const generic = [
+      bill({ id: 1, total: 10000, paidBy: 'household', splitRule: 'shared' }),
+      bill({ id: 2, total: 6000, paidBy: 'partner', splitRule: 'household-private' }),
+      bill({ id: 3, total: 4000, paidBy: 'household', splitRule: 'partner-private' }),
+    ];
+    const legacy = [
+      { ...generic[0], paidBy: 'Mi' },
+      { ...generic[1], paidBy: 'Ildi', splitRule: 'dani-private' },
+      { ...generic[2], paidBy: 'Mi', splitRule: 'ildi-private' },
+    ] as unknown as UtilityBill[];
+    expect(utilitiesCalculations.computeAbsoluteLedger(legacy)).toEqual(
+      utilitiesCalculations.computeAbsoluteLedger(generic),
+    );
+    expect(utilitiesCalculations.computeAbsoluteLedger(generic)).toEqual({
+      householdReceivable: 9000,
+      householdPayable: 6000,
+      householdPaidTotal: 14000,
+      partnerPaidTotal: 6000,
+    });
+  });
+
+  it('budget portion and payer label follow the generic side', () => {
+    const labels = {
+      onHouseholdSide: true,
+      householdPayerLabel: 'Te (háztartás)',
+      partnerPayerLabel: 'Anna',
+    };
+    expect(utilitiesCalculations.payerSideLabel('household', labels)).toBe('Te (háztartás)');
+    expect(utilitiesCalculations.payerSideLabel('partner', labels)).toBe('Anna');
+    const paid = bill({ total: 10000, paidDate: '2026-12-09', paidBy: 'partner' });
+    expect(utilitiesCalculations.budgetBillPortion(paid, true, true)).toBe(0);
+    expect(utilitiesCalculations.budgetBillPortion(paid, false, true)).toBe(10000);
+  });
+
+  it('templates normalize a legacy split rule and build generic payloads', () => {
+    const templates = resolveUtilityTemplates({
+      utility_templates: [
+        { type: 'Víz', total: 5000, due_day: 12, split_rule: 'ildi-private' as never },
+        { type: 'Gáz', total: 20000, due_day: 15, split_rule: 'shared' },
+      ],
+    });
+    expect(templates.map((t) => t.split_rule)).toEqual(['partner-private', 'shared']);
+    expect(
+      utilitiesCalculations.buildTemplateBillPayload(templates[0], 2026, 12).splitRule,
+    ).toBe('partner-private');
   });
 });

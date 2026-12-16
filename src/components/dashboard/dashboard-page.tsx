@@ -2,7 +2,7 @@
 
 import { useMemo, type ReactNode } from 'react';
 import { formatDisplayInitials, formatDisplayName, formatGivenName } from '@/utils/person-name';
-import { PageHeader, MetricStrip, ModulePageSkeleton } from '@/components/design';
+import { ModulePageSkeleton } from '@/components/design';
 import { useDashboardBankStatus } from './dashboard-bank-balance';
 import { DashboardCollapsiblePanel } from './dashboard-collapsible-panel';
 import {
@@ -23,13 +23,17 @@ import { DashboardSettlementPanel } from './dashboard-settlement-panel';
 import { WalletSwitcherContainer as WalletSwitcher } from '@/components/layout/wallet-switcher-container';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { aiFeatureLabel } from '@/config/ai-features';
+import { toHuf } from '@/utils/money';
 
-function isZeroMetricValue(value: unknown): boolean {
-  if (typeof value !== 'string') return false;
-  const digits = value.replace(/[^\d]/g, '');
-  return digits.length > 0 && /^0+$/.test(digits);
-}
-
+/**
+ * Dashboard layout (approved preview): compact one-line header,
+ * problem alerts only when something is wrong, four KPI cards,
+ * miért ennyi + chart/forecast beside esedékesek + elszámolás,
+ * vagyon és tartalék in one card, secondary cards in an auto-fit
+ * row, and one collapsed AI panel at the bottom. The saved widget
+ * order only swaps the two secondary sections; everything else is
+ * fixed so decision figures cannot be pushed below the fold.
+ */
 export function DashboardPage() {
   const state = useDashboardPageData();
   const user = useAuthStore((s) => s.user);
@@ -41,76 +45,91 @@ export function DashboardPage() {
   const bankState = useDashboardBankStatus(true, state.activeWalletId);
 
   const orderedWidgets = useMemo(() => {
-    const widgets: Record<DashboardWidgetId, ReactNode | null> = {
-      alerts: (
-        <DashboardAlertBanners
-          key="alerts"
-          overdueUnpaidBills={state.overdueUnpaidBills}
-          missedIncomeSummary={state.missedIncomeSummary}
-          canUse={state.canUse}
-          utilitySplitEnabled={state.utilitySplitEnabled}
-          rezsiBalance={state.rezsiBalance}
-          counterpartyLabel={state.counterpartyLabel}
-          receivablesOutstanding={state.receivablesOutstanding}
-          receivablesOpenContactCount={state.receivablesOpenContactCount}
-          insuranceUpcoming={state.insuranceUpcoming}
-          insuranceReminderDays={state.insuranceReminderDays}
-          rentalOverdueRents={state.rentalOverdueRents}
-          rentalOverdueGraceDays={state.rentalOverdueGraceDays}
-          pocketMoneyInterestAlert={state.pocketMoneyInterestAlert}
-          businessTaxAlert={state.businessTaxAlert}
-          aiUtilityAnomalies={state.aiUtilityAnomalies}
-          canLoadUtilityAnomalies={state.canLoadUtilityAnomalies}
-          financialDataReady={state.financialDataReady}
-          missingMeters={state.missingMeters}
-        />
-      ),
-      ai_cfo: showAiCfo ? (
-        <AiCfoWidget
-          key="ai_cfo"
-          context={state.aiCfoContext}
-          financialDataReady={state.financialDataReady}
-        />
-      ) : null,
-      // Balance/pending/remaining/overdue and wealth/debt figures
-      // live once in the decision section above; the old primary
-      // "További mutatók" strip only repeated them, so it is gone.
-      // The id stays so saved widget orders keep resolving.
+    const overdueItems = state.unpaidItemsList.filter(
+      (item) => item.dueDate.slice(0, 10) < state.todayStr.slice(0, 10),
+    );
+    const alerts = (
+      <DashboardAlertBanners
+        key="alerts"
+        overdueItemsCount={overdueItems.length}
+        overdueItemsTotal={Math.round(
+          overdueItems.reduce(
+            (sum, item) => sum + toHuf(item.amount, item.currency, state.exchangeRates),
+            0,
+          ),
+        )}
+        overdueUnpaidBills={state.overdueUnpaidBills}
+        missedIncomeSummary={state.missedIncomeSummary}
+        canUse={state.canUse}
+        receivablesOutstanding={state.receivablesOutstanding}
+        receivablesOpenContactCount={state.receivablesOpenContactCount}
+        insuranceUpcoming={state.insuranceUpcoming}
+        insuranceReminderDays={state.insuranceReminderDays}
+        rentalOverdueRents={state.rentalOverdueRents}
+        rentalOverdueGraceDays={state.rentalOverdueGraceDays}
+        pocketMoneyInterestAlert={state.pocketMoneyInterestAlert}
+        businessTaxAlert={state.businessTaxAlert}
+        aiUtilityAnomalies={state.aiUtilityAnomalies}
+        canLoadUtilityAnomalies={state.canLoadUtilityAnomalies}
+        financialDataReady={state.financialDataReady}
+        missingMeters={state.missingMeters}
+      />
+    );
+
+    // Weekly briefing lives inside the single AI panel; it only gets
+    // its own collapsed panel when the monthly advisor is unavailable.
+    const briefing =
+      showAiBriefing && state.aiDashboardAdvice ? (
+        <div key="ai_briefing" className="min-w-0 border-t border-[#D9E2EF] pt-3">
+          <p className="flex items-center gap-1.5 text-[13px] font-bold text-[#13233B]">
+            <Sparkles size={14} aria-hidden className="text-[#125E9F]" />
+            {aiFeatureLabel('weekly_report')}
+          </p>
+          <p className="mt-1 min-w-0 break-words text-sm leading-relaxed text-[#13233B] [overflow-wrap:anywhere]">
+            {state.aiDashboardAdvice}
+          </p>
+        </div>
+      ) : null;
+    const aiPanel = showAiCfo ? (
+      <AiCfoWidget
+        key="ai"
+        context={state.aiCfoContext}
+        financialDataReady={state.financialDataReady}
+        extra={briefing}
+      />
+    ) : briefing ? (
+      <DashboardCollapsiblePanel
+        key="ai"
+        id="ai-briefing"
+        title="AI összegzés"
+        summary={aiFeatureLabel('weekly_report')}
+        icon={Sparkles}
+      >
+        {briefing}
+      </DashboardCollapsiblePanel>
+    ) : null;
+
+    // Business revenue from the removed "További mutatók" strip moves
+    // into the business card header; the rezsi balance is covered by
+    // the settlement panel, so secondary_metrics resolves to null.
+    const businessMetric = state.secondaryMetrics.find(
+      (metric) => metric.hint === 'Tárgyhavi árbevétel',
+    );
+    const hasMainGrid =
+      (!state.canUse('budget') && state.canUse('utilities')) ||
+      (state.metersShowAnnualOnDashboard &&
+        state.canUse('meters') &&
+        state.consumptionData.length > 0) ||
+      (state.canUse('savings') &&
+        state.investments.length > 0 &&
+        state.investmentPayouts.length > 0);
+    const widgets: Partial<Record<DashboardWidgetId, ReactNode | null>> = {
       primary_metrics: null,
-      secondary_metrics:
-        state.secondaryMetrics.length > 0 ? (
-          <DashboardCollapsiblePanel
-            key="secondary_metrics"
-            id="secondary-metrics"
-            title="További mutatók"
-            // Zero stats say nothing on mobile: demote them (and the
-            // whole panel when every stat is zero); sm+ keeps all.
-            className={
-              state.secondaryMetrics.every((m) => isZeroMetricValue(m.value))
-                ? 'max-sm:hidden'
-                : undefined
-            }
-            summary={
-              state.secondaryMetrics[0]
-                ? `${state.secondaryMetrics[0].label}: ${String(state.secondaryMetrics[0].value)}`
-                : undefined
-            }
-            description="Vállalkozás és rezsi — ami a döntési számokban nincs benne"
-          >
-            <MetricStrip
-              items={state.secondaryMetrics.map((m) =>
-                isZeroMetricValue(m.value) ? { ...m, className: 'max-sm:hidden' } : m,
-              )}
-              columns={Math.min(4, Math.max(2, state.secondaryMetrics.length)) as 2 | 3 | 4}
-              variant="separated"
-              gridClassName="grid-cols-2 lg:grid-cols-4"
-            />
-          </DashboardCollapsiblePanel>
-        ) : null,
-      main_grid: (
+      secondary_metrics: null,
+      main_grid: hasMainGrid ? (
         <div
           key="main_grid"
-          className="grid grid-cols-1 items-start gap-4 max-sm:gap-3 lg:grid-cols-2"
+          className="grid grid-cols-1 items-stretch gap-4 max-sm:gap-3 sm:grid-cols-[repeat(auto-fit,minmax(300px,1fr))]"
         >
           {!state.canUse('budget') && state.canUse('utilities') && (
             <DashboardUtilitiesSnapshot
@@ -127,41 +146,24 @@ export function DashboardPage() {
             showMetersConsumption={state.metersShowAnnualOnDashboard}
           />
         </div>
-      ),
+      ) : null,
       business_chart: (
-        <DashboardBusinessChart key="business_chart" businessEnabled={state.businessEnabled} chartData={state.chartData} />
+        <DashboardBusinessChart
+          key="business_chart"
+          businessEnabled={state.businessEnabled}
+          chartData={state.chartData}
+          currentMonthRevenue={
+            businessMetric ? String(businessMetric.value) : undefined
+          }
+          businessName={businessMetric?.label}
+        />
       ),
-      ai_briefing:
-        showAiBriefing && state.aiDashboardAdvice ? (
-          <DashboardCollapsiblePanel
-            key="ai_briefing"
-            id="ai-briefing"
-            title={aiFeatureLabel('weekly_report')}
-            summary="Összegzés"
-            description="Az aktuális adatokra szabott összegzés"
-            icon={Sparkles}
-          >
-            <div className="min-w-0 break-words text-sm leading-relaxed text-[#13233B] [overflow-wrap:anywhere]">
-              {state.aiDashboardAdvice}
-            </div>
-          </DashboardCollapsiblePanel>
-        ) : null,
     };
 
-    const ordered = state.dashboardWidgetOrder
-      .map((id) => ({ id, node: widgets[id] }))
-      .filter((entry): entry is { id: DashboardWidgetId; node: ReactNode } => entry.node != null);
+    const secondary = state.dashboardWidgetOrder
+      .map((id) => widgets[id])
+      .filter((node): node is ReactNode => node != null);
 
-    // Alerts render inside the decision section's right column, under
-    // the single upcoming list; everything else keeps the saved order.
-    const rest = ordered.filter((entry) => entry.id !== 'alerts');
-
-    // Decision section first: még elkölthető/forecast/liquidity,
-    // fizetendők, net worth, emergency + set-aside, goal order. The
-    // saved widget order only governs the existing widgets below it,
-    // so a custom order (alerts/AI first) can no longer push
-    // the decision figures below the fold. Every widget and the saved
-    // order itself are preserved.
     const netWorthSection = (
       <DashboardNetWorthSection
         key="net_worth"
@@ -169,16 +171,14 @@ export function DashboardPage() {
         unpaidItems={state.unpaidItemsList}
         todayStr={state.todayStr}
         bankState={bankState}
-        alerts={widgets.alerts}
+        settlement={<DashboardSettlementPanel />}
         handlePayItem={state.handlePayItem}
         isReader={state.isReader}
       />
     );
-    // Settlement ("ki tartozik kinek") is daily-use information, so it
-    // lives here under the decision figures, open, and hidden entirely
-    // for fully shared households with nothing to settle.
-    const settlementPanel = <DashboardSettlementPanel key="settlement" />;
-    return [netWorthSection, settlementPanel, ...rest.map((entry) => entry.node)];
+    return [alerts, netWorthSection, ...secondary, aiPanel].filter(
+      (node): node is ReactNode => node != null,
+    );
   }, [state, showAiBriefing, showAiCfo, bankState]);
 
   const contentReady = isDashboardContentReady({
@@ -189,51 +189,45 @@ export function DashboardPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4 max-lg:px-0.5 max-sm:gap-3">
-      <PageHeader
-        breadcrumbs={[
-          { label: 'Háztartás' },
-          { label: state.householdName },
-          { label: 'Irányítópult' },
-        ]}
-        title="Irányítópult"
-        description={
-          <span className="flex flex-col gap-0.5">
-            <span>Egyenleg, még elkölthető, esedékesek és figyelmeztetések – minden szám egyszer</span>
-            <span className="inline-flex flex-wrap items-center gap-2">
-              <GreetingIcon size={14} className="shrink-0 text-[#125E9F]" />
-              <span>
-                {state.greeting}, {formatGivenName(state.user?.first_name) || 'Gazda'}
-              </span>
-              <span aria-hidden>·</span>
-              <span className="capitalize">{state.todayFormatted}</span>
+      <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5">
+          <h1 className="text-[26px] font-extrabold leading-tight text-[#0B3D6E] max-sm:text-[22px]">
+            Irányítópult
+          </h1>
+          <p className="inline-flex flex-wrap items-center gap-x-1.5 text-sm text-[#5A6B84]">
+            <GreetingIcon size={14} aria-hidden className="shrink-0 text-[#125E9F]" />
+            <span>
+              {state.greeting}, {formatGivenName(state.user?.first_name) || 'Gazda'}
             </span>
-          </span>
-        }
-        meta={
-          <div className="flex w-full flex-row flex-wrap items-center gap-2 sm:w-auto sm:flex-col sm:items-end">
-            <WalletSwitcher className="min-w-0 flex-1 sm:w-auto sm:flex-none" />
-            {state.householdMembers.length > 0 ? (
-              <div className="flex shrink-0 items-center gap-2 sm:self-end">
-                <span className="hidden text-xs font-bold uppercase tracking-[0.06em] text-[#5A6B84] sm:inline">Család</span>
-                <div className="flex -space-x-1.5 py-0.5 pr-0.5">
-                  {state.householdMembers.slice(0, 5).map((member) => {
-                    const mi = formatDisplayInitials(member.first_name, member.last_name);
-                    return (
-                      <div
-                        key={member.id}
-                        title={formatDisplayName(member.first_name, member.last_name)}
-                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#E3EEF9] text-[0.6rem] font-bold text-[#125E9F] ring-2 ring-white"
-                      >
-                        {mi}
-                      </div>
-                    );
-                  })}
-                </div>
+            <span aria-hidden>·</span>
+            <span className="capitalize">{state.todayFormatted}</span>
+          </p>
+        </div>
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          {state.householdMembers.length > 0 ? (
+            <div
+              className="flex shrink-0 items-center"
+              aria-label={`Család: ${state.householdName}`}
+            >
+              <div className="flex -space-x-1.5 py-0.5 pr-0.5">
+                {state.householdMembers.slice(0, 5).map((member) => {
+                  const mi = formatDisplayInitials(member.first_name, member.last_name);
+                  return (
+                    <div
+                      key={member.id}
+                      title={formatDisplayName(member.first_name, member.last_name)}
+                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#E3EEF9] text-[0.6rem] font-bold text-[#125E9F] ring-2 ring-white"
+                    >
+                      {mi}
+                    </div>
+                  );
+                })}
               </div>
-            ) : null}
-          </div>
-        }
-      />
+            </div>
+          ) : null}
+          <WalletSwitcher className="min-w-0" />
+        </div>
+      </header>
 
       {contentReady ? (
         orderedWidgets

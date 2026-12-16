@@ -1,4 +1,5 @@
 import type { UtilitySplitRule } from '@/types';
+import { normalizeUtilitySplitRule } from '@/calculations/utilities';
 export { utilitiesCalculations as default } from '@/calculations/utilities';
 
 export type UtilityTemplate = {
@@ -25,9 +26,8 @@ export function resolveUtilityTemplates(household?: HouseholdLike | null): Utili
       const type = String(row.type ?? '').trim();
       if (!type) return null;
       const dueDay = Math.min(28, Math.max(1, Number(row.due_day ?? 15) || 15));
-      const split = row.split_rule;
-      const splitRule: UtilitySplitRule =
-        split === 'shared' || split === 'dani-private' || split === 'ildi-private' ? split : 'shared';
+      // Stored templates may still carry a legacy split value.
+      const splitRule: UtilitySplitRule = normalizeUtilitySplitRule(row.split_rule);
       const rawRow = row as UtilityTemplate & { paymentMethod?: string; budgetCategory?: string };
       const provider = String(rawRow.provider ?? '').trim();
       const paymentMethod = String(rawRow.payment_method ?? rawRow.paymentMethod ?? '').trim();

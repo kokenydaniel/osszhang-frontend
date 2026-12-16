@@ -15,18 +15,28 @@ function sessionKey(id: string): string {
   return `osszhang:dashboard-panel:${id}`;
 }
 
-function useSessionOpen(id: string, defaultOpen = false): [boolean, () => void] {
-  const [open, setOpen] = useState(defaultOpen);
+function useSessionOpen(
+  id: string,
+  defaultOpen = false,
+  collapseOnMobile = false,
+): [boolean, () => void] {
+  const [open, setOpen] = useState(defaultOpen && !collapseOnMobile);
 
   useEffect(() => {
     try {
       const stored = window.sessionStorage.getItem(sessionKey(id));
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (stored !== null) setOpen(stored === '1');
+      if (stored !== null) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setOpen(stored === '1');
+      } else if (defaultOpen && collapseOnMobile) {
+        // Secondary panels start open on desktop, collapsed (one
+        // summary row) on mobile; an explicit tap is remembered.
+        setOpen(!window.matchMedia('(max-width: 639px)').matches);
+      }
     } catch {
       // Session storage unavailable (private mode): keep the default.
     }
-  }, [id]);
+  }, [id, defaultOpen, collapseOnMobile]);
 
   const toggle = useCallback(() => {
     setOpen((current) => {
@@ -55,6 +65,7 @@ export function DashboardCollapsiblePanel({
   children,
   className,
   defaultOpen = false,
+  collapseOnMobile = false,
 }: {
   /** Stable id for the session-remembered open state. */
   id: string;
@@ -72,8 +83,10 @@ export function DashboardCollapsiblePanel({
   className?: string;
   /** Main dashboard panels start open; only secondary detail collapses. */
   defaultOpen?: boolean;
+  /** With defaultOpen: open on desktop, one summary row on mobile. */
+  collapseOnMobile?: boolean;
 }) {
-  const [open, toggle] = useSessionOpen(id, defaultOpen);
+  const [open, toggle] = useSessionOpen(id, defaultOpen, collapseOnMobile);
   const contentId = `dashboard-panel-${id}`;
 
   return (
@@ -96,7 +109,7 @@ export function DashboardCollapsiblePanel({
           pills={badge}
           amount={
             summary ? (
-              <span className="text-base font-extrabold leading-tight text-[#13233B]">
+              <span className="whitespace-nowrap text-base font-extrabold leading-tight tabular-nums text-[#13233B]">
                 {summary}
               </span>
             ) : undefined
