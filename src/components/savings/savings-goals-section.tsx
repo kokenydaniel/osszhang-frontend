@@ -1,16 +1,17 @@
 'use client';
 
+import { Target } from 'lucide-react';
 import { formatHUF } from '@/utils';
-import { EmptyState } from '@/components/design';
-import { SavingsCollapsibleSection } from './savings-section-header';
-import { Plus, Target } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { savingsCalculations } from '@/calculations/savings';
 import type { SavingsAccount } from '@/types';
 import { SavingsGoalCard } from './savings-goal-card';
+import { SavingsEmptyRow, SavingsGroupLabel, SavingsSection } from './savings-section-header';
 
 type SavingsGoalsSectionProps = {
   goals: SavingsAccount[];
-  sumDisplayGoals: number;
+  /** Counted goals total from the overview formula (HUF). */
+  countedTotalHuf: number;
+  convertToHUF: (amount: number, currency: string) => number;
   updateSavingsAccount: (id: number, partial: Partial<Omit<SavingsAccount, 'id' | 'ledger'>>) => Promise<void>;
   deleteSavingsAccount: (id: number) => Promise<void>;
   requestDelete: (options: { title: string; message: string; onConfirm: () => void }) => void;
@@ -21,41 +22,58 @@ type SavingsGoalsSectionProps = {
   onAddGoal?: () => void;
 };
 
-export function SavingsGoalsSection({ goals, sumDisplayGoals, onAddGoal, ...cardProps }: SavingsGoalsSectionProps) {
+export function SavingsGoalsSection({
+  goals,
+  countedTotalHuf,
+  convertToHUF,
+  onAddGoal,
+  ...cardProps
+}: SavingsGoalsSectionProps) {
+  const counted = goals.filter((goal) => goal.count_in_savings !== false);
+  const excluded = goals.filter((goal) => goal.count_in_savings === false);
+  const excludedTotal = excluded.reduce(
+    (sum, goal) =>
+      sum + convertToHUF(savingsCalculations.computeBalance(goal), goal.currency),
+    0,
+  );
+
   return (
-    <SavingsCollapsibleSection
+    <SavingsSection
+      id="savings-goals"
       icon={Target}
-      title="Megtakarítási célok"
-      description={`${goals.length} aktív cél`}
-      totalLabel={formatHUF(sumDisplayGoals)}
-      action={
-        onAddGoal ? (
-          <Button type="button" variant="outline" size="sm" className="min-h-11 px-3 sm:min-h-9" onClick={onAddGoal}>
-            <Plus size={14} /> Cél
-          </Button>
-        ) : undefined
-      }
+      title="Célok"
+      description="Haladás, hátralévő és havi szükséges egy sorban. Sor koppintásra: mozgások."
+      totalLabel={formatHUF(countedTotalHuf)}
+      addLabel="Új cél"
+      onAdd={onAddGoal}
     >
       {goals.length === 0 ? (
-        <EmptyState
-          icon={Target}
-          title="Még nincs megtakarítási cél"
-          description="Tűzz ki egy célt — például lakásra vagy vésztartalékra — és kövesd a haladást."
-          action={
-            onAddGoal ? (
-              <Button type="button" className="min-h-11 px-4" onClick={onAddGoal}>
-                <Plus size={14} /> Cél hozzáadása
-              </Button>
-            ) : undefined
-          }
-        />
+        <SavingsEmptyRow>
+          Még nincs megtakarítási cél. Tűzz ki egyet a + gombbal — például vésztartalékra — és
+          kövesd a haladást.
+        </SavingsEmptyRow>
       ) : (
-        <div className="grid grid-cols-1 gap-4 max-sm:gap-2.5 md:grid-cols-2">
-          {goals.map((goal) => (
-            <SavingsGoalCard key={goal.id} goal={goal} {...cardProps} />
-          ))}
-        </div>
+        <>
+          {counted.length > 0 ? (
+            <div>
+              {excluded.length > 0 ? <SavingsGroupLabel>Beszámító</SavingsGroupLabel> : null}
+              {counted.map((goal) => (
+                <SavingsGoalCard key={goal.id} goal={goal} {...cardProps} />
+              ))}
+            </div>
+          ) : null}
+          {excluded.length > 0 ? (
+            <div>
+              <SavingsGroupLabel totalLabel={formatHUF(excludedTotal)}>
+                Nem számít bele
+              </SavingsGroupLabel>
+              {excluded.map((goal) => (
+                <SavingsGoalCard key={goal.id} goal={goal} {...cardProps} />
+              ))}
+            </div>
+          ) : null}
+        </>
       )}
-    </SavingsCollapsibleSection>
+    </SavingsSection>
   );
 }

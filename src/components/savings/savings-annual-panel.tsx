@@ -3,12 +3,12 @@
 import { useMemo, useState } from 'react';
 import classNames from 'classnames';
 import { CalendarRange, ChevronDown } from 'lucide-react';
-import { EmptyState, IconPod, ProgressBar, StatusPill } from '@/components/design';
-import { SavingsCollapsibleSection } from './savings-section-header';
+import { IconPod, ProgressBar, StatusPill } from '@/components/design';
+import { SavingsEmptyRow, SavingsSection } from './savings-section-header';
 import { savingsItemIcon } from './savings-item-icon';
 import {
   buildMovementsByAccount,
-  computeAnnualSetAside,
+  type AnnualSetAside,
 } from '@/calculations/savings-insights';
 import { formatDate, formatHUF } from '@/utils';
 import type { SavingsAccount } from '@/types';
@@ -22,27 +22,34 @@ type SavingsAnnualPanelProps = {
   accounts: SavingsAccount[];
   exchangeRates: Record<string, number>;
   year: number;
+  annual: AnnualSetAside;
+  /** Only then is the excluded-accounts note shown at all. */
+  hasExcludedAccounts: boolean;
 };
 
+function signedHuf(amount: number): string {
+  if (amount > 0) return `+${formatHUF(amount)}`;
+  if (amount < 0) return `−${formatHUF(Math.abs(amount))}`;
+  return formatHUF(0);
+}
+
 /**
- * Éves félretétel + egységes mozgások: monthly deposited/withdrawn/net
- * with every withdrawal reason, then each account/goal as a sub-envelope
- * with its newest-first movements — same shape as elsewhere in the app.
- * Accounts switched off from the summary (e.g. business) are excluded.
+ * Éves félretétel: summary first, monthly detail and per-account
+ * movements collapsed. Every withdrawal reason is listed, newest
+ * month first; switched-off accounts stay out of the figures.
  */
 export function SavingsAnnualPanel({
   accounts,
   exchangeRates,
   year,
+  annual,
+  hasExcludedAccounts,
 }: SavingsAnnualPanelProps) {
-  const annual = useMemo(
-    () => computeAnnualSetAside(accounts, year, exchangeRates),
-    [accounts, year, exchangeRates],
-  );
   const groups = useMemo(
     () => buildMovementsByAccount(accounts, year, exchangeRates),
     [accounts, year, exchangeRates],
   );
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const [openIds, setOpenIds] = useState<ReadonlySet<number>>(new Set());
   const maxAbsNet = Math.max(1, ...groups.map((g) => Math.abs(g.netHuf)));
   const hasMovements = groups.length > 0;
@@ -56,173 +63,238 @@ export function SavingsAnnualPanel({
     });
 
   return (
-    <SavingsCollapsibleSection
+    <SavingsSection
       icon={CalendarRange}
       title={`Éves félretétel · ${year}`}
-      description={hasMovements ? 'havi bontás' : 'nincs mozgás'}
-      totalLabel={hasMovements ? `nettó ${formatHUF(annual.totalNetHuf)}` : undefined}
+      description="Havi részlet és minden kivételi ok lenyitásra."
+      headerAction={
+        hasMovements ? (
+          <StatusPill status={annual.totalNetHuf >= 0 ? 'success' : 'danger'}>
+            Nettó {signedHuf(annual.totalNetHuf)}
+          </StatusPill>
+        ) : undefined
+      }
     >
-      <p className="text-[13px] text-[#5A6B84]">
-        Havonta mennyi ment félre és mennyi jött ki, kivételnél az okkal együtt.
-      </p>
-      {hasMovements ? (
-        <dl className="flex flex-col divide-y divide-[#D9E2EF] rounded-[10px] border border-[#D9E2EF] bg-white p-[22px] max-sm:p-4">
-          {[
-            { label: 'Elrakva összesen', value: formatHUF(annual.totalDepositedHuf), emphasis: false },
-            { label: 'Kivéve összesen', value: formatHUF(annual.totalWithdrawnHuf), emphasis: false },
-            { label: 'Nettó félretétel', value: formatHUF(annual.totalNetHuf), emphasis: true },
-          ].map((row) => (
-            <div key={row.label} className="flex items-baseline justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
-              <dt className="min-w-0 text-[13px] leading-snug text-[#5A6B84]">{row.label}</dt>
-              <dd className={row.emphasis ? 'shrink-0 whitespace-nowrap text-sm font-bold tabular-nums text-[#13233B]' : 'shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums text-[#13233B]'}>
-                {row.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
       {!hasMovements ? (
-        <EmptyState
-          icon={CalendarRange}
-          title={`Nincs rögzített mozgás ${year}-ben`}
-          description="A számlák és célok „Mozgások” gombjával rögzített befizetések és kivételek jelennek meg itt havonta."
-        />
+        <SavingsEmptyRow>
+          Nincs rögzített mozgás {year}-ben. A számlák és célok mozgásaival rögzített
+          befizetések és kivételek jelennek meg itt havonta.
+        </SavingsEmptyRow>
       ) : (
-        <div className="flex flex-col gap-5 rounded-[10px] border border-[#D9E2EF] bg-white p-[22px] max-sm:p-4">
-          <ul className="flex flex-col divide-y divide-[#D9E2EF]">
-            {[...annual.months].reverse().map((month) => (
-              <li key={month.month} className="py-2">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-[13px]">
-                  <span className="font-bold text-[#13233B]">
-                    {MONTH_NAMES[month.month - 1]}
-                  </span>
-                  <span className="tabular-nums text-[#5A6B84]">
-                    elrakva {formatHUF(month.depositedHuf)} · kivéve{' '}
-                    {formatHUF(month.withdrawnHuf)} ·{' '}
-                    <span
-                      className={
-                        month.netHuf >= 0
-                          ? 'font-bold text-[#13233B]'
-                          : 'font-bold text-[#DE3B4B]'
-                      }
-                    >
-                      nettó {formatHUF(month.netHuf)}
-                    </span>
-                  </span>
-                </div>
-                {month.withdrawals.length > 0 ? (
-                  <ul className="mt-1 flex flex-col gap-0.5 pl-3">
-                    {month.withdrawals.map((w) => (
-                      <li key={w.id} className="text-xs text-[#5A6B84]">
-                        {formatDate(w.date)} · {w.accountName} · {w.reason} · −
-                        {formatHUF(w.amountHuf)}
-                      </li>
-                    ))}
-                  </ul>
+        <>
+          <div className="grid grid-cols-2 gap-3 border-t border-[#DCE6F2] pt-3 max-sm:gap-2.5 lg:grid-cols-3">
+            {[
+              { label: 'Elrakva', value: formatHUF(annual.totalDepositedHuf), className: 'text-[#0B3D6E]' },
+              { label: 'Kivéve', value: formatHUF(annual.totalWithdrawnHuf), className: 'text-[#0B3D6E]' },
+              {
+                label: 'Nettó',
+                value: signedHuf(annual.totalNetHuf),
+                className:
+                  annual.totalNetHuf > 0
+                    ? 'text-[#15803D]'
+                    : annual.totalNetHuf < 0
+                      ? 'text-[#C62828]'
+                      : 'text-[#0B3D6E]',
+              },
+            ].map((kpi) => (
+              <div
+                key={kpi.label}
+                className={classNames('min-w-0 rounded-[12px] border border-[#DCE6F2] bg-[#FBFCFE] p-3 max-sm:p-2.5', kpi.label === 'Nettó' && 'max-lg:col-span-2')}
+              >
+                <p className="text-xs font-extrabold uppercase tracking-[0.04em] text-[#64748B]">
+                  {kpi.label}
+                </p>
+                <p
+                  className={classNames(
+                    'mt-1 whitespace-nowrap text-lg font-extrabold tabular-nums max-sm:text-[15px]',
+                    kpi.className,
+                  )}
+                >
+                  {kpi.value}
+                </p>
+                {kpi.label === 'Nettó' ? (
+                  <p className="mt-0.5 text-[12.5px] leading-snug text-[#64748B] ">
+                    {formatHUF(annual.totalDepositedHuf)} − {formatHUF(annual.totalWithdrawnHuf)}
+                  </p>
                 ) : null}
-              </li>
+              </div>
             ))}
-          </ul>
+          </div>
 
-          <div>
-            <p className="mb-2 text-xs font-bold uppercase tracking-[0.06em] text-[#5A6B84]">
-              Mozgások számlánként · dátum szerint
-            </p>
-            <div className="flex flex-col gap-2">
-              {groups.map((group) => {
-                const open = openIds.has(group.accountId);
-                return (
-                  <div
-                    key={group.accountId}
-                    className="rounded-[10px] border border-[#D9E2EF] bg-[#F7F9FC] p-4 max-sm:rounded-none max-sm:border-0 max-sm:border-b max-sm:bg-transparent max-sm:px-1 max-sm:py-2.5"
-                  >
-                    <button
-                      type="button"
-                      aria-expanded={open}
-                      onClick={() => toggle(group.accountId)}
-                      className="flex min-h-11 w-full flex-wrap items-center justify-between gap-x-3 gap-y-1 text-left"
-                    >
-                      <span className="inline-flex min-w-0 flex-1 flex-wrap items-center gap-2.5 text-sm font-bold text-[#13233B]">
-                        <IconPod
-                          icon={savingsItemIcon(group.accountName, group.accountType).icon}
-                          tone={savingsItemIcon(group.accountName, group.accountType).tone}
-                        />
-                        <ChevronDown
-                          size={14}
-                          aria-hidden
-                          className={classNames(
-                            'shrink-0 text-[#125E9F] transition-transform',
-                            open && 'rotate-180',
-                          )}
-                        />
-                        <span className="min-w-0 break-words">{group.accountName}</span>
-                        <span className="shrink-0 font-normal text-[#5A6B84]">
-                          {group.owner} · {group.entryCount} mozgás
+          <button
+            type="button"
+            aria-expanded={detailsOpen}
+            onClick={() => setDetailsOpen((open) => !open)}
+            className="mt-1 flex min-h-11 w-full items-center justify-between gap-2 border-t border-[#DCE6F2] py-1 text-left text-sm font-extrabold text-[#0B3D6E] focus-visible:outline-3 focus-visible:outline-[#9CC8EE]"
+          >
+            Havi részletek és kivételi okok
+            <ChevronDown
+              size={16}
+              aria-hidden
+              className={classNames(
+                'shrink-0 text-[#64748B] transition-transform',
+                detailsOpen && 'rotate-180',
+              )}
+            />
+          </button>
+
+          {detailsOpen ? (
+            <div className="flex flex-col gap-5">
+              <ul>
+                {[...annual.months].reverse().map((month) => (
+                  <li key={month.month} className="border-t border-[#DCE6F2] py-2 first:border-t-0">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-[13px]">
+                      <span className="font-extrabold text-[#13233A]">
+                        {MONTH_NAMES[month.month - 1]}
+                      </span>
+                      <span className="tabular-nums text-[#64748B]">
+                        elrakva {formatHUF(month.depositedHuf)} · kivéve{' '}
+                        {formatHUF(month.withdrawnHuf)} ·{' '}
+                        <span
+                          className={
+                            month.netHuf > 0
+                              ? 'font-extrabold text-[#15803D]'
+                              : month.netHuf < 0
+                                ? 'font-extrabold text-[#C62828]'
+                                : 'font-extrabold text-[#13233A]'
+                          }
+                        >
+                          nettó {signedHuf(month.netHuf)}
                         </span>
                       </span>
-                      <span
-                        className={classNames(
-                          'shrink-0 whitespace-nowrap text-sm font-bold tabular-nums',
-                          group.netHuf >= 0 ? 'text-[#13233B]' : 'text-[#DE3B4B]',
-                        )}
-                      >
-                        {group.netHuf >= 0 ? '+' : '−'}
-                        {formatHUF(Math.abs(group.netHuf))}
-                      </span>
-                    </button>
-                    {open ? (
-                      <div className="mt-2">
-                        <ProgressBar
-                          value={Math.abs(group.netHuf)}
-                          max={maxAbsNet}
-                          size="md"
-                          tone="primary"
-                        />
-                      </div>
-                    ) : null}
-                    {open ? (
-                      <ul className="mt-2.5 flex flex-col divide-y divide-[#D9E2EF] border-t border-dashed border-[#D9E2EF] pt-1">
-                        {group.entries.map((entry) => (
+                    </div>
+                    {month.withdrawals.length > 0 ? (
+                      <ul className="mt-1 flex flex-col gap-0.5 pl-4">
+                        {month.withdrawals.map((withdrawal) => (
                           <li
-                            key={entry.id}
-                            className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-1 py-2 text-[13px] sm:grid-cols-[minmax(84px,auto)_minmax(0,1fr)_auto_auto]"
+                            key={withdrawal.id}
+                            className="flex flex-wrap items-baseline justify-between gap-x-3 text-[13px] text-[#64748B]"
                           >
-                            <span className="col-span-2 justify-self-start whitespace-nowrap rounded-[11px] border border-[#D9E2EF] bg-[#F7F9FC] px-1.5 py-1 text-center text-xs font-bold tabular-nums text-[#13233B] sm:col-span-1">
-                              {formatDate(entry.date)}
+                            <span className="min-w-0">
+                              {withdrawal.reason}
+                              <span className="text-[#94A3B8]">
+                                {' '}· {withdrawal.accountName} · {formatDate(withdrawal.date)}
+                              </span>
                             </span>
-                            <span className="min-w-0 flex-1 break-words font-medium text-[#13233B]">
-                              {entry.reason}
-                            </span>
-                            <span className="hidden sm:inline-flex"><StatusPill status={entry.amountHuf >= 0 ? 'success' : 'danger'}>
-                              {entry.amountHuf >= 0 ? 'Befizetés' : 'Kivétel'}
-                            </StatusPill></span>
-                            <span
-                              className={classNames(
-                                'shrink-0 whitespace-nowrap font-bold tabular-nums',
-                                entry.amountHuf >= 0
-                                  ? 'text-[#177A4C]'
-                                  : 'text-[#DE3B4B]',
-                              )}
-                            >
-                              {entry.amountHuf >= 0 ? '+' : '−'}
-                              {formatHUF(Math.abs(entry.amountHuf))}
+                            <span className="shrink-0 whitespace-nowrap font-bold tabular-nums text-[#C62828]">
+                              −{formatHUF(withdrawal.amountHuf)}
                             </span>
                           </li>
                         ))}
                       </ul>
                     ) : null}
-                  </div>
-                );
-              })}
+                  </li>
+                ))}
+              </ul>
+
+              <div>
+                <p className="mb-1 text-xs font-extrabold uppercase tracking-[0.05em] text-[#64748B]">
+                  Mozgások számlánként · dátum szerint
+                </p>
+                <div>
+                  {groups.map((group) => {
+                    const open = openIds.has(group.accountId);
+                    const groupIcon = savingsItemIcon(group.accountName, group.accountType);
+                    return (
+                      <div
+                        key={group.accountId}
+                        className="border-t border-[#DCE6F2] py-1 first:border-t-0"
+                      >
+                        <button
+                          type="button"
+                          aria-expanded={open}
+                          onClick={() => toggle(group.accountId)}
+                          className="flex min-h-11 w-full min-w-0 items-center gap-3 rounded-[10px] px-1 py-1 text-left transition-colors hover:bg-[#F2F5F9] focus-visible:outline-3 focus-visible:outline-[#9CC8EE] max-sm:gap-2.5"
+                        >
+                          <IconPod icon={groupIcon.icon} tone={groupIcon.tone} />
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-sm font-extrabold text-[#13233A]" title={group.accountName}>
+                              {group.accountName}
+                            </span>
+                            <span className="mt-0.5 block text-[12.5px] text-[#64748B]">
+                              {group.owner} · {group.entryCount} mozgás
+                            </span>
+                          </span>
+                          <span
+                            className={classNames(
+                              'shrink-0 whitespace-nowrap text-sm font-extrabold tabular-nums',
+                              group.netHuf > 0
+                                ? 'text-[#15803D]'
+                                : group.netHuf < 0
+                                  ? 'text-[#C62828]'
+                                  : 'text-[#13233A]',
+                            )}
+                          >
+                            {signedHuf(group.netHuf)}
+                          </span>
+                          <ChevronDown
+                            size={16}
+                            aria-hidden
+                            className={classNames(
+                              'shrink-0 text-[#64748B] transition-transform',
+                              open && 'rotate-180',
+                            )}
+                          />
+                        </button>
+                        {open ? (
+                          <div className="mb-2 ml-1 sm:ml-[46px]">
+                            <ProgressBar
+                              value={Math.abs(group.netHuf)}
+                              max={maxAbsNet}
+                              size="sm"
+                              tone="primary"
+                              ariaLabel={`${group.accountName} nettó mozgása a legnagyobbhoz képest`}
+                            />
+                            <ul className="mt-2">
+                              {group.entries.map((entry) => (
+                                <li
+                                  key={entry.id}
+                                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-1 border-t border-dashed border-[#DCE6F2] py-2 text-[13px] first:border-t-0 sm:grid-cols-[minmax(84px,auto)_minmax(0,1fr)_auto_auto]"
+                                >
+                                  <span className="col-span-2 justify-self-start whitespace-nowrap text-xs font-bold tabular-nums text-[#64748B] sm:col-span-1">
+                                    {formatDate(entry.date)}
+                                  </span>
+                                  <span className="min-w-0 break-words font-medium text-[#13233A]">
+                                    {entry.reason}
+                                  </span>
+                                  <span className="hidden sm:inline-flex">
+                                    <StatusPill status={entry.amountHuf >= 0 ? 'success' : 'danger'}>
+                                      {entry.amountHuf >= 0 ? 'Befizetés' : 'Kivétel'}
+                                    </StatusPill>
+                                  </span>
+                                  <span
+                                    className={classNames(
+                                      'shrink-0 whitespace-nowrap font-extrabold tabular-nums',
+                                      entry.amountHuf >= 0 ? 'text-[#15803D]' : 'text-[#C62828]',
+                                    )}
+                                  >
+                                    {signedHuf(entry.amountHuf)}
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
+          ) : null}
+        </>
       )}
-      <p className="text-[13px] leading-relaxed text-[#5A6B84]">
-        {annual.missingFxCurrencies.length > 0
-          ? `Árfolyam nélkül kihagyva: ${annual.missingFxCurrencies.join(', ')}. Az összesítőbe nem számító számlák (pl. vállalkozás) nem szerepelnek itt.`
-          : 'Az összesítőbe nem számító számlák (pl. vállalkozás) nem szerepelnek itt.'}
-      </p>
-    </SavingsCollapsibleSection>
+
+      {annual.missingFxCurrencies.length > 0 || hasExcludedAccounts ? (
+        <p className="mt-2 text-[12.5px] leading-relaxed text-[#64748B]">
+          {annual.missingFxCurrencies.length > 0
+            ? `Árfolyam nélkül kihagyva: ${annual.missingFxCurrencies.join(', ')}. `
+            : null}
+          {hasExcludedAccounts
+            ? 'A nem beszámító számlák mozgásai nem szerepelnek itt.'
+            : null}
+        </p>
+      ) : null}
+    </SavingsSection>
   );
 }

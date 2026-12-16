@@ -2,8 +2,8 @@
 
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { HeroCard, MetricStrip, PageHeader, SectionPanel, SegmentedBar } from '@/components/design';
-import { PieChart, PiggyBank, Plus } from 'lucide-react';
+import { PageHeader } from '@/components/design';
+import { Plus } from 'lucide-react';
 import { WalletSwitcherContainer as WalletSwitcher } from '@/components/layout/wallet-switcher-container';
 import { useSavingsPageData } from '@/hooks/useSavingsPageData';
 import { useNotificationStore } from '@/stores/useNotificationStore';
@@ -22,8 +22,8 @@ import { SavingsTaxPanel } from './savings-tax-panel';
 import { SavingsRealReturnPanel } from './savings-real-return-panel';
 import { SavingsAnnualPanel } from './savings-annual-panel';
 import { useExchangeRatesStore } from '@/stores/useExchangeRatesStore';
-import { computeSavingsHeroTotal } from '@/calculations/savings-insights';
-import { formatHUF } from '@/utils';
+import { computeAnnualSetAside, computeSavingsHeroTotal } from '@/calculations/savings-insights';
+import { SavingsOverview } from './savings-overview';
 
 type AssetKind = 'account' | 'goal' | 'investment';
 
@@ -49,7 +49,24 @@ export function SavingsPage() {
       }),
     [data.savings, data.investments, exchangeRates],
   );
+  const annual = useMemo(
+    () => computeAnnualSetAside(data.savings, data.selectedYear, exchangeRates),
+    [data.savings, data.selectedYear, exchangeRates],
+  );
   const pageReady = data.activeWalletId !== null && !data.loading;
+  const hasExcludedAccounts = data.savings.some((account) => account.count_in_savings === false);
+  const investmentRatioExcludedNote =
+    data.investments.some((inv) => inv.countInSavings === false) &&
+    heroTotal.countedInvestmentCount === 0;
+
+  const showExcluded = () => {
+    const targetId = data.accounts.some((account) => account.count_in_savings === false)
+      ? 'savings-accounts'
+      : data.goals.some((goal) => goal.count_in_savings === false)
+        ? 'savings-goals'
+        : 'savings-investments';
+    document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   const openNewAsset = (kind: AssetKind = 'account') => {
     if (!canEditHousehold(data.user)) return;
@@ -105,7 +122,7 @@ export function SavingsPage() {
       <PageHeader
         breadcrumbs={[{ label: 'Pénzügyek' }, { label: 'Megtakarítások' }, { label: 'Széf' }]}
         title="Megtakarítások"
-        description="Adóoptimalizálás, reálhozam, éves kiadások félretétele — számlák, megtakarítási célok és vagyon, kasszánként."
+        description="Mennyi van összesen és miből, számlák, célok, befektetések, adó és reálhozam — kasszánként."
         meta={<WalletSwitcher />}
         actions={
           !data.isReader ? (
@@ -120,137 +137,58 @@ export function SavingsPage() {
         <SavingsPageSkeleton />
       ) : (
         <>
-          {/* Design: hero grid 1.4fr/1fr, solid deep-blue hero + composition */}
-          <div className="grid items-start gap-4 max-sm:gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-            <HeroCard
-              label="Megtakarítás összesen"
-              value={formatHUF(heroTotal.totalHuf)}
-              icon={PiggyBank}
-              className="max-sm:p-3.5 max-sm:[&>p:nth-of-type(2)]:text-[28px] max-sm:[&>p:nth-of-type(3)]:hidden max-sm:[&_dl]:mt-2.5 max-sm:[&_dl]:grid-cols-2 max-sm:[&_dl]:gap-x-3 max-sm:[&_dl]:pt-2.5 max-sm:[&_dl_dd]:text-base max-sm:[&_dl_dd:nth-of-type(2)]:text-[11px] max-sm:[&_dl_dd:nth-of-type(2)]:leading-tight max-sm:[&_dl>div:nth-child(n+3)]:hidden [&_dl_dd:first-of-type]:whitespace-nowrap"
-              hint="Beszámító számlák + beszámító célok + beszámító befektetések, forintra számolva"
-              note={
-                heroTotal.excludedCount > 0 || heroTotal.missingFxCurrencies.length > 0 ? (
-                  <>
-                    {heroTotal.excludedCount > 0
-                      ? `A „nem számít bele” ${heroTotal.excludedCount} tétel (${formatHUF(heroTotal.excludedHuf)}) kimarad — így a vállalkozás pénze is, hacsak nincs beszámítva. `
-                      : null}
-                    {heroTotal.missingFxCurrencies.length > 0
-                      ? `Árfolyam hiányában kimaradt: ${heroTotal.missingFxCurrencies.join(', ')}.`
-                      : null}
-                  </>
-                ) : undefined
-              }
-              stats={[
-                {
-                  label: 'Számlák',
-                  value: formatHUF(heroTotal.accountsHuf),
-                  hint: `${heroTotal.countedAccountCount} beszámító számla`,
-                },
-                {
-                  label: 'Célok',
-                  value: formatHUF(heroTotal.goalsHuf),
-                  hint: `${heroTotal.countedGoalCount} beszámító cél`,
-                },
-                {
-                  label: 'Befektetések',
-                  value: formatHUF(heroTotal.investmentsHuf),
-                  hint: `${heroTotal.countedInvestmentCount} beszámító befektetés`,
-                },
-              ]}
-            />
-            <SectionPanel
-              className="max-sm:hidden"
-              title="Összetétel"
-              description="A beszámító tételek megoszlása"
-              icon={PieChart}
-            >
-              {heroTotal.totalHuf > 0 ? (
-                <SegmentedBar
-                  ariaLabel="A megtakarítás összetétele"
-                  segments={[
-                    {
-                      label: 'Számlák',
-                      value: Math.max(0, heroTotal.accountsHuf),
-                      valueLabel: formatHUF(heroTotal.accountsHuf),
-                    },
-                    {
-                      label: 'Célok',
-                      value: Math.max(0, heroTotal.goalsHuf),
-                      valueLabel: formatHUF(heroTotal.goalsHuf),
-                    },
-                    {
-                      label: 'Befektetések',
-                      value: Math.max(0, heroTotal.investmentsHuf),
-                      valueLabel: formatHUF(heroTotal.investmentsHuf),
-                    },
-                  ]}
-                />
-              ) : (
-                <p className="text-[13px] text-[#5A6B84]">
-                  Még nincs beszámító tétel — amint rögzítesz számlát, célt vagy befektetést,
-                  itt jelenik meg a megoszlás.
-                </p>
-              )}
-            </SectionPanel>
-          </div>
+          <SavingsOverview
+            heroTotal={heroTotal}
+            annual={annual}
+            year={data.selectedYear}
+            emergency={data.emergency}
+            separateOwner={data.separateOwner}
+            sumPersonal={data.sumPersonal}
+            sumSeparateOwner={data.sumSeparateOwner}
+            investmentRatioExcludedNote={investmentRatioExcludedNote}
+            isReader={data.isReader}
+            onAddGoal={() => openNewAsset('goal')}
+            onShowExcluded={showExcluded}
+          />
 
-          <div className="max-sm:[&_article:nth-child(n+3)]:hidden max-sm:[&_article>div:nth-child(3)]:hidden">
-            <MetricStrip
-              items={data.savingsMetrics}
-              columns={4}
-              variant="separated"
-              gridClassName="grid-cols-2 lg:grid-cols-4"
-            />
-            {data.investments.length > 0 &&
-            data.savingsMetrics.some((m) => m.label === 'Befektetési arány' && m.value === '0%') ? (
-              <p className="mt-3 flex items-start gap-3 rounded-[10px] border border-[#F2DCAE] bg-[#FDF0DC] p-4 text-[13px] leading-relaxed text-[#13233B] max-sm:mt-2 max-sm:p-3 max-sm:text-xs">
-                A befektetési arány azért 0%, mert csak az összesítőbe számító befektetések
-                számítanak bele. A kártyákon kikapcsolt („nem számít az összesítőbe”) tételek
-                kimaradnak az arányból is — az egyenlegük a kártyán ettől még látható.
-              </p>
-            ) : null}
-          </div>
+          <SavingsAccountsSection
+            personalAccounts={data.personalAccounts}
+            separateOwnerAccounts={data.separateOwnerAccounts}
+            separateOwner={data.separateOwner}
+            countedTotalHuf={heroTotal.accountsHuf}
+            onAddAccount={data.isReader ? undefined : () => openNewAsset('account')}
+            {...accountCardProps}
+          />
+          <SavingsGoalsSection
+            goals={data.goals}
+            countedTotalHuf={heroTotal.goalsHuf}
+            convertToHUF={data.convertToHUF}
+            onAddGoal={data.isReader ? undefined : () => openNewAsset('goal')}
+            {...goalCardProps}
+          />
+          <SavingsInvestmentsSection
+            investments={data.investments}
+            countedTotalHuf={heroTotal.investmentsHuf}
+            onAddInvestment={data.isReader ? undefined : () => openNewAsset('investment')}
+            {...investmentCardProps}
+          />
 
-          {/* Design: grid 1.65fr/1fr, main left, insight sidebar right */}
-          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
-            <div className="flex min-w-0 flex-col gap-6 max-sm:gap-4">
-              <SavingsAccountsSection
-                personalAccounts={data.personalAccounts}
-                wifeAccounts={data.wifeAccounts}
-                separateOwner={data.separateOwner}
-                sumDisplayPersonalAccounts={data.sumDisplayPersonalAccounts}
-                sumDisplayWifeAccounts={data.sumDisplayWifeAccounts}
-                onAddAccount={data.isReader ? undefined : () => openNewAsset('account')}
-                {...accountCardProps}
-              />
-              <SavingsGoalsSection
-                goals={data.goals}
-                sumDisplayGoals={data.sumDisplayGoals}
-                onAddGoal={data.isReader ? undefined : () => openNewAsset('goal')}
-                {...goalCardProps}
-              />
-              <SavingsInvestmentsSection
-                investments={data.investments}
-                sumDisplayAllInvestments={data.sumDisplayAllInvestments}
-                onAddInvestment={data.isReader ? undefined : () => openNewAsset('investment')}
-                {...investmentCardProps}
-              />
-            </div>
-            <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-[72px]">
-              <SavingsTaxPanel
-                accounts={data.savings}
-                exchangeRates={exchangeRates}
-                isReader={data.isReader}
-                onChanged={data.refresh}
-              />
-              <SavingsRealReturnPanel investments={data.investments} />
-            </aside>
+          <div className="grid items-start gap-4 max-sm:gap-3 xl:grid-cols-2">
+            <SavingsTaxPanel
+              accounts={data.savings}
+              exchangeRates={exchangeRates}
+              isReader={data.isReader}
+              onChanged={data.refresh}
+            />
+            <SavingsRealReturnPanel investments={data.investments} />
           </div>
 
           <SavingsAnnualPanel
             accounts={data.savings}
             exchangeRates={exchangeRates}
             year={data.selectedYear}
+            annual={annual}
+            hasExcludedAccounts={hasExcludedAccounts}
           />
         </>
       )}

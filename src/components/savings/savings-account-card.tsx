@@ -1,20 +1,16 @@
 'use client';
 
 import classNames from 'classnames';
-import { History, Trash2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { IconPod, MiniSwitch, StatusPill } from '@/components/design';
+import { History } from 'lucide-react';
+import { IconPod, StatusPill } from '@/components/design';
 import { savingsItemIcon } from './savings-item-icon';
+import { SavingsRowActions } from './savings-row-actions';
 import { formatHUF } from '@/utils';
-import { SAVINGS_INCLUDE_IN_SUMMARY_SWITCH } from './savings-ui';
 import type { SavingsAccount } from '@/types';
 import { savingsCalculations } from '@/calculations/savings';
 
 type SavingsAccountCardProps = {
   acc: SavingsAccount;
-  accent: 'primary' | 'rose';
-  /** Same institution name appears more than once in this section. */
-  isDuplicateName?: boolean;
   convertToHUF: (amount: number, currency: string) => number;
   formatCurrencyAmount: (amount: number, currency: string) => string;
   updateSavingsAccount: (id: number, partial: Partial<Omit<SavingsAccount, 'id' | 'ledger'>>) => Promise<void>;
@@ -24,10 +20,9 @@ type SavingsAccountCardProps = {
   isReader: boolean;
 };
 
+/** Compact account row: tap opens movements, ⋮ holds switch and delete. */
 export function SavingsAccountCard({
   acc,
-  accent,
-  isDuplicateName = false,
   convertToHUF,
   formatCurrencyAmount,
   updateSavingsAccount,
@@ -42,80 +37,56 @@ export function SavingsAccountCard({
   const counted = acc.count_in_savings !== false;
 
   return (
-    <article className="flex flex-col gap-4 overflow-hidden rounded-[10px] border border-[#D9E2EF] bg-white p-[22px] max-sm:gap-2 max-sm:p-3">
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex items-center gap-3 min-w-0">
-          <IconPod icon={itemIcon.icon} tone={accent === 'rose' ? 'danger' : itemIcon.tone} />
-          <div className="min-w-0">
-            <h3 className="break-words text-[15px] font-bold text-[#13233B]">
-              {acc.institution}
-              {isDuplicateName ? (
-                <span className="ml-1.5 font-medium text-[#5A6B84]">({disambiguator})</span>
-              ) : null}
-            </h3>
-            <p className="mt-0.5 break-words text-[13px] text-[#5A6B84]">{disambiguator}</p>
-          </div>
-        </div>
-        {!isReader ? (
-          <button
-            type="button"
-            onClick={() =>
-              requestDelete({
-                title: 'Számla törlése',
-                message: `Biztosan törlöd a „${acc.institution}” (${disambiguator}) számlát és az összes mozgást? Ez a művelet nem vonható vissza.`,
-                onConfirm: () => deleteSavingsAccount(acc.id),
-              })
-            }
-            className="-mr-2 -mt-2 flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-[8px] text-[#5A6B84] transition-colors hover:bg-[#FDEBEC] hover:text-[#B42332]"
-            aria-label={`${acc.institution} (${disambiguator}) számla törlése`}
-          >
-            <Trash2 size={15} />
-          </button>
-        ) : null}
-      </div>
-
-      <div>
-        <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#5A6B84] max-sm:hidden">Egyenleg</p>
-        <div className="mt-1 flex flex-wrap items-center gap-2">
-          <p
+    <article className="flex min-w-0 items-center gap-2 border-t border-[#DCE6F2] py-1 first:border-t-0 sm:gap-3">
+      <button
+        type="button"
+        onClick={() => onOpenLedger(acc.id)}
+        aria-label={`${acc.institution} (${disambiguator}) mozgásai`}
+        title="Mozgások"
+        className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-[10px] px-1 py-1.5 text-left transition-colors hover:bg-[#F2F5F9] focus-visible:outline-3 focus-visible:outline-[#9CC8EE] max-sm:gap-2.5"
+      >
+        <IconPod icon={itemIcon.icon} tone={counted ? itemIcon.tone : 'warning'} />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[15px] font-extrabold leading-tight text-[#13233A]" title={acc.institution}>
+            {acc.institution}
+          </span>
+          <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] leading-tight text-[#64748B]">
+            <span>{disambiguator}</span>
+            {!counted ? <StatusPill status="neutral">Nem számít bele</StatusPill> : null}
+          </span>
+        </span>
+        <span className="shrink-0 text-right">
+          <span
             className={classNames(
-              'whitespace-nowrap text-[21px] font-extrabold leading-tight tabular-nums max-sm:text-[17px]',
-              balance < 0 ? 'text-[#DE3B4B]' : 'text-[#13233B]',
+              'block whitespace-nowrap text-base font-extrabold leading-tight tabular-nums max-sm:text-[15px]',
+              balance < 0 ? 'text-[#C62828]' : 'text-[#0B3D6E]',
             )}
           >
             {formatCurrencyAmount(balance, acc.currency)}
-          </p>
-          <span className={counted ? 'max-sm:hidden' : undefined}>
-            <StatusPill status={counted ? 'success' : 'neutral'} dot>
-              {counted ? 'Számít a megtakarításba' : 'Nem számít bele'}
-            </StatusPill>
           </span>
-        </div>
-        {acc.currency !== 'HUF' && (
-          <p className="mt-1.5 text-[13px] tabular-nums text-[#5A6B84]">
-            ≈ {formatHUF(convertToHUF(balance, acc.currency))} (árfolyamon)
-          </p>
-        )}
-      </div>
-
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-[#D9E2EF] pt-3 max-sm:pt-2">
-        <MiniSwitch
-          checked={counted}
-          onChange={(checked) => void updateSavingsAccount(acc.id, { count_in_savings: checked })}
-          label={SAVINGS_INCLUDE_IN_SUMMARY_SWITCH.label}
-          title={SAVINGS_INCLUDE_IN_SUMMARY_SWITCH.title}
-          disabled={isReader}
-        />
-        <Button
-          variant="ghost"
-          size="xs"
-          className="min-h-11 flex-1 px-3 text-xs sm:min-h-7 sm:flex-none"
-          onClick={() => onOpenLedger(acc.id)}
-          aria-label={`${acc.institution} (${disambiguator}) mozgásai`}
-        >
-          <History size={12} /> Mozgások
-        </Button>
-      </div>
+          {acc.currency !== 'HUF' ? (
+            <span className="mt-0.5 block whitespace-nowrap text-[12.5px] tabular-nums text-[#64748B]">
+              ≈ {formatHUF(convertToHUF(balance, acc.currency))}
+            </span>
+          ) : null}
+        </span>
+      </button>
+      <SavingsRowActions
+        itemLabel={`${acc.institution} (${disambiguator}) számla`}
+        actions={[{ label: 'Mozgások', icon: History, onSelect: () => onOpenLedger(acc.id) }]}
+        counted={counted}
+        onCountedChange={(checked) =>
+          void updateSavingsAccount(acc.id, { count_in_savings: checked })
+        }
+        onDelete={() =>
+          requestDelete({
+            title: 'Számla törlése',
+            message: `Biztosan törlöd a „${acc.institution}” (${disambiguator}) számlát (${formatCurrencyAmount(balance, acc.currency)}) és az összes mozgását? Ez a művelet nem vonható vissza.`,
+            onConfirm: () => deleteSavingsAccount(acc.id),
+          })
+        }
+        isReader={isReader}
+      />
     </article>
   );
 }

@@ -1,78 +1,104 @@
 'use client';
 
-import { useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import { IconPod, StatusPill, SummaryHeader, type IconPodTone } from '@/components/design';
+import { Plus } from 'lucide-react';
+import { IconPod, type IconPodTone } from '@/components/design';
 
 /**
- * Collapsible savings list section: collapsed by default (mobile +
- * desktop), summary is title + total + status only; the card grid opens
- * on tap. An explicit choice is remembered for the session. The section
- * action (e.g. add) stays visible next to the summary.
+ * Open, full-width savings section card. The approved savings layout
+ * keeps accounts, goals and investments visible as compact rows; only
+ * secondary detail (investment details, annual months, tax tagging)
+ * collapses inside its own panel.
  */
-export function SavingsCollapsibleSection({
+export function SavingsSection({
+  id,
   icon,
   tone = 'primary',
   title,
   description,
   totalLabel,
-  action,
+  addLabel,
+  onAdd,
+  headerAction,
   children,
 }: {
+  id?: string;
   icon: LucideIcon;
   tone?: IconPodTone;
   title: string;
   description: string;
   totalLabel?: string;
-  action?: React.ReactNode;
+  addLabel?: string;
+  onAdd?: () => void;
+  headerAction?: React.ReactNode;
   children: React.ReactNode;
 }) {
-  const storageKey = `savings-section-v1:${title}`;
-  const [open, setOpen] = useState<boolean>(() => {
-    try {
-      return sessionStorage.getItem(storageKey) === '1';
-    } catch {
-      return false;
-    }
-  });
-  const toggle = () => {
-    setOpen((prev) => {
-      try {
-        sessionStorage.setItem(storageKey, prev ? '0' : '1');
-      } catch {
-        /* session only */
-      }
-      return !prev;
-    });
-  };
-
   return (
-    <section aria-label={title} className="flex flex-col gap-4 max-sm:gap-2.5">
-      <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <button
-          type="button"
-          aria-expanded={open}
-          onClick={toggle}
-          className="flex min-h-11 min-w-0 flex-1 items-center text-left"
-        >
-          <SummaryHeader
-            icon={<IconPod icon={icon} tone={tone} />}
-            title={title}
-            pills={<span className="max-sm:hidden"><StatusPill status="primary">{description}</StatusPill></span>}
-            amount={
-              totalLabel ? <b className="whitespace-nowrap tabular-nums text-[#13233B]">{totalLabel}</b> : undefined
-            }
-            className="max-sm:flex-row max-sm:items-center max-sm:gap-x-2 max-sm:[&>span:nth-child(2)]:shrink-0 max-sm:[&>span:nth-child(2)]:pl-0"
-            open={open}
-          />
-        </button>
-        {action ? (
-          <div className="flex max-w-full flex-wrap items-center gap-2 [&_button]:min-h-11">
-            {action}
+    <section
+      id={id}
+      aria-label={title}
+      className="scroll-mt-24 rounded-[14px] border border-[#DCE6F2] bg-white p-4 shadow-[0_1px_2px_rgba(11,61,110,0.04)] max-sm:p-3.5"
+    >
+      <header className="mb-1 flex min-w-0 flex-wrap items-start justify-between gap-x-3 gap-y-2">
+        <div className="flex min-w-0 items-start gap-3 max-sm:gap-2.5">
+          <IconPod icon={icon} tone={tone} />
+          <div className="min-w-0">
+            <h2 className="text-[17px] font-extrabold leading-tight text-[#0B3D6E] max-sm:text-base">
+              {title}
+            </h2>
+            <p className="mt-0.5 text-[13px] leading-snug text-[#64748B]">{description}</p>
           </div>
-        ) : null}
+        </div>
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          {totalLabel ? (
+            <b className="whitespace-nowrap text-[15px] tabular-nums text-[#0B3D6E] max-sm:text-sm">
+              {totalLabel}
+            </b>
+          ) : null}
+          {headerAction}
+          {onAdd && addLabel ? (
+            <button
+              type="button"
+              onClick={onAdd}
+              aria-label={addLabel}
+              title={addLabel}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] bg-[#1673C4] text-white transition-colors hover:bg-[#0B3D6E] focus-visible:outline-3 focus-visible:outline-[#9CC8EE] sm:h-9 sm:w-9"
+            >
+              <Plus size={18} aria-hidden />
+            </button>
+          ) : null}
+        </div>
       </header>
-      {open ? children : null}
+      {children}
     </section>
+  );
+}
+
+export function SavingsGroupLabel({
+  children,
+  totalLabel,
+}: {
+  children: React.ReactNode;
+  totalLabel?: string;
+}) {
+  return (
+    <div className="mb-0.5 mt-3 flex items-baseline justify-between gap-3 first:mt-1">
+      <h3 className="text-xs font-extrabold uppercase tracking-[0.05em] text-[#64748B]">
+        {children}
+      </h3>
+      {totalLabel ? (
+        <span className="shrink-0 whitespace-nowrap text-[13px] font-bold tabular-nums text-[#64748B]">
+          {totalLabel}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+export function SavingsEmptyRow({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="border-t border-[#DCE6F2] py-3 text-[13px] leading-relaxed text-[#64748B]">
+      {children}
+    </p>
   );
 }

@@ -365,8 +365,7 @@ export function buildMovementsByAccount(
 // ---------------------------------------------------------------------------
 // Savings hero total: counted accounts + counted goals + counted
 // investments, exactly the items whose „Számít a megtakarításba” switch
-// is on. Switched-off items (e.g. the business account) are reported as
-// excluded, never silently added; unknown currencies are excluded from
+// is on. Switched-off items are reported as excluded, never silently added; unknown currencies are excluded from
 // the HUF sum and named, never summed raw.
 // ---------------------------------------------------------------------------
 
@@ -443,5 +442,43 @@ export function computeSavingsHeroTotal(params: {
       params.accounts.map((a) => a.currency),
       rates,
     ),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Named emergency reserve for the savings overview KPI. Unlike the
+// dashboard reserve, this never falls back to every liquid account: the
+// approved savings preview only shows emergency months when a counted
+// account/goal is explicitly named as an emergency reserve. Monthly
+// fixed costs come from the existing budget calculation in the page hook.
+// ---------------------------------------------------------------------------
+
+export interface NamedEmergencyReserve {
+  amountHuf: number;
+  accountNames: string[];
+  components: Array<{ name: string; amountHuf: number; kind: SavingsAccount['type'] }>;
+}
+
+export function computeNamedEmergencyReserve(
+  accounts: readonly SavingsAccount[],
+  exchangeRates: Record<string, number> = { HUF: 1 },
+): NamedEmergencyReserve | null {
+  const named = accounts.filter(
+    (account) =>
+      account.count_in_savings !== false &&
+      normalizeForMatch(account.institution).includes('vesztartalek'),
+  );
+  if (named.length === 0) return null;
+  const components = named.map((account) => ({
+    name: account.institution,
+    amountHuf: Math.round(
+      toHuf(savingsCalculations.computeBalance(account), account.currency, exchangeRates),
+    ),
+    kind: account.type,
+  }));
+  return {
+    amountHuf: components.reduce((sum, component) => sum + component.amountHuf, 0),
+    accountNames: components.map((component) => component.name),
+    components,
   };
 }

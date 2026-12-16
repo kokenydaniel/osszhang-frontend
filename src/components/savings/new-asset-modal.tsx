@@ -57,7 +57,7 @@ export function NewAssetModal({
         value={kind}
         onChange={(v) => setKind(v as AssetKind)}
         options={[
-          { value: 'account', label: 'Számla', icon: Wallet, tone: 'primary', description: 'Revolut, készpénz, bankszámla' },
+          { value: 'account', label: 'Számla', icon: Wallet, tone: 'primary', description: 'Bankszámla, készpénz, vagyon' },
           { value: 'goal', label: 'Cél', icon: Target, tone: 'accent', description: 'Célösszeg, határidő, progress' },
           { value: 'investment', label: 'Állampapír', icon: TrendingUp, tone: 'positive', description: 'PMÁP, DKJ, befektetés' },
         ]}
@@ -66,7 +66,7 @@ export function NewAssetModal({
       />
       <p className="mb-4 text-[13px] text-[#5A6B84]">
         {kind === 'account'
-          ? 'Revolut, készpénz, bankszámla'
+          ? 'Bankszámla, készpénz, vagyon'
           : kind === 'goal'
             ? 'Célösszeg, határidő, haladás'
             : 'PMÁP, DKJ, befektetés'}
@@ -121,7 +121,7 @@ function NewAccountForm({ savingsSettings, onSubmit, onCancel, saving }: NewAcco
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div className="space-y-1.5">
         <FieldLabel info={HELP.savings.accountName}>Intézmény / Megnevezés</FieldLabel>
-        <Input placeholder="pl. Revolut, Széf, OTP" value={institution} onChange={(e) => setInstitution(e.target.value)} required />
+        <Input placeholder="pl. Megtakarítási számla, Széf" value={institution} onChange={(e) => setInstitution(e.target.value)} required />
       </div>
       <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
         <div className="space-y-1.5">
@@ -313,7 +313,7 @@ export function OwnerSelector({ owners, value, onChange }: OwnerSelectorProps) {
   if (owners.length === 0) {
     return (
       <Input
-        placeholder="Pl. Közös, Szandi…"
+        placeholder="Pl. Közös, Saját…"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         required
@@ -332,7 +332,7 @@ export function OwnerSelector({ owners, value, onChange }: OwnerSelectorProps) {
       </NativeSelect>
       {!owners.includes(value) && (
         <Input
-          placeholder="Pl. Szandi, Dani"
+          placeholder="Pl. Közös, Saját"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           required
