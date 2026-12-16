@@ -44,6 +44,7 @@ export interface BudgetInsightsInput {
 }
 
 const DEBT_INSTALLMENT_ID_PREFIX = 'debt-installment-';
+const DEBT_PAYMENT_ID_PREFIX = 'debt-payment-';
 const INSURANCE_PREMIUM_ID_PREFIX = 'insurance-premium-';
 const SAVINGS_GOAL_ID_PREFIX = 'goal-';
 
@@ -370,6 +371,7 @@ export function isFixedExpense(
   if (typeof tx.id === 'string') {
     if (
       tx.id.startsWith(DEBT_INSTALLMENT_ID_PREFIX) ||
+      tx.id.startsWith(DEBT_PAYMENT_ID_PREFIX) ||
       tx.id.startsWith(INSURANCE_PREMIUM_ID_PREFIX) ||
       tx.id.startsWith(SAVINGS_GOAL_ID_PREFIX)
     ) {
@@ -780,7 +782,11 @@ export interface SubscriptionsSummary {
 
 function isSubscriptionLike(tx: InsightTransaction): boolean {
   if (typeof tx.id === 'string') {
-    if (tx.id.startsWith(DEBT_INSTALLMENT_ID_PREFIX) || tx.id.startsWith(INSURANCE_PREMIUM_ID_PREFIX)) {
+    if (
+      tx.id.startsWith(DEBT_INSTALLMENT_ID_PREFIX) ||
+      tx.id.startsWith(DEBT_PAYMENT_ID_PREFIX) ||
+      tx.id.startsWith(INSURANCE_PREMIUM_ID_PREFIX)
+    ) {
       return false;
     }
   }

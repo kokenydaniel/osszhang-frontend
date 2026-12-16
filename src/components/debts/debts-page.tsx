@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { HeroCard, IconPod, PageHeader, MetricStrip, ModulePageSkeleton } from '@/components/design';
-import { Plus, Info, TrendingDown } from 'lucide-react';
+import { HeroCard, IconPod, PageHeader, ModulePageSkeleton } from '@/components/design';
+import { AlertTriangle, History, Plus, TrendingDown } from 'lucide-react';
 import { WalletSwitcherContainer as WalletSwitcher } from '@/components/layout/wallet-switcher-container';
 import { useDebtsStore } from '@/stores/debtsStore';
 import { useAuthStore } from '@/stores/useAuthStore';
@@ -11,7 +11,7 @@ import { useWalletStore } from '@/stores/useWalletStore';
 import { usePeriodStore } from '@/stores/usePeriodStore';
 import { useNotificationStore } from '@/stores/useNotificationStore';
 import { useConfirmDelete } from '@/hooks/useConfirmDelete';
-import { debtsClient } from '@/lib/api-client';
+import { budgetClient, debtsClient } from '@/lib/api-client';
 import { StatusCodes } from '@/types/api';
 import { debtsCalculations } from '@/calculations/debts';
 import { computeTotalDebtCost } from '@/calculations/debt-cost';
@@ -20,11 +20,18 @@ import { resolveDebtsSettings } from '@/settings/debts';
 import { isHouseholdReader, canEditHousehold } from '@/utils/household-role';
 import { formatDate, formatHUF } from '@/utils';
 import { isStoreLoading } from '@/utils/loadable-status';
-import type { Debt } from '@/types';
+import {
+  duplicateInstallmentPeriods,
+  findNextDebtDue,
+  findSuspectedDuplicateDebtPayments,
+  formatInstallmentPeriodLabel,
+  paymentKindLabel,
+} from '@/helpers/debt-installment-payments';
+import type { CashTransaction, Debt } from '@/types';
 import { DebtsTable } from './debts-table';
 import { DebtsStrategySection } from './debts-strategy-section';
 import { DebtFormModal } from './debt-form-modal';
-import { DebtPayModal } from './debt-pay-modal';
+import { DebtPayModal, type DebtPaidMeta } from './debt-pay-modal';
 import { DebtDocumentsModal } from './debt-documents-modal';
 import { DebtPaymentHistoryModal } from './debt-payment-history-modal';
 import { DebtTrueCostPanel } from './debt-true-cost-panel';
@@ -50,12 +57,45 @@ export function DebtsPage() {
   const [payDebt, setPayDebt] = useState<Debt | null>(null);
   const [documentsDebt, setDocumentsDebt] = useState<Debt | null>(null);
   const [historyDebt, setHistoryDebt] = useState<Debt | null>(null);
+  // Real budget expenses of the active wallet, only to flag leftovers
+  // of the old separate budget recording. Nothing is deleted from here.
+  const [budgetTransactionsState, setBudgetTransactionsState] = useState<{
+    walletId: number | null;
+    transactions: CashTransaction[];
+  }>({ walletId: null, transactions: [] });
+  const budgetTransactions = useMemo(
+    () =>
+      budgetTransactionsState.walletId === activeWalletId
+        ? budgetTransactionsState.transactions
+        : [],
+    [activeWalletId, budgetTransactionsState],
+  );
+
+  useEffect(() => {
+    if (activeWalletId === null) return;
+    let cancelled = false;
+    void budgetClient
+      .getAll(activeWalletId, { silent: true })
+      .then((res) => {
+        if (cancelled) return;
+        setBudgetTransactionsState({
+          walletId: activeWalletId,
+          transactions:
+            res && res[0] === StatusCodes.Http200 ? res[1].transactions : [],
+        });
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setBudgetTransactionsState({ walletId: activeWalletId, transactions: [] });
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeWalletId]);
 
   const isReader = isHouseholdReader(user);
   const debtsSettings = useMemo(() => resolveDebtsSettings(user?.household), [user?.household]);
-  const categories = user?.household?.categories?.length
-    ? user.household.categories
-    : ['Fizetés', 'Élelmiszer', 'Rezsi'];
 
   const debtsWithPayoff = useMemo(() => debtsCalculations.enrichWithPayoff(debts), [debts]);
   const activeDebtsWithPayoff = useMemo(
@@ -70,10 +110,6 @@ export function DebtsPage() {
     () => debtsCalculations.buildSummaryMetrics(debts, activeDebtsWithPayoff),
     [debts, activeDebtsWithPayoff],
   );
-  const metrics = useMemo(
-    () => debtsCalculations.buildMetricStrip(summary, activeDebtsWithPayoff.length),
-    [summary, activeDebtsWithPayoff.length],
-  );
   const todayIso = today();
   const totalCost = useMemo(
     () => computeTotalDebtCost(activeDebtsWithPayoff, todayIso),
@@ -84,6 +120,23 @@ export function DebtsPage() {
     null,
   );
   const incompleteCostCount = totalCost.excluded.length + totalCost.underwater.length;
+  const nextDue = useMemo(() => findNextDebtDue(debts, todayIso), [debts, todayIso]);
+
+  const suspectedDuplicates = useMemo(
+    () =>
+      debts.flatMap((debt) =>
+        findSuspectedDuplicateDebtPayments(debt, budgetTransactions),
+      ),
+    [budgetTransactions, debts],
+  );
+  const duplicatePeriods = useMemo(
+    () =>
+      debts.flatMap((debt) =>
+        duplicateInstallmentPeriods(debt).map((row) => ({ debt, ...row })),
+      ),
+    [debts],
+  );
+  const duplicateWarningCount = suspectedDuplicates.length + duplicatePeriods.length;
 
   const handleDebtSaved = useCallback(
     (saved: Debt, mode: 'create' | 'update') => {
@@ -123,20 +176,15 @@ export function DebtsPage() {
   );
 
   const handlePaid = useCallback(
-    (updated: Debt, payAddToBudget: boolean, meta?: { paidAt: string; periodLabel: string; amount: number }) => {
+    (updated: Debt, meta: DebtPaidMeta) => {
       if (!activeWalletId) return;
       setDebts(
         debts.map((d) => (d.id === updated.id ? updated : d)),
         activeWalletId,
       );
-      const paidOn = meta?.paidAt ? formatDate(meta.paidAt) : null;
-      const detail = meta
-        ? `${formatHUF(meta.amount)} · ${meta.periodLabel}${paidOn ? ` · befizetve ${paidOn}` : ''}`
-        : '';
+      setHistoryDebt((current) => (current?.id === updated.id ? updated : current));
       addNotification(
-        detail
-          ? `Törlesztés rögzítve: ${detail}${payAddToBudget ? ' (költségvetésben is)' : ''}.`
-          : `Törlesztés rögzítve${payAddToBudget ? ' (költségvetésben is)' : ''}.`,
+        `${paymentKindLabel(meta.kind)} ${meta.edited ? 'frissítve' : 'rögzítve'}: ${formatHUF(meta.amount)} · ${meta.periodLabel} · befizetve ${formatDate(meta.paidAt)}. A költségvetésben is ez az egy befizetés látszik.`,
         'success',
       );
     },
@@ -144,13 +192,17 @@ export function DebtsPage() {
   );
 
   const pageLoading = activeWalletId !== null && isStoreLoading(status);
+  // The history modal always shows the freshest copy of its debt.
+  const historyDebtFresh = historyDebt
+    ? (debts.find((d) => d.id === historyDebt.id) ?? historyDebt)
+    : null;
 
   return (
     <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4 max-lg:px-0.5 max-sm:gap-3">
       <PageHeader
         breadcrumbs={[{ label: 'Pénzügyek' }, { label: 'Tartozások' }]}
         title="Tartozások"
-        description="A tartozás valódi költsége és az előtörlesztés haszna — hitelek, kölcsönök pontos lejárattal és költségvetés-integrációval."
+        description="Egy befizetés, egy nyilvántartás — akár a Költségvetésből, akár innen rögzíted."
         meta={<WalletSwitcher />}
         actions={
           !isReader ? (
@@ -165,116 +217,132 @@ export function DebtsPage() {
         <ModulePageSkeleton />
       ) : (
         <>
-          {/* Design: hero grid 1.4fr/1fr — solid deep-blue hero + how-to card. */}
-          <div className="grid gap-4 max-sm:gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-            <HeroCard
-              label="Hátralévő tartozás összesen"
-              icon={TrendingDown}
-              className="max-sm:p-3.5 max-sm:[&>p:nth-of-type(2)]:text-[28px] max-sm:[&>p:nth-of-type(3)]:hidden max-sm:[&_dl]:mt-2.5 max-sm:[&_dl]:grid-cols-2 max-sm:[&_dl]:gap-x-3 max-sm:[&_dl]:pt-2.5 max-sm:[&_dl_dd]:text-base max-sm:[&_dl_dd:nth-of-type(2)]:text-[11px] max-sm:[&_dl_dd:nth-of-type(2)]:leading-tight max-sm:[&_dl>div:nth-child(n+3)]:hidden [&_dl_dd:first-of-type]:whitespace-nowrap"
-              value={formatHUF(summary.totalDebt)}
-              hint={
-                activeDebtsWithPayoff.length > 0
-                  ? `${activeDebtsWithPayoff.length} aktív tartozás fennálló tőkéje`
-                  : 'Nincs aktív tartozás'
-              }
-              stats={[
-                {
-                  label: 'Még fizetendő kamat',
-                  value:
-                    incompleteCostCount > 0 && totalCost.totalRemainingInterest === 0
-                      ? 'nem számolható'
-                      : formatHUF(totalCost.totalRemainingInterest),
-                  hint:
-                    incompleteCostCount > 0
-                      ? `${incompleteCostCount} tartozásnál hiányzó adat vagy fedezetlen részlet miatt nem teljes`
-                      : 'a jelenlegi részletekkel',
-                },
-                {
-                  label: 'Havi törlesztés',
-                  value: formatHUF(summary.monthlyMinimum),
-                  hint: 'aktív tartozások minimuma',
-                },
-                {
-                  label: 'Kifutás jelenlegi ütemben',
-                  value: longestCost?.payoffDate
-                    ? debtsCalculations.formatPayoffDate(longestCost.payoffDate)
-                    : '—',
-                  hint: longestCost
-                    ? `${debtsCalculations.formatTerm(longestCost.months)} · a leghosszabb tartozás`
-                    : 'kamat és részlet rögzítésével számolható',
-                },
-              ]}
-            >
-              <div className="mb-1.5 mt-2.5 h-2.5 overflow-hidden rounded-full bg-white/30 max-sm:mt-2 max-sm:h-1.5">
-                <i
-                  className="block h-full rounded-full bg-white"
-                  style={{ width: `${summary.progressPercent}%` }}
-                />
-              </div>
-              <div className="flex flex-wrap justify-between gap-x-2.5 gap-y-1 text-[13px] max-sm:text-xs [&_span]:[overflow-wrap:anywhere]">
-                <span>Visszafizetve eddig: {formatHUF(summary.totalPaid)}</span>
-                <span>
-                  Eredeti összesen: {formatHUF(summary.totalTarget)} · {summary.progressPercent}%
-                </span>
-              </div>
-            </HeroCard>
-
-            {activeDebtsWithPayoff.length > 0 ? (
-              <details className="rounded-[10px] border border-[#D9E2EF] bg-white p-[22px] max-sm:p-3">
-                <summary className="flex min-h-11 cursor-pointer items-center gap-3">
-                  <IconPod icon={Info} tone="primary" />
-                  <span className="text-[17px] font-bold leading-tight text-[#13233B]">Hogyan használd?</span>
-                </summary>
-                <p className="mt-2 text-[13px] leading-relaxed text-[#5A6B84]">
-                  A „Lejár” érték a havi részlet és a kamat alapján mutatja, mikor fut ki a
-                  hitel. A tartozás kinyitása után a „Befizetés” gombbal egyszerre tudod
-                  csökkenteni a tartozást, és a havi törlesztést rögzíteni a költségvetésbe is.
-                </p>
-              </details>
-            ) : (
-              <section className="rounded-[10px] border border-[#D9E2EF] bg-[#E3EEF9] p-[22px] max-sm:hidden">
-                <div className="flex items-start gap-3">
-                  <IconPod icon={Info} tone="primary" />
-                  <div className="min-w-0">
-                    <h2 className="text-[17px] font-bold leading-tight text-[#13233B]">
-                      Nincs aktív tartozás
-                    </h2>
-                    <p className="mt-1.5 text-[13px] leading-relaxed text-[#5A6B84]">
-                      {isReader
-                        ? 'Még nincs rögzítve tartozás.'
-                        : 'Adj hozzá egy hitelt vagy kölcsönt az „Új tartozás” gombbal, kamattal és havi részlettel — akkor a valódi költségét is számoljuk.'}
-                    </p>
-                  </div>
-                </div>
-              </section>
-            )}
-          </div>
-
-          {/* Mobilon egymás alatt, 16px paddinggal; lg-től 4 oszlop. */}
-          <div className="max-sm:hidden">
-            <MetricStrip
-              items={metrics}
-              columns={4}
-              variant="separated"
-              gridClassName="grid-cols-2 lg:grid-cols-4"
-            />
-          </div>
-
-          {activeDebtsWithPayoff.length > 0 ? (
-            <div className="max-sm:order-1">
-            <DebtsStrategySection
-              walletId={activeWalletId}
-              debtsSettings={debtsSettings}
-              debtsWithPayoff={activeDebtsWithPayoff}
-              aiDebtPlan={aiDebtPlan}
-              onAiPlanChange={setAiDebtPlan}
-              farthestPayoff={summary.farthestPayoff}
-              totalInterestRemaining={summary.totalInterestRemaining}
-            />
+          <HeroCard
+            label="Hátralévő tartozás összesen"
+            icon={TrendingDown}
+            value={formatHUF(summary.totalDebt)}
+            hint={
+              activeDebtsWithPayoff.length > 0
+                ? `${activeDebtsWithPayoff.length} aktív tartozás · eredetiből visszafizetve ${summary.progressPercent}%`
+                : 'Nincs aktív tartozás'
+            }
+            stats={[
+              {
+                label: 'Havi kötelező',
+                value: formatHUF(summary.monthlyMinimum),
+                hint: `${activeDebtsWithPayoff.length} aktív tartozás részlete`,
+              },
+              {
+                label: 'Következő esedékes',
+                value: nextDue ? formatDate(nextDue.dueDate) : '—',
+                hint: nextDue
+                  ? `${nextDue.debtName} · ${formatHUF(nextDue.amount)}${nextDue.overdue ? ' · lejárt' : ''}`
+                  : 'esedékesség napja rögzítésével látszik',
+              },
+              {
+                label: 'Még fizetendő kamat',
+                value:
+                  incompleteCostCount > 0 && totalCost.totalRemainingInterest === 0
+                    ? 'nem számolható'
+                    : formatHUF(totalCost.totalRemainingInterest),
+                hint:
+                  incompleteCostCount > 0
+                    ? `${incompleteCostCount} tartozásnál hiányzó adat vagy fedezetlen részlet miatt nem teljes`
+                    : 'a jelenlegi részletekkel',
+              },
+              {
+                label: 'Teljes kifutás',
+                value: longestCost?.payoffDate
+                  ? debtsCalculations.formatPayoffDate(longestCost.payoffDate)
+                  : '—',
+                hint: longestCost
+                  ? `${debtsCalculations.formatTerm(longestCost.months)} · a leghosszabb tartozás`
+                  : 'kamat és részlet rögzítésével számolható',
+              },
+            ]}
+          >
+            <div className="mb-1.5 mt-2.5 h-2.5 overflow-hidden rounded-full bg-white/30 max-sm:mt-2 max-sm:h-1.5">
+              <i
+                className="block h-full rounded-full bg-white"
+                style={{ width: `${summary.progressPercent}%` }}
+              />
             </div>
+            <div className="flex flex-wrap justify-between gap-x-2.5 gap-y-1 text-[13px] max-sm:text-xs [&_span]:[overflow-wrap:anywhere]">
+              <span>Visszafizetve eddig: {formatHUF(summary.totalPaid)}</span>
+              <span>
+                Eredeti összesen: {formatHUF(summary.totalTarget)} · {summary.progressPercent}%
+              </span>
+            </div>
+          </HeroCard>
+
+          {duplicateWarningCount > 0 ? (
+            <section
+              aria-label="Gyanús duplikációk"
+              className="rounded-[10px] border border-[#F2DCAE] bg-[#FFF8EC] p-4 max-sm:p-3.5"
+            >
+              <div className="flex items-start gap-3">
+                <IconPod icon={AlertTriangle} tone="warning" />
+                <div className="min-w-0 flex-1">
+                  <h2 className="text-[15px] font-bold leading-tight text-[#13233B]">
+                    Gyanús duplikáció: {duplicateWarningCount} eset
+                  </h2>
+                  <p className="mt-1 text-[13px] leading-relaxed text-[#5A6B84]">
+                    Semmit nem töröltünk automatikusan, és a számításokban minden befizetés
+                    csak egyszer szerepel. Nézd át őket az előzményekben, és csak azt töröld,
+                    amelyik valóban ugyanaz a pénz.
+                  </p>
+                  <ul className="mt-2.5 flex flex-col gap-2">
+                    {suspectedDuplicates.map((row) => (
+                      <li
+                        key={`suspected-${row.debtId}-${String(row.transaction.id)}`}
+                        className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[8px] border border-[#F2DCAE] bg-white px-3 py-2 text-[13px] text-[#13233B]"
+                      >
+                        <span className="min-w-0 flex-1">
+                          <b>{row.debtName}</b> · {formatInstallmentPeriodLabel(row.period)} ·{' '}
+                          {formatHUF(Math.abs(row.transaction.amount))} külön költségvetési
+                          tételként is szerepel („{row.transaction.description}”)
+                        </span>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="min-h-11 shrink-0"
+                          onClick={() =>
+                            setHistoryDebt(debts.find((d) => d.id === row.debtId) ?? null)
+                          }
+                        >
+                          <History size={13} aria-hidden /> Előzmények
+                        </Button>
+                      </li>
+                    ))}
+                    {duplicatePeriods.map((row) => (
+                      <li
+                        key={`duplicate-${row.debt.id}-${row.period}`}
+                        className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[8px] border border-[#F2DCAE] bg-white px-3 py-2 text-[13px] text-[#13233B]"
+                      >
+                        <span className="min-w-0 flex-1">
+                          <b>{row.debt.name}</b> · {formatInstallmentPeriodLabel(row.period)} ·{' '}
+                          {row.payments.length} részlet ugyanarra a hónapra (
+                          {row.payments.map((p) => formatHUF(p.amount)).join(' + ')})
+                        </span>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="min-h-11 shrink-0"
+                          onClick={() => setHistoryDebt(row.debt)}
+                        >
+                          <History size={13} aria-hidden /> Előzmények
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </section>
           ) : null}
 
-          {/* Design: grid 1.65fr/1fr — debts main, true-cost sidebar. */}
+          {/* Aktív tartozások elöl; a stratégia és a valódi költség utánuk jön. */}
           <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
             <div className="flex min-w-0 flex-col gap-4">
               <DebtsTable
@@ -299,6 +367,18 @@ export function DebtsPage() {
             </div>
             <DebtTrueCostPanel debts={debts} total={totalCost} />
           </div>
+
+          {activeDebtsWithPayoff.length > 0 ? (
+            <DebtsStrategySection
+              walletId={activeWalletId}
+              debtsSettings={debtsSettings}
+              debtsWithPayoff={activeDebtsWithPayoff}
+              aiDebtPlan={aiDebtPlan}
+              onAiPlanChange={setAiDebtPlan}
+              farthestPayoff={summary.farthestPayoff}
+              totalInterestRemaining={summary.totalInterestRemaining}
+            />
+          ) : null}
 
           {completedDebtsWithPayoff.length > 0 ? (
             <DebtsTable
@@ -330,11 +410,16 @@ export function DebtsPage() {
       />
 
       <DebtPaymentHistoryModal
-        open={historyDebt !== null}
-        debt={historyDebt}
+        open={historyDebtFresh !== null}
+        debt={historyDebtFresh}
         selectedYear={selectedYear}
         selectedMonth={selectedMonth}
         canEdit={!isReader}
+        suspectedDuplicates={
+          historyDebtFresh
+            ? suspectedDuplicates.filter((row) => row.debtId === historyDebtFresh.id)
+            : []
+        }
         onClose={() => setHistoryDebt(null)}
         onDebtUpdated={(updated) => setHistoryDebt(updated)}
       />
@@ -359,13 +444,10 @@ export function DebtsPage() {
       <DebtPayModal
         open={payDebt !== null}
         debt={payDebt}
-        walletId={activeWalletId}
-        user={user}
-        categories={categories}
         selectedYear={selectedYear}
         selectedMonth={selectedMonth}
         onClose={() => setPayDebt(null)}
-        onPaid={(updated, payAddToBudget) => handlePaid(updated, payAddToBudget)}
+        onPaid={handlePaid}
       />
 
       <ConfirmDeleteModal />

@@ -41,19 +41,19 @@ export function DebtsSettingsEditor({
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#D9E2EF] bg-white px-4 py-3 [&>*:first-child]:min-w-0 [&>*:first-child]:flex-1">
         <div>
-          <p className="text-sm font-medium text-[#13233B]">Törlesztés a költségvetésben</p>
-          <p className="text-xs text-[#5A6B84] mt-0.5">Fizetés rögzítésekor alapból jöjjön létre kiadás tétel.</p>
+          <p className="text-sm font-medium text-[#13233B]">Új tartozásnál tervezett részletsor</p>
+          <p className="text-xs text-[#5A6B84] mt-0.5">Új tartozásnál alapból kapcsolódjon be, hogy a havi részlet tervezett sorként látszódjon a költségvetésben. A rögzített befizetés kapcsoló nélkül is mindig megjelenik ott.</p>
         </div>
         <Switch
           checked={value.pay_add_to_budget_default}
           onCheckedChange={(checked) => onChange({ ...value, pay_add_to_budget_default: checked })}
-          aria-label="Költségvetésbe írás"
+          aria-label="Tervezett részletsor új tartozásnál"
         />
       </div>
 
       <FormField
         label="Kategória keresés (regex)"
-        info="Törlesztésnél ezzel a mintával keressük a megfelelő költségvetés kategóriát."
+        info="A befizetések költségvetési sorát ezzel a mintával tesszük a megfelelő kategóriába."
       >
         <Input
           value={value.payment_category_pattern}

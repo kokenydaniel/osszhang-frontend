@@ -136,12 +136,20 @@ export const help = {
     minimumPayment:
       'A bank által előírt havi törlesztő/részlet. Ha kisebb, mint a havi kamat, a tartozás nem csökken.',
     dueDay: 'A hónap melyik napján esedékes a törlesztés (1–31). Költségvetés-emlékeztetőhöz.',
-    payAmount: 'Most befizetett összeg — növeli az „eddig törlesztve” mezőt.',
-    payDate: 'A tényleges befizetés napja — ez jelenik meg az előzményekben és a törlesztett tartozásoknál.',
-    payNote: 'Opcionális megjegyzés a törlesztéshez (pl. „Júniusi részlet”).',
+    payKind:
+      'Részlet: a hónap rendes havi törlesztése, hónapra csak egy rögzíthető. Előtörlesztés: a részleten felüli plusz befizetés, ebből több is lehet.',
+    payAmount:
+      'Most befizetett összeg. Egy befizetés, egy nyilvántartás: ugyanaz a rekord csökkenti a tartozást és jelenik meg a költségvetésben is.',
+    payDate: 'A tényleges befizetés napja — ez jelenik meg az előzményekben és a költségvetési soron.',
+    payNote: 'Opcionális megjegyzés a befizetéshez (pl. „Júniusi részlet”).',
+    payPrincipal: 'Az összeg tőkerésze — ennyivel csökken a hátralévő tartozás.',
+    payInterest:
+      'Az összeg kamatrésze. Becslésként a hátralévő összeg egy havi kamata töltődik be, a banki értesítő alapján átírható.',
+    payFee: 'Banki díj vagy költség része a befizetésnek, ha volt ilyen.',
     payBudget:
-      'Ha be van pipálva, ugyanakkor kiadásként is rögzíti a költségvetésben a kiválasztott kategóriával.',
-    payCategory: 'Melyik költségkategóriába kerüljön a törlesztés a cashflow-ban.',
+      'Nincs külön kapcsoló: minden befizetés egy rekord, amely a Tartozások oldalon és a Költségvetésben is ugyanúgy látszik, és mindkét helyen ugyanazt szerkeszted.',
+    payCategory:
+      'A befizetés költségvetési sora automatikusan a törlesztési kategóriába kerül (Beállítások → Tartozások: kategória keresés), nem kell külön kiválasztani.',
   },
 
   savings: {

@@ -25,22 +25,39 @@ function hufAmount(tx: Pick<CashTransaction, 'amount' | 'currency'>, rates: Reco
 }
 
 const DEBT_INSTALLMENT_ID_PREFIX = 'debt-installment-';
+const DEBT_PAYMENT_ID_PREFIX = 'debt-payment-';
 
-function isVirtualDebtInstallment(tx: Pick<CashTransaction, 'id'>): boolean {
-  return typeof tx.id === 'string' && tx.id.startsWith(DEBT_INSTALLMENT_ID_PREFIX);
+function isVirtualDebtPayment(tx: Pick<CashTransaction, 'id'>): boolean {
+  return (
+    typeof tx.id === 'string' &&
+    (tx.id.startsWith(DEBT_INSTALLMENT_ID_PREFIX) ||
+      tx.id.startsWith(DEBT_PAYMENT_ID_PREFIX))
+  );
+}
+
+function normalizeForDebtMatch(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
 }
 
 /**
- * A debt installment can exist twice: as the virtual budget row generated
- * from the debt (id `debt-installment-*`) and as a real expense created when
- * the payment was recorded on the debts page. The real expense is the truth,
- * so the virtual row is dropped when a matching paid real expense exists in
- * the same month and payment category whose description names the debt.
+ * A recorded debt payment shows in the budget as one synthetic row
+ * (`debt-installment-*` for the monthly installment, `debt-payment-*`
+ * for an extra prepayment). Legacy data can also hold a separate real
+ * expense for the same money (the old "also record it in the budget"
+ * flow): that suspected duplicate must not count twice, so the
+ * synthetic row is dropped when a paid real expense names the same
+ * debt, for the same amount, in the same month. Each real expense can
+ * absorb at most one synthetic row, so an installment plus an equal
+ * extra prepayment still count both payments.
  */
 export function dedupeDebtInstallmentExpenses(expenses: CashTransaction[]): CashTransaction[] {
   const realExpenses = expenses.filter(
     (tx) =>
-      !isVirtualDebtInstallment(tx) &&
+      !isVirtualDebtPayment(tx) &&
       tx.type === 'expense' &&
       !tx.isReserve &&
       !tx.isBudget &&
@@ -48,21 +65,41 @@ export function dedupeDebtInstallmentExpenses(expenses: CashTransaction[]): Cash
   );
   if (realExpenses.length === 0) return expenses;
 
-  return expenses.filter((tx) => {
-    if (!isVirtualDebtInstallment(tx)) return true;
-    const debtName = tx.description.split(' — ')[0]?.trim().toLowerCase();
-    const month = tx.dueDate.slice(0, 7);
-    const duplicated = realExpenses.some(
-      (real) =>
-        real.dueDate.slice(0, 7) === month &&
-        (!debtName || real.description.toLowerCase().includes(debtName)) &&
-        // Same payment category, or the exact installment amount under a
-        // different category the user picked when recording the payment.
-        ((real.category || '') === (tx.category || '') ||
-          Math.abs(Math.abs(real.amount) - Math.abs(tx.amount)) <= 1),
+  const usedRealIds = new Set<string>();
+  const dropped = new Set<CashTransaction>();
+
+  // Installments match first: a leftover real expense almost always
+  // duplicates the regular installment, not the extra prepayment.
+  const virtualRows = expenses
+    .filter(isVirtualDebtPayment)
+    .sort((a, b) => {
+      const rank = (tx: CashTransaction) =>
+        String(tx.id).startsWith(DEBT_INSTALLMENT_ID_PREFIX) ? 0 : 1;
+      return rank(a) - rank(b);
+    });
+
+  for (const tx of virtualRows) {
+    if (!hasSettlementDate(tx.paidDate)) continue;
+    const debtName = normalizeForDebtMatch(tx.description.split(' — ')[0] ?? '');
+    const months = new Set(
+      [tx.dueDate.slice(0, 7), tx.paidDate?.slice(0, 7)].filter(Boolean),
     );
-    return !duplicated;
-  });
+    const match = realExpenses.find(
+      (real) =>
+        !usedRealIds.has(String(real.id)) &&
+        Math.abs(Math.abs(real.amount) - Math.abs(tx.amount)) <= 1 &&
+        (months.has(real.dueDate.slice(0, 7)) ||
+          months.has((real.paidDate ?? '').slice(0, 7))) &&
+        debtName.length > 0 &&
+        normalizeForDebtMatch(real.description).includes(debtName),
+    );
+    if (match) {
+      usedRealIds.add(String(match.id));
+      dropped.add(tx);
+    }
+  }
+
+  return dropped.size === 0 ? expenses : expenses.filter((tx) => !dropped.has(tx));
 }
 
 export const budgetCalculations = {

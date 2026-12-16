@@ -1,10 +1,6 @@
 import type { Debt, AiDebtPlan } from '@/types';
-import type { CreateDebtPayload, UpdateDebtPayload } from '@/types/debts';
+import type { CreateDebtPayload } from '@/types/debts';
 import { dayjs, toDayjs, today } from '@/utils/dates';
-import { formatHUF } from '@/utils';
-import { HELP } from '@/config/help';
-import type { MetricItem } from '@/components/design';
-import { CalendarDays, CreditCard, Target, TrendingDown } from 'lucide-react';
 
 export interface PayoffResult {
   months: number | null;
@@ -184,53 +180,6 @@ export const debtsCalculations = {
     };
   },
 
-  buildMetricStrip(
-    summary: DebtsSummaryMetrics,
-    activeDebtCount: number,
-  ): MetricItem[] {
-    const { totalDebt, totalTarget, totalPaid, progressPercent, monthlyMinimum, farthestPayoff, totalInterestRemaining } =
-      summary;
-
-    return [
-      {
-        label: 'Hátralévő',
-        value: formatHUF(totalDebt),
-        info: HELP.debts.remaining,
-        hint: `${activeDebtCount} aktív tartozás`,
-        icon: TrendingDown,
-        tone: totalDebt > 0 ? 'warning' : 'success',
-        emphasis: true,
-      },
-      {
-        label: 'Havi törlesztés',
-        value: formatHUF(monthlyMinimum),
-        info: HELP.debts.monthlyMin,
-        hint: 'Összes havi minimum',
-        icon: CreditCard,
-        tone: 'primary',
-      },
-      {
-        label: 'Becsült befejezés',
-        value: farthestPayoff?.date ? debtsCalculations.formatPayoffDate(farthestPayoff.date) : '—',
-        info: HELP.debts.payoffEstimate,
-        hint:
-          (farthestPayoff?.underwaterCount ?? 0) > 0
-            ? `${farthestPayoff?.underwaterCount} hitelnél a havi nem fedi a kamatot`
-            : 'Ha csak a minimumot fizeted',
-        icon: CalendarDays,
-        tone: (farthestPayoff?.underwaterCount ?? 0) > 0 ? 'danger' : 'info',
-      },
-      {
-        label: 'Visszafizetve',
-        value: `${progressPercent}%`,
-        info: HELP.debts.progress,
-        hint: `${formatHUF(totalPaid)} / ${formatHUF(totalTarget)}`,
-        icon: Target,
-        tone: progressPercent >= 75 ? 'success' : progressPercent >= 25 ? 'info' : 'default',
-      },
-    ];
-  },
-
   orderByAiSchedule(debtsWithPayoff: DebtWithPayoff[], aiDebtPlan: AiDebtPlan | null): DebtWithPayoff[] {
     if (!aiDebtPlan?.schedule || aiDebtPlan.schedule.length === 0) return [];
     const byId = new Map(debtsWithPayoff.map((d) => [d.id, d]));
@@ -242,14 +191,6 @@ export const debtsCalculations = {
   parsePaymentAmount(raw: string): number | null {
     const amt = Number(String(raw).replace(',', '.'));
     return amt > 0 ? amt : null;
-  },
-
-  buildPaymentUpdate(debt: Debt, paymentAmount: number): UpdateDebtPayload {
-    const newPaid = Number(debt.paidAmount) + paymentAmount;
-    return {
-      paidAmount: newPaid,
-      status: debtsCalculations.deriveStatus(newPaid, Number(debt.targetAmount)),
-    };
   },
 
   buildDebtFormPayload(fields: DebtFormFields): CreateDebtPayload {

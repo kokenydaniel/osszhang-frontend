@@ -153,7 +153,7 @@ export const HELP_GUIDE_TOPICS: HelpGuideTopic[] = [
       'Kapcsold be a modult a Beállítások → Modulok menüben.',
       'Tartozások menü → Új hitel/kölcsön.',
       'Add meg az eredeti összeget, kamatot és törlesztési tervet.',
-      'A törlesztéseket a költségvetésbe is szinkronizálhatod.',
+      'Minden befizetés egy rekord: a Tartozások oldalon és a Költségvetésben is ugyanaz látszik, külön rögzítés nélkül.',
     ],
     features: [
       { title: 'Törlesztési terv', description: 'Havi részletek és hátralévő összeg.' },
@@ -163,7 +163,7 @@ export const HELP_GUIDE_TOPICS: HelpGuideTopic[] = [
     tips: [
       'A kamatláb és minimum törlesztés pontossága döntő — így reális a lejárat becslés.',
       'Extra befizetést a stratégia szekcióban modellezheted, mielőtt ténylegesen fizetsz.',
-      'Költségvetés-szinkronnal a törlesztés automatikusan megjelenik a havi kiadások között.',
+      'A havi részlet tervezett sorként megjelenhet a költségvetésben; kifizetve jelölve ugyanaz a befizetés rögzül, nem keletkezik második tétel.',
     ],
   },
   {

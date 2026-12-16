@@ -337,7 +337,12 @@ function isDebtPayment(
   tx: CashTransaction,
   debtInstallments: CashTransaction[],
 ): boolean {
-  if (typeof tx.id === 'string' && tx.id.startsWith('debt-installment-')) return true;
+  if (
+    typeof tx.id === 'string' &&
+    (tx.id.startsWith('debt-installment-') || tx.id.startsWith('debt-payment-'))
+  ) {
+    return true;
+  }
   // A real expense recorded for the same installment (the virtual row is
   // deduped away in that case): same recognition rule as the dedupe.
   return debtInstallments.some((installment) => {

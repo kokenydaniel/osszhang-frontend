@@ -1,5 +1,5 @@
 import type { CashTransaction, LedgerEntry, UtilityBill } from '@/types';
-import { isDebtInstallmentTransaction } from '@/helpers/debt-budget';
+import { isDebtBudgetTransaction } from '@/helpers/debt-budget';
 import { isInsurancePremiumTransaction } from '@/helpers/insurance-budget';
 import { isRentalIncomeTransaction } from '@/helpers/rental-budget';
 
@@ -7,7 +7,7 @@ export function isExternallyManagedBudgetRow(id: string | number): boolean {
   if (typeof id !== 'string') return false;
   return (
     isInsurancePremiumTransaction({ id }) ||
-    isDebtInstallmentTransaction({ id }) ||
+    isDebtBudgetTransaction({ id }) ||
     isRentalIncomeTransaction({ id })
   );
 }
