@@ -6,37 +6,45 @@ import { SectionPanel } from '@/components/design';
 import { HELP } from '@/config/help';
 import type { BudgetYearInsight } from '@/calculations/budget-year';
 
-const toneClass: Record<BudgetYearInsight['tone'], string> = {
-  default: 'border-border bg-muted/30',
-  primary: 'border-primary/25 bg-primary/[0.06]',
-  success: 'border-emerald-500/30 bg-emerald-500/[0.06]',
-  warning: 'border-amber-500/30 bg-amber-500/[0.06]',
-  danger: 'border-rose-500/30 bg-rose-500/[0.06]',
+const valueClass: Record<BudgetYearInsight['tone'], string> = {
+  default: 'text-[#0B3D6E]',
+  primary: 'text-[#1673C4]',
+  success: 'text-emerald-700',
+  warning: 'text-amber-700',
+  danger: 'text-rose-600',
 };
 
+/** Compact rows with the formula under each title, not large cards. */
 export function BudgetYearInsightsPanel({ insights }: { insights: BudgetYearInsight[] }) {
   if (insights.length === 0) return null;
 
   return (
     <SectionPanel
       title="Éves tanulságok"
-      description="Gyors összefoglaló a kifizetett tételek alapján"
+      description="Kompakt sorok, minden számnál ott a képlet"
       icon={Lightbulb}
       tone="primary"
       info={HELP.budget.yearInsights}
       className="shadow-soft"
     >
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 gap-x-8 lg:grid-cols-2">
         {insights.map((item) => (
           <div
             key={item.title}
-            className={classNames('rounded-lg border px-4 py-3 flex flex-col gap-1', toneClass[item.tone])}
+            className="flex min-w-0 items-start justify-between gap-4 border-b border-[#EDF2F8] py-2.5 last:border-b-0 lg:[&:nth-last-child(2)]:border-b-0"
           >
-            <p className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
-              {item.title}
+            <div className="min-w-0">
+              <p className="text-sm font-bold text-[#13233B]">{item.title}</p>
+              <p className="mt-0.5 text-[13px] leading-snug text-muted-foreground">{item.hint}</p>
+            </div>
+            <p
+              className={classNames(
+                'shrink-0 whitespace-nowrap text-right text-[15px] font-extrabold tabular-nums',
+                valueClass[item.tone],
+              )}
+            >
+              {item.value}
             </p>
-            <p className="text-lg font-semibold text-foreground tabular-nums tracking-tight">{item.value}</p>
-            <p className="text-xs text-muted-foreground leading-relaxed">{item.hint}</p>
           </div>
         ))}
       </div>

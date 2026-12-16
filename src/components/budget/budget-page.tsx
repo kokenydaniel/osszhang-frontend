@@ -833,7 +833,6 @@ export function BudgetPage() {
         <ModulePageSkeleton />
       ) : (
         <>
-          <MetricStrip items={yearData.yearMetrics} columns={4} variant="separated" gridClassName="grid-cols-2 lg:grid-cols-4" />
           <BudgetYearTab
             selectedYear={yearData.selectedYear}
             previousYear={yearData.previousYear}

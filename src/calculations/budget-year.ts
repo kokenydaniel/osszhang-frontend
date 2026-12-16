@@ -48,6 +48,10 @@ export type BudgetYearCategoryRow = {
 };
 
 export type BudgetYearSnapshot = {
+  /** Fully elapsed months of the selected year (12 for a past year). */
+  closedMonths: number;
+  /** Current, still-open month (1-12) when the selected year is this year. */
+  partialMonth: number | null;
   totalExpenseYTD: number;
   totalIncomeYTD: number;
   netYTD: number;
@@ -72,6 +76,23 @@ function yearPrefix(year: number): string {
 
 function inYear(dueDate: string, year: number): boolean {
   return dueDate.startsWith(yearPrefix(year));
+}
+
+function monthOf(dueDate: string): number {
+  return Number(dueDate.slice(5, 7)) || 0;
+}
+
+/** Closed months of a year: a partial year is never compared to a full one. */
+export function closedMonthsForYear(year: number, now = new Date()): { closedMonths: number; partialMonth: number | null } {
+  if (year < now.getFullYear()) return { closedMonths: 12, partialMonth: null };
+  if (year > now.getFullYear()) return { closedMonths: 0, partialMonth: null };
+  return { closedMonths: now.getMonth(), partialMonth: now.getMonth() + 1 };
+}
+
+export function closedPeriodLabel(closedMonths: number): string {
+  if (closedMonths <= 0) return 'még nincs lezárt hónap';
+  if (closedMonths >= 12) return 'teljes év';
+  return `január–${['január','február','március','április','május','június','július','augusztus','szeptember','október','november','december'][closedMonths - 1]}`;
 }
 
 export function incomeReceivedAmount(tx: CashTransaction, rates: Record<string, number>): number {
@@ -295,19 +316,28 @@ export const budgetYearCalculations = {
       getBillPortion,
       rates,
     );
-    const previousCategories = sumCategorySpent(
-      prevYearTx,
-      prevYearGoals,
-      prevYearBills,
-      prevDebtRows,
-      categories,
-      getBillPortion,
-      rates,
+    const { closedMonths, partialMonth } = closedMonthsForYear(year);
+    const inClosed = (dueDate: string) => monthOf(dueDate) <= closedMonths;
+    // Year-over-year only ever compares the same closed period of both
+    // years; comparing a partial year to a full previous year misleads.
+    const closedCurrentCategories = sumCategorySpent(
+      yearTx.filter((tx) => inClosed(tx.dueDate)),
+      yearGoals.filter((row) => inClosed(row.dueDate)),
+      yearBills.filter((bill) => inClosed(bill.dueDate)),
+      yearDebtRows.filter((row) => inClosed(row.dueDate)),
+      categories, getBillPortion, rates,
     );
-
+    const samePeriodPreviousCategories = sumCategorySpent(
+      prevYearTx.filter((tx) => inClosed(tx.dueDate)),
+      prevYearGoals.filter((row) => inClosed(row.dueDate)),
+      prevYearBills.filter((bill) => inClosed(bill.dueDate)),
+      prevDebtRows.filter((row) => inClosed(row.dueDate)),
+      categories, getBillPortion, rates,
+    );
     const totalExpenseYTD = [...currentCategories.values()].reduce((sum, value) => sum + value, 0);
-    const totalExpensePreviousYear = [...previousCategories.values()].reduce((sum, value) => sum + value, 0);
-    const yearOverYearDelta = totalExpenseYTD - totalExpensePreviousYear;
+    const closedExpense = [...closedCurrentCategories.values()].reduce((sum, value) => sum + value, 0);
+    const totalExpensePreviousYear = [...samePeriodPreviousCategories.values()].reduce((sum, value) => sum + value, 0);
+    const yearOverYearDelta = closedExpense - totalExpensePreviousYear;
     const yearOverYearPercent =
       totalExpensePreviousYear > 0
         ? Math.round((yearOverYearDelta / totalExpensePreviousYear) * 1000) / 10
@@ -319,7 +349,11 @@ export const budgetYearCalculations = {
       (sum, tx) => sum + incomeReceivedAmount(tx, rates),
       0,
     );
-    const categoryRows = mapToCategoryRows(currentCategories, previousCategories);
+    const categoryRows = mapToCategoryRows(currentCategories, samePeriodPreviousCategories).map((row) => {
+      const closedValue = closedCurrentCategories.get(row.name) ?? 0;
+      const delta = closedValue - row.previousValue;
+      return { ...row, delta, deltaPercent: row.previousValue > 0 ? Math.round((delta / row.previousValue) * 1000) / 10 : closedValue > 0 ? null : 0 };
+    });
     const topCategory = categoryRows[0]?.name ?? '—';
 
     const monthlyChart: BudgetYearMonthlyPoint[] = Array.from({ length: 12 }, (_, index) => {
@@ -366,6 +400,8 @@ export const budgetYearCalculations = {
     });
 
     return {
+      closedMonths,
+      partialMonth,
       totalExpenseYTD,
       totalIncomeYTD,
       netYTD: totalIncomeYTD - totalExpenseYTD,
@@ -386,7 +422,7 @@ export const budgetYearCalculations = {
         ? snapshot.yearOverYearDelta === 0
           ? 'Az előző évhez hasonló'
           : `${snapshot.yearOverYearDelta > 0 ? '+' : ''}${formatHUF(snapshot.yearOverYearDelta)} vs ${year - 1}`
-        : `${snapshot.yearOverYearPercent > 0 ? '+' : ''}${snapshot.yearOverYearPercent}% vs ${year - 1}`;
+        : `${snapshot.yearOverYearPercent > 0 ? '+' : ''}${snapshot.yearOverYearPercent}% · azonos időszak vs ${year - 1}`;
 
     return [
       {
@@ -443,15 +479,15 @@ export const budgetYearCalculations = {
   },
 
   buildYearInsights(snapshot: BudgetYearSnapshot, year: number): BudgetYearInsight[] {
-    const activeMonths = snapshot.monthlyChart.filter((m) => m.kiadas > 0 || m.bevetel > 0);
-    const monthCount = activeMonths.length || 1;
-    const avgMonthlyExpense = Math.round(snapshot.totalExpenseYTD / monthCount);
-    const peakMonth = snapshot.monthlyChart.reduce(
-      (best, point) => (point.kiadas > best.kiadas ? point : best),
-      snapshot.monthlyChart[0],
+    const closed = snapshot.monthlyChart.slice(0, snapshot.closedMonths);
+    const closedExpense = closed.reduce((sum, m) => sum + m.kiadas, 0);
+    const avgMonthlyExpense = snapshot.closedMonths > 0 ? Math.round(closedExpense / snapshot.closedMonths) : 0;
+    const peakMonth = closed.reduce(
+      (best, point) => (point.kiadas > (best?.kiadas ?? -1) ? point : best),
+      closed[0] as BudgetYearMonthlyPoint | undefined,
     );
-    const surplusMonths = snapshot.monthlyChart.filter((m) => m.bevetel > m.kiadas).length;
-    const deficitMonths = snapshot.monthlyChart.filter((m) => m.kiadas > m.bevetel && m.kiadas > 0).length;
+    const surplusMonths = closed.filter((m) => m.bevetel > m.kiadas).length;
+    const deficitMonths = closed.filter((m) => m.kiadas > m.bevetel && m.kiadas > 0).length;
     const savingsRate =
       snapshot.totalIncomeYTD > 0
         ? Math.round((snapshot.netYTD / snapshot.totalIncomeYTD) * 1000) / 10
@@ -464,25 +500,28 @@ export const budgetYearCalculations = {
     const fastestGrowing = [...snapshot.categoryRows]
       .filter((row) => row.delta > 0 && row.previousValue > 0)
       .sort((a, b) => (b.deltaPercent ?? 0) - (a.deltaPercent ?? 0))[0];
+    const period = closedPeriodLabel(snapshot.closedMonths);
 
     const insights: BudgetYearInsight[] = [
       {
         title: 'Átlagos havi kiadás',
-        value: formatHUF(avgMonthlyExpense),
-        hint: `${monthCount} aktív hónap alapján`,
+        value: snapshot.closedMonths > 0 ? formatHUF(avgMonthlyExpense) : '—',
+        hint: snapshot.closedMonths > 0
+          ? `${formatHUF(closedExpense)} ÷ ${snapshot.closedMonths} lezárt hónap (${period})`
+          : 'Még nincs lezárt hónap idén',
         tone: 'default',
       },
       {
         title: 'Legdrágább hónap',
         value: peakMonth?.name ?? '—',
-        hint: peakMonth ? formatHUF(peakMonth.kiadas) : 'Nincs adat',
+        hint: peakMonth ? `${formatHUF(peakMonth.kiadas)} · lezárt hónapok közül` : 'Nincs adat',
         tone: 'warning',
       },
       {
         title: 'Pluszos hónapok',
-        value: `${surplusMonths} / 12`,
-        hint: 'Bevétel meghaladta a kiadást',
-        tone: surplusMonths >= 6 ? 'success' : surplusMonths > 0 ? 'primary' : 'danger',
+        value: `${surplusMonths} / ${snapshot.closedMonths}`,
+        hint: 'Bevétel meghaladta a kiadást (lezárt hónapok)',
+        tone: snapshot.closedMonths > 0 && surplusMonths * 2 >= snapshot.closedMonths ? 'success' : surplusMonths > 0 ? 'primary' : 'danger',
       },
     ];
 
@@ -490,16 +529,16 @@ export const budgetYearCalculations = {
       insights.push({
         title: 'Megtakarítási arány',
         value: `${savingsRate > 0 ? '+' : ''}${savingsRate}%`,
-        hint: 'Nettó / éves bevétel',
+        hint: `Nettó ÷ bevétel · ${formatHUF(snapshot.netYTD)} ÷ ${formatHUF(snapshot.totalIncomeYTD)}`,
         tone: savingsRate >= 10 ? 'success' : savingsRate >= 0 ? 'primary' : 'danger',
       });
     }
 
-    if (rezsiShare !== null) {
+    if (rezsiShare !== null && rezsiRow) {
       insights.push({
         title: 'Rezsi arány',
         value: `${rezsiShare}%`,
-        hint: 'Az éves kifizetett kiadásból',
+        hint: `${formatHUF(rezsiRow.value)} ÷ ${formatHUF(snapshot.totalExpenseYTD)} kiadás`,
         tone: rezsiShare > 35 ? 'warning' : 'default',
       });
     }
@@ -508,8 +547,17 @@ export const budgetYearCalculations = {
       insights.push({
         title: 'Legnagyobb növekedés',
         value: fastestGrowing.name,
-        hint: `+${fastestGrowing.deltaPercent ?? 0}% vs ${year - 1}`,
+        hint: `+${fastestGrowing.deltaPercent ?? 0}% · azonos időszak (${period}) vs ${year - 1}`,
         tone: 'danger',
+      });
+    }
+
+    if (snapshot.closedMonths > 0 && snapshot.totalExpensePreviousYear > 0) {
+      insights.push({
+        title: 'Év-év változás',
+        value: snapshot.yearOverYearPercent === null ? formatHUF(snapshot.yearOverYearDelta) : `${snapshot.yearOverYearPercent > 0 ? '+' : ''}${snapshot.yearOverYearPercent}%`,
+        hint: `Csak azonos időszak: ${period} vs ${year - 1} ${period} · kiadás`,
+        tone: snapshot.yearOverYearDelta > 0 ? 'danger' : snapshot.yearOverYearDelta < 0 ? 'success' : 'default',
       });
     }
 
@@ -517,12 +565,12 @@ export const budgetYearCalculations = {
       insights.push({
         title: 'Deficit hónapok',
         value: String(deficitMonths),
-        hint: 'Kiadás volt nagyobb, mint a bevétel',
+        hint: 'Kiadás volt nagyobb, mint a bevétel (lezárt hónapok)',
         tone: deficitMonths > 4 ? 'danger' : 'warning',
       });
     }
 
-    return insights.slice(0, 6);
+    return insights;
   },
 
   buildFallbackYearAdvice(snapshot: BudgetYearSnapshot, year: number): string {
@@ -542,11 +590,11 @@ export const budgetYearCalculations = {
     }
     if (snapshot.yearOverYearDelta > 0 && snapshot.yearOverYearPercent !== null) {
       parts.push(
-        `Az előző évhez képest ${snapshot.yearOverYearPercent}% kal emelkedett a kifizetett kiadás — figyeld a legjobban növekvő sorokat.`,
+        `Azonos időszakban (${closedPeriodLabel(snapshot.closedMonths)}) az előző évhez képest ${snapshot.yearOverYearPercent}%-kal emelkedett a kifizetett kiadás — figyeld a legjobban növekvő sorokat.`,
       );
     } else if (snapshot.yearOverYearDelta < 0 && snapshot.yearOverYearPercent !== null) {
       parts.push(
-        `Az előző évhez képest ${Math.abs(snapshot.yearOverYearPercent)}%-kal csökkent a kifizetett kiadás — jó irány.`,
+        `Azonos időszakban (${closedPeriodLabel(snapshot.closedMonths)}) az előző évhez képest ${Math.abs(snapshot.yearOverYearPercent)}%-kal csökkent a kifizetett kiadás — jó irány.`,
       );
     }
     return parts.join(' ');
@@ -568,7 +616,7 @@ Adataim (kifizetett tételek alapján):
 - Éves kiadás: ${formatHUF(snapshot.totalExpenseYTD)}
 - Éves bevétel: ${formatHUF(snapshot.totalIncomeYTD)}
 - Nettó: ${formatHUF(snapshot.netYTD)}
-- Előző év kiadása: ${formatHUF(snapshot.totalExpensePreviousYear)}
+- Előző év azonos időszaka (${closedPeriodLabel(snapshot.closedMonths)}) kiadása: ${formatHUF(snapshot.totalExpensePreviousYear)}
 - Top kategória: ${snapshot.topCategory}
 - Kategóriák: ${categories || 'nincs'}
 - Havi bontás: ${months || 'nincs'}`;
@@ -576,7 +624,11 @@ Adataim (kifizetett tételek alapján):
 };
 
 export const BUDGET_YEAR_CHART_COLORS = {
-  expense: 'oklch(0.62 0.22 25)',
-  income: 'oklch(0.65 0.18 150)',
-  bars: ['#1673C4', 'oklch(0.62 0.22 25)', 'oklch(0.72 0.16 60)', 'oklch(0.65 0.18 150)'] as const,
+  // Blue design: income primary blue, expense light blue. Green is kept
+  // for genuinely positive movement (savings net, debt shrinking).
+  expense: '#9DB9D6',
+  income: '#1673C4',
+  savings: '#15803D',
+  debt: '#15803D',
+  bars: ['#1673C4', '#0B3D6E', '#5B93C9', '#9DB9D6', '#2E7CD6'] as const,
 };
