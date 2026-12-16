@@ -120,7 +120,7 @@ export function FeedbackReportDetailModal({
 
         {mode === 'admin' ? (
           <label className="flex flex-wrap items-center gap-2 text-[13px] leading-snug">
-            <span className="font-bold text-[#6E6A82]">Státusz:</span>
+            <span className="font-bold text-[#5A6B84]">Státusz:</span>
             <NativeSelect
               size="sm" wrapperClassName="w-auto"
               value={report.status}
@@ -139,8 +139,8 @@ export function FeedbackReportDetailModal({
           </label>
         ) : null}
 
-        <div className="rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4 space-y-1.5">
-          <p className="text-xs font-bold text-[#6E6A82]">
+        <div className="rounded-[10px] border border-[#D9E2EF] bg-[#F7F9FC] p-4 space-y-1.5">
+          <p className="text-xs font-bold text-[#5A6B84]">
             {mode === 'admin' ? 'Eredeti bejelentés' : 'Te írtad'}
           </p>
           <p className="whitespace-pre-wrap break-words leading-relaxed">{report.message}</p>
@@ -151,11 +151,11 @@ export function FeedbackReportDetailModal({
             key={msg.id}
             className={
               msg.author === 'admin'
-                ? 'rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD]/60 p-4 ml-0 mr-4 max-sm:mr-0'
-                : 'rounded-[10px] border border-[#E6E3F2] bg-white p-4 ml-4 mr-0 max-sm:ml-0'
+                ? 'rounded-[10px] border border-[#D9E2EF] bg-[#E3EEF9]/60 p-4 ml-0 mr-4 max-sm:mr-0'
+                : 'rounded-[10px] border border-[#D9E2EF] bg-white p-4 ml-4 mr-0 max-sm:ml-0'
             }
           >
-            <p className="text-xs font-bold text-[#6E6A82] mb-1">
+            <p className="text-xs font-bold text-[#5A6B84] mb-1">
               {msg.author === 'admin'
                 ? 'Válasz a PenzPilot csapattól'
                 : mode === 'admin'
@@ -178,7 +178,7 @@ export function FeedbackReportDetailModal({
 
         {report.attachments.length > 0 ? (
           <div className="flex flex-col gap-1.5">
-            <p className="text-xs font-bold leading-snug text-[#6E6A82]">Csatolmányok</p>
+            <p className="text-xs font-bold leading-snug text-[#5A6B84]">Csatolmányok</p>
             {report.attachments.map((file) => {
               const key = `${report.id}-${file.id}`;
               const path = attachmentDownloadPath(report.id, file);
@@ -219,8 +219,8 @@ export function FeedbackReportDetailModal({
         ) : null}
 
         {report.status !== 'resolved' ? (
-          <div className="border-t border-[#E6E3F2] pt-3.5 space-y-2.5">
-            <label className="block text-xs font-bold leading-snug text-[#211D33]">
+          <div className="border-t border-[#D9E2EF] pt-3.5 space-y-2.5">
+            <label className="block text-xs font-bold leading-snug text-[#13233B]">
               {mode === 'admin' ? 'Válasz a felhasználónak' : 'Pontosítás / kiegészítés'}
             </label>
             <Textarea
@@ -246,7 +246,7 @@ export function FeedbackReportDetailModal({
             />
           </div>
         ) : (
-          <p className="text-xs text-[#6E6A82] border-t border-[#E6E3F2] pt-3.5">
+          <p className="text-xs text-[#5A6B84] border-t border-[#D9E2EF] pt-3.5">
             Ez a bejelentés le van zárva. Új üzenet nem küldhető.
           </p>
         )}

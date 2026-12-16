@@ -71,7 +71,7 @@ export function SubEnvelopeAccordion({
   const spent = spentAmount ?? breakdown.totalSpent;
 
   return (
-    <div data-inner-card className={classNames('rounded-[10px] border border-[#E6E3F2] bg-[#FCFBFF] p-3 max-sm:p-2.5', className)}>
+    <div data-inner-card className={classNames('rounded-[10px] border border-[#D9E2EF] bg-[#F7F9FC] p-3 max-sm:p-2.5', className)}>
       <div className="flex min-w-0 items-center gap-1">
       <button
         type="button"
@@ -84,7 +84,7 @@ export function SubEnvelopeAccordion({
       >
         <SummaryHeader
           title={title}
-          titleClassName="text-base text-[#211D33]"
+          titleClassName="text-base text-[#13233B]"
           pills={
             <>
 <StatusPill status="primary">saját költésnapló</StatusPill>
@@ -92,8 +92,8 @@ export function SubEnvelopeAccordion({
           }
           amount={
             <span className="whitespace-nowrap text-right tabular-nums sm:whitespace-normal">
-              <b className="text-[#211D33]">{formatAmount(spent)}</b>
-              {frameAmount !== undefined ? <span className="text-[13px] text-[#6E6A82] max-sm:hidden"> / keret {formatAmount(frameAmount)}</span> : null}
+              <b className="text-[#13233B]">{formatAmount(spent)}</b>
+              {frameAmount !== undefined ? <span className="text-[13px] text-[#5A6B84] max-sm:hidden"> / keret {formatAmount(frameAmount)}</span> : null}
             </span>
           }
           open={open}
@@ -107,7 +107,7 @@ export function SubEnvelopeAccordion({
           aria-label={editLabel ?? `${title} szerkesztése`}
           title={editLabel ?? 'Keret szerkesztése'}
           onClick={(e) => { e.stopPropagation(); onEdit(); }}
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] text-[#6E6A82] hover:bg-[#EFEDFD] hover:text-[#5748D6]"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] text-[#5A6B84] hover:bg-[#E3EEF9] hover:text-[#125E9F]"
         >
           <Pencil size={17} />
         </button>
@@ -116,7 +116,7 @@ export function SubEnvelopeAccordion({
       {frameAmount !== undefined ? (
         <>
           <div className="my-2"><ProgressBar value={spent} max={frameAmount} size="sm" tone="thresholds" /></div>
-          <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-[13px] leading-snug text-[#6E6A82] max-sm:flex-nowrap max-sm:truncate">
+          <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-[13px] leading-snug text-[#5A6B84] max-sm:flex-nowrap max-sm:truncate">
             <span className={frameAmount - spent < 0 ? 'font-bold text-[#DE3B4B]' : undefined}>{frameRemainingText(frameAmount - spent, formatAmount)}</span>
             <span>{breakdown.entryCount} költés ebben a hónapban</span>
           </div>
@@ -124,10 +124,10 @@ export function SubEnvelopeAccordion({
       ) : null}
 
       {open ? (
-        <div className="mt-2 flex flex-col gap-2 border-t border-dashed border-[#E6E3F2] pt-2">
+        <div className="mt-2 flex flex-col gap-2 border-t border-dashed border-[#D9E2EF] pt-2">
           {breakdown.merchants.length > 0 ? (
             <div>
-              <p className="mb-1.5 text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
+              <p className="mb-1.5 text-xs font-bold uppercase tracking-[0.06em] text-[#5A6B84]">
                 Hely szerint
               </p>
               <ul className="flex flex-col">
@@ -135,9 +135,9 @@ export function SubEnvelopeAccordion({
                   const rowClass = 'grid w-full grid-cols-[minmax(0,110px)_minmax(0,1fr)_auto] items-center gap-2.5 text-[13px] max-sm:grid-cols-[minmax(0,88px)_minmax(0,1fr)_auto]';
                   const inner = (
                     <>
-                      <b className="truncate text-left text-[#211D33]">{group.merchant}</b>
+                      <b className="truncate text-left text-[#13233B]">{group.merchant}</b>
                       <ProgressBar value={Math.max(0, group.amount)} max={Math.max(0, breakdown.totalSpent)} size="sm" tone="primary" />
-                      <span className="whitespace-nowrap text-right font-bold tabular-nums text-[#211D33]">{formatAmount(group.amount)}{group.sharePercent !== null ? ` · ${String(group.sharePercent).replace('.', ',')}%` : ''}</span>
+                      <span className="whitespace-nowrap text-right font-bold tabular-nums text-[#13233B]">{formatAmount(group.amount)}{group.sharePercent !== null ? ` · ${String(group.sharePercent).replace('.', ',')}%` : ''}</span>
                     </>
                   );
                   return (
@@ -145,7 +145,7 @@ export function SubEnvelopeAccordion({
                       {onMerchantTap ? (
                         <button type="button" aria-label={`${group.merchant} költéseinek megnyitása`}
                           onClick={(e) => { e.stopPropagation(); onMerchantTap(group.merchant); }}
-                          className={classNames(rowClass, 'min-h-11 rounded-[8px] px-1 hover:bg-[#F4F2FE]')}>
+                          className={classNames(rowClass, 'min-h-11 rounded-[8px] px-1 hover:bg-[#EEF4FB]')}>
                           {inner}
                         </button>
                       ) : (
@@ -162,20 +162,20 @@ export function SubEnvelopeAccordion({
 
           {breakdown.chronologicalEntries.length > 0 ? (
             <div>
-              <p className="mb-1 text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
+              <p className="mb-1 text-xs font-bold uppercase tracking-[0.06em] text-[#5A6B84]">
                 Költések dátum szerint
               </p>
-              <ul className="flex flex-col divide-y divide-[#E6E3F2]">
+              <ul className="flex flex-col divide-y divide-[#D9E2EF]">
                 {breakdown.chronologicalEntries.map((entry) => {
                   const rowClass = 'grid w-full grid-cols-[minmax(84px,auto)_minmax(0,1fr)_auto] items-center gap-2.5 text-[13px] max-sm:grid-cols-[minmax(76px,auto)_minmax(0,1fr)_auto] max-sm:gap-2';
                   const inner = (
                     <>
-                      <span className="whitespace-nowrap text-left font-bold tabular-nums text-[#6E6A82]">{formatDate(entry.date)}</span>
-                      <span className="min-w-0 truncate text-left font-bold text-[#211D33]" title={entry.reason}>{entry.reason}</span>
+                      <span className="whitespace-nowrap text-left font-bold tabular-nums text-[#5A6B84]">{formatDate(entry.date)}</span>
+                      <span className="min-w-0 truncate text-left font-bold text-[#13233B]" title={entry.reason}>{entry.reason}</span>
                       <span
                         className={classNames(
                           'shrink-0 whitespace-nowrap font-semibold tabular-nums',
-                          entry.spentAmount < 0 ? 'text-[#177A4C]' : 'text-[#211D33]',
+                          entry.spentAmount < 0 ? 'text-[#177A4C]' : 'text-[#13233B]',
                         )}
                       >
                         {entry.spentAmount < 0
@@ -185,11 +185,11 @@ export function SubEnvelopeAccordion({
                     </>
                   );
                   return (
-                    <li key={entry.id} className="border-b border-[#E6E3F2] last:border-0">
+                    <li key={entry.id} className="border-b border-[#D9E2EF] last:border-0">
                       {onEntryTap ? (
                         <button type="button" aria-label={`${entry.reason} költés szerkesztése`}
                           onClick={(e) => { e.stopPropagation(); onEntryTap(entry); }}
-                          className={classNames(rowClass, 'min-h-11 rounded-[8px] px-1 hover:bg-[#F4F2FE]')}>
+                          className={classNames(rowClass, 'min-h-11 rounded-[8px] px-1 hover:bg-[#EEF4FB]')}>
                           {inner}
                         </button>
                       ) : (

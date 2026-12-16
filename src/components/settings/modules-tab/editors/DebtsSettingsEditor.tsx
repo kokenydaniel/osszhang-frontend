@@ -39,10 +39,10 @@ export function DebtsSettingsEditor({
         />
       </FormField>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#E6E3F2] bg-white px-4 py-3 [&>*:first-child]:min-w-0 [&>*:first-child]:flex-1">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#D9E2EF] bg-white px-4 py-3 [&>*:first-child]:min-w-0 [&>*:first-child]:flex-1">
         <div>
-          <p className="text-sm font-medium text-[#211D33]">Törlesztés a költségvetésben</p>
-          <p className="text-xs text-[#6E6A82] mt-0.5">Fizetés rögzítésekor alapból jöjjön létre kiadás tétel.</p>
+          <p className="text-sm font-medium text-[#13233B]">Törlesztés a költségvetésben</p>
+          <p className="text-xs text-[#5A6B84] mt-0.5">Fizetés rögzítésekor alapból jöjjön létre kiadás tétel.</p>
         </div>
         <Switch
           checked={value.pay_add_to_budget_default}
@@ -95,14 +95,14 @@ export function DebtsSettingsEditor({
       </FormField>
 
       <div>
-        <h5 className="text-sm font-semibold text-[#211D33]">Típus sablonok</h5>
-        <p className="text-xs text-[#6E6A82] mt-1">Gyors sablon új tartozásnál — név és alap kamat.</p>
+        <h5 className="text-sm font-semibold text-[#13233B]">Típus sablonok</h5>
+        <p className="text-xs text-[#5A6B84] mt-1">Gyors sablon új tartozásnál — név és alap kamat.</p>
       </div>
       <div className="space-y-2">
         {value.debt_type_templates.map((row, index) => (
           <div
             key={index}
-            className="grid grid-cols-1 sm:grid-cols-[1fr_120px_auto] gap-2 items-end rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD]/60 p-3"
+            className="grid grid-cols-1 sm:grid-cols-[1fr_120px_auto] gap-2 items-end rounded-[10px] border border-[#D9E2EF] bg-[#E3EEF9]/60 p-3"
           >
             <FormField label="Megnevezés">
               <Input
@@ -136,7 +136,7 @@ export function DebtsSettingsEditor({
               type="button"
               variant="ghost"
               size="icon-sm"
-              className="text-[#6E6A82] hover:text-destructive"
+              className="text-[#5A6B84] hover:text-destructive"
               onClick={() =>
                 onChange({
                   ...value,

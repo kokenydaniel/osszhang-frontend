@@ -129,7 +129,7 @@ export function HelpTopicPanel({
   const detailFaqs = faqs.filter((faq) => !faq.id.startsWith('feature.') && !faq.id.startsWith('tip.'));
 
   return (
-    <article className="rounded-[10px] border border-[#E6E3F2] bg-white overflow-hidden">
+    <article className="rounded-[10px] border border-[#D9E2EF] bg-white overflow-hidden">
       <button
         type="button"
         onClick={() => !forceOpen && setOpen((prev) => !prev)}
@@ -140,15 +140,15 @@ export function HelpTopicPanel({
         aria-expanded={isOpen}
         disabled={forceOpen}
       >
-        <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#EFEDFD] text-[#5748D6]">
+        <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#E3EEF9] text-[#125E9F]">
           <TopicIcon className="h-[18px] w-[18px]" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-base font-bold leading-snug text-[#211D33]">{topic.title}</h2>
+            <h2 className="text-base font-bold leading-snug text-[#13233B]">{topic.title}</h2>
             {accessPill(access)}
           </div>
-          <p className="text-sm text-[#6E6A82] mt-1 leading-relaxed">{topic.summary}</p>
+          <p className="text-sm text-[#5A6B84] mt-1 leading-relaxed">{topic.summary}</p>
         </div>
         {!forceOpen && (
           <ChevronDown
@@ -161,7 +161,7 @@ export function HelpTopicPanel({
       </button>
 
       {isOpen && (
-        <div className="border-t border-[#E6E3F2] p-4 space-y-6 bg-[#FAF9FF] sm:p-[22px]">
+        <div className="border-t border-[#D9E2EF] p-4 space-y-6 bg-[#F7F9FC] sm:p-[22px]">
           <section className="space-y-3">
             <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Mire jó, mit csinál
@@ -179,7 +179,7 @@ export function HelpTopicPanel({
                 {topic.features.map((feature) => (
                   <div
                     key={feature.title}
-                    className="rounded-[10px] border border-[#E6E3F2] bg-white p-4"
+                    className="rounded-[10px] border border-[#D9E2EF] bg-white p-4"
                   >
                     <p className="text-sm font-medium text-foreground">{feature.title}</p>
                     <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed">
@@ -199,7 +199,7 @@ export function HelpTopicPanel({
               <ol className="space-y-3">
                 {topic.howToStart.map((step, index) => (
                   <li key={step} className="flex gap-3 text-sm text-foreground leading-relaxed">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EFEDFD] text-xs font-bold leading-none text-[#5748D6]">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#E3EEF9] text-xs font-bold leading-none text-[#125E9F]">
                       {index + 1}
                     </span>
                     <span className="min-w-0">{step}</span>
@@ -216,7 +216,7 @@ export function HelpTopicPanel({
               </h3>
               <div className="flex flex-col gap-4">
                 {detailFaqs.map((faq) => (
-                  <div key={faq.id} className="rounded-[10px] border border-[#E6E3F2] bg-white p-4">
+                  <div key={faq.id} className="rounded-[10px] border border-[#D9E2EF] bg-white p-4">
                     <p className="text-sm font-medium text-foreground">{faq.question}</p>
                     <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{faq.answer}</p>
                   </div>
@@ -226,7 +226,7 @@ export function HelpTopicPanel({
           )}
 
           {topic.tips.length > 0 && (
-            <section className="rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD]/60 p-4 sm:p-[22px]">
+            <section className="rounded-[10px] border border-[#D9E2EF] bg-[#E3EEF9]/60 p-4 sm:p-[22px]">
               <h3 className="text-xs font-semibold uppercase tracking-wide text-primary mb-3">
                 Tippek
               </h3>

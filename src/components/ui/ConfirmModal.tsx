@@ -40,7 +40,7 @@ export function ConfirmModal({
       size="sm"
     >
       <div className="flex flex-col gap-4">
-        <p className="text-sm text-[#211D33] leading-relaxed">{message}</p>
+        <p className="text-sm text-[#13233B] leading-relaxed">{message}</p>
         <ModalFormFooter
           onCancel={handleClose}
           cancelLabel={cancelText}

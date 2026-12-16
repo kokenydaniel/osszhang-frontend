@@ -37,7 +37,7 @@ function SheetOverlay({
     <SheetPrimitive.Overlay
       data-slot="sheet-overlay"
       className={classNames(
-        "fixed inset-0 z-50 bg-[#211D33]/40 duration-100 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 z-50 bg-[#13233B]/40 duration-100 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
         className
       )}
       {...props}
@@ -62,7 +62,7 @@ function SheetContent({
         data-slot="sheet-content"
         data-side={side}
         className={classNames(
-          "fixed z-50 flex flex-col gap-4 border-[#E6E3F2] bg-white bg-clip-padding text-sm text-[#211D33] shadow-lg transition duration-200 ease-in-out data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:max-h-[92dvh] data-[side=bottom]:overflow-y-auto data-[side=bottom]:overscroll-contain data-[side=bottom]:border-t data-[side=bottom]:rounded-t-[10px] data-[side=bottom]:pb-[max(1rem,env(safe-area-inset-bottom))] data-[side=left]:pt-[env(safe-area-inset-top)] data-[side=right]:pt-[env(safe-area-inset-top)] data-[side=top]:pt-[env(safe-area-inset-top)] data-[side=left]:w-[min(85vw,20rem)] data-[side=right]:w-[min(85vw,20rem)] data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:overflow-y-auto data-[side=left]:overscroll-contain data-[side=left]:border-r data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:overflow-y-auto data-[side=right]:overscroll-contain data-[side=right]:border-l data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:max-h-[92dvh] data-[side=top]:overflow-y-auto data-[side=top]:overscroll-contain data-[side=top]:border-b data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-[side=bottom]:data-open:slide-in-from-bottom-10 data-[side=left]:data-open:slide-in-from-left-10 data-[side=right]:data-open:slide-in-from-right-10 data-[side=top]:data-open:slide-in-from-top-10 data-closed:animate-out data-closed:fade-out-0 data-[side=bottom]:data-closed:slide-out-to-bottom-10 data-[side=left]:data-closed:slide-out-to-left-10 data-[side=right]:data-closed:slide-out-to-right-10 data-[side=top]:data-closed:slide-out-to-top-10",
+          "fixed z-50 flex flex-col gap-4 border-[#D9E2EF] bg-white bg-clip-padding text-sm text-[#13233B] shadow-lg transition duration-200 ease-in-out data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:max-h-[92dvh] data-[side=bottom]:overflow-y-auto data-[side=bottom]:overscroll-contain data-[side=bottom]:border-t data-[side=bottom]:rounded-t-[10px] data-[side=bottom]:pb-[max(1rem,env(safe-area-inset-bottom))] data-[side=left]:pt-[env(safe-area-inset-top)] data-[side=right]:pt-[env(safe-area-inset-top)] data-[side=top]:pt-[env(safe-area-inset-top)] data-[side=left]:w-[min(85vw,20rem)] data-[side=right]:w-[min(85vw,20rem)] data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:overflow-y-auto data-[side=left]:overscroll-contain data-[side=left]:border-r data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:overflow-y-auto data-[side=right]:overscroll-contain data-[side=right]:border-l data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:max-h-[92dvh] data-[side=top]:overflow-y-auto data-[side=top]:overscroll-contain data-[side=top]:border-b data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-[side=bottom]:data-open:slide-in-from-bottom-10 data-[side=left]:data-open:slide-in-from-left-10 data-[side=right]:data-open:slide-in-from-right-10 data-[side=top]:data-open:slide-in-from-top-10 data-closed:animate-out data-closed:fade-out-0 data-[side=bottom]:data-closed:slide-out-to-bottom-10 data-[side=left]:data-closed:slide-out-to-left-10 data-[side=right]:data-closed:slide-out-to-right-10 data-[side=top]:data-closed:slide-out-to-top-10",
           className
         )}
         {...props}
@@ -72,7 +72,7 @@ function SheetContent({
           <SheetPrimitive.Close data-slot="sheet-close" asChild>
             <Button
               variant="ghost"
-              className="absolute top-2.5 right-2 min-h-11 min-w-11 rounded-[10px] text-[#6E6A82] hover:text-[#211D33] hover:bg-[#EFEDFD]"
+              className="absolute top-2.5 right-2 min-h-11 min-w-11 rounded-[10px] text-[#5A6B84] hover:text-[#13233B] hover:bg-[#E3EEF9]"
               size="icon-sm"
             >
               <XIcon
@@ -90,7 +90,7 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="sheet-header"
-      className={classNames("flex flex-col gap-0.5 border-b border-[#E6E3F2] p-[22px] pr-14 max-sm:p-4 max-sm:pr-14", className)}
+      className={classNames("flex flex-col gap-0.5 border-b border-[#D9E2EF] p-[22px] pr-14 max-sm:p-4 max-sm:pr-14", className)}
       {...props}
     />
   )
@@ -100,7 +100,7 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="sheet-footer"
-      className={classNames("mt-auto flex flex-col gap-2 border-t border-[#E6E3F2] bg-white px-[22px] py-3.5 max-sm:px-4 pb-[max(0.875rem,env(safe-area-inset-bottom))] max-sm:[&>button]:w-full", className)}
+      className={classNames("mt-auto flex flex-col gap-2 border-t border-[#D9E2EF] bg-white px-[22px] py-3.5 max-sm:px-4 pb-[max(0.875rem,env(safe-area-inset-bottom))] max-sm:[&>button]:w-full", className)}
       {...props}
     />
   )
@@ -114,7 +114,7 @@ function SheetTitle({
     <SheetPrimitive.Title
       data-slot="sheet-title"
       className={classNames(
-        "font-heading text-base font-bold text-[#211D33]",
+        "font-heading text-base font-bold text-[#13233B]",
         className
       )}
       {...props}
@@ -129,7 +129,7 @@ function SheetDescription({
   return (
     <SheetPrimitive.Description
       data-slot="sheet-description"
-      className={classNames("text-sm text-[#6E6A82]", className)}
+      className={classNames("text-sm text-[#5A6B84]", className)}
       {...props}
     />
   )

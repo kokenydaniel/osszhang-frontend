@@ -25,13 +25,13 @@ export function DashboardReceivablesBanner({ totalOutstanding, openContactCount 
       action={
         <Link
           href="/receivables"
-          className="text-xs font-bold text-[#5748D6] hover:underline shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 px-2 -my-2"
+          className="text-xs font-bold text-[#125E9F] hover:underline shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 px-2 -my-2"
         >
           Részletek <ChevronRight size={11} />
         </Link>
       }
     >
-      <span className="break-words text-[21px] [overflow-wrap:anywhere] font-extrabold tabular-nums text-[#211D33]">{formatHUF(totalOutstanding)}</span>
+      <span className="break-words text-[21px] [overflow-wrap:anywhere] font-extrabold tabular-nums text-[#13233B]">{formatHUF(totalOutstanding)}</span>
     </AccentPanel>
   );
 }

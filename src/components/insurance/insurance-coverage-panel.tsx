@@ -78,7 +78,7 @@ function CoverageEntryForm({
     label: string,
     placeholder: string,
   ) => (
-    <label className="flex w-full min-w-0 flex-1 flex-col gap-1 text-xs font-bold text-[#6E6A82] sm:min-w-[130px]">
+    <label className="flex w-full min-w-0 flex-1 flex-col gap-1 text-xs font-bold text-[#5A6B84] sm:min-w-[130px]">
       {label} ({policy.currency})
       <Input
         type="number"
@@ -192,10 +192,10 @@ export function InsuranceCoveragePanel({
             return (
               <div
                 key={row.policyId}
-                className="flex flex-col gap-2 rounded-[10px] border border-[#E6E3F2] bg-white p-4"
+                className="flex flex-col gap-2 rounded-[10px] border border-[#D9E2EF] bg-white p-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                  <p className="inline-flex min-w-0 flex-1 items-center gap-2.5 break-words text-sm font-bold text-[#211D33]">
+                  <p className="inline-flex min-w-0 flex-1 items-center gap-2.5 break-words text-sm font-bold text-[#13233B]">
                     <IconPod
                       icon={policyPresentation(policy).icon}
                       tone={row.status === 'underinsured' ? 'warning' : policyPresentation(policy).tone}
@@ -227,14 +227,14 @@ export function InsuranceCoveragePanel({
                       size="md"
                       barClassName={coverageBarClass(row.coveragePercent ?? 0)}
                     />
-                    <p className="text-[13px] text-[#6E6A82]">
+                    <p className="text-[13px] text-[#5A6B84]">
                       Fedezet {formatCurrency(row.coverageAmount, row.currency)} /
                       pótlási érték {formatCurrency(row.replacementValue, row.currency)}{' '}
                       · {row.coveragePercent}%
                     </p>
                   </>
                 ) : (
-                  <p className="text-[13px] text-[#6E6A82]">
+                  <p className="text-[13px] text-[#5A6B84]">
                     {row.coverageAmount !== null
                       ? `Fedezet: ${formatCurrency(row.coverageAmount, row.currency)}. Add meg a pótlási értéket is, hogy lássuk a rést.`
                       : 'Add meg a kötvény fedezeti összegét és a pótlási értéket — ezek nélkül nem találgatunk.'}
@@ -242,7 +242,7 @@ export function InsuranceCoveragePanel({
                 )}
 
                 {row.isLifeInvestment ? (
-                  <p className="text-[13px] text-[#6E6A82]">
+                  <p className="text-[13px] text-[#5A6B84]">
                     {row.incomeMultiple !== null
                       ? `Életfedezet: az éves jövedelem ${String(row.incomeMultiple).replace('.', ',')}-szorosa (tájékoztató irányérték: kb. ${LIFE_COVER_INCOME_MULTIPLE_BENCHMARK}-szeres).`
                       : 'Életbiztosításnál az éves jövedelem megadásával látod, hányszorosa a fedezet a jövedelemnek.'}
@@ -257,7 +257,7 @@ export function InsuranceCoveragePanel({
           })}
         </div>
       )}
-      <p className="mt-4 text-[13px] leading-relaxed text-[#6E6A82]">
+      <p className="mt-4 text-[13px] leading-relaxed text-[#5A6B84]">
         A pótlási érték az, amennyibe ma kerülne pótolni a biztosított dolgot (pl. a
         ház újjáépítése). A fedezeti összeg a kötvényben szereplő biztosítási összeg.
         {summary.missingFxCurrencies.length > 0

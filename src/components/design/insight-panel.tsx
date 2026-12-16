@@ -54,7 +54,7 @@ export function InsightPanel({
       <div className="flex min-w-0 max-w-full flex-col gap-4 max-sm:gap-2.5 [&>*]:min-w-0 [&>*]:max-w-full">
         {children}
         {rows && rows.length > 0 ? (
-          <dl className="flex min-w-0 flex-col divide-y divide-[#E6E3F2]">
+          <dl className="flex min-w-0 flex-col divide-y divide-[#D9E2EF]">
             {rows.map((row, i) => (
               // Name + amount on one line at every width; the hint is
               // the thin second line under the name (truncated mobile).
@@ -62,7 +62,7 @@ export function InsightPanel({
                 key={i}
                 className="flex min-w-0 flex-row items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0 max-sm:py-2 sm:items-baseline sm:gap-4"
               >
-                <dt className="min-w-0 flex-1 break-words text-[13px] leading-snug text-[#6E6A82] [&>*]:max-w-full max-sm:truncate">
+                <dt className="min-w-0 flex-1 break-words text-[13px] leading-snug text-[#5A6B84] [&>*]:max-w-full max-sm:truncate">
                   {row.label}
                   {row.hint ? (
                     <span className="mt-0.5 block min-w-0 break-words text-xs leading-snug max-sm:truncate">{row.hint}</span>
@@ -71,8 +71,8 @@ export function InsightPanel({
                 <dd
                   className={
                     row.emphasis
-                      ? 'shrink-0 whitespace-nowrap text-sm font-bold leading-snug tabular-nums text-[#211D33] sm:max-w-[55%] sm:whitespace-normal sm:text-right [&>*]:max-w-full'
-                      : 'shrink-0 whitespace-nowrap text-sm font-semibold leading-snug tabular-nums text-[#211D33] sm:max-w-[55%] sm:whitespace-normal sm:text-right [&>*]:max-w-full'
+                      ? 'shrink-0 whitespace-nowrap text-sm font-bold leading-snug tabular-nums text-[#13233B] sm:max-w-[55%] sm:whitespace-normal sm:text-right [&>*]:max-w-full'
+                      : 'shrink-0 whitespace-nowrap text-sm font-semibold leading-snug tabular-nums text-[#13233B] sm:max-w-[55%] sm:whitespace-normal sm:text-right [&>*]:max-w-full'
                   }
                 >
                   {row.value}
@@ -82,7 +82,7 @@ export function InsightPanel({
           </dl>
         ) : null}
         {footer ? (
-          <div className="min-w-0 break-words text-[13px] leading-relaxed text-[#6E6A82] [&>*]:max-w-full">{footer}</div>
+          <div className="min-w-0 break-words text-[13px] leading-relaxed text-[#5A6B84] [&>*]:max-w-full">{footer}</div>
         ) : null}
       </div>
     </SectionPanel>

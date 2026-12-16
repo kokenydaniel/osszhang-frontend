@@ -54,18 +54,18 @@ export function ReceivableContactPanel({
   const entries = sortByEntryDateDesc(contact.entries, (entry) => entry.entryDate, (entry) => entry.id);
 
   return (
-    <article className="overflow-hidden rounded-[10px] border border-[#E6E3F2] bg-white">
+    <article className="overflow-hidden rounded-[10px] border border-[#D9E2EF] bg-white">
       <button
         type="button"
-        className="flex min-h-11 w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 p-4 text-left hover:bg-[#F4F2FE] max-sm:min-h-[64px] max-sm:flex-nowrap max-sm:px-3 max-sm:py-2.5 sm:px-[22px]"
+        className="flex min-h-11 w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 p-4 text-left hover:bg-[#EEF4FB] max-sm:min-h-[64px] max-sm:flex-nowrap max-sm:px-3 max-sm:py-2.5 sm:px-[22px]"
         onClick={toggleExpanded}
         aria-expanded={expanded}
         aria-label={`${contact.name} részleteinek ${expanded ? 'összecsukása' : 'megnyitása'}`}
       >
         <IconPod icon={contact.isSettled ? HandCoins : UserRound} tone={contact.isSettled ? 'success' : 'primary'} />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[15px] font-bold text-[#211D33]">{contact.name}</span>
-          <span className="hidden text-xs tabular-nums text-[#6E6A82] max-sm:block">
+          <span className="block truncate text-[15px] font-bold text-[#13233B]">{contact.name}</span>
+          <span className="hidden text-xs tabular-nums text-[#5A6B84] max-sm:block">
             {contact.isSettled
               ? 'Rendezve'
               : `visszakapva ${Math.round(repaidShare)}% · ${contact.entries.length} tétel`}
@@ -76,13 +76,13 @@ export function ReceivableContactPanel({
             {contact.isSettled ? 'Rendezve' : 'Nyitott'}
           </StatusPill>
         </span>
-        <b className="shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#211D33]">
+        <b className="shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#13233B]">
           {receivablesCalculations.formatMoney(contact.outstanding, 'HUF')}
         </b>
         <ChevronDown
           size={16}
           aria-hidden
-          className={classNames('shrink-0 text-[#6E6A82] transition-transform', expanded && 'rotate-180')}
+          className={classNames('shrink-0 text-[#5A6B84] transition-transform', expanded && 'rotate-180')}
         />
       </button>
       {!expanded && !contact.isSettled ? (
@@ -92,13 +92,13 @@ export function ReceivableContactPanel({
       ) : null}
 
       {expanded ? (
-        <div className="space-y-4 border-t border-[#E6E3F2] px-[22px] pb-[22px] pt-4 max-sm:px-4 max-sm:pb-4">
+        <div className="space-y-4 border-t border-[#D9E2EF] px-[22px] pb-[22px] pt-4 max-sm:px-4 max-sm:pb-4">
           {contact.note ? (
-            <p className="break-words text-[13px] text-[#6E6A82]">{contact.note}</p>
+            <p className="break-words text-[13px] text-[#5A6B84]">{contact.note}</p>
           ) : null}
           <div className="max-w-[320px]">
             <ProgressBar value={repaidShare} max={100} size="md" tone="primary" />
-            <p className="mt-1 text-xs text-[#6E6A82]">
+            <p className="mt-1 text-xs text-[#5A6B84]">
               Visszakapva {Math.round(repaidShare)}% · {contact.entries.length} tétel
             </p>
           </div>
@@ -127,9 +127,9 @@ export function ReceivableContactPanel({
                 ['Hátralék', contact.outstanding],
               ] as const
             ).map(([label, amount]) => (
-              <div key={label} className="rounded-[10px] bg-[#EFEDFD] px-3.5 py-3 max-sm:rounded-none max-sm:bg-transparent max-sm:p-0">
-                <dt className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">{label}</dt>
-                <dd className="mt-0.5 text-[17px] font-extrabold tabular-nums text-[#211D33] max-sm:text-sm">
+              <div key={label} className="rounded-[10px] bg-[#E3EEF9] px-3.5 py-3 max-sm:rounded-none max-sm:bg-transparent max-sm:p-0">
+                <dt className="text-xs font-bold uppercase tracking-[0.06em] text-[#5A6B84]">{label}</dt>
+                <dd className="mt-0.5 text-[17px] font-extrabold tabular-nums text-[#13233B] max-sm:text-sm">
                   {receivablesCalculations.formatMoney(amount, 'HUF')}
                 </dd>
               </div>
@@ -137,9 +137,9 @@ export function ReceivableContactPanel({
           </dl>
 
           {entries.length === 0 ? (
-            <p className="text-sm text-[#6E6A82]">Még nincs tétel — add hozzá, mennyit adtál vagy kaptál vissza.</p>
+            <p className="text-sm text-[#5A6B84]">Még nincs tétel — add hozzá, mennyit adtál vagy kaptál vissza.</p>
           ) : (
-            <ul className="divide-y divide-[#E6E3F2]">
+            <ul className="divide-y divide-[#D9E2EF]">
               {entries.map((entry) => (
                 <li key={entry.id} className="flex flex-wrap items-center gap-3 py-2.5 text-sm">
                   <IconPod
@@ -147,11 +147,11 @@ export function ReceivableContactPanel({
                     tone={ENTRY_TONES[entry.entryType]}
                   />
                   <span className="min-w-0 flex-1">
-                    <span className="block font-semibold text-[#211D33]">
+                    <span className="block font-semibold text-[#13233B]">
                       {RECEIVABLE_ENTRY_TYPE_LABELS[entry.entryType]}
-                      {entry.note ? <span className="font-normal text-[#6E6A82]"> · {entry.note}</span> : null}
+                      {entry.note ? <span className="font-normal text-[#5A6B84]"> · {entry.note}</span> : null}
                     </span>
-                    <span className="block text-xs text-[#6E6A82]">
+                    <span className="block text-xs text-[#5A6B84]">
                       <span className="whitespace-nowrap tabular-nums">{formatDate(entry.entryDate)}</span> · {RECEIVABLE_SOURCE_LABELS[entry.source]}
                     </span>
                   </span>
@@ -163,7 +163,7 @@ export function ReceivableContactPanel({
                   <span
                     className={classNames(
                       'shrink-0 whitespace-nowrap font-extrabold tabular-nums',
-                      entry.entryType === 'lent' ? 'text-[#211D33]' : 'text-[#177A4C]',
+                      entry.entryType === 'lent' ? 'text-[#13233B]' : 'text-[#177A4C]',
                     )}
                   >
                     {entry.entryType === 'lent' ? '−' : '+'}

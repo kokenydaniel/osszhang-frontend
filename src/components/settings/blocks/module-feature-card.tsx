@@ -10,19 +10,19 @@ import classNames from 'classnames';
 function softComingSoonIconClass(iconClassName?: string): string {
   const base = 'border';
   if (!iconClassName) {
-    return `${base} bg-[#E8F1FC] text-[#1F5FA8] border-[#E6E3F2]`;
+    return `${base} bg-[#E8F1FC] text-[#1F5FA8] border-[#D9E2EF]`;
   }
   if (iconClassName.includes('emerald')) {
-    return `${base} bg-[#E7F6EE] text-[#177A4C] border-[#E6E3F2]`;
+    return `${base} bg-[#E7F6EE] text-[#177A4C] border-[#D9E2EF]`;
   }
   if (iconClassName.includes('violet')) {
-    return `${base} bg-[#EFEDFD] text-[#5748D6] border-[#E6E3F2]`;
+    return `${base} bg-[#E3EEF9] text-[#125E9F] border-[#D9E2EF]`;
   }
   if (iconClassName.includes('rose')) {
-    return `${base} bg-[#FDEBEC] text-[#B42332] border-[#E6E3F2]`;
+    return `${base} bg-[#FDEBEC] text-[#B42332] border-[#D9E2EF]`;
   }
   if (iconClassName.includes('sky')) {
-    return `${base} bg-[#E8F1FC] text-[#1F5FA8] border-[#E6E3F2]`;
+    return `${base} bg-[#E8F1FC] text-[#1F5FA8] border-[#D9E2EF]`;
   }
   if (iconClassName.includes('amber')) {
     return `${base} bg-[#FDF0DC] text-[#9A5F04] border-[#F2DCAE]`;
@@ -30,7 +30,7 @@ function softComingSoonIconClass(iconClassName?: string): string {
   if (iconClassName.includes('teal')) {
     return `${base} bg-teal-100 text-teal-700 border-teal-200/90`;
   }
-  return `${base} bg-[#E8F1FC] text-[#1F5FA8] border-[#E6E3F2]`;
+  return `${base} bg-[#E8F1FC] text-[#1F5FA8] border-[#D9E2EF]`;
 }
 
 function ModuleComingSoonCard({
@@ -45,7 +45,7 @@ function ModuleComingSoonCard({
   iconClassName?: string;
 }) {
   return (
-    <article className="flex flex-col overflow-hidden rounded-[10px] border border-[#E6E3F2] bg-white">
+    <article className="flex flex-col overflow-hidden rounded-[10px] border border-[#D9E2EF] bg-white">
       <div className="p-[22px] max-sm:p-3">
         <div className="flex gap-4 max-sm:gap-3 sm:gap-5">
           <div
@@ -59,26 +59,26 @@ function ModuleComingSoonCard({
 
           <div className="min-w-0 flex-1 pt-0.5">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-              <h4 className="text-[15px] font-bold text-[#211D33]">{title}</h4>
+              <h4 className="text-[15px] font-bold text-[#13233B]">{title}</h4>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F1FC] px-[9px] py-[2px] text-xs font-bold text-[#1F5FA8]">
                 <Clock size={11} strokeWidth={2.5} />
                 Hamarosan
               </span>
             </div>
-            <p className="mt-2 text-[13px] leading-relaxed text-[#6E6A82] max-sm:hidden">{description}</p>
-            <p className="mt-3 text-sm font-semibold text-[#211D33] max-sm:mt-1 max-sm:text-[13px]">
+            <p className="mt-2 text-[13px] leading-relaxed text-[#5A6B84] max-sm:hidden">{description}</p>
+            <p className="mt-3 text-sm font-semibold text-[#13233B] max-sm:mt-1 max-sm:text-[13px]">
               Dolgozunk rajta — hamarosan elérhető lesz.
             </p>
           </div>
         </div>
       </div>
 
-      <div className="border-t border-[#E6E3F2] bg-[#EFEDFD]/60 px-[22px] py-3.5 max-sm:hidden">
+      <div className="border-t border-[#D9E2EF] bg-[#E3EEF9]/60 px-[22px] py-3.5 max-sm:hidden">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-white text-[#5748D6]">
+          <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-white text-[#125E9F]">
             <Sparkles size={13} strokeWidth={2.3} />
           </div>
-          <p className="text-[13px] font-semibold text-[#211D33]">
+          <p className="text-[13px] font-semibold text-[#13233B]">
             Új modul — értesítünk, amint használható
           </p>
         </div>
@@ -141,8 +141,8 @@ export function ModuleFeatureCard({
       className={classNames(
         'flex flex-col overflow-hidden rounded-[10px] border bg-white transition-colors duration-200',
         enabled
-          ? 'border-[#6D5DF6]/50 ring-1 ring-[#6D5DF6]/30'
-          : 'border-[#E6E3F2]',
+          ? 'border-[#1673C4]/50 ring-1 ring-[#1673C4]/30'
+          : 'border-[#D9E2EF]',
         platformPreview && 'border-[#E8890C]/60 ring-2 ring-[#E8890C]/40',
       )}
     >
@@ -151,8 +151,8 @@ export function ModuleFeatureCard({
           className={classNames(
             'flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] [&_svg]:h-[18px] [&_svg]:w-[18px]',
             enabled
-              ? iconClassName ?? 'bg-[#EFEDFD] text-[#5748D6]'
-              : 'bg-[#EFEDFD] text-[#6E6A82]',
+              ? iconClassName ?? 'bg-[#E3EEF9] text-[#125E9F]'
+              : 'bg-[#E3EEF9] text-[#5A6B84]',
           )}
         >
           {icon}
@@ -161,13 +161,13 @@ export function ModuleFeatureCard({
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <h4 className="text-[15px] font-bold leading-snug text-[#211D33]">{title}</h4>
+                <h4 className="text-[15px] font-bold leading-snug text-[#13233B]">{title}</h4>
                 <span
                   className={classNames(
                     'rounded-full px-[9px] py-[2px] text-xs font-bold',
                     enabled
-                      ? 'bg-[#EFEDFD] text-[#5748D6]'
-                      : 'bg-[#EFEDFD] text-[#6E6A82]',
+                      ? 'bg-[#E3EEF9] text-[#125E9F]'
+                      : 'bg-[#E3EEF9] text-[#5A6B84]',
                   )}
                 >
                   {enabled ? 'Be' : 'Ki'}
@@ -180,14 +180,14 @@ export function ModuleFeatureCard({
                 ) : null}
                 {tierBadge ? <TierBadge tier={tierBadge} /> : null}
               </div>
-              <p className="mt-2 max-w-prose text-[13px] leading-relaxed text-[#6E6A82] max-sm:hidden">{description}</p>
+              <p className="mt-2 max-w-prose text-[13px] leading-relaxed text-[#5A6B84] max-sm:hidden">{description}</p>
               {!enabled && (
-                <p className="mt-2 text-xs italic text-[#6E6A82] max-sm:hidden">
+                <p className="mt-2 text-xs italic text-[#5A6B84] max-sm:hidden">
                   Ki van kapcsolva — nem jelenik meg a menüben és a kapcsolódó beállítások rejtve maradnak.
                 </p>
               )}
               {enabled && hasSettings && !expanded && (
-                <p className="mt-2 text-xs text-[#6E6A82] max-sm:hidden">
+                <p className="mt-2 text-xs text-[#5A6B84] max-sm:hidden">
                   A modul beállításai összecsukva — nyisd ki alul, ha szerkeszteni szeretnéd.
                 </p>
               )}
@@ -205,13 +205,13 @@ export function ModuleFeatureCard({
       </div>
 
       {showSettingsPanel ? (
-        <div className="space-y-4 border-t border-[#E6E3F2] bg-[#EFEDFD]/40 px-[22px] pb-4 pt-4 max-sm:space-y-3 max-sm:px-3 max-sm:py-3 [&_input]:min-h-11 sm:[&_input]:min-h-9 [&_select]:min-h-11 sm:[&_select]:min-h-9">{children}</div>
+        <div className="space-y-4 border-t border-[#D9E2EF] bg-[#E3EEF9]/40 px-[22px] pb-4 pt-4 max-sm:space-y-3 max-sm:px-3 max-sm:py-3 [&_input]:min-h-11 sm:[&_input]:min-h-9 [&_select]:min-h-11 sm:[&_select]:min-h-9">{children}</div>
       ) : null}
 
       {showExpandControl || footer ? (
         <div
           className={classNames(
-            'flex flex-col gap-3 border-t border-[#E6E3F2] px-[22px] py-3.5 max-sm:px-4',
+            'flex flex-col gap-3 border-t border-[#D9E2EF] px-[22px] py-3.5 max-sm:px-4',
             showSettingsPanel && 'pt-3',
           )}
         >

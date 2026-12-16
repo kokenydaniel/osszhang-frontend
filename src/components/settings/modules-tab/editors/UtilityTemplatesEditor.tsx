@@ -37,7 +37,7 @@ export function UtilityTemplatesEditor({
   return (
     <div className="space-y-3">
       {value.length === 0 ? (
-        <p className="text-sm text-[#6E6A82] rounded-lg border border-dashed border-[#E6E3F2] px-4 py-3">
+        <p className="text-sm text-[#5A6B84] rounded-lg border border-dashed border-[#D9E2EF] px-4 py-3">
           Még nincs sablon. Új háztartásnál először itt állítsd be a rendszeres rezsi tételeket, vagy másold a múlt hónapot a
           Rezsi oldalon.
         </p>
@@ -46,12 +46,12 @@ export function UtilityTemplatesEditor({
           {value.map((row, index) => (
             <div
               key={index}
-              className="rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD]/60 p-3 space-y-2"
+              className="rounded-[10px] border border-[#D9E2EF] bg-[#E3EEF9]/60 p-3 space-y-2"
             >
             <div className="grid grid-cols-1 sm:grid-cols-[1fr_100px_72px_140px_auto] gap-2 items-end"
             >
               <div className="space-y-1">
-                <span className="text-[0.65rem] font-medium uppercase tracking-wider text-[#6E6A82]">Megnevezés</span>
+                <span className="text-[0.65rem] font-medium uppercase tracking-wider text-[#5A6B84]">Megnevezés</span>
                 <Input
                   value={row.type}
                   onChange={(e) => updateRow(index, { type: e.target.value })}
@@ -59,7 +59,7 @@ export function UtilityTemplatesEditor({
                 />
               </div>
               <div className="space-y-1">
-                <span className="text-[0.65rem] font-medium uppercase tracking-wider text-[#6E6A82]">Összeg (Ft)</span>
+                <span className="text-[0.65rem] font-medium uppercase tracking-wider text-[#5A6B84]">Összeg (Ft)</span>
                 <Input
                   type="number"
                   min={0}
@@ -68,7 +68,7 @@ export function UtilityTemplatesEditor({
                 />
               </div>
               <div className="space-y-1">
-                <span className="text-[0.65rem] font-medium uppercase tracking-wider text-[#6E6A82]">Nap</span>
+                <span className="text-[0.65rem] font-medium uppercase tracking-wider text-[#5A6B84]">Nap</span>
                 <Input
                   type="number"
                   min={1}
@@ -78,7 +78,7 @@ export function UtilityTemplatesEditor({
                 />
               </div>
               <div className="space-y-1">
-                <span className="text-[0.65rem] font-medium uppercase tracking-wider text-[#6E6A82]">Megosztás</span>
+                <span className="text-[0.65rem] font-medium uppercase tracking-wider text-[#5A6B84]">Megosztás</span>
                 <NativeSelect
                   value={row.split_rule}
                   onChange={(e) => updateRow(index, { split_rule: e.target.value as UtilitySplitRule })}
@@ -90,13 +90,13 @@ export function UtilityTemplatesEditor({
                   ))}
                 </NativeSelect>
               </div>
-              <Button type="button" variant="ghost" size="icon-sm" className="text-[#6E6A82] hover:text-destructive" onClick={() => removeRow(index)}>
+              <Button type="button" variant="ghost" size="icon-sm" className="text-[#5A6B84] hover:text-destructive" onClick={() => removeRow(index)}>
                 <Trash2 size={14} />
               </Button>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <div className="space-y-1">
-                <span className="text-[0.65rem] font-medium uppercase tracking-wider text-[#6E6A82]">Szolgáltató</span>
+                <span className="text-[0.65rem] font-medium uppercase tracking-wider text-[#5A6B84]">Szolgáltató</span>
                 <Input
                   value={row.provider ?? ''}
                   onChange={(e) => updateRow(index, { provider: e.target.value })}
@@ -104,7 +104,7 @@ export function UtilityTemplatesEditor({
                 />
               </div>
               <div className="space-y-1">
-                <span className="text-[0.65rem] font-medium uppercase tracking-wider text-[#6E6A82]">Fizetési mód</span>
+                <span className="text-[0.65rem] font-medium uppercase tracking-wider text-[#5A6B84]">Fizetési mód</span>
                 <Input
                   value={row.payment_method ?? ''}
                   onChange={(e) => updateRow(index, { payment_method: e.target.value })}
@@ -112,7 +112,7 @@ export function UtilityTemplatesEditor({
                 />
               </div>
               <div className="space-y-1">
-                <span className="text-[0.65rem] font-medium uppercase tracking-wider text-[#6E6A82]">Költségvetés kategória</span>
+                <span className="text-[0.65rem] font-medium uppercase tracking-wider text-[#5A6B84]">Költségvetés kategória</span>
                 <Input
                   value={row.budget_category ?? ''}
                   onChange={(e) => updateRow(index, { budget_category: e.target.value })}

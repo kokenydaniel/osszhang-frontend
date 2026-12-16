@@ -16,7 +16,7 @@ export function BillingIntervalToggle({ value, onChange, className }: BillingInt
   return (
     <div
       className={classNames(
-        'inline-flex max-w-full shrink-0 items-center overflow-x-auto overscroll-x-contain rounded-full border border-[#E6E3F2] bg-[#FAF9FF] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+        'inline-flex max-w-full shrink-0 items-center overflow-x-auto overscroll-x-contain rounded-full border border-[#D9E2EF] bg-[#F7F9FC] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
         className,
       )}
       role="group"
@@ -28,8 +28,8 @@ export function BillingIntervalToggle({ value, onChange, className }: BillingInt
         className={classNames(
           'inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold transition-colors',
           value === 'monthly'
-            ? 'bg-[#6D5DF6] text-white'
-            : 'text-[#6E6A82] hover:bg-[#EFEDFD] hover:text-[#211D33]',
+            ? 'bg-[#1673C4] text-white'
+            : 'text-[#5A6B84] hover:bg-[#E3EEF9] hover:text-[#13233B]',
         )}
       >
         Havi
@@ -40,8 +40,8 @@ export function BillingIntervalToggle({ value, onChange, className }: BillingInt
         className={classNames(
           'inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-bold transition-colors',
           value === 'yearly'
-            ? 'bg-[#6D5DF6] text-white'
-            : 'text-[#6E6A82] hover:bg-[#EFEDFD] hover:text-[#211D33]',
+            ? 'bg-[#1673C4] text-white'
+            : 'text-[#5A6B84] hover:bg-[#E3EEF9] hover:text-[#13233B]',
         )}
       >
         Éves

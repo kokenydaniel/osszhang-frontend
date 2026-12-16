@@ -132,16 +132,16 @@ export function HelpAssistantWidget() {
       {open && (
         <div
           className={classNames(
-            'pointer-events-auto flex max-h-[calc(100dvh-10rem-env(safe-area-inset-bottom))] w-full max-w-[380px] flex-col rounded-[10px] border border-[#E6E3F2] bg-white text-[#211D33] shadow-xl lg:max-h-[calc(100dvh-8rem)]',
+            'pointer-events-auto flex max-h-[calc(100dvh-10rem-env(safe-area-inset-bottom))] w-full max-w-[380px] flex-col rounded-[10px] border border-[#D9E2EF] bg-white text-[#13233B] shadow-xl lg:max-h-[calc(100dvh-8rem)]',
             'overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200',
           )}
           role="dialog"
           aria-label="Súgó asszisztens"
         >
-          <header className="flex items-center justify-between gap-3 border-b border-[#E6E3F2] px-4 py-2.5 bg-white">
+          <header className="flex items-center justify-between gap-3 border-b border-[#D9E2EF] px-4 py-2.5 bg-white">
             <div className="min-w-0">
-              <p className="text-sm font-bold leading-snug text-[#211D33]">Súgó asszisztens</p>
-              <p className="mt-0.5 truncate text-xs leading-snug text-[#6E6A82]">AI · személyre szabott útmutató</p>
+              <p className="text-sm font-bold leading-snug text-[#13233B]">Súgó asszisztens</p>
+              <p className="mt-0.5 truncate text-xs leading-snug text-[#5A6B84]">AI · személyre szabott útmutató</p>
             </div>
             <div className="flex items-center gap-1">
               <Button asChild variant="ghost" size="icon" className="h-11 w-11" title="Részletes súgó" aria-label="Részletes súgó">
@@ -176,7 +176,7 @@ export function HelpAssistantWidget() {
               />
             ))}
             {isThinking && (
-              <div role="status" className="px-2 py-1 text-xs text-[#6E6A82]">Válasz generálása…</div>
+              <div role="status" className="px-2 py-1 text-xs text-[#5A6B84]">Válasz generálása…</div>
             )}
           </div>
 
@@ -187,7 +187,7 @@ export function HelpAssistantWidget() {
                   key={question}
                   type="button"
                   onClick={() => void submitQuestion(question)}
-                  className="inline-flex min-h-11 items-center rounded-full border border-[#E6E3F2] bg-white px-3.5 py-1.5 text-left text-[13px] font-bold leading-snug text-[#211D33] transition-colors hover:bg-[#F4F2FE]"
+                  className="inline-flex min-h-11 items-center rounded-full border border-[#D9E2EF] bg-white px-3.5 py-1.5 text-left text-[13px] font-bold leading-snug text-[#13233B] transition-colors hover:bg-[#EEF4FB]"
                 >
                   {question}
                 </button>
@@ -195,7 +195,7 @@ export function HelpAssistantWidget() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="border-t border-[#E6E3F2] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex gap-2 items-end bg-white">
+          <form onSubmit={handleSubmit} className="border-t border-[#D9E2EF] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex gap-2 items-end bg-white">
             <Textarea
               ref={inputRef}
               value={input}
@@ -224,13 +224,13 @@ export function HelpAssistantWidget() {
           type="button"
           onClick={() => setOpen(true)}
           className={classNames(
-            'pointer-events-auto hidden h-12 w-12 rounded-full border border-[#E6E3F2] bg-white',
-            'bg-white text-[#211D33] hover:bg-[#F4F2FE] transition-colors',
+            'pointer-events-auto hidden h-12 w-12 rounded-full border border-[#D9E2EF] bg-white',
+            'bg-white text-[#13233B] hover:bg-[#EEF4FB] transition-colors',
             'lg:flex items-center justify-center',
           )}
           aria-label="Súgó megnyitása"
         >
-          <MessageCircleQuestion className="h-5 w-5 text-[#6D5DF6]" />
+          <MessageCircleQuestion className="h-5 w-5 text-[#1673C4]" />
         </button>
       )}
     </div>,

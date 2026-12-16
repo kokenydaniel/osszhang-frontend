@@ -878,36 +878,36 @@ Válasz: egyetlen egész szám, semmi más.`;
     if (name.includes('Villany')) {
       return {
         Icon: Zap,
-        iconBg: 'bg-gradient-to-br from-amber-400 to-orange-500 text-white',
+        iconBg: 'bg-[#E8890C] text-white',
         surface: 'from-amber-50/70 via-amber-50/20',
-        bar: 'bg-gradient-to-b from-amber-400 to-orange-500',
+        bar: 'bg-[#E8890C]',
         accent: 'oklch(0.72 0.16 60)',
       };
     }
     if (name.includes('Víz')) {
       return {
         Icon: Droplets,
-        iconBg: 'bg-gradient-to-br from-sky-400 to-cyan-500 text-white',
+        iconBg: 'bg-[#1673C4] text-white',
         surface: 'from-sky-50/70 via-sky-50/20',
-        bar: 'bg-gradient-to-b from-sky-400 to-cyan-500',
+        bar: 'bg-[#1673C4]',
         accent: 'oklch(0.62 0.16 200)',
       };
     }
     if (name.includes('Gáz')) {
       return {
         Icon: Flame,
-        iconBg: 'bg-gradient-to-br from-rose-400 to-orange-500 text-white',
+        iconBg: 'bg-[#DE3B4B] text-white',
         surface: 'from-rose-50/70 via-rose-50/20',
-        bar: 'bg-gradient-to-b from-rose-400 to-orange-500',
+        bar: 'bg-[#DE3B4B]',
         accent: 'oklch(0.62 0.22 25)',
       };
     }
     return {
       Icon: Gauge,
-      iconBg: 'bg-gradient-to-br from-primary to-violet-500 text-white',
+      iconBg: 'bg-[#0B3D6E] text-white',
       surface: 'from-primary/8 via-primary/2',
-      bar: 'bg-gradient-to-b from-primary to-violet-500',
-      accent: 'oklch(0.55 0.22 275)',
+      bar: 'bg-[#1673C4]',
+      accent: '#1673C4',
     };
   }
 };

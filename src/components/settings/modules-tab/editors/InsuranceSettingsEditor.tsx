@@ -68,7 +68,7 @@ export function InsuranceSettingsEditor({
           onChange={(e) => onChange({ ...value, payment_category_pattern: e.target.value })}
         />
       </FormField>
-      <div className="rounded-lg border border-[#E6E3F2] bg-[#EFEDFD]/60 px-4 py-3">
+      <div className="rounded-lg border border-[#D9E2EF] bg-[#E3EEF9]/60 px-4 py-3">
         <MiniSwitch
           checked={value.budget_sync_default}
           onChange={(budget_sync_default) => onChange({ ...value, budget_sync_default })}

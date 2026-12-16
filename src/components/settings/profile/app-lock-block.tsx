@@ -243,10 +243,10 @@ export function AppLockBlock({ hasPasskey }: { hasPasskey: boolean }) {
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-[10px] border border-[#E6E3F2] bg-white p-4">
+    <div className="flex flex-col gap-3 rounded-[10px] border border-[#D9E2EF] bg-white p-4">
       <div>
-        <p className="text-sm font-medium text-[#211D33]">App-zár</p>
-        <p className="mt-1 text-xs leading-relaxed text-[#6E6A82]">
+        <p className="text-sm font-medium text-[#13233B]">App-zár</p>
+        <p className="mt-1 text-xs leading-relaxed text-[#5A6B84]">
           Minden megnyitáskor és háttérből visszatéréskor zárunk, mielőtt a pénzügyi adatok
           látszanának. PIN-kóddal nincs iOS „Use Passkey” lap és internet nélkül is feloldható;
           a Face ID ikon a PIN-billentyűzet sarkában marad. A PIN csak ezen az eszközön,
@@ -265,7 +265,7 @@ export function AppLockBlock({ hasPasskey }: { hasPasskey: boolean }) {
       />
 
       {mode === 'pin' && !pinSet && !pending && (
-        <p className="text-xs leading-relaxed text-[#6E6A82]">
+        <p className="text-xs leading-relaxed text-[#5A6B84]">
           A PIN-kód még nincs beállítva, addig Face ID-val zárol az app.
         </p>
       )}
@@ -302,8 +302,8 @@ export function AppLockBlock({ hasPasskey }: { hasPasskey: boolean }) {
       )}
 
       {pending && (
-        <div className="flex flex-col gap-3 rounded-[10px] bg-[#EFEDFD]/60 p-4">
-          <p className="text-sm font-medium text-[#211D33]">
+        <div className="flex flex-col gap-3 rounded-[10px] bg-[#E3EEF9]/60 p-4">
+          <p className="text-sm font-medium text-[#13233B]">
             {step === 'set'
               ? pending.kind === 'set-first'
                 ? 'PIN-kód beállítása'
@@ -323,7 +323,7 @@ export function AppLockBlock({ hasPasskey }: { hasPasskey: boolean }) {
 
           {step === 'set' ? (
             <>
-              <p className="text-xs leading-relaxed text-[#6E6A82]">
+              <p className="text-xs leading-relaxed text-[#5A6B84]">
                 Adj meg egy {PIN_MIN_LENGTH}-{PIN_MAX_LENGTH} számjegyű PIN-kódot kétszer.
                 Ezzel oldod fel az appot minden megnyitáskor.
               </p>
@@ -368,7 +368,7 @@ export function AppLockBlock({ hasPasskey }: { hasPasskey: boolean }) {
             </>
           ) : (
             <>
-              <p className="text-xs leading-relaxed text-[#6E6A82]">
+              <p className="text-xs leading-relaxed text-[#5A6B84]">
                 A módosításhoz add meg a jelenlegi PIN-kódot, vagy ellenőrizz Face ID-val /
                 jelszóval.
               </p>

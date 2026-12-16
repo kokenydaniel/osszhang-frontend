@@ -113,7 +113,7 @@ export function FeedbackReportsPage() {
       cell: (row) => (
         <button
           type="button"
-          className="block min-h-11 w-full max-w-full break-words py-2 text-left text-sm font-medium text-[#211D33] hover:text-[#5748D6] sm:max-w-[200px]"
+          className="block min-h-11 w-full max-w-full break-words py-2 text-left text-sm font-medium text-[#13233B] hover:text-[#125E9F] sm:max-w-[200px]"
           onClick={() => void openReport(row)}
         >
           {row.subject?.trim() || '(nincs tárgy)'}
@@ -147,7 +147,7 @@ export function FeedbackReportsPage() {
         actions={
           <button
             type="button"
-            className="inline-flex min-h-11 items-center px-2 text-sm font-bold text-[#5748D6] hover:underline"
+            className="inline-flex min-h-11 items-center px-2 text-sm font-bold text-[#125E9F] hover:underline"
             onClick={() => void refresh()}
             disabled={refreshing}
           >
@@ -165,7 +165,7 @@ export function FeedbackReportsPage() {
       </InsightBanner>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-        <label className="flex min-w-0 flex-col gap-1.5 text-sm font-bold text-[#211D33] sm:flex-row sm:items-center sm:gap-2 [&_select]:min-h-11">
+        <label className="flex min-w-0 flex-col gap-1.5 text-sm font-bold text-[#13233B] sm:flex-row sm:items-center sm:gap-2 [&_select]:min-h-11">
           <span className="text-muted-foreground">Státusz:</span>
           <NativeSelect
             wrapperClassName="w-full sm:w-auto"
@@ -180,7 +180,7 @@ export function FeedbackReportsPage() {
             ))}
           </NativeSelect>
         </label>
-        <label className="flex min-w-0 flex-col gap-1.5 text-sm font-bold text-[#211D33] sm:flex-row sm:items-center sm:gap-2 [&_select]:min-h-11">
+        <label className="flex min-w-0 flex-col gap-1.5 text-sm font-bold text-[#13233B] sm:flex-row sm:items-center sm:gap-2 [&_select]:min-h-11">
           <span className="text-muted-foreground">Típus:</span>
           <NativeSelect
             wrapperClassName="w-full sm:w-auto"
@@ -198,8 +198,8 @@ export function FeedbackReportsPage() {
       </div>
 
       {loading ? (
-        <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-4 sm:p-12 flex justify-center">
-          <div className="h-8 w-8 rounded-full border-2 border-[#6D5DF6] border-t-transparent animate-spin" />
+        <div className="rounded-[10px] border border-[#D9E2EF] bg-white p-4 sm:p-12 flex justify-center">
+          <div className="h-8 w-8 rounded-full border-2 border-[#1673C4] border-t-transparent animate-spin" />
         </div>
       ) : (
         <DataTable

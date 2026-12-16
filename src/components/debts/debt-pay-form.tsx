@@ -88,9 +88,9 @@ export function DebtPayForm({
             ],
           },
         ]}
-        className="rounded-[10px] border border-[#E6E3F2] bg-white p-4"
+        className="rounded-[10px] border border-[#D9E2EF] bg-white p-4"
       />
-      <div className="space-y-2 rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD] p-4">
+      <div className="space-y-2 rounded-[10px] border border-[#D9E2EF] bg-[#E3EEF9] p-4">
         <div className="flex items-start gap-2.5">
           <IconPod icon={CalendarDays} tone="primary" />
           <div className="min-w-0 space-y-1">
@@ -160,9 +160,9 @@ export function DebtPayForm({
         <FieldLabel info={HELP.debts.payNote}>Megjegyzés</FieldLabel>
         <Input placeholder="pl. Júniusi részlet" {...register('payNote')} />
       </div>
-      <div className="space-y-3 rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD] p-4">
+      <div className="space-y-3 rounded-[10px] border border-[#D9E2EF] bg-[#E3EEF9] p-4">
         <p className="text-[0.72rem] text-muted-foreground leading-snug">{HELP.debts.payBudget}</p>
-        <label className="flex min-h-11 flex-wrap items-center gap-2.5 text-sm text-[#211D33] cursor-pointer">
+        <label className="flex min-h-11 flex-wrap items-center gap-2.5 text-sm text-[#13233B] cursor-pointer">
           <input type="checkbox" className="h-5 w-5 shrink-0 accent-primary" {...register('payAddToBudget')} />
           <span className="inline-flex items-center gap-1.5">
             <IconPod icon={Wallet} tone="primary" />

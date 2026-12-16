@@ -49,7 +49,7 @@ export function BusinessDocumentCoverageAlert({
           <Button
             size="xs"
             variant="outline"
-            className="shrink-0 border-[#E6E3F2] bg-white font-bold text-[#211D33] hover:bg-[#EFEDFD]"
+            className="shrink-0 border-[#D9E2EF] bg-white font-bold text-[#13233B] hover:bg-[#E3EEF9]"
             onClick={() => onJumpToMonth(year, month)}
           >
             Ugrás a hónapra
@@ -71,7 +71,7 @@ export function BusinessDocumentCoverageAlert({
         <Button
           size="xs"
           variant="ghost"
-          className="font-bold text-[#211D33] hover:bg-[#EFEDFD]"
+          className="font-bold text-[#13233B] hover:bg-[#E3EEF9]"
           onClick={() => setExpanded(!expanded)}
         >
           {expanded ? 'Kevesebb mutató' : 'Hónapok mutatása'}
@@ -82,7 +82,7 @@ export function BusinessDocumentCoverageAlert({
       <div>
         <span>Kérjük, visszamenőleg ellenőrizd és pótold a könyvelési csomagodat a lezárult időszakokra.</span>
         {expanded && (
-          <div className="mt-3 flex flex-wrap gap-2 border-t border-[#E6E3F2] pt-2">
+          <div className="mt-3 flex flex-wrap gap-2 border-t border-[#D9E2EF] pt-2">
             {missingMonths.map(({ year, month }) => {
               const monthName = MONTH_NAMES[month - 1];
               return (
@@ -90,11 +90,11 @@ export function BusinessDocumentCoverageAlert({
                   key={`${year}-${month}`}
                   type="button"
                   onClick={() => onJumpToMonth(year, month)}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#E6E3F2] bg-white px-3 py-1 text-left text-xs font-bold text-[#211D33] transition-colors hover:bg-[#EFEDFD] lg:min-h-0 lg:px-[9px] lg:py-[2px]"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#D9E2EF] bg-white px-3 py-1 text-left text-xs font-bold text-[#13233B] transition-colors hover:bg-[#E3EEF9] lg:min-h-0 lg:px-[9px] lg:py-[2px]"
                   title="Ugrás a dokumentumokhoz"
                 >
                   <span>{year}. {String(month).padStart(2, '0')}. ({monthName})</span>
-                  <ArrowRight size={11} className="text-[#5748D6]" />
+                  <ArrowRight size={11} className="text-[#125E9F]" />
                 </button>
               );
             })}

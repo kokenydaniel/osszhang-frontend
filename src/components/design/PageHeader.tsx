@@ -34,10 +34,10 @@ export function PageHeader({ breadcrumbs, title, description, actions, meta, cla
       )}
     >
             {breadcrumbs && breadcrumbs.length > 0 && (
-        <nav aria-label="Morzsamenü" className="relative hidden min-w-0 flex-wrap items-center gap-1.5 text-[13px] text-[#6E6A82] sm:flex">
+        <nav aria-label="Morzsamenü" className="relative hidden min-w-0 flex-wrap items-center gap-1.5 text-[13px] text-[#5A6B84] sm:flex">
           {breadcrumbs.map((b, i) => (
             <span key={i} className="inline-flex min-w-0 max-w-full items-center gap-1.5">
-              {i > 0 && <Slash size={14} className="shrink-0 text-[#CFC9EC]" />}
+              {i > 0 && <Slash size={14} className="shrink-0 text-[#B9D2EC]" />}
               {b.href ? (
                 <a href={b.href} className="-my-2 inline-flex min-h-11 lg:min-h-9 min-w-0 items-center break-words py-2 lg:py-1.5 transition-colors hover:text-foreground">{b.label}</a>
               ) : (
@@ -52,11 +52,11 @@ export function PageHeader({ breadcrumbs, title, description, actions, meta, cla
             sr-only h1 keeps the document outline intact. */}
         <h1 className="sr-only sm:hidden">{title}</h1>
         <div className="hidden min-w-0 flex-1 sm:block">
-          <h1 className="break-words text-[26px] font-bold leading-tight text-[#211D33] max-sm:text-[22px]">
+          <h1 className="break-words text-[26px] font-bold leading-tight text-[#13233B] max-sm:text-[22px]">
             {title}
           </h1>
           {description && (
-            <div className="mt-1 min-w-0 max-w-2xl break-words text-sm leading-relaxed text-[#6E6A82] [&>*]:max-w-full">{description}</div>
+            <div className="mt-1 min-w-0 max-w-2xl break-words text-sm leading-relaxed text-[#5A6B84] [&>*]:max-w-full">{description}</div>
           )}
         </div>
         {(actions || meta) && (

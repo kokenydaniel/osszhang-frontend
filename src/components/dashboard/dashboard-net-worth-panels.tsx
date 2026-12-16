@@ -166,14 +166,14 @@ export function DashboardKpiRow({
           className={classNames(
             'min-w-0 rounded-[10px] border p-3.5 sm:p-4',
             kpi.hero
-              ? 'border-[#6D5DF6] bg-[#6D5DF6] text-white'
-              : 'border-[#E6E3F2] bg-white text-[#211D33]',
+              ? 'border-[#1673C4] bg-[#1673C4] text-white'
+              : 'border-[#D9E2EF] bg-white text-[#13233B]',
           )}
         >
           <p
             className={classNames(
               'truncate text-xs font-bold uppercase tracking-[0.04em]',
-              kpi.hero ? 'text-[#DCD6FF]' : 'text-[#6E6A82]',
+              kpi.hero ? 'text-[#B9D2EC]' : 'text-[#5A6B84]',
             )}
           >
             {kpi.label}
@@ -191,7 +191,7 @@ export function DashboardKpiRow({
           <p
             className={classNames(
               'mt-0.5 truncate text-xs',
-              kpi.hero ? 'text-[#DCD6FF]' : 'text-[#6E6A82]',
+              kpi.hero ? 'text-[#B9D2EC]' : 'text-[#5A6B84]',
             )}
           >
             {kpi.note}
@@ -218,18 +218,18 @@ export function DashboardFlowChart({ months }: { months: DashboardMonthFlow[] })
   return (
     <section
       aria-label="Bevétel és kiadás, utolsó 6 hónap"
-      className="min-w-0 rounded-[10px] border border-[#E6E3F2] bg-white p-4 sm:p-5"
+      className="min-w-0 rounded-[10px] border border-[#D9E2EF] bg-white p-4 sm:p-5"
     >
-      <h2 className="text-[17px] font-bold leading-tight text-[#211D33]">
+      <h2 className="text-[17px] font-bold leading-tight text-[#13233B]">
         Bevétel és kiadás, utolsó 6 hónap
       </h2>
-      <div className="mt-1.5 flex gap-4 text-[13px] text-[#6E6A82]">
+      <div className="mt-1.5 flex gap-4 text-[13px] text-[#5A6B84]">
         <span>
           <i className="mr-1.5 inline-block h-3 w-3 rounded-[3px] bg-[#1E9E6A] align-[-1px]" />
           Bevétel (befolyt)
         </span>
         <span>
-          <i className="mr-1.5 inline-block h-3 w-3 rounded-[3px] bg-[#6D5DF6] align-[-1px]" />
+          <i className="mr-1.5 inline-block h-3 w-3 rounded-[3px] bg-[#1673C4] align-[-1px]" />
           Kiadás (kifizetett)
         </span>
       </div>
@@ -247,18 +247,18 @@ export function DashboardFlowChart({ months }: { months: DashboardMonthFlow[] })
                   style={{ height: `${Math.max(2, (month.income / max) * 132)}px` }}
                 />
                 <div
-                  className="w-3 rounded-t-[4px] bg-[#6D5DF6] sm:w-4"
+                  className="w-3 rounded-t-[4px] bg-[#1673C4] sm:w-4"
                   style={{ height: `${Math.max(2, (month.expense / max) * 132)}px` }}
                 />
               </div>
-              <span className="truncate text-xs font-semibold text-[#6E6A82]">
+              <span className="truncate text-xs font-semibold text-[#5A6B84]">
                 {month.label}
               </span>
             </div>
           ))}
         </div>
       ) : (
-        <p className="mt-3 text-sm text-[#6E6A82]">
+        <p className="mt-3 text-sm text-[#5A6B84]">
           Még nincs befolyt bevétel vagy kifizetett kiadás az utolsó 6 hónapban.
         </p>
       )}
@@ -325,23 +325,23 @@ export function DashboardForecastStrip({
   return (
     <section
       aria-label="Előrejelzés"
-      className="min-w-0 rounded-[10px] border border-[#E6E3F2] bg-white p-4 sm:p-5"
+      className="min-w-0 rounded-[10px] border border-[#D9E2EF] bg-white p-4 sm:p-5"
     >
       <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-3">
         {stats.map((stat) => (
           <div key={stat.label} className="min-w-0">
-            <p className="truncate text-xs font-bold uppercase tracking-[0.04em] text-[#6E6A82]">
+            <p className="truncate text-xs font-bold uppercase tracking-[0.04em] text-[#5A6B84]">
               {stat.label}
             </p>
             <p
               className={classNames(
                 'mt-1 truncate text-[19px] font-extrabold tabular-nums leading-tight',
-                stat.danger ? 'text-[#DE3B4B]' : 'text-[#211D33]',
+                stat.danger ? 'text-[#DE3B4B]' : 'text-[#13233B]',
               )}
             >
               {stat.value}
             </p>
-            <p className="mt-0.5 text-xs leading-snug text-[#6E6A82]">{stat.hint}</p>
+            <p className="mt-0.5 text-xs leading-snug text-[#5A6B84]">{stat.hint}</p>
           </div>
         ))}
       </div>

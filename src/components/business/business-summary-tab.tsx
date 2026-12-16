@@ -102,12 +102,12 @@ export function BusinessSummaryTab({
             </Button>
           }
         >
-          <p className="text-sm leading-relaxed text-[#211D33]">
+          <p className="text-sm leading-relaxed text-[#13233B]">
             {isAiLoading
               ? 'Az adatok elemzése és a stratégia generálása folyamatban…'
               : realAiAdvice || aiAdvice}
           </p>
-          <p className="mt-2 text-xs text-[#6E6A82]">{HELP.business.aiStrategist}</p>
+          <p className="mt-2 text-xs text-[#5A6B84]">{HELP.business.aiStrategist}</p>
         </SectionPanel>
       </TierGatedAiPanel>
 
@@ -123,15 +123,15 @@ export function BusinessSummaryTab({
             <div className="min-w-0" role="img" aria-label={`Havi cashflow diagram ${selectedYear}: bevétel és kintlévőség hónaponként`}>
               <ResponsiveContainer width="100%" height={260}>
                 <BarChart data={chartData} margin={{ top: 10, right: 4, left: 0, bottom: 0 }} barCategoryGap="18%">
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E6E3F2" />
-                  <XAxis dataKey="name" axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={8} tick={{ fill: '#6E6A82', fontSize: 11 }} />
-                  <YAxis width={44} axisLine={false} tickLine={false} tickFormatter={formatCompactThousands} tick={{ fill: '#6E6A82', fontSize: 11 }} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#D9E2EF" />
+                  <XAxis dataKey="name" axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={8} tick={{ fill: '#5A6B84', fontSize: 11 }} />
+                  <YAxis width={44} axisLine={false} tickLine={false} tickFormatter={formatCompactThousands} tick={{ fill: '#5A6B84', fontSize: 11 }} />
                   <Tooltip
-                    cursor={{ fill: '#EFEDFD' }}
+                    cursor={{ fill: '#E3EEF9' }}
                     content={({ active, payload, label }) => {
                       if (active && payload && payload.length) {
                         return (
-                          <div className="rounded-[10px] border border-[#E6E3F2] bg-white px-3 py-2">
+                          <div className="rounded-[10px] border border-[#D9E2EF] bg-white px-3 py-2">
                             <p className="text-[0.65rem] font-medium text-muted-foreground uppercase tracking-wider mb-1.5">
                               {label} havi mérleg
                             </p>
@@ -143,7 +143,7 @@ export function BusinessSummaryTab({
                                     <span
                                       className={classNames(
                                         'whitespace-nowrap font-semibold tabular-nums',
-                                        meta.isBevetel ? 'text-[#5748D6]' : 'text-[#DE3B4B]',
+                                        meta.isBevetel ? 'text-[#125E9F]' : 'text-[#DE3B4B]',
                                       )}
                                     >
                                       {formatHUF(Number(p.value) || 0)}
@@ -158,7 +158,7 @@ export function BusinessSummaryTab({
                     }}
                   />
                   <Legend verticalAlign="top" align="left" wrapperStyle={{ paddingBottom: 12, fontSize: 12 }} />
-                  <Bar dataKey="bevetel" fill="#6D5DF6" name="Bevétel" radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="bevetel" fill="#1673C4" name="Bevétel" radius={[3, 3, 0, 0]} />
                   <Bar dataKey="kintlevoseg" fill="#DE3B4B" name="Kintlévőség" radius={[3, 3, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>

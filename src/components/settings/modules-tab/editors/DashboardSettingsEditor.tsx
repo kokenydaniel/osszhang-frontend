@@ -25,15 +25,15 @@ export function DashboardSettingsEditor({
 
   return (
     <div className="space-y-2">
-      <p className="text-sm text-[#6E6A82] leading-relaxed">
+      <p className="text-sm text-[#5A6B84] leading-relaxed">
         A vezérlőpult szekcióinak sorrendje — felülről lefelé jelennek meg.
       </p>
       {value.widget_order.map((id, index) => (
         <div
           key={id}
-          className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[#E6E3F2] bg-white px-4 py-2"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[#D9E2EF] bg-white px-4 py-2"
         >
-          <span className="min-w-0 flex-1 break-words text-sm font-medium text-[#211D33]">
+          <span className="min-w-0 flex-1 break-words text-sm font-medium text-[#13233B]">
             {index + 1}. {DASHBOARD_WIDGET_LABELS[id as DashboardWidgetId]}
           </span>
           <div className="flex shrink-0 gap-1">

@@ -30,7 +30,7 @@ export const HELP_SECTIONS: HelpSectionConfig[] = [
     cardTeaser: 'Kezdés, háztartás, modulok, előfizetés, adatimport és kategóriák.',
     icon: LayoutDashboard,
     tone: 'primary',
-    gradient: 'from-primary to-violet-500',
+    gradient: 'bg-[#0B3D6E]',
     topicIds: ['dashboard', 'wallets', 'settings', 'subscription', 'data_import', 'budget_categories'],
   },
   {
@@ -41,7 +41,7 @@ export const HELP_SECTIONS: HelpSectionConfig[] = [
     cardTeaser: 'Költségvetés, megtakarítás, hitel, kintlévőség, zsebpénz, biztosítás, bérbeadás.',
     icon: Wallet,
     tone: 'info',
-    gradient: 'from-sky-500 to-blue-600',
+    gradient: 'bg-[#1673C4]',
     topicIds: ['budget', 'savings', 'debts', 'receivables', 'pocket_money', 'insurance', 'rental'],
   },
   {
@@ -52,7 +52,7 @@ export const HELP_SECTIONS: HelpSectionConfig[] = [
     cardTeaser: 'Rezsi rögzítés, megosztás, sablonok, mérőóra leolvasások és AI figyelmeztetések.',
     icon: Home,
     tone: 'success',
-    gradient: 'from-emerald-500 to-teal-600',
+    gradient: 'bg-[#1E9E6A]',
     topicIds: ['utilities', 'meters'],
   },
   {
@@ -63,7 +63,7 @@ export const HELP_SECTIONS: HelpSectionConfig[] = [
     cardTeaser: 'Rendelésnapló, csatornák, AAM keret, könyvelési export, Shopify / WooCommerce import.',
     icon: Briefcase,
     tone: 'warning',
-    gradient: 'from-amber-500 to-orange-600',
+    gradient: 'bg-[#E8890C]',
     topicIds: ['business'],
   },
 ];

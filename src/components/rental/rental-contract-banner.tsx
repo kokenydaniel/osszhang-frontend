@@ -19,7 +19,7 @@ export function RentalContractBanner({ items, reminderDays }: Props) {
 
   return (
     <InsightBanner tone={tone} icon={Icon} title="Közelgő szerződés-lejáratok">
-      <p className="text-sm text-[#6E6A82] mb-2">
+      <p className="text-sm text-[#5A6B84] mb-2">
         A következő {reminderDays} napban lejáró szerződések:
       </p>
       <ul className="list-disc pl-4 space-y-1 text-sm">

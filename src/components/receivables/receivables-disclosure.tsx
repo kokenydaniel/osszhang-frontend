@@ -123,7 +123,7 @@ export function DisclosureSection({
     <section
       aria-label={title}
       className={classNames(
-        'min-w-0 overflow-hidden rounded-[10px] border border-[#E6E3F2] bg-white',
+        'min-w-0 overflow-hidden rounded-[10px] border border-[#D9E2EF] bg-white',
         className,
       )}
     >
@@ -132,7 +132,7 @@ export function DisclosureSection({
         onClick={toggle}
         aria-expanded={open}
         aria-controls={contentId}
-        className="flex min-h-11 w-full min-w-0 items-center px-4 py-3 text-left hover:bg-[#F4F2FE] max-sm:min-h-[56px] max-sm:px-3 max-sm:py-2.5 sm:px-[22px]"
+        className="flex min-h-11 w-full min-w-0 items-center px-4 py-3 text-left hover:bg-[#EEF4FB] max-sm:min-h-[56px] max-sm:px-3 max-sm:py-2.5 sm:px-[22px]"
       >
         <SummaryHeader
           icon={icon ? <IconPod icon={icon} tone={tone} size="sm" /> : undefined}
@@ -141,15 +141,15 @@ export function DisclosureSection({
             statusLabel ? <StatusPill status={statusTone}>{statusLabel}</StatusPill> : undefined
           }
           amount={
-            summary ? <b className="text-[15px] text-[#211D33]">{summary}</b> : undefined
+            summary ? <b className="text-[15px] text-[#13233B]">{summary}</b> : undefined
           }
           open={open}
         />
       </button>
       {open ? (
-        <div id={contentId} className="min-w-0 border-t border-[#E6E3F2] p-4 max-sm:p-3 sm:p-[22px]">
+        <div id={contentId} className="min-w-0 border-t border-[#D9E2EF] p-4 max-sm:p-3 sm:p-[22px]">
           {description ? (
-            <p className="mb-3 text-[13px] leading-relaxed text-[#6E6A82]">{description}</p>
+            <p className="mb-3 text-[13px] leading-relaxed text-[#5A6B84]">{description}</p>
           ) : null}
           {action ? <div className="mb-3 flex flex-wrap justify-end gap-2">{action}</div> : null}
           <div className="min-w-0">{children}</div>
@@ -166,13 +166,13 @@ export function DisclosureRows({
   rows: { label: ReactNode; value: ReactNode; hint?: ReactNode; emphasis?: boolean }[];
 }) {
   return (
-    <dl className="flex min-w-0 flex-col divide-y divide-[#E6E3F2]">
+    <dl className="flex min-w-0 flex-col divide-y divide-[#D9E2EF]">
       {rows.map((row, i) => (
         <div
           key={i}
           className="flex min-w-0 flex-col gap-0.5 py-2.5 first:pt-0 last:pb-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
         >
-          <dt className="min-w-0 break-words text-[13px] leading-snug text-[#6E6A82]">
+          <dt className="min-w-0 break-words text-[13px] leading-snug text-[#5A6B84]">
             {row.label}
             {row.hint ? (
               <span className="mt-0.5 block min-w-0 break-words text-xs leading-snug">
@@ -182,7 +182,7 @@ export function DisclosureRows({
           </dt>
           <dd
             className={classNames(
-              'min-w-0 max-w-full break-words [overflow-wrap:anywhere] text-sm leading-snug tabular-nums text-[#211D33] sm:max-w-[55%] sm:text-right',
+              'min-w-0 max-w-full break-words [overflow-wrap:anywhere] text-sm leading-snug tabular-nums text-[#13233B] sm:max-w-[55%] sm:text-right',
               row.emphasis ? 'font-bold' : 'font-semibold',
             )}
           >

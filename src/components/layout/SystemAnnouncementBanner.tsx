@@ -11,21 +11,21 @@ const toneStyles: Record<
   { container: string; icon: string; text: string; badge: string }
 > = {
   info: {
-    container: 'border-[#E6E3F2] bg-[#E8F1FC]',
+    container: 'border-[#D9E2EF] bg-[#E8F1FC]',
     icon: 'text-[#1F5FA8]',
-    text: 'text-[#211D33]',
+    text: 'text-[#13233B]',
     badge: 'bg-white text-[#1F5FA8]',
   },
   warning: {
     container: 'border-[#F2DCAE] bg-[#FDF0DC]',
     icon: 'text-[#9A5F04]',
-    text: 'text-[#211D33]',
+    text: 'text-[#13233B]',
     badge: 'bg-white text-[#9A5F04]',
   },
   danger: {
-    container: 'border-[#E6E3F2] bg-[#FDEBEC]',
+    container: 'border-[#D9E2EF] bg-[#FDEBEC]',
     icon: 'text-[#B42332]',
-    text: 'text-[#211D33]',
+    text: 'text-[#13233B]',
     badge: 'bg-white text-[#B42332]',
   },
 };

@@ -20,11 +20,11 @@ export default function MaintenancePage() {
   return (
     <div className="relative min-h-screen overflow-hidden bg-background">
       <div
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-20%,hsl(var(--primary)/0.22),transparent)]"
+        className="pointer-events-none absolute inset-0 bg-[#E3EEF9]"
         aria-hidden
       />
       <div
-        className="pointer-events-none absolute -right-24 top-1/3 h-72 w-72 rounded-full bg-violet-500/10 blur-3xl"
+        className="pointer-events-none absolute -right-24 top-1/3 h-72 w-72 rounded-full bg-[#E3EEF9] blur-3xl"
         aria-hidden
       />
       <div
@@ -45,7 +45,7 @@ export default function MaintenancePage() {
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ delay: 0.1, duration: 0.45 }}
-            className="mb-6 flex h-16 w-16 items-center justify-center rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD] text-[#5748D6]"
+            className="mb-6 flex h-16 w-16 items-center justify-center rounded-[10px] border border-[#D9E2EF] bg-[#E3EEF9] text-[#125E9F]"
           >
             <Wrench className="h-8 w-8 text-primary" strokeWidth={1.75} aria-hidden />
           </motion.div>
@@ -62,7 +62,7 @@ export default function MaintenancePage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.35, duration: 0.5 }}
-            className="mt-8 flex items-center gap-2 rounded-full border border-[#E6E3F2] bg-white px-4 py-2 text-sm text-[#6E6A82]"
+            className="mt-8 flex items-center gap-2 rounded-full border border-[#D9E2EF] bg-white px-4 py-2 text-sm text-[#5A6B84]"
           >
             <Sparkles className="h-4 w-4 text-primary shrink-0" aria-hidden />
             <span>Bejelentkeztél — amint kész vagyunk, frissítsd az oldalt.</span>

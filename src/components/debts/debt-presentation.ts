@@ -33,10 +33,10 @@ export function debtPresentation(name: string): { icon: LucideIcon; tone: IconPo
   return rule ? { icon: rule.icon, tone: rule.tone } : { icon: Landmark, tone: 'primary' };
 }
 
-/** Solid paid-off bar colour: red → purple → blue → green as it fills. */
+/** Solid paid-off bar colour: red → blue → green as it fills. */
 export function debtProgressBarClass(progressPercent: number): string {
   if (progressPercent >= 100) return 'bg-[#1E9E6A]';
   if (progressPercent >= 75) return 'bg-[#2E7CD6]';
-  if (progressPercent >= 25) return 'bg-[#6D5DF6]';
+  if (progressPercent >= 25) return 'bg-[#1673C4]';
   return 'bg-[#DE3B4B]';
 }

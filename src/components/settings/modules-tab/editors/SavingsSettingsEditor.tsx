@@ -40,14 +40,14 @@ function StringListEditor({
     <Card>
       <CardContent className="space-y-3 pt-4">
         <div>
-          <h5 className="text-sm font-semibold text-[#211D33]">{title}</h5>
-          <p className="text-xs text-[#6E6A82] mt-1">{description}</p>
+          <h5 className="text-sm font-semibold text-[#13233B]">{title}</h5>
+          <p className="text-xs text-[#5A6B84] mt-1">{description}</p>
         </div>
         <div className="flex flex-wrap gap-1.5 min-h-[2rem]">
               {items.map((item) => (
-                <span key={item} className="inline-flex min-h-11 items-center gap-1 rounded-md border border-[#E6E3F2] bg-[#EFEDFD]/60 pl-2.5 pr-0.5 py-0.5 text-xs font-medium sm:min-h-0 sm:py-1">
+                <span key={item} className="inline-flex min-h-11 items-center gap-1 rounded-md border border-[#D9E2EF] bg-[#E3EEF9]/60 pl-2.5 pr-0.5 py-0.5 text-xs font-medium sm:min-h-0 sm:py-1">
                   {item}
-                  <Button type="button" variant="ghost" size="icon-xs" className="min-h-11 min-w-11 hover:bg-transparent text-[#6E6A82] hover:text-destructive sm:min-h-6 sm:min-w-6" aria-label={`${item} törlése`} onClick={() => onChange(items.filter((x) => x !== item))}>
+                  <Button type="button" variant="ghost" size="icon-xs" className="min-h-11 min-w-11 hover:bg-transparent text-[#5A6B84] hover:text-destructive sm:min-h-6 sm:min-w-6" aria-label={`${item} törlése`} onClick={() => onChange(items.filter((x) => x !== item))}>
                     <X size={12} />
                   </Button>
                 </span>
@@ -111,7 +111,7 @@ export function SavingsSettingsEditor({
         </FormField>
       </div>
 
-      <p className="text-xs text-[#6E6A82] rounded-lg border border-[#E6E3F2] bg-[#EFEDFD]/60 px-3 py-2">
+      <p className="text-xs text-[#5A6B84] rounded-lg border border-[#D9E2EF] bg-[#E3EEF9]/60 px-3 py-2">
         Az alapértelmezett pénznemet a Költségvetés modul beállításainál állítod (HUF / EUR / USD). Itt azt listázod,
         mely pénznemek választhatók új megtakarítási számlánál.
       </p>
@@ -127,8 +127,8 @@ export function SavingsSettingsEditor({
       <Card variant="muted" className="p-0">
         <CardContent className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-[#211D33]">Új tételek a megtakarítás összesítésben</p>
-            <p className="text-xs text-[#6E6A82] mt-0.5">Alapértelmezés szerint be legyen kapcsolva új számláknál.</p>
+            <p className="text-sm font-medium text-[#13233B]">Új tételek a megtakarítás összesítésben</p>
+            <p className="text-xs text-[#5A6B84] mt-0.5">Alapértelmezés szerint be legyen kapcsolva új számláknál.</p>
           </div>
           <Switch
             checked={value.default_count_in_savings}

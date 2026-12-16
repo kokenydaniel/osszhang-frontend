@@ -110,7 +110,7 @@ export function PocketMoneyMemberModal({
       <div className="space-y-4">
         {error ? <p className="text-sm text-destructive">{error}</p> : null}
 
-        <div className="flex flex-wrap items-center gap-4 rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD]/60 p-4">
+        <div className="flex flex-wrap items-center gap-4 rounded-[10px] border border-[#D9E2EF] bg-[#E3EEF9]/60 p-4">
           <PocketMoneyAvatar
             iconId={icon}
             variant="sticker"
@@ -118,7 +118,7 @@ export function PocketMoneyMemberModal({
             stickerColor={stickerColor}
             iconColor={iconColor}
           />
-          <p className="text-sm text-[#6E6A82]">
+          <p className="text-sm text-[#5A6B84]">
             Így fog kinézni a matrica a kártyán. A színek opcionálisak — „Auto” = automatikus szín az ikonhoz.
           </p>
         </div>

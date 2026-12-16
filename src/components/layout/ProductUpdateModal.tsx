@@ -101,7 +101,7 @@ export function ProductUpdateModal() {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
           className="fixed inset-0 z-[460] flex items-end sm:items-center justify-center p-0 sm:p-4"
-          style={{ background: 'oklch(0.22 0.015 260 / 40%)' }}
+          style={{ background: 'oklch(0.22 0.015 245 / 40%)' }}
           role="presentation"
           onClick={() => void handleDismiss()}
         >
@@ -116,11 +116,11 @@ export function ProductUpdateModal() {
             aria-modal="true"
             aria-labelledby="product-update-title"
           >
-            <div className="relative flex flex-col min-h-0 max-h-full overflow-hidden rounded-t-[10px] sm:rounded-[10px] bg-white text-[#211D33] border border-[#E6E3F2] shadow-xl">
+            <div className="relative flex flex-col min-h-0 max-h-full overflow-hidden rounded-t-[10px] sm:rounded-[10px] bg-white text-[#13233B] border border-[#D9E2EF] shadow-xl">
               <Button
                 variant="ghost"
                 size="icon-sm"
-                className="absolute top-2.5 right-2 z-10 min-h-11 min-w-11 rounded-[10px] text-[#6E6A82] hover:bg-[#EFEDFD] hover:text-[#211D33]"
+                className="absolute top-2.5 right-2 z-10 min-h-11 min-w-11 rounded-[10px] text-[#5A6B84] hover:bg-[#E3EEF9] hover:text-[#13233B]"
                 onClick={() => void handleDismiss()}
                 aria-label="Bezárás"
               >
@@ -131,7 +131,7 @@ export function ProductUpdateModal() {
                 <ProductUpdatePreview update={update} embedded />
               </div>
 
-              <div className="shrink-0 border-t border-[#E6E3F2] bg-white px-[22px] py-3.5 max-sm:px-4 pb-[max(0.875rem,env(safe-area-inset-bottom))] flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2 [&>button]:w-full sm:[&>button]:w-auto">
+              <div className="shrink-0 border-t border-[#D9E2EF] bg-white px-[22px] py-3.5 max-sm:px-4 pb-[max(0.875rem,env(safe-area-inset-bottom))] flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2 [&>button]:w-full sm:[&>button]:w-auto">
                 <Button variant="ghost" onClick={() => void handleDismiss()} loading={dismissing}>
                   Később emlékeztess
                 </Button>

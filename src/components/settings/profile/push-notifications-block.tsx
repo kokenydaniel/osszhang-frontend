@@ -100,7 +100,7 @@ const BANNER_TONES: Record<StatusBanner['tone'], string> = {
   success: 'border-[#BFE6D2] bg-[#E7F6EE] text-[#177A4C]',
   warning: 'border-[#F0D9AE] bg-[#FDF0DC] text-[#9A5F04]',
   error: 'border-destructive/30 bg-destructive/[0.06] text-destructive',
-  info: 'border-[#E6E3F2] bg-[#EFEDFD] text-[#5748D6]',
+  info: 'border-[#D9E2EF] bg-[#E3EEF9] text-[#125E9F]',
 };
 
 export function PushNotificationsBlock() {
@@ -665,10 +665,10 @@ export function PushNotificationsBlock() {
       title="Push értesítések ezen az eszközön"
       description="Rövid emlékeztetők a közelgő határidőkről, csak ezen az eszközön bekapcsolva."
       icon={Bell}
-      toneClassName="bg-[#EFEDFD] text-[#5748D6]"
+      toneClassName="bg-[#E3EEF9] text-[#125E9F]"
     >
       <div className="flex flex-col gap-4">
-        <p className="text-sm text-[#6E6A82] leading-relaxed">
+        <p className="text-sm text-[#5A6B84] leading-relaxed">
           Reggel kb. 8 órakor küldünk emlékeztetőt a kiválasztott
           kategóriákról: 3 nappal a határidő előtt, a határidő napján, és ha
           még rendezetlen, lejárt esetben másnap is. Az értesítésben a
@@ -717,7 +717,7 @@ export function PushNotificationsBlock() {
               'text-sm leading-relaxed',
               message.kind === 'success' && 'text-[#177A4C]',
               message.kind === 'error' && 'text-destructive',
-              message.kind === 'info' && 'text-[#6E6A82]',
+              message.kind === 'info' && 'text-[#5A6B84]',
             )}
           >
             {message.text}
@@ -727,7 +727,7 @@ export function PushNotificationsBlock() {
         {showInteractiveArea && (
           <>
             <fieldset className="flex flex-col gap-1" disabled={togglesDisabled}>
-              <legend className="text-sm font-medium text-[#211D33] pb-2">
+              <legend className="text-sm font-medium text-[#13233B] pb-2">
                 Miről kérsz emlékeztetőt?
               </legend>
               {CATEGORIES.map((category) => {
@@ -735,14 +735,14 @@ export function PushNotificationsBlock() {
                 return (
                   <div
                     key={category.key}
-                    className="flex min-h-11 flex-wrap items-center gap-3 rounded-[10px] px-2 py-2 hover:bg-[#EFEDFD]/60"
+                    className="flex min-h-11 flex-wrap items-center gap-3 rounded-[10px] px-2 py-2 hover:bg-[#E3EEF9]/60"
                   >
-                    <category.icon size={17} aria-hidden className="shrink-0 text-[#6E6A82]" />
+                    <category.icon size={17} aria-hidden className="shrink-0 text-[#5A6B84]" />
                     <div className="min-w-0 flex-1">
                       <label htmlFor={switchId} className="block text-sm font-medium cursor-pointer">
                         {category.label}
                       </label>
-                      <p className="text-xs text-[#6E6A82]">{category.description}</p>
+                      <p className="text-xs text-[#5A6B84]">{category.description}</p>
                     </div>
                     <Switch
                       id={switchId}
@@ -757,12 +757,12 @@ export function PushNotificationsBlock() {
             </fieldset>
 
             {!anyCategorySelected && !activeHere && (
-              <p className="text-xs text-[#6E6A82]">
+              <p className="text-xs text-[#5A6B84]">
                 Válassz legalább egy kategóriát a bekapcsoláshoz.
               </p>
             )}
             {busy === 'preferences' && (
-              <p role="status" className="text-xs text-[#6E6A82]">
+              <p role="status" className="text-xs text-[#5A6B84]">
                 Kategóriák mentése…
               </p>
             )}

@@ -51,7 +51,7 @@ export function ProductUpdatesPage() {
       <ProductUpdateComposePanel creating={data.creating} onPublish={handlePublish} />
 
       {data.isLoading ? (
-        <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-4 sm:p-12 flex items-center justify-center">
+        <div className="rounded-[10px] border border-[#D9E2EF] bg-white p-4 sm:p-12 flex items-center justify-center">
           <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
         </div>
       ) : (

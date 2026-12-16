@@ -42,7 +42,7 @@ export function StatCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay: delay / 1000, ease: [0.22, 1, 0.36, 1] }}
       className={classNames(
-        'relative rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-3 transition-colors',
+        'relative rounded-[10px] border border-[#D9E2EF] bg-white p-[22px] max-sm:p-3 transition-colors',
         className,
       )}
     >
@@ -56,7 +56,7 @@ export function StatCard({
       <p className={classNames('mt-3 break-normal [overflow-wrap:normal] hyphens-none text-base min-[400px]:text-lg font-extrabold tabular-nums tracking-tight leading-tight max-sm:mt-2 max-sm:whitespace-nowrap sm:text-2xl', variantValueClass[variant])}>
         {value}
       </p>
-      {hint && <p className="mt-2 text-xs sm:text-[13px] leading-snug text-[#6E6A82] max-sm:mt-1 max-sm:line-clamp-1">{hint}</p>}
+      {hint && <p className="mt-2 text-xs sm:text-[13px] leading-snug text-[#5A6B84] max-sm:mt-1 max-sm:line-clamp-1">{hint}</p>}
     </motion.article>
   );
 }

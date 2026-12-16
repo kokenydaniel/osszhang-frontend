@@ -147,7 +147,7 @@ export function SettingsProfileTab({ openDeleteModal }: SettingsProfileTabProps)
         title="Személyes adatok"
         description="A neved megjelenik a többi családtag felé. Az e-mail-címeddel tudsz belépni."
         icon={User}
-        toneClassName="bg-[#EFEDFD] text-[#5748D6]"
+        toneClassName="bg-[#E3EEF9] text-[#125E9F]"
         footer={
           <Button type="submit" form="profile-form" disabled={isSaving}>
             <Save size={13} />
@@ -182,7 +182,7 @@ export function SettingsProfileTab({ openDeleteModal }: SettingsProfileTabProps)
             <div className="relative">
               <Lock
                 size={14}
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#6E6A82]"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#5A6B84]"
                 aria-hidden
               />
               <Input
@@ -190,10 +190,10 @@ export function SettingsProfileTab({ openDeleteModal }: SettingsProfileTabProps)
                 readOnly
                 aria-readonly="true"
                 title="A felhasználónév itt nem módosítható"
-                className="cursor-not-allowed border-dashed bg-[#EFEDFD] pl-9 text-[#6E6A82]"
+                className="cursor-not-allowed border-dashed bg-[#E3EEF9] pl-9 text-[#5A6B84]"
               />
             </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#6E6A82]">
+            <p className="mt-1.5 text-xs leading-relaxed text-[#5A6B84]">
               Régi belépési azonosító — ezzel is be tudsz lépni.
             </p>
           </FormField>
@@ -202,7 +202,7 @@ export function SettingsProfileTab({ openDeleteModal }: SettingsProfileTabProps)
               <Mail
                 size={14}
                 aria-hidden
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#6E6A82]"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#5A6B84]"
               />
               <Input
                 type="email"
@@ -216,7 +216,7 @@ export function SettingsProfileTab({ openDeleteModal }: SettingsProfileTabProps)
                 spellCheck={false}
               />
             </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#6E6A82]">
+            <p className="mt-1.5 text-xs leading-relaxed text-[#5A6B84]">
               {user?.email
                 ? 'Ezzel az e-mail-címmel is be tudsz lépni, és erre küldjük a jelszó-visszaállító linket.'
                 : 'Még nincs e-mail-címed. Add meg, hogy e-maillel is be tudj lépni, és elfelejtett jelszónál visszaállító linket kaphass.'}
@@ -231,7 +231,7 @@ export function SettingsProfileTab({ openDeleteModal }: SettingsProfileTabProps)
                 onChange={(e) => setEmailCurrentPassword(e.target.value)}
                 autoComplete="current-password"
               />
-              <p className="mt-1.5 text-xs leading-relaxed text-[#6E6A82]">
+              <p className="mt-1.5 text-xs leading-relaxed text-[#5A6B84]">
                 Biztonságból kérjük: így csak te tudod megváltoztatni a belépési e-mail-címedet.
               </p>
             </FormField>
@@ -306,7 +306,7 @@ export function SettingsProfileTab({ openDeleteModal }: SettingsProfileTabProps)
           title="Háztartás és fiókok törlése"
           description="Véglegesen törli a teljes háztartást, az összes pénzügyi adatot és minden családtag fiókját. A művelet nem vonható vissza."
         >
-          <ul className="text-sm text-[#6E6A82] space-y-1.5 mb-4 list-disc pl-5">
+          <ul className="text-sm text-[#5A6B84] space-y-1.5 mb-4 list-disc pl-5">
             <li>Minden költségvetés, rezsi, tartozás, megtakarítás törlődik</li>
             <li>Minden családtag fiókja törlődik az adatbázisból</li>
             <li>Azonnal kijelentkeztet és a bejelentkezés oldalra irányít</li>

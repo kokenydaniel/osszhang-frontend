@@ -48,7 +48,7 @@ export function BudgetCollapsibleSection({
   return (
     <section
       aria-label={title}
-      className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-3.5"
+      className="rounded-[10px] border border-[#D9E2EF] bg-white p-[22px] max-sm:p-3.5"
     >
       <button
         type="button"
@@ -64,7 +64,7 @@ export function BudgetCollapsibleSection({
           }
           amount={
             totalLabel ? (
-              <b className="text-[15px] text-[#211D33]">{totalLabel}</b>
+              <b className="text-[15px] text-[#13233B]">{totalLabel}</b>
             ) : undefined
           }
           open={open}

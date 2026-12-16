@@ -63,7 +63,7 @@ export function PocketMoneyEntryForm({
               <button
                 type="button"
                 onClick={onAddMember}
-                className="flex min-h-[4.5rem] items-center justify-center gap-2 rounded-[10px] border border-dashed border-[#E6E3F2] p-3 text-sm text-[#6E6A82] hover:bg-[#EFEDFD]/60 hover:text-[#211D33]"
+                className="flex min-h-[4.5rem] items-center justify-center gap-2 rounded-[10px] border border-dashed border-[#D9E2EF] p-3 text-sm text-[#5A6B84] hover:bg-[#E3EEF9]/60 hover:text-[#13233B]"
               >
                 <UserPlus size={18} />
                 Új gyerek
@@ -71,10 +71,10 @@ export function PocketMoneyEntryForm({
             ) : null}
           </div>
         ) : (
-          <div className="rounded-[10px] border border-dashed border-[#E6E3F2] p-4 text-sm text-[#6E6A82]">
+          <div className="rounded-[10px] border border-dashed border-[#D9E2EF] p-4 text-sm text-[#5A6B84]">
             Még nincs gyerek a névsorban.{' '}
             {onAddMember ? (
-              <button type="button" className="min-h-11 text-[13px] font-bold text-[#5748D6] hover:underline sm:min-h-0" onClick={onAddMember}>
+              <button type="button" className="min-h-11 text-[13px] font-bold text-[#125E9F] hover:underline sm:min-h-0" onClick={onAddMember}>
                 Add hozzá az elsőt
               </button>
             ) : null}
@@ -84,7 +84,7 @@ export function PocketMoneyEntryForm({
 
       <div className="space-y-2">
         <p className="text-sm font-medium text-foreground">Típus</p>
-        <p className="text-xs text-[#6E6A82] -mt-1">{POCKET_MONEY_ENTRY_HINTS[values.entryType]}</p>
+        <p className="text-xs text-[#5A6B84] -mt-1">{POCKET_MONEY_ENTRY_HINTS[values.entryType]}</p>
         <SegmentedControl
           variant="choice"
           value={values.entryType}
@@ -128,7 +128,7 @@ export function PocketMoneyEntryForm({
             className={isHuf ? 'pr-12' : undefined}
           />
           {isHuf ? (
-            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-[#6E6A82]">
+            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-[#5A6B84]">
               Ft
             </span>
           ) : null}
@@ -176,8 +176,8 @@ function MemberPickCard({
       className={classNames(
         'grid min-h-11 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-[10px] border p-4 text-left transition-colors',
         selected
-          ? 'border-[#6D5DF6] bg-[#EFEDFD]/60 ring-1 ring-[#6D5DF6]/30'
-          : 'border-[#E6E3F2] bg-white hover:border-[#6D5DF6]/50',
+          ? 'border-[#1673C4] bg-[#E3EEF9]/60 ring-1 ring-[#1673C4]/30'
+          : 'border-[#D9E2EF] bg-white hover:border-[#1673C4]/50',
       )}
     >
       <span className="text-sm font-semibold text-foreground truncate">{label}</span>

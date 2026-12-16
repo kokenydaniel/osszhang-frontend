@@ -47,10 +47,10 @@ export function BudgetSettingsEditor({
         </NativeSelect>
       </FormField>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#E6E3F2] bg-white px-4 py-3 [&>*:first-child]:min-w-0 [&>*:first-child]:flex-1">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#D9E2EF] bg-white px-4 py-3 [&>*:first-child]:min-w-0 [&>*:first-child]:flex-1">
         <div>
-          <p className="text-sm font-medium text-[#211D33]">Kimaradt bevétel figyelmeztetés</p>
-          <p className="text-xs text-[#6E6A82] mt-0.5">
+          <p className="text-sm font-medium text-[#13233B]">Kimaradt bevétel figyelmeztetés</p>
+          <p className="text-xs text-[#5A6B84] mt-0.5">
             Dashboardon és a költségvetésben jelzi, ha elmaradt a várható bevétel.
           </p>
         </div>

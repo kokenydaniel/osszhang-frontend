@@ -21,12 +21,12 @@ interface AccentPanelProps {
 }
 
 const styles: Record<Tone, { surface: string; iconBg: string }> = {
-  primary: { surface: 'border-[#E6E3F2] bg-[#EFEDFD]/60', iconBg: 'bg-white text-[#5748D6]' },
-  ai: { surface: 'border-[#E6E3F2] bg-[#EFEDFD]/60', iconBg: 'bg-white text-[#5748D6]' },
-  success: { surface: 'border-[#E6E3F2] bg-[#E7F6EE]/60', iconBg: 'bg-white text-[#177A4C]' },
+  primary: { surface: 'border-[#D9E2EF] bg-[#E3EEF9]/60', iconBg: 'bg-white text-[#125E9F]' },
+  ai: { surface: 'border-[#D9E2EF] bg-[#E3EEF9]/60', iconBg: 'bg-white text-[#125E9F]' },
+  success: { surface: 'border-[#D9E2EF] bg-[#E7F6EE]/60', iconBg: 'bg-white text-[#177A4C]' },
   warning: { surface: 'border-[#F2DCAE] bg-[#FDF0DC]', iconBg: 'bg-white text-[#9A5F04]' },
-  danger: { surface: 'border-[#E6E3F2] bg-[#FDEBEC]/60', iconBg: 'bg-white text-[#B42332]' },
-  info: { surface: 'border-[#E6E3F2] bg-[#E8F1FC]/60', iconBg: 'bg-white text-[#1F5FA8]' },
+  danger: { surface: 'border-[#D9E2EF] bg-[#FDEBEC]/60', iconBg: 'bg-white text-[#B42332]' },
+  info: { surface: 'border-[#D9E2EF] bg-[#E8F1FC]/60', iconBg: 'bg-white text-[#1F5FA8]' },
 };
 
 export function AccentPanel({
@@ -62,17 +62,17 @@ export function AccentPanel({
                 )}
                 <div className="min-w-0 flex-1">
                   {title && (
-                    <h3 className="inline-flex items-center gap-1.5 text-sm font-bold text-[#211D33] leading-snug">
+                    <h3 className="inline-flex items-center gap-1.5 text-sm font-bold text-[#13233B] leading-snug">
                       {title}
                       {titleInfo && <InfoTooltip content={titleInfo} />}
                     </h3>
                   )}
-                  {description && <p className="text-[13px] leading-relaxed text-[#6E6A82] mt-1 max-sm:line-clamp-2 max-sm:leading-snug">{description}</p>}
+                  {description && <p className="text-[13px] leading-relaxed text-[#5A6B84] mt-1 max-sm:line-clamp-2 max-sm:leading-snug">{description}</p>}
                 </div>
               </div>
               {action && <div className="min-w-0 max-w-full [&_a]:max-w-full [&_button]:max-w-full">{action}</div>}
             </div>
-            {children && <div className="mt-3 text-sm leading-relaxed text-[#211D33] max-sm:mt-2">{children}</div>}
+            {children && <div className="mt-3 text-sm leading-relaxed text-[#13233B] max-sm:mt-2">{children}</div>}
           </div>
       </div>
     </motion.section>

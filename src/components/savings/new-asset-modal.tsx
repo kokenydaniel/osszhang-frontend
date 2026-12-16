@@ -64,7 +64,7 @@ export function NewAssetModal({
         className="mb-2"
         animated={false}
       />
-      <p className="mb-4 text-[13px] text-[#6E6A82]">
+      <p className="mb-4 text-[13px] text-[#5A6B84]">
         {kind === 'account'
           ? 'Revolut, készpénz, bankszámla'
           : kind === 'goal'
@@ -285,7 +285,7 @@ function NewInvestmentForm({ savingsSettings, onSubmit, onCancel, saving }: NewI
           <DatePicker value={maturityDate} onChange={setMaturityDate} />
         </div>
       </div>
-      <div className="space-y-2.5 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4">
+      <div className="space-y-2.5 rounded-[10px] border border-[#D9E2EF] bg-[#F7F9FC] p-4">
         <FieldLabel info={HELP.savings.payoutAmount}>Kamatkifizetés (opcionális · pl. FixMÁP)</FieldLabel>
         <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
           <div className="space-y-1.5">

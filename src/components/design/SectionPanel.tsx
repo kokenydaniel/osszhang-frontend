@@ -37,7 +37,7 @@ export function SectionPanel({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
       className={classNames(
-        'min-w-0 max-w-full rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-3.5',
+        'min-w-0 max-w-full rounded-[10px] border border-[#D9E2EF] bg-white p-[22px] max-sm:p-3.5',
         className,
       )}
     >
@@ -46,14 +46,14 @@ export function SectionPanel({
           {icon && <IconPod icon={icon} tone={tone} size="sm" />}
           <div className="min-w-0">
             <div className="flex min-w-0 flex-wrap items-center gap-2 [&>*]:max-w-full">
-              <h2 className="inline-flex min-w-0 max-w-full items-center gap-2 text-[17px] font-bold leading-tight text-[#211D33] max-sm:text-base">
+              <h2 className="inline-flex min-w-0 max-w-full items-center gap-2 text-[17px] font-bold leading-tight text-[#13233B] max-sm:text-base">
                 <span className="min-w-0 truncate sm:whitespace-normal">{title}</span>
                 {info && <InfoTooltip content={info} />}
               </h2>
               {badge}
             </div>
             {description && (
-              <p className="mt-1 min-w-0 break-words text-[13px] leading-relaxed text-[#6E6A82] max-sm:mt-0.5 max-sm:line-clamp-1 max-sm:leading-snug">{description}</p>
+              <p className="mt-1 min-w-0 break-words text-[13px] leading-relaxed text-[#5A6B84] max-sm:mt-0.5 max-sm:line-clamp-1 max-sm:leading-snug">{description}</p>
             )}
           </div>
         </div>

@@ -150,7 +150,7 @@ export function WaitlistPanel() {
             description="Még senki nem jelentkezett új háztartással."
           />
         ) : (
-          <ul className="flex min-w-0 flex-col divide-y divide-[#E6E3F2]">
+          <ul className="flex min-w-0 flex-col divide-y divide-[#D9E2EF]">
             {entries.map((entry) => {
               const meta = waitlistStatusMeta(entry.status);
               const pending = isWaitlistPending(entry);
@@ -161,15 +161,15 @@ export function WaitlistPanel() {
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex min-w-0 flex-wrap items-center gap-2">
-                      <p className="min-w-0 break-words text-sm font-bold leading-snug text-[#211D33]">
+                      <p className="min-w-0 break-words text-sm font-bold leading-snug text-[#13233B]">
                         {entry.name}
                       </p>
                       <StatusPill status={meta.tone}>{meta.label}</StatusPill>
                     </div>
-                    <p className="mt-0.5 break-all text-[13px] leading-snug text-[#6E6A82]">
+                    <p className="mt-0.5 break-all text-[13px] leading-snug text-[#5A6B84]">
                       {entry.email}
                     </p>
-                    <p className="mt-0.5 break-words text-[13px] leading-snug text-[#6E6A82]">
+                    <p className="mt-0.5 break-words text-[13px] leading-snug text-[#5A6B84]">
                       Háztartás: {entry.householdName} · Jelentkezett:{' '}
                       {formatWhen(entry.createdAt)}
                     </p>

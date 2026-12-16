@@ -235,7 +235,7 @@ export function HouseholdInvitations({
         title="Tag hozzáadása"
         description="Először válaszd ki, mit láthat és mit szerkeszthet az új tag. Utána meghívó linkkel hívhatod meg, vagy kézzel is létrehozhatod a fiókját."
         icon={UserPlus}
-        toneClassName="bg-[#EFEDFD] text-[#5748D6]"
+        toneClassName="bg-[#E3EEF9] text-[#125E9F]"
         footer={
           <Button
             type="submit"
@@ -264,7 +264,7 @@ export function HouseholdInvitations({
           </div>
 
           {!inviteRole ? (
-            <p className="rounded-[8px] border border-[#E6E3F2] bg-[#FAF9FF] px-3 py-2.5 text-[13px] leading-relaxed text-[#211D33]">
+            <p className="rounded-[8px] border border-[#D9E2EF] bg-[#F7F9FC] px-3 py-2.5 text-[13px] leading-relaxed text-[#13233B]">
               Tulajdonost meghívó linkkel nem lehet felvenni. Lent, a kézi
               fióklétrehozásnál tudsz tulajdonos fiókot létrehozni.
             </p>
@@ -278,7 +278,7 @@ export function HouseholdInvitations({
               <Mail
                 size={14}
                 aria-hidden
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#6E6A82]"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#5A6B84]"
               />
               <Input
                 type="email"
@@ -313,13 +313,13 @@ export function HouseholdInvitations({
               </p>
 
               {createdForEmail && created.mail_configured && (
-                <p className="text-[13px] leading-relaxed text-[#211D33]">
+                <p className="text-[13px] leading-relaxed text-[#13233B]">
                   A meghívót e-mailben is elküldtük. A linket itt is kimásolhatod, ha biztosra
                   akarsz menni.
                 </p>
               )}
               {createdForEmail && !created.mail_configured && (
-                <p className="flex items-start gap-2 text-[13px] leading-relaxed text-[#211D33]">
+                <p className="flex items-start gap-2 text-[13px] leading-relaxed text-[#13233B]">
                   <MailWarning size={16} className="mt-0.5 shrink-0 text-[#9A5F04]" aria-hidden />
                   <span className="min-w-0">
                     E-mailt nem tudtunk küldeni, mert a szerveren nincs beállítva az
@@ -328,7 +328,7 @@ export function HouseholdInvitations({
                 </p>
               )}
               {!createdForEmail && (
-                <p className="text-[13px] leading-relaxed text-[#211D33]">
+                <p className="text-[13px] leading-relaxed text-[#13233B]">
                   Másold ki a linket, és küldd el az új tagnak. Aki megnyitja, csatlakozhat a
                   háztartáshoz.
                 </p>
@@ -348,7 +348,7 @@ export function HouseholdInvitations({
                 </Button>
               </div>
               {created.invitation.expires_at && (
-                <p className="inline-flex items-center gap-1.5 text-xs font-medium leading-snug text-[#6E6A82]">
+                <p className="inline-flex items-center gap-1.5 text-xs font-medium leading-snug text-[#5A6B84]">
                   <CalendarClock size={14} className="shrink-0" aria-hidden />
                   A link eddig érvényes: {formatDate(created.invitation.expires_at)}
                 </p>
@@ -373,7 +373,7 @@ export function HouseholdInvitations({
           </p>
         )}
         {!listLoading && !listError && pending.length === 0 && (
-          <p className="text-sm leading-relaxed text-[#6E6A82]">
+          <p className="text-sm leading-relaxed text-[#5A6B84]">
             Még nincs kiküldött meghívó. A fent készített linkek itt jelennek meg, amíg el nem
             fogadják vagy vissza nem vonod őket.
           </p>
@@ -383,13 +383,13 @@ export function HouseholdInvitations({
             {pending.map((invitation) => (
               <li
                 key={invitation.id}
-                className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] px-3 py-2.5"
+                className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-[10px] border border-[#D9E2EF] bg-[#F7F9FC] px-3 py-2.5"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-bold leading-snug text-[#211D33]">
+                  <p className="truncate text-sm font-bold leading-snug text-[#13233B]">
                     {invitation.email ?? 'Linkes meghívó (e-mail nélkül)'}
                   </p>
-                  <p className="mt-0.5 text-xs leading-snug text-[#6E6A82]">
+                  <p className="mt-0.5 text-xs leading-snug text-[#5A6B84]">
                     {invitation.created_at ? `Készült: ${formatDate(invitation.created_at)}` : ''}
                     {invitation.created_at && invitation.expires_at ? ' · ' : ''}
                     {invitation.expires_at ? `Érvényes eddig: ${formatDate(invitation.expires_at)}` : ''}
@@ -402,7 +402,7 @@ export function HouseholdInvitations({
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="min-h-11 shrink-0 text-[#6E6A82] hover:text-destructive"
+                  className="min-h-11 shrink-0 text-[#5A6B84] hover:text-destructive"
                   disabled={revokingId === invitation.id}
                   onClick={() => revokeInvitation(invitation)}
                   aria-label={`Meghívó visszavonása${invitation.email ? `: ${invitation.email}` : ''}`}

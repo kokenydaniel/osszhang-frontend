@@ -49,7 +49,7 @@ export function BusinessAnnualTaxPanel({ selectedYear, orders, bizSettings }: Pr
         <div className="space-y-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div>
-              <p className="text-[21px] font-extrabold tabular-nums text-[#211D33]">{formatHUF(used)}</p>
+              <p className="text-[21px] font-extrabold tabular-nums text-[#13233B]">{formatHUF(used)}</p>
               <p className="text-xs text-muted-foreground mt-0.5">
                 Számított bevétel ({basisLabel}) · {revenue.orderCount} rendelés
               </p>
@@ -121,7 +121,7 @@ export function BusinessAnnualTaxPanel({ selectedYear, orders, bizSettings }: Pr
        
       >
         <div className="space-y-3">
-          <p className="text-[21px] font-extrabold tabular-nums text-[#211D33]">{formatHUF(used)}</p>
+          <p className="text-[21px] font-extrabold tabular-nums text-[#13233B]">{formatHUF(used)}</p>
           <p className="text-sm text-muted-foreground">
             {basisLabel} · {revenue.orderCount} rendelés a {selectedYear}. évben.
           </p>
@@ -147,7 +147,7 @@ export function BusinessAnnualTaxPanel({ selectedYear, orders, bizSettings }: Pr
        
       >
         <div className="space-y-3">
-          <p className="text-[21px] font-extrabold tabular-nums text-[#211D33]">{formatHUF(used)}</p>
+          <p className="text-[21px] font-extrabold tabular-nums text-[#13233B]">{formatHUF(used)}</p>
           <p className="text-xs text-muted-foreground leading-relaxed">
             KATA esetén fix havi adó volt a jellemző (nem AAM-szerű 20 milliós ÁFA-mentes keret). Új KATA indulás
             2022-től nem lehetséges; ha még jogosult vagy, a bevétel összesítő csak összehasonlításhoz szolgál —

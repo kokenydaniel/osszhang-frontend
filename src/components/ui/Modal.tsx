@@ -70,13 +70,13 @@ export function Modal({
   return createPortal(
     <div
       className="fixed inset-0 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-150"
-      style={{ zIndex: overlayZIndex, background: 'oklch(0.22 0.015 260 / 40%)' }}
+      style={{ zIndex: overlayZIndex, background: 'oklch(0.22 0.015 245 / 40%)' }}
       onClick={dismissible ? onClose : undefined}
       role="presentation"
     >
       <div
         className={classNames(
-          'w-full min-w-0 flex flex-col overflow-hidden bg-white text-[#211D33] border border-[#E6E3F2] shadow-xl',
+          'w-full min-w-0 flex flex-col overflow-hidden bg-white text-[#13233B] border border-[#D9E2EF] shadow-xl',
           'max-h-[min(92dvh,100%)] sm:max-h-[90vh] sm:rounded-[10px] rounded-t-[10px]',
           'animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200',
           'transition-[max-width] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]',
@@ -87,24 +87,24 @@ export function Modal({
         aria-modal="true"
         aria-labelledby="modal-title"
       >
-        <div className="relative shrink-0 overflow-hidden rounded-t-[10px] border-b border-[#E6E3F2] bg-white">
+        <div className="relative shrink-0 overflow-hidden rounded-t-[10px] border-b border-[#D9E2EF] bg-white">
           <div className="flex items-center gap-3 px-[22px] py-4 pr-14 max-sm:px-4 max-sm:pr-14">
             {icon && (
               <div
                 className={classNames(
-                  'flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] border border-[#E6E3F2] [&_svg]:size-[18px]',
-                  tone === 'danger' ? 'bg-[#FDEBEC] text-[#B42332]' : 'bg-[#EFEDFD] text-[#6D5DF6]',
+                  'flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] border border-[#D9E2EF] [&_svg]:size-[18px]',
+                  tone === 'danger' ? 'bg-[#FDEBEC] text-[#B42332]' : 'bg-[#E3EEF9] text-[#1673C4]',
                 )}
               >
                 {icon}
               </div>
             )}
             <div className="flex-1 min-w-0">
-              <h2 id="modal-title" className="break-words text-base font-bold tracking-tight text-[#211D33] leading-snug">
+              <h2 id="modal-title" className="break-words text-base font-bold tracking-tight text-[#13233B] leading-snug">
                 {title}
               </h2>
               {description && (
-                <p className="text-[13px] text-[#6E6A82] mt-1 leading-relaxed max-w-prose">{description}</p>
+                <p className="text-[13px] text-[#5A6B84] mt-1 leading-relaxed max-w-prose">{description}</p>
               )}
             </div>
           </div>
@@ -112,7 +112,7 @@ export function Modal({
             <Button
               variant="ghost"
               size="icon-sm"
-              className="absolute top-2.5 right-2 min-h-11 min-w-11 text-[#6E6A82] hover:text-[#211D33] hover:bg-[#EFEDFD] rounded-[10px]"
+              className="absolute top-2.5 right-2 min-h-11 min-w-11 text-[#5A6B84] hover:text-[#13233B] hover:bg-[#E3EEF9] rounded-[10px]"
               onClick={onClose}
               aria-label="Bezárás"
             >

@@ -95,7 +95,7 @@ export function DebtTrueCostPanel({ debts, total }: { debts: Debt[]; total: Tota
         />
       ) : (
         <div className="flex flex-col gap-4">
-          <ul className="flex flex-col divide-y divide-[#E6E3F2]">
+          <ul className="flex flex-col divide-y divide-[#D9E2EF]">
             {total.costs.map((cost) => {
               const debt = activeDebts.find((d) => d.id === cost.debtId);
               const badge = debt
@@ -113,12 +113,12 @@ export function DebtTrueCostPanel({ debts, total }: { debts: Debt[]; total: Tota
                   />
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                    <span className="inline-flex min-w-0 flex-wrap items-center gap-2 text-sm font-bold text-[#211D33]">
+                    <span className="inline-flex min-w-0 flex-wrap items-center gap-2 text-sm font-bold text-[#13233B]">
                       {cost.name}
                       {badge ? <StatusBadge kind={badge.kind} label={badge.label} /> : null}
                     </span>
                     {cost.remainingInterest !== null ? (
-                      <span className="flex flex-wrap gap-x-1 text-sm font-bold tabular-nums text-[#211D33] [&>span]:whitespace-nowrap">
+                      <span className="flex flex-wrap gap-x-1 text-sm font-bold tabular-nums text-[#13233B] [&>span]:whitespace-nowrap">
                         <span>{formatHUF(cost.remaining)} tőke</span>
                         <span>+ {formatHUF(cost.remainingInterest)} kamat</span>
                         <span>= {formatHUF(cost.totalRemainingCost ?? 0)}</span>
@@ -129,7 +129,7 @@ export function DebtTrueCostPanel({ debts, total }: { debts: Debt[]; total: Tota
                       </span>
                     )}
                   </div>
-                  <p className="text-[13px] text-[#6E6A82]">
+                  <p className="text-[13px] text-[#5A6B84]">
                     {cost.annualRatePercent !== null
                       ? `${String(cost.annualRatePercent).replace('.', ',')}%/év`
                       : 'kamat nincs rögzítve'}
@@ -147,27 +147,27 @@ export function DebtTrueCostPanel({ debts, total }: { debts: Debt[]; total: Tota
           </ul>
 
           <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
-            <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-4">
-              <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
+            <div className="rounded-[10px] border border-[#D9E2EF] bg-white p-4">
+              <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#5A6B84]">
                 Fennálló tőke
               </p>
-              <p className="mt-1 whitespace-nowrap text-[17px] font-extrabold tabular-nums text-[#211D33]">
+              <p className="mt-1 whitespace-nowrap text-[17px] font-extrabold tabular-nums text-[#13233B]">
                 {formatHUF(total.totalRemaining)}
               </p>
             </div>
-            <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-4">
-              <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
+            <div className="rounded-[10px] border border-[#D9E2EF] bg-white p-4">
+              <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#5A6B84]">
                 Még fizetendő kamat
               </p>
-              <p className="mt-1 whitespace-nowrap text-[17px] font-extrabold tabular-nums text-[#211D33]">
+              <p className="mt-1 whitespace-nowrap text-[17px] font-extrabold tabular-nums text-[#13233B]">
                 {formatHUF(total.totalRemainingInterest)}
               </p>
             </div>
-            <div className="rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD] p-4">
-              <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
+            <div className="rounded-[10px] border border-[#D9E2EF] bg-[#E3EEF9] p-4">
+              <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#5A6B84]">
                 Összesen visszafizetendő
               </p>
-              <p className="mt-1 whitespace-nowrap text-[17px] font-extrabold tabular-nums text-[#5748D6]">
+              <p className="mt-1 whitespace-nowrap text-[17px] font-extrabold tabular-nums text-[#125E9F]">
                 {formatHUF(total.totalRemainingCost)}
               </p>
             </div>
@@ -185,8 +185,8 @@ export function DebtTrueCostPanel({ debts, total }: { debts: Debt[]; total: Tota
           ) : null}
 
           {selectedDebt ? (
-            <div className="rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD] p-4">
-              <p className="text-sm font-bold text-[#211D33]">
+            <div className="rounded-[10px] border border-[#D9E2EF] bg-[#E3EEF9] p-4">
+              <p className="text-sm font-bold text-[#13233B]">
                 Extra befizetés szimulátor
               </p>
               <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
@@ -219,20 +219,20 @@ export function DebtTrueCostPanel({ debts, total }: { debts: Debt[]; total: Tota
                 </label>
               </div>
               {simulation ? (
-                <p className="mt-2 text-sm text-[#211D33]">
+                <p className="mt-2 text-sm text-[#13233B]">
                   {simulation.baseUnderwater
                     ? `Így már fogy a tartozás: ${debtsCalculations.formatTerm(simulation.newMonths)} alatt vége (${formatDate(simulation.newPayoffDate)}). A jelenlegi részlettel sosem érne véget, ezért megtakarítást nem számolunk.`
                     : `${formatHUF(simulation.extraMonthly)}/hó extrával ${simulation.monthsSaved} hónappal korábban vége (${formatDate(simulation.newPayoffDate)}), és ${formatHUF(simulation.interestSaved ?? 0)} kamatot spórolsz.`}
                 </p>
               ) : (
-                <p className="mt-2 text-[13px] text-[#6E6A82]">
+                <p className="mt-2 text-[13px] text-[#5A6B84]">
                   Írj be egy extra havi összeget, és megmutatjuk, hány hónapot és mennyi
                   kamatot spórolsz a „{selectedDebt.name}” tartozáson.
                 </p>
               )}
             </div>
           ) : (
-            <p className="text-[13px] text-[#6E6A82]">
+            <p className="text-[13px] text-[#5A6B84]">
               Extra befizetést akkor tudunk szimulálni, ha legalább egy tartozásnál
               rögzítve van a kamat és a havi részlet.
             </p>

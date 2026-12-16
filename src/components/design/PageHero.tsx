@@ -29,13 +29,13 @@ export function PageHero({ eyebrow, title, subtitle, icon: Icon, action, meta, c
       <h1 className="sr-only sm:hidden">{title}</h1>
       <div className="hidden items-center gap-3 min-w-0 sm:flex">
         {Icon && (
-          <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#EFEDFD] text-[#5748D6]">
+          <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#E3EEF9] text-[#125E9F]">
             <Icon size={18} strokeWidth={2} />
           </div>
         )}
         <div className="min-w-0">
           {eyebrow && (
-            <p className="mb-1 text-xs font-bold uppercase tracking-[0.06em] leading-snug text-[#6E6A82]">{eyebrow}</p>
+            <p className="mb-1 text-xs font-bold uppercase tracking-[0.06em] leading-snug text-[#5A6B84]">{eyebrow}</p>
           )}
           <h1 className="break-words text-[1.375rem] font-semibold leading-tight tracking-tight text-foreground sm:text-2xl md:text-[28px]">
             {title}

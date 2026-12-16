@@ -48,7 +48,7 @@ export function RentalExpensesTable({
 
   return (
     <div>
-      <ul className="divide-y divide-[#E6E3F2]">
+      <ul className="divide-y divide-[#D9E2EF]">
         {sorted.map((e, index) => {
           const open = openIds.has(e.id);
           const propertyName = rentalCalculations.propertyById(properties, e.rentalPropertyId)?.name ?? '—';
@@ -63,22 +63,22 @@ export function RentalExpensesTable({
             >
               <IconPod icon={index % 2 === 0 ? Wrench : Hammer} tone={TONES[index % TONES.length]} />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-bold text-[#211D33]">{propertyName}</span>
-                <span className="hidden text-xs tabular-nums text-[#6E6A82] max-sm:block">
+                <span className="block truncate text-sm font-bold text-[#13233B]">{propertyName}</span>
+                <span className="hidden text-xs tabular-nums text-[#5A6B84] max-sm:block">
                   {rentalCalculations.expenseTypeLabel(e.expenseType)} · {formatDate(e.expenseDate)}
                 </span>
               </span>
               <span className="max-sm:hidden">
                 <StatusPill status="warning">{rentalCalculations.expenseTypeLabel(e.expenseType)}</StatusPill>
               </span>
-              <b className="shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#211D33]">
+              <b className="shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#13233B]">
                 −{rentalCalculations.formatMoney(e.amount, e.currency)}
               </b>
-              <ChevronDown size={16} aria-hidden className={classNames('shrink-0 text-[#6E6A82] transition-transform', open && 'rotate-180')} />
+              <ChevronDown size={16} aria-hidden className={classNames('shrink-0 text-[#5A6B84] transition-transform', open && 'rotate-180')} />
             </button>
             {open ? (
               <div className="space-y-2 pb-3 pl-11 pr-1 max-sm:pl-1">
-                <p className="break-words text-xs text-[#6E6A82]">
+                <p className="break-words text-xs text-[#5A6B84]">
                   {formatDate(e.expenseDate)}
                   {e.note ? ` · ${e.note}` : ''}
                 </p>
@@ -111,9 +111,9 @@ export function RentalExpensesTable({
           );
         })}
       </ul>
-      <p className="flex flex-wrap justify-between gap-2 border-t border-[#E6E3F2] pt-3 text-sm">
-        <span className="font-semibold text-[#6E6A82]">Összesen a tárgyévben</span>
-        <span className="whitespace-nowrap font-extrabold tabular-nums text-[#211D33]">
+      <p className="flex flex-wrap justify-between gap-2 border-t border-[#D9E2EF] pt-3 text-sm">
+        <span className="font-semibold text-[#5A6B84]">Összesen a tárgyévben</span>
+        <span className="whitespace-nowrap font-extrabold tabular-nums text-[#13233B]">
           {[...totalByCurrency.entries()]
             .map(([currency, total]) => rentalCalculations.formatMoney(total, currency))
             .join(' + ')}

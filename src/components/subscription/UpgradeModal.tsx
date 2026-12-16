@@ -65,10 +65,10 @@ export function UpgradeModal() {
       size="sm"
     >
       <div className="flex flex-col gap-5">
-        <Card className="rounded-[10px] bg-[#FAF9FF] shadow-none p-4 space-y-4 border border-[#E6E3F2]">
+        <Card className="rounded-[10px] bg-[#F7F9FC] shadow-none p-4 space-y-4 border border-[#D9E2EF]">
           <div className="min-w-0">
-            <p className="text-sm font-bold text-[#211D33]">{tierName} csomag</p>
-            <p className="text-lg font-bold text-[#211D33] tabular-nums mt-0.5">
+            <p className="text-sm font-bold text-[#13233B]">{tierName} csomag</p>
+            <p className="text-lg font-bold text-[#13233B] tabular-nums mt-0.5">
               {formatPlanPrice(requiredTier, billingInterval)}
             </p>
             {priceSubline && (

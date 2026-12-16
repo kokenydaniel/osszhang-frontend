@@ -102,7 +102,7 @@ export function MetersAiModal({
           </div>
         </div>
 
-        <div className="flex flex-col gap-2 border-t border-[#E6E3F2] pt-3.5">
+        <div className="flex flex-col gap-2 border-t border-[#D9E2EF] pt-3.5">
           <Button type="submit" disabled={loading} className="min-h-11 disabled:opacity-70" aria-label="Egy hónap fogyasztásának AI-becslése">
             {loading ? <RefreshCw size={14} className="animate-spin" aria-hidden /> : null}
             {loading ? 'Becslés…' : 'Egy hónap becslése'}

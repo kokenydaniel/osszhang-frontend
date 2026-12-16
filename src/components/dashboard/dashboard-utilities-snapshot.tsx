@@ -42,7 +42,7 @@ export function DashboardUtilitiesSnapshot({ monthBills, todayStr, utilitySplitE
       description={`${monthBills.length} számla ebben a hónapban`}
       icon={ReceiptText}
       action={
-        <Link href="/utilities" className="-my-2 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-0.5 px-2 text-xs font-bold text-[#5748D6] hover:underline">
+        <Link href="/utilities" className="-my-2 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-0.5 px-2 text-xs font-bold text-[#125E9F] hover:underline">
           Részletek <ChevronRight size={11} />
         </Link>
       }
@@ -50,7 +50,7 @@ export function DashboardUtilitiesSnapshot({ monthBills, todayStr, utilitySplitE
       {monthBills.length === 0 ? (
         <EmptyState icon={ReceiptText} title="Nincs rezsi" description="Ebben a hónapban még nincs rögzített számla." />
       ) : (
-        <ul className="flex flex-col divide-y divide-[#E6E3F2]">
+        <ul className="flex flex-col divide-y divide-[#D9E2EF]">
           {items.map((b) => {
             const settled = utilitySplitEnabled ? !!b.paidBy : hasSettlementDate(b.paidDate);
             const overdue = utilitiesCalculations.isBillOverdue(b, { splitEnabled: utilitySplitEnabled, today: todayStr });
@@ -59,13 +59,13 @@ export function DashboardUtilitiesSnapshot({ monthBills, todayStr, utilitySplitE
               <li key={b.id} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0 max-sm:gap-2.5">
                 <IconPod icon={billIcon(b.type)} tone={tone} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-bold text-[#211D33]">{b.type}</span>
-                  <span className="block whitespace-nowrap text-[13px] tabular-nums text-[#6E6A82]">
+                  <span className="block truncate text-sm font-bold text-[#13233B]">{b.type}</span>
+                  <span className="block whitespace-nowrap text-[13px] tabular-nums text-[#5A6B84]">
                     {b.dueDate.replace(/-/g, '.')}
                   </span>
                 </span>
                 <span className="flex shrink-0 flex-col items-end gap-1">
-                  <span className="whitespace-nowrap text-sm font-bold tabular-nums text-[#211D33]">{formatHUF(b.total)}</span>
+                  <span className="whitespace-nowrap text-sm font-bold tabular-nums text-[#13233B]">{formatHUF(b.total)}</span>
                   <StatusPill status={settled ? 'success' : overdue ? 'danger' : 'warning'} dot>
                     {settled ? 'Kifizetve' : overdue ? 'Lejárt' : 'Függőben'}
                   </StatusPill>

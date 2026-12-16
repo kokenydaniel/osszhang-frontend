@@ -93,7 +93,7 @@ export function DashboardAlertBanners({
 
   return (
     <section aria-label="Figyelmeztetések" className="flex min-w-0 flex-col gap-3">
-      <h2 className="text-[17px] font-bold leading-tight text-[#211D33]">Figyelmeztetések</h2>
+      <h2 className="text-[17px] font-bold leading-tight text-[#13233B]">Figyelmeztetések</h2>
       {showFinancialRow ? (
         <div className="flex min-w-0 flex-col gap-3">
           {showMissedIncome ? <DashboardMissedIncomeBanner summary={missedIncomeSummary} /> : null}
@@ -123,7 +123,7 @@ export function DashboardAlertBanners({
               action={
                 <Link
                   href="/meters"
-                  className="text-xs font-bold text-[#5748D6] hover:underline shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 px-2 -my-2"
+                  className="text-xs font-bold text-[#125E9F] hover:underline shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 px-2 -my-2"
                 >
                   Mérőórák <ChevronRight size={11} />
                 </Link>
@@ -131,9 +131,9 @@ export function DashboardAlertBanners({
             >
               <ul className="space-y-1.5 mt-2">
                 {missingMeters.map((m) => (
-                  <li key={m.id} className="flex items-start gap-2 text-sm text-[#211D33]">
+                  <li key={m.id} className="flex items-start gap-2 text-sm text-[#13233B]">
                     <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#DE3B4B]" />
-                    <span><b className="font-bold text-[#211D33]">{m.name}</b> ({m.location || 'Nincs helyszín'})</span>
+                    <span><b className="font-bold text-[#13233B]">{m.name}</b> ({m.location || 'Nincs helyszín'})</span>
                   </li>
                 ))}
               </ul>
@@ -148,7 +148,7 @@ export function DashboardAlertBanners({
               action={
                 <Link
                   href="/utilities"
-                  className="text-xs font-bold text-[#5748D6] hover:underline shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 px-2 -my-2"
+                  className="text-xs font-bold text-[#125E9F] hover:underline shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 px-2 -my-2"
                 >
                   Rezsi <ChevronRight size={11} />
                 </Link>

@@ -45,53 +45,53 @@
 
 :root {
     color-scheme: light;
-    --background: #F7F8FA;
-    --foreground: #211D33;
+    --background: #F2F5F9;
+    --foreground: #13233B;
 
     --card: oklch(1 0 0);
-    --card-foreground: #211D33;
+    --card-foreground: #13233B;
 
     --popover: oklch(1 0 0);
-    --popover-foreground: #211D33;
+    --popover-foreground: #13233B;
 
-    --primary: #6D5DF6;
+    --primary: #1673C4;
     --primary-foreground: oklch(0.99 0.002 250);
 
     --secondary: oklch(0.965 0.005 250);
-    --secondary-foreground: oklch(0.30 0.015 260);
+    --secondary-foreground: oklch(0.30 0.015 245);
 
     --muted: oklch(0.965 0.005 250);
-    --muted-foreground: #6E6A82;
+    --muted-foreground: #5A6B84;
 
-    --accent: #EFEDFD;
-    --accent-foreground: #5748D6;
+    --accent: #E3EEF9;
+    --accent-foreground: #0B3D6E;
 
     --destructive: oklch(0.55 0.23 25);
 
-    --border: #E6E3F2;
+    --border: #D9E2EF;
     --input: oklch(0.97 0.004 250);
-    --ring: #6D5DF6;
+    --ring: #1673C4;
 
-    --chart-1: oklch(0.56 0.24 275);
+    --chart-1: #1673C4;
     --chart-2: oklch(0.62 0.16 200);
     --chart-3: oklch(0.65 0.18 150);
     --chart-4: oklch(0.72 0.16 60);
     --chart-5: oklch(0.62 0.22 25);
 
-    --radius: 0.625rem; /* design card radius: 10px */
+    --radius: 0.75rem; /* blue design card radius: 12px */
 
     --sidebar: oklch(0.978 0.004 250);
-    --sidebar-foreground: oklch(0.30 0.015 260);
-    --sidebar-primary: oklch(0.56 0.24 275);
+    --sidebar-foreground: oklch(0.30 0.015 245);
+    --sidebar-primary: #0B3D6E;
     --sidebar-primary-foreground: oklch(0.99 0.002 250);
-    --sidebar-accent: oklch(0.955 0.012 275);
-    --sidebar-accent-foreground: oklch(0.30 0.015 260);
+    --sidebar-accent: #E3EEF9;
+    --sidebar-accent-foreground: oklch(0.30 0.015 245);
     --sidebar-border: oklch(0.91 0.005 255);
-    --sidebar-ring: oklch(0.56 0.24 275);
+    --sidebar-ring: #1673C4;
 
-    --shadow-sm: 0 1px 2px oklch(0.20 0.02 265 / 0.04), 0 1px 2px oklch(0.20 0.02 265 / 0.03);
-    --shadow-md: 0 4px 12px -4px oklch(0.20 0.02 265 / 0.06), 0 2px 4px -2px oklch(0.20 0.02 265 / 0.04);
-    --shadow-lg: 0 16px 32px -8px oklch(0.20 0.02 265 / 0.12), 0 4px 8px -2px oklch(0.20 0.02 265 / 0.04);
+    --shadow-sm: 0 1px 2px oklch(0.20 0.02 245 / 0.04), 0 1px 2px oklch(0.20 0.02 245 / 0.03);
+    --shadow-md: 0 4px 12px -4px oklch(0.20 0.02 245 / 0.06), 0 2px 4px -2px oklch(0.20 0.02 245 / 0.04);
+    --shadow-lg: 0 16px 32px -8px oklch(0.20 0.02 245 / 0.12), 0 4px 8px -2px oklch(0.20 0.02 245 / 0.04);
 }
 
 @layer base {
@@ -130,7 +130,7 @@
         html { scroll-behavior: auto; }
     }
     ::selection {
-        background: oklch(0.56 0.24 275 / 0.18);
+        background: rgb(22 115 196 / 0.18);
     }
     h1, h2, h3, h4, h5, h6 {
         letter-spacing: -0.011em;
@@ -154,12 +154,12 @@
     transition: background-color 0.15s ease, color 0.15s ease;
 }
 .nav-item:hover {
-    background: #F4F2FE;
+    background: #EEF4FB;
     color: var(--foreground);
 }
 .nav-item.active {
-    background: #EFEDFD;
-    color: #211D33;
+    background: #E3EEF9;
+    color: #0B3D6E;
     font-weight: 700;
 }
 .nav-item:focus-visible {
@@ -222,7 +222,7 @@
 }
 
 .bg-brand-primary { background-color: var(--primary); }
-.hover\:bg-brand-light:hover { background-color: oklch(0.51 0.24 275); }
+.hover\:bg-brand-light:hover { background-color: #125E9F; }
 .text-brand-primary { color: var(--primary); }
 .text-brand-secondary { color: oklch(0.55 0.18 200); }
 .border-brand-primary { border-color: var(--primary); }
@@ -265,7 +265,7 @@
 .data-table tbody tr {
     transition: background-color 0.15s ease;
 }
-.data-table tbody tr:hover { background: oklch(0.945 0.018 275 / 0.65); }
+.data-table tbody tr:hover { background: rgb(227 238 249 / 0.65); }
 .data-table thead th:first-child,
 .data-table tbody td:first-child { padding-left: 1.375rem; }
 .data-table thead th:last-child,
@@ -280,7 +280,7 @@
 
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: oklch(0.88 0.008 260); border-radius: 999px; }
+::-webkit-scrollbar-thumb { background: oklch(0.88 0.008 245); border-radius: 999px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--muted-foreground); }
 
 @keyframes fade-up {

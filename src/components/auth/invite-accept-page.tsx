@@ -150,7 +150,7 @@ export function InviteAcceptPage({ token }: { token: string }) {
       title={
         preview ? (
           <>
-            Csatlakozz: <span className="text-[#6D5DF6]">{preview.household_name}</span>
+            Csatlakozz: <span className="text-[#1673C4]">{preview.household_name}</span>
           </>
         ) : (
           'Háztartási meghívó'
@@ -163,7 +163,7 @@ export function InviteAcceptPage({ token }: { token: string }) {
       }
     >
       {previewState.kind === 'loading' && (
-        <div className="flex min-h-11 items-center justify-center gap-2 text-sm text-[#6E6A82]" role="status">
+        <div className="flex min-h-11 items-center justify-center gap-2 text-sm text-[#5A6B84]" role="status">
           <Loader2 size={16} className="animate-spin" aria-hidden />
           Meghívó betöltése…
         </div>
@@ -174,7 +174,7 @@ export function InviteAcceptPage({ token }: { token: string }) {
           <AuthAlert tone="error">{previewState.message}</AuthAlert>
           <Link
             href="/login"
-            className="inline-flex min-h-11 items-center gap-1.5 px-2 text-[13px] font-bold leading-snug text-[#5748D6] transition-colors hover:text-[#211D33]"
+            className="inline-flex min-h-11 items-center gap-1.5 px-2 text-[13px] font-bold leading-snug text-[#125E9F] transition-colors hover:text-[#13233B]"
           >
             <ArrowLeft size={16} className="shrink-0" /> Vissza a bejelentkezéshez
           </Link>
@@ -198,24 +198,24 @@ export function InviteAcceptPage({ token }: { token: string }) {
             </div>
           )}
 
-          <div className="mb-5 flex items-start gap-3 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4">
-            <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#EFEDFD] text-[#5748D6]">
+          <div className="mb-5 flex items-start gap-3 rounded-[10px] border border-[#D9E2EF] bg-[#F7F9FC] p-4">
+            <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#E3EEF9] text-[#125E9F]">
               <RoleIcon size={18} strokeWidth={2} />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-bold leading-snug text-[#211D33]">
-                <Home size={14} className="shrink-0 text-[#5748D6]" aria-hidden />
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-bold leading-snug text-[#13233B]">
+                <Home size={14} className="shrink-0 text-[#125E9F]" aria-hidden />
                 {preview.household_name}
-                <span className="rounded-full bg-[#EFEDFD] px-[9px] py-[2px] text-xs font-bold leading-[18px] text-[#5748D6]">
+                <span className="rounded-full bg-[#E3EEF9] px-[9px] py-[2px] text-xs font-bold leading-[18px] text-[#125E9F]">
                   {roleMeta.label}
                 </span>
               </p>
-              <p className="mt-1 text-[13px] leading-relaxed text-[#6E6A82]">{roleMeta.summary}</p>
-              <p className="mt-1 text-xs italic leading-snug text-[#6E6A82]">
+              <p className="mt-1 text-[13px] leading-relaxed text-[#5A6B84]">{roleMeta.summary}</p>
+              <p className="mt-1 text-xs italic leading-snug text-[#5A6B84]">
                 Példa: {roleMeta.example}
               </p>
               {preview.expires_at && (
-                <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium leading-snug text-[#6E6A82]">
+                <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium leading-snug text-[#5A6B84]">
                   <CalendarClock size={14} className="shrink-0" aria-hidden />
                   A meghívó eddig érvényes: {formatDate(preview.expires_at)}
                 </p>
@@ -267,7 +267,7 @@ export function InviteAcceptPage({ token }: { token: string }) {
               }}
             />
             {preview.email && (
-              <p className="-mt-2 text-xs leading-snug text-[#6E6A82]">
+              <p className="-mt-2 text-xs leading-snug text-[#5A6B84]">
                 A meghívó erre az e-mail-címre szól, ezért nem módosítható.
               </p>
             )}
@@ -318,7 +318,7 @@ export function InviteAcceptPage({ token }: { token: string }) {
           <div className="mt-4 text-center">
             <Link
               href="/login"
-              className="inline-flex min-h-11 items-center gap-1.5 px-2 text-[13px] font-bold leading-snug text-[#5748D6] transition-colors hover:text-[#211D33]"
+              className="inline-flex min-h-11 items-center gap-1.5 px-2 text-[13px] font-bold leading-snug text-[#125E9F] transition-colors hover:text-[#13233B]"
             >
               <ArrowLeft size={16} className="shrink-0" /> Inkább bejelentkezem
             </Link>

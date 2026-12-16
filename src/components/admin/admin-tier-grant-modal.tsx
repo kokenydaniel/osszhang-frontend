@@ -63,7 +63,7 @@ export function AdminTierGrantModal({ target, onClose, onSubmit, loading }: Admi
     >
       <div className="flex flex-col gap-4">
         <div className="space-y-1.5">
-          <label htmlFor="grant-tier" className="text-xs font-bold text-[#211D33]">
+          <label htmlFor="grant-tier" className="text-xs font-bold text-[#13233B]">
             Hozzáférési grant
           </label>
           <NativeSelect
@@ -81,19 +81,19 @@ export function AdminTierGrantModal({ target, onClose, onSubmit, loading }: Admi
 
         {grantTier !== '' ? (
           <>
-            <label className="flex min-h-11 items-center gap-2 text-sm text-[#211D33] cursor-pointer">
+            <label className="flex min-h-11 items-center gap-2 text-sm text-[#13233B] cursor-pointer">
               <input
                 type="checkbox"
                 checked={permanent}
                 onChange={(e) => setPermanent(e.target.checked)}
-                className="h-4 w-4 accent-[#6D5DF6]"
+                className="h-4 w-4 accent-[#1673C4]"
               />
               Örökös grant (nincs lejárat)
             </label>
 
             {!permanent ? (
               <div className="space-y-1.5">
-                <span className="text-xs font-bold text-[#211D33]">Lejárat napja</span>
+                <span className="text-xs font-bold text-[#13233B]">Lejárat napja</span>
                 <DatePicker value={expiresAt} onChange={setExpiresAt} placeholder="Válassz dátumot" />
                 <p className="text-xs text-muted-foreground">
                   Lejárat után a háztartás visszakapja a fizetős csomagját ({billingLabel}).
@@ -102,7 +102,7 @@ export function AdminTierGrantModal({ target, onClose, onSubmit, loading }: Admi
             ) : null}
 
             <div className="space-y-1.5">
-              <label htmlFor="grant-note" className="text-xs font-bold text-[#211D33]">
+              <label htmlFor="grant-note" className="text-xs font-bold text-[#13233B]">
                 Megjegyzés (opcionális)
               </label>
               <Textarea

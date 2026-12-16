@@ -8,8 +8,8 @@ const alertVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-white border-[#E6E3F2] text-[#211D33]",
-        primary: "border-[#E6E3F2] bg-[#EFEDFD]/60 text-[#5748D6] *:data-[slot=alert-description]:text-[#5748D6]",
+        default: "bg-white border-[#D9E2EF] text-[#13233B]",
+        primary: "border-[#D9E2EF] bg-[#E3EEF9]/60 text-[#125E9F] *:data-[slot=alert-description]:text-[#125E9F]",
         warning: "border-[#F2DCAE] bg-[#FDF0DC] text-[#9A5F04] *:data-[slot=alert-description]:text-[#9A5F04]",
         destructive:
           "bg-[#FDEBEC]/60 border-destructive/30 text-destructive *:data-[slot=alert-description]:text-destructive/90 *:[svg]:text-current",

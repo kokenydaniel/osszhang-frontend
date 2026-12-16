@@ -91,12 +91,12 @@ export function FeatureFlagsPage({
         ) : null}
       </InsightBanner>
 
-      <div className="rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4">
+      <div className="rounded-[10px] border border-[#D9E2EF] bg-[#F7F9FC] p-4">
         <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Más kapcsoló típusok</p>
         <ul className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
           {otherPages.map((page) => (
             <li key={page.route}>
-              <Link href={page.route} className="group block min-h-11 rounded-[10px] border border-[#E6E3F2] bg-white px-4 py-3 hover:border-[#6D5DF6]/50">
+              <Link href={page.route} className="group block min-h-11 rounded-[10px] border border-[#D9E2EF] bg-white px-4 py-3 hover:border-[#1673C4]/50">
                 <span className="text-sm font-medium text-foreground group-hover:text-primary">{page.title}</span>
                 <span className="mt-0.5 block text-xs text-muted-foreground leading-relaxed">{page.summary}</span>
               </Link>
@@ -106,7 +106,7 @@ export function FeatureFlagsPage({
       </div>
 
       {data.isFeatureFlagsLoading ? (
-        <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-4 sm:p-12 flex items-center justify-center">
+        <div className="rounded-[10px] border border-[#D9E2EF] bg-white p-4 sm:p-12 flex items-center justify-center">
           <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
         </div>
       ) : (

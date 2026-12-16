@@ -85,13 +85,13 @@ export function BudgetYearTab({
                     dataKey="name"
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: 'oklch(0.50 0.012 260)', fontSize: 11 }}
+                    tick={{ fill: 'oklch(0.50 0.012 245)', fontSize: 11 }}
                   />
                   <YAxis
                     axisLine={false}
                     tickLine={false}
                     tickFormatter={formatCompactThousands}
-                    tick={{ fill: 'oklch(0.50 0.012 260)', fontSize: 11 }}
+                    tick={{ fill: 'oklch(0.50 0.012 245)', fontSize: 11 }}
                   />
                   <Tooltip
                     cursor={{ fill: 'oklch(0.965 0.005 250)' }}

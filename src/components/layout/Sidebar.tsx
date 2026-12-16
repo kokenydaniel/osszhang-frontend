@@ -15,11 +15,12 @@ import { isPlatformAdmin } from '@/config/platform-admin';
 import classNames from 'classnames';
 import {
   LayoutDashboard, Wallet, Home, Settings,
-  TrendingUp, Gauge,   PanelLeftClose, PanelLeftOpen, X, Command,
+  TrendingUp, Gauge,   PanelLeftClose, PanelLeftOpen, X,
   PiggyBank, TrendingDown, Wrench, Megaphone,
   Coins, Shield, Building2, HandCoins, Plug, Bot, ScrollText, Webhook, MessageSquareWarning, Sparkles, Layers, Package,
   CircleHelp, MessageCircleQuestion,
 } from 'lucide-react';
+import { AppLogo } from '@/components/layout/app-logo';
 import { TierBadge } from '@/components/subscription/TierBadge';
 import { useAdminFeedbackAttentionCount } from '@/hooks/useAdminFeedbackAttentionCount';
 import { useUserFeedbackUnreadCount } from '@/hooks/useUserFeedbackUnreadCount';
@@ -40,7 +41,6 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
   const { count: feedbackAttentionCount } = useAdminFeedbackAttentionCount(platformAdmin);
   const { count: feedbackUnreadCount } = useUserFeedbackUnreadCount(!platformAdmin && !!user);
 
-  const appName = config.branding.appName;
   const businessName = user?.household?.business_name ?? user?.household?.business_name ?? 'Vállalkozás';
 
   const navGroups = [
@@ -203,7 +203,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
       {mobileOpen && (
         <div
           aria-hidden
-          className="fixed inset-0 z-40 bg-[#211D33]/40 lg:hidden animate-in fade-in duration-150"
+          className="fixed inset-0 z-40 bg-[#13233B]/40 lg:hidden animate-in fade-in duration-150"
           onClick={onMobileClose}
         />
       )}
@@ -224,14 +224,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
             !showLabels && 'justify-center px-0',
           )}
         >
-          <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-primary">
-            <Command size={18} className="text-primary-foreground" strokeWidth={2.5} />
-          </div>
-          {showLabels && (
-            <span className="ml-2.5 min-w-0 truncate text-[19px] font-extrabold leading-none text-[#211D33]">
-              {appName}
-            </span>
-          )}
+          <AppLogo size="md" showName={!!showLabels} showTagline={!!showLabels} />
           {mobileOpen && (
             <button
               type="button"
@@ -251,7 +244,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
             return (
               <div key={gi} className="flex flex-col gap-0.5">
                 {group.section && showLabels && (
-                  <p className="px-3 pb-2 pt-1 text-[11px] font-bold uppercase tracking-[0.06em] leading-none text-[#6E6A82]">
+                  <p className="px-3 pb-2 pt-1 text-[11px] font-bold uppercase tracking-[0.06em] leading-none text-[#5A6B84]">
                     {group.section}
                   </p>
                 )}
@@ -351,7 +344,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
             onClick={onToggle}
             className={classNames(
               'hidden lg:flex min-h-11 w-full items-center justify-center gap-2 rounded-[8px] px-3',
-              'text-[13px] font-bold leading-none text-[#6E6A82] transition-colors hover:bg-sidebar-accent hover:text-foreground',
+              'text-[13px] font-bold leading-none text-[#5A6B84] transition-colors hover:bg-sidebar-accent hover:text-foreground',
             )}
           >
             {collapsed ? (

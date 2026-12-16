@@ -92,11 +92,11 @@ export function BudgetBalancePanel({
       animate={reduceMotion ? undefined : { y: 0 }}
       transition={{ duration: 0.3 }}
       className={classNames(
-        'rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-3.5',
+        'rounded-[10px] border border-[#D9E2EF] bg-white p-[22px] max-sm:p-3.5',
         readOnly && 'opacity-90',
       )}
     >
-      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2"><FieldLabel info={HELP.budget.manualBalance} className="text-[#6E6A82]">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2"><FieldLabel info={HELP.budget.manualBalance} className="text-[#5A6B84]">
         <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.06em]">
 Aktuális egyenleg
           {readOnly ? (
@@ -148,7 +148,7 @@ Aktuális egyenleg
             </span>
           </div>
           {bankInUse ? (
-            <p className="mt-2 text-[13px] leading-snug text-[#6E6A82]">
+            <p className="mt-2 text-[13px] leading-snug text-[#5A6B84]">
               Ez a kézi egyenleg. A költségvetés most a banki egyenleget használja; a kézi
               érték akkor számít, ha bekapcsolod a „Kézi egyenleg használata” kapcsolót.
             </p>
@@ -179,7 +179,7 @@ Aktuális egyenleg
         </>
       ) : (
         <div className="mt-2 max-sm:mt-1">
-          <span className="block whitespace-nowrap text-[34px] font-extrabold leading-tight tabular-nums text-[#211D33] max-sm:text-2xl">
+          <span className="block whitespace-nowrap text-[34px] font-extrabold leading-tight tabular-nums text-[#13233B] max-sm:text-2xl">
             {formatGrouped(String(effective.amount)) || '0'}
             <span className="ml-1.5 text-lg font-bold">Ft</span>
           </span>
@@ -205,7 +205,7 @@ Aktuális egyenleg
           </div>
         </div>
       )}
-      <div className="mt-2 flex items-center justify-between gap-2 text-[13px] leading-snug text-[#6E6A82] max-sm:mt-1">
+      <div className="mt-2 flex items-center justify-between gap-2 text-[13px] leading-snug text-[#5A6B84] max-sm:mt-1">
         <span />
         {balanceSaving ? (
           <span className="shrink-0">Mentés…</span>
@@ -215,7 +215,7 @@ Aktuális egyenleg
           </span>
         ) : null}
       </div>
-      <div className="mt-4 border-t border-[#E6E3F2] pt-3.5 max-sm:mt-2.5 max-sm:pt-2">
+      <div className="mt-4 border-t border-[#D9E2EF] pt-3.5 max-sm:mt-2.5 max-sm:pt-2">
         <BankSyncPanel
           variant="compact"
           readOnly={readOnly}

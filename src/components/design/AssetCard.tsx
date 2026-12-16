@@ -38,7 +38,7 @@ export function AssetCard({
     <motion.article
       layout={false}
       className={classNames(
-        'rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-3.5 flex flex-col gap-4 max-sm:gap-2.5 overflow-hidden',
+        'rounded-[10px] border border-[#D9E2EF] bg-white p-[22px] max-sm:p-3.5 flex flex-col gap-4 max-sm:gap-2.5 overflow-hidden',
         inactive && 'opacity-60',
         className,
       )}
@@ -56,8 +56,8 @@ export function AssetCard({
             <IconPod icon={icon} tone={iconTone} size="sm" solid />
           )}
           <div className="min-w-0">
-            <h3 className="text-sm font-bold leading-snug text-[#211D33] truncate">{title}</h3>
-            {subtitle ? <p className="text-xs leading-snug text-[#6E6A82] mt-0.5 truncate">{subtitle}</p> : null}
+            <h3 className="text-sm font-bold leading-snug text-[#13233B] truncate">{title}</h3>
+            {subtitle ? <p className="text-xs leading-snug text-[#5A6B84] mt-0.5 truncate">{subtitle}</p> : null}
           </div>
         </div>
         {onDelete ? (
@@ -73,7 +73,7 @@ export function AssetCard({
       </div>
       <div className="min-w-0 break-words">{value}</div>
       {children}
-      {footer ? <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#E6E3F2]">{footer}</div> : null}
+      {footer ? <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#D9E2EF]">{footer}</div> : null}
     </motion.article>
   );
 }

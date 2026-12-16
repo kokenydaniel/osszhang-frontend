@@ -44,8 +44,8 @@ export function Switch({
         aria-hidden
         className={classNames(
           'pointer-events-none absolute inset-0 rounded-full transition-colors duration-200',
-          'bg-[#CFC9EC] peer-checked:bg-[#6D5DF6]',
-          'peer-focus-visible:ring-2 peer-focus-visible:ring-[#6D5DF6]/30',
+          'bg-[#B9D2EC] peer-checked:bg-[#1673C4]',
+          'peer-focus-visible:ring-2 peer-focus-visible:ring-[#1673C4]/30',
         )}
       />
       <span

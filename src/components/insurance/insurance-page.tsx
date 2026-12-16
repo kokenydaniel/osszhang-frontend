@@ -154,7 +154,7 @@ export function InsurancePage() {
 
       <InsuranceReminderBanner upcoming={upcoming} reminderDays={settings.reminder_days_before} />
 
-      {/* Design: hero grid 1.4fr/1fr — solid purple coverage hero + status card. */}
+      {/* Design: hero grid 1.4fr/1fr — solid deep-blue coverage hero + status card. */}
       <div className="grid gap-4 max-sm:gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <HeroCard
           label="Biztosítási fedezet összesen"
@@ -279,7 +279,7 @@ export function InsurancePage() {
               </StatusPill>
             ) : null}
           </div>
-          <p className="mt-3 text-[13px] leading-relaxed text-[#6E6A82]">
+          <p className="mt-3 text-[13px] leading-relaxed text-[#5A6B84]">
             A fedezeti összeget és a pótlási értéket a Fedezet panelben adhatod meg
             szerződésenként; életbiztosításnál az éves jövedelemből a jövedelemszorzót is
             mutatjuk (irányérték: 5–10× éves jövedelem).
@@ -421,8 +421,8 @@ function FilterChip({
       onClick={onClick}
       className={`min-h-11 rounded-full border px-3 py-1 text-xs font-bold whitespace-nowrap shrink-0 transition-colors sm:min-h-9 ${
         active
-          ? 'border-[#6D5DF6] bg-[#6D5DF6] text-white'
-          : 'border-[#E6E3F2] bg-white text-[#6E6A82] hover:border-[#6D5DF6]/50 hover:text-[#211D33]'
+          ? 'border-[#1673C4] bg-[#1673C4] text-white'
+          : 'border-[#D9E2EF] bg-white text-[#5A6B84] hover:border-[#1673C4]/50 hover:text-[#13233B]'
       }`}
     >
       {children}

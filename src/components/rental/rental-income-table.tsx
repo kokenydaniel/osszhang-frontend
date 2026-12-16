@@ -47,7 +47,7 @@ export function RentalIncomeTable({
   });
 
   return (
-    <ul className="divide-y divide-[#E6E3F2]">
+    <ul className="divide-y divide-[#D9E2EF]">
       {sorted.map((e) => {
         const property = rentalCalculations.propertyById(properties, e.rentalPropertyId);
         const expected = (property?.monthlyRent ?? 0) + (property?.monthlyCommonCost ?? 0);
@@ -68,8 +68,8 @@ export function RentalIncomeTable({
                 tone={isOverdue ? 'danger' : isPartial ? 'warning' : e.paidDate ? 'success' : 'info'}
               />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-bold text-[#211D33]">{property?.name ?? '—'}</span>
-                <span className="hidden text-xs tabular-nums text-[#6E6A82] max-sm:block">
+                <span className="block truncate text-sm font-bold text-[#13233B]">{property?.name ?? '—'}</span>
+                <span className="hidden text-xs tabular-nums text-[#5A6B84] max-sm:block">
                   {e.paidDate
                     ? `befizetve: ${formatDate(e.paidDate)}`
                     : e.dueDate
@@ -88,14 +88,14 @@ export function RentalIncomeTable({
                 <StatusBadge kind="pending" label="Várakozik" />
               )}
               </span>
-              <b className="shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#211D33]">
+              <b className="shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#13233B]">
                 {rentalCalculations.formatMoney(e.amount, e.currency)}
               </b>
-              <ChevronDown size={16} aria-hidden className={classNames('shrink-0 text-[#6E6A82] transition-transform', open && 'rotate-180')} />
+              <ChevronDown size={16} aria-hidden className={classNames('shrink-0 text-[#5A6B84] transition-transform', open && 'rotate-180')} />
             </button>
             {open ? (
               <div className="space-y-2 pb-3 pl-11 pr-1 max-sm:pl-1">
-                <p className="break-words text-xs text-[#6E6A82]">
+                <p className="break-words text-xs text-[#5A6B84]">
                   {[
                     e.dueDate ? `Esedékes: ${formatDate(e.dueDate)}` : null,
                     e.rentAmount > 0 || e.commonCostAmount > 0

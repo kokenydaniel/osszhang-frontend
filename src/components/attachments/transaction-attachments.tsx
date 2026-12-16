@@ -83,13 +83,13 @@ export function TransactionAttachments({
   if (!enabled) return null;
 
   return (
-    <div className="min-w-0 space-y-2 border-t border-[#E6E3F2] pt-3">
-      <div className="flex items-center gap-1.5 text-xs font-bold text-[#211D33]">
+    <div className="min-w-0 space-y-2 border-t border-[#D9E2EF] pt-3">
+      <div className="flex items-center gap-1.5 text-xs font-bold text-[#13233B]">
         <Paperclip size={12} />
         Nyugta képe
       </div>
       {files.length === 0 && !loading ? (
-        <p className="text-xs text-[#6E6A82]">Ehhez a tételhez még nincs nyugtakép csatolva.</p>
+        <p className="text-xs text-[#5A6B84]">Ehhez a tételhez még nincs nyugtakép csatolva.</p>
       ) : null}
       {files.map((file) => (
         <AttachmentFileRow

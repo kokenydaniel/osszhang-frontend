@@ -44,10 +44,10 @@ export function BusinessDocumentDropzone({
       className={classNames(
         'group relative mt-3 flex cursor-pointer select-none flex-wrap items-center justify-between gap-3 rounded-[10px] border-2 border-dashed p-4 text-left transition-colors',
         isDragging
-          ? 'border-[#6D5DF6] bg-[#EFEDFD]'
+          ? 'border-[#1673C4] bg-[#E3EEF9]'
           : disabled || loading
-            ? 'cursor-not-allowed border-[#E6E3F2] bg-white opacity-60'
-            : 'border-[#E6E3F2] bg-white hover:border-[#6D5DF6] hover:bg-[#EFEDFD]/50',
+            ? 'cursor-not-allowed border-[#D9E2EF] bg-white opacity-60'
+            : 'border-[#D9E2EF] bg-white hover:border-[#1673C4] hover:bg-[#E3EEF9]/50',
       )}
     >
       <div className="flex items-center gap-3.5 min-w-0 w-full">
@@ -55,8 +55,8 @@ export function BusinessDocumentDropzone({
           className={classNames(
             'flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px]',
             isDragging
-              ? 'bg-[#6D5DF6] text-white'
-              : 'bg-[#EFEDFD] text-[#5748D6]',
+              ? 'bg-[#1673C4] text-white'
+              : 'bg-[#E3EEF9] text-[#125E9F]',
           )}
         >
           {loading ? (
@@ -68,10 +68,10 @@ export function BusinessDocumentDropzone({
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5 text-sm font-bold text-[#211D33]">
+          <div className="flex items-center gap-1.5 text-sm font-bold text-[#13233B]">
             <span>{loading ? 'Feltöltés folyamatban...' : title}</span>
           </div>
-          <div className="truncate text-[13px] text-[#6E6A82] sm:whitespace-normal">
+          <div className="truncate text-[13px] text-[#5A6B84] sm:whitespace-normal">
             {hint}
           </div>
         </div>

@@ -36,21 +36,21 @@ export function SettingsTopTabs<T extends string>({
               className={classNames(
                 'flex min-h-11 shrink-0 flex-col items-start justify-center gap-0.5 whitespace-nowrap rounded-[10px] border px-3.5 py-2 text-left transition-colors max-sm:px-3',
                 isActive
-                  ? 'border-[#6D5DF6] bg-[#EFEDFD] text-[#211D33] ring-1 ring-[#6D5DF6]'
-                  : 'border-[#E6E3F2] bg-white text-[#211D33] hover:bg-[#EFEDFD]/60',
+                  ? 'border-[#1673C4] bg-[#E3EEF9] text-[#13233B] ring-1 ring-[#1673C4]'
+                  : 'border-[#D9E2EF] bg-white text-[#13233B] hover:bg-[#E3EEF9]/60',
               )}
             >
               <span className="flex items-center gap-2 whitespace-nowrap text-sm font-bold">
                 <Icon
                   size={16}
                   strokeWidth={2.2}
-                  className={isActive ? 'text-[#5748D6]' : 'text-[#6E6A82]'}
+                  className={isActive ? 'text-[#125E9F]' : 'text-[#5A6B84]'}
                   aria-hidden
                 />
                 {tab.label}
               </span>
               {tab.hint ? (
-                <span className="whitespace-nowrap text-xs leading-snug text-[#6E6A82] max-sm:hidden">{tab.hint}</span>
+                <span className="whitespace-nowrap text-xs leading-snug text-[#5A6B84] max-sm:hidden">{tab.hint}</span>
               ) : null}
             </button>
           );

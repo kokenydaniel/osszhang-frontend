@@ -54,7 +54,7 @@ export function AuditLogPage() {
         actions={
           <button
             type="button"
-            className="inline-flex min-h-11 items-center px-2 text-sm font-bold text-[#5748D6] hover:underline"
+            className="inline-flex min-h-11 items-center px-2 text-sm font-bold text-[#125E9F] hover:underline"
             onClick={() => void refresh()}
             disabled={refreshing}
           >
@@ -69,7 +69,7 @@ export function AuditLogPage() {
       </InsightBanner>
 
       {loading ? (
-        <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-4 sm:p-12 flex justify-center">
+        <div className="rounded-[10px] border border-[#D9E2EF] bg-white p-4 sm:p-12 flex justify-center">
           <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
         </div>
       ) : (

@@ -60,7 +60,7 @@ export function RentalPropertiesTable({
   });
 
   return (
-    <ul className="divide-y divide-[#E6E3F2]">
+    <ul className="divide-y divide-[#D9E2EF]">
       {sortedProperties.map((p, index) => {
         const expected = p.monthlyRent + p.monthlyCommonCost;
         const paidThisMonth = monthEntries
@@ -78,8 +78,8 @@ export function RentalPropertiesTable({
             >
               <IconPod icon={index % 2 === 0 ? Building2 : Home} tone={p.isActive ? TONES[index % TONES.length] : 'neutral'} />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[15px] font-bold text-[#211D33]">{p.name}</span>
-                <span className="hidden truncate text-xs tabular-nums text-[#6E6A82] max-sm:block">
+                <span className="block truncate text-[15px] font-bold text-[#13233B]">{p.name}</span>
+                <span className="hidden truncate text-xs tabular-nums text-[#5A6B84] max-sm:block">
                   {[
                     p.tenantName || null,
                     p.isActive ? `esedékes: hó ${p.dueDay ?? 5}.` : 'Inaktív',
@@ -96,11 +96,11 @@ export function RentalPropertiesTable({
                   {p.isActive ? 'Aktív' : 'Inaktív'}
                 </StatusPill>
               </span>
-              <b className="shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#211D33]">
+              <b className="shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#13233B]">
                 {rentalCalculations.formatMoney(p.monthlyRent, p.currency)}
-                <span className="text-xs font-semibold text-[#6E6A82]"> / hó</span>
+                <span className="text-xs font-semibold text-[#5A6B84]"> / hó</span>
               </b>
-              <ChevronDown size={16} aria-hidden className={classNames('shrink-0 text-[#6E6A82] transition-transform', open && 'rotate-180')} />
+              <ChevronDown size={16} aria-hidden className={classNames('shrink-0 text-[#5A6B84] transition-transform', open && 'rotate-180')} />
             </button>
             {!open && p.isActive && expected > 0 ? (
               <div className="hidden pb-2.5 pl-[46px] max-sm:block" aria-hidden>
@@ -110,7 +110,7 @@ export function RentalPropertiesTable({
             {open ? (
               <div className="space-y-2 pb-3 pl-11 pr-1 max-sm:pl-1">
                 {p.budgetSyncEnabled ? <StatusPill status="primary">Költségvetésbe szinkronizál</StatusPill> : null}
-                <p className="break-words text-[13px] text-[#6E6A82]">
+                <p className="break-words text-[13px] text-[#5A6B84]">
                   {[
                     p.address,
                     p.tenantName ? `Bérlő: ${p.tenantName}` : null,
@@ -121,7 +121,7 @@ export function RentalPropertiesTable({
                     .filter(Boolean)
                     .join(' · ') || 'Nincs további adat'}
                 </p>
-                <p className="text-xs text-[#6E6A82]">
+                <p className="text-xs text-[#5A6B84]">
                   {p.monthlyCommonCost > 0
                     ? `+ közös ktg. ${rentalCalculations.formatMoney(p.monthlyCommonCost, p.currency)}`
                     : 'közös költség nélkül'}
@@ -129,7 +129,7 @@ export function RentalPropertiesTable({
                 {p.isActive && expected > 0 ? (
                   <div className="w-full max-w-[360px]">
                     <ProgressBar value={paidThisMonth} max={expected} size="md" tone="primary" />
-                    <p className="mt-1 text-xs text-[#6E6A82]">
+                    <p className="mt-1 text-xs text-[#5A6B84]">
                       Tárgyhó befizetve: {rentalCalculations.formatMoney(paidThisMonth, p.currency)} /{' '}
                       {rentalCalculations.formatMoney(expected, p.currency)}
                     </p>

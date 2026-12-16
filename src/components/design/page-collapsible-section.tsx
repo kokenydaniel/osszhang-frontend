@@ -27,10 +27,10 @@ export function PageCollapsibleSection({
   const open = controlledOpen ?? uncontrolledOpen;
 
   return (
-    <section className={classNames('rounded-[10px] border border-[#E6E3F2] bg-white overflow-hidden', className)}>
+    <section className={classNames('rounded-[10px] border border-[#D9E2EF] bg-white overflow-hidden', className)}>
       <button
         type="button"
-        className="flex min-h-11 w-full min-w-0 items-center px-3.5 py-2.5 text-left hover:bg-[#F4F2FE] transition-colors sm:px-[22px] sm:py-3"
+        className="flex min-h-11 w-full min-w-0 items-center px-3.5 py-2.5 text-left hover:bg-[#EEF4FB] transition-colors sm:px-[22px] sm:py-3"
         onClick={() => {
           if (onOpenChange) {
             onOpenChange(!open);
@@ -42,11 +42,11 @@ export function PageCollapsibleSection({
       >
         <SummaryHeader
           title={<h3>{title}</h3>}
-          titleClassName="text-sm leading-snug text-[#211D33]"
+          titleClassName="text-sm leading-snug text-[#13233B]"
           subtitle={description}
           pills={
             badge ? (
-              <span className="text-xs font-bold uppercase tracking-[0.06em] leading-[18px] text-[#6E6A82] bg-[#F4F2FE] px-[9px] py-[2px] rounded-full">
+              <span className="text-xs font-bold uppercase tracking-[0.06em] leading-[18px] text-[#5A6B84] bg-[#EEF4FB] px-[9px] py-[2px] rounded-full">
                 {badge}
               </span>
             ) : undefined
@@ -55,7 +55,7 @@ export function PageCollapsibleSection({
           chevronClassName="text-muted-foreground"
         />
       </button>
-      {open ? <div className="section-panel-body border-t border-[#E6E3F2] p-3.5 space-y-3 max-sm:space-y-2.5 sm:p-[22px]">{children}</div> : null}
+      {open ? <div className="section-panel-body border-t border-[#D9E2EF] p-3.5 space-y-3 max-sm:space-y-2.5 sm:p-[22px]">{children}</div> : null}
     </section>
   );
 }

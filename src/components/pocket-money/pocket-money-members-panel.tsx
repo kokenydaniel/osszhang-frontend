@@ -70,7 +70,7 @@ export function PocketMoneyMembersPanel({
             />
           ))
         ) : (
-          <p className="text-sm text-[#6E6A82] col-span-full self-center px-1">
+          <p className="text-sm text-[#5A6B84] col-span-full self-center px-1">
             {canEdit
               ? 'Add hozzá a gyereket, majd rögzítsd az első zsebpénz tételt.'
               : 'Még nincs gyerek vagy tétel ebben a hónapban.'}
@@ -96,8 +96,8 @@ function FilterChip({
       onClick={onClick}
       className={`inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-bold transition-colors ${
         active
-          ? 'border-[#6D5DF6] bg-[#6D5DF6] text-white'
-          : 'border-[#E6E3F2] bg-white text-[#6E6A82] hover:bg-[#EFEDFD]/60'
+          ? 'border-[#1673C4] bg-[#1673C4] text-white'
+          : 'border-[#D9E2EF] bg-white text-[#5A6B84] hover:bg-[#E3EEF9]/60'
       }`}
     >
       {children}

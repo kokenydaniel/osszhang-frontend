@@ -57,7 +57,7 @@ export function PocketMoneyTable({
   const sorted = sortByEntryDateDesc(entries, (row) => row.entryDate, (row) => row.id);
 
   return (
-    <ul className="divide-y divide-[#E6E3F2]">
+    <ul className="divide-y divide-[#D9E2EF]">
       {sorted.map((row) => {
         const style = TYPE_STYLE[row.entryType];
         const rosterMember = findRosterMemberByKey(roster, row.memberUserId, row.memberLabel);
@@ -75,8 +75,8 @@ export function PocketMoneyTable({
             >
               <IconPod icon={style.icon} tone={style.tone} />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-bold text-[#211D33]">{row.memberLabel}</span>
-                <span className="hidden truncate text-xs tabular-nums text-[#6E6A82] max-sm:block">
+                <span className="block truncate text-sm font-bold text-[#13233B]">{row.memberLabel}</span>
+                <span className="hidden truncate text-xs tabular-nums text-[#5A6B84] max-sm:block">
                   {POCKET_MONEY_ENTRY_LABELS[row.entryType]} · {formatDate(row.entryDate)}
                   {row.note ? ` · ${row.note}` : ''}
                 </span>
@@ -93,7 +93,7 @@ export function PocketMoneyTable({
                 {isNeg ? '−' : '+'}
                 {formatTransactionAmount(Math.abs(row.amount), row.currency, exchangeRates)}
               </b>
-              <ChevronDown size={16} aria-hidden className={classNames('shrink-0 text-[#6E6A82] transition-transform', open && 'rotate-180')} />
+              <ChevronDown size={16} aria-hidden className={classNames('shrink-0 text-[#5A6B84] transition-transform', open && 'rotate-180')} />
             </button>
             {open ? (
               <div className="flex flex-wrap items-center gap-3 pb-3 pl-11 pr-1 max-sm:pl-1">
@@ -103,7 +103,7 @@ export function PocketMoneyTable({
                   stickerColor={rosterMember?.stickerColor}
                   iconColor={rosterMember?.iconColor}
                 />
-                <p className="min-w-0 flex-1 break-words text-xs text-[#6E6A82]">
+                <p className="min-w-0 flex-1 break-words text-xs text-[#5A6B84]">
                   <span className="whitespace-nowrap tabular-nums">{formatDate(row.entryDate)}</span>
                   {row.note ? ` · ${row.note}` : ''}
                 </p>

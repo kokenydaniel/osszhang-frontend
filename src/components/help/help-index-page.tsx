@@ -38,7 +38,7 @@ export function HelpIndexPage() {
         title="Súgó és útmutatók"
         description="Válassz egy témakört — minden modulhoz részletes leírást, lépéseket és mezőmagyarázatokat találsz."
         meta={
-          <span className="inline-flex items-center gap-1.5 text-[13px] leading-snug text-[#6E6A82]">
+          <span className="inline-flex items-center gap-1.5 text-[13px] leading-snug text-[#5A6B84]">
             <BookOpen className="h-4 w-4 shrink-0" />
             {sections.length} témakör · {totalTopics} modul
           </span>
@@ -54,27 +54,27 @@ export function HelpIndexPage() {
               key={section.id}
               href={helpSectionPath(section.slug)}
               className={classNames(
-                'group relative overflow-hidden rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4',
-                'flex min-h-11 flex-col gap-4 transition-colors hover:bg-[#FAF9FF]',
+                'group relative overflow-hidden rounded-[10px] border border-[#D9E2EF] bg-white p-[22px] max-sm:p-4',
+                'flex min-h-11 flex-col gap-4 transition-colors hover:bg-[#F7F9FC]',
               )}
             >
               <div className="flex items-center justify-between gap-3">
                 <div
-                  className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#EFEDFD] text-[#5748D6]"
+                  className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#E3EEF9] text-[#125E9F]"
                 >
                   <Icon size={18} strokeWidth={2} />
                 </div>
-                <ArrowRight className="h-4 w-4 shrink-0 text-[#6E6A82] transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
+                <ArrowRight className="h-4 w-4 shrink-0 text-[#5A6B84] transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
               </div>
 
               <div className="min-w-0 flex-1">
-                <h2 className="text-base font-bold leading-snug text-[#211D33]">{section.title}</h2>
-                <p className="text-sm text-[#6E6A82] mt-1.5 leading-relaxed line-clamp-3">
+                <h2 className="text-base font-bold leading-snug text-[#13233B]">{section.title}</h2>
+                <p className="text-sm text-[#5A6B84] mt-1.5 leading-relaxed line-clamp-3">
                   {section.cardTeaser}
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 text-xs leading-snug text-[#6E6A82] pt-3 border-t border-[#E6E3F2]">
+              <div className="flex flex-wrap items-center gap-2 text-xs leading-snug text-[#5A6B84] pt-3 border-t border-[#D9E2EF]">
                 <span>{section.topicCount} modul</span>
                 <span className="text-border">·</span>
                 <span>{section.faqCount} részletes válasz</span>

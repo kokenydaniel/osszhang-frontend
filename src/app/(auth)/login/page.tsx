@@ -90,7 +90,7 @@ export default function LoginPage() {
     <div className="grid min-h-dvh bg-background lg:grid-cols-[minmax(0,1.15fr)_460px] xl:grid-cols-[minmax(0,1.2fr)_480px] 2xl:grid-cols-[minmax(0,1.25fr)_500px]">
       <AuthMarketingPanel />
 
-      <div className="relative flex flex-col justify-center border-[#E6E3F2] bg-white px-4 py-10 pt-[max(2.5rem,env(safe-area-inset-top))] pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:px-12 lg:border-l">
+      <div className="relative flex flex-col justify-center border-[#D9E2EF] bg-white px-4 py-10 pt-[max(2.5rem,env(safe-area-inset-top))] pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:px-12 lg:border-l">
         <div className="mb-8 lg:hidden">
           <AppLogo size="md" />
         </div>
@@ -101,8 +101,8 @@ export default function LoginPage() {
           transition={{ duration: 0.4 }}
           className="mx-auto w-full min-w-0 max-w-sm"
         >
-          <h1 className="text-[28px] font-extrabold leading-tight tracking-tight text-[#211D33]">Üdv újra</h1>
-          <p className="mt-2 text-sm leading-relaxed text-[#6E6A82]">Lépj be a fiókodba a folytatáshoz.</p>
+          <h1 className="text-[28px] font-extrabold leading-tight tracking-tight text-[#13233B]">Üdv újra</h1>
+          <p className="mt-2 text-sm leading-relaxed text-[#5A6B84]">Lépj be a fiókodba a folytatáshoz.</p>
 
           {error && (
             <motion.div
@@ -156,7 +156,7 @@ export default function LoginPage() {
               <div className="flex justify-end">
                 <Link
                   href="/forgot-password"
-                  className="inline-flex min-h-11 items-center px-1 text-[13px] font-bold leading-snug text-[#5748D6] transition-colors hover:text-[#211D33]"
+                  className="inline-flex min-h-11 items-center px-1 text-[13px] font-bold leading-snug text-[#125E9F] transition-colors hover:text-[#13233B]"
                 >
                   Elfelejtetted a jelszavad?
                 </Link>
@@ -197,10 +197,10 @@ export default function LoginPage() {
 
           <div className="relative my-6">
             <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t border-[#E6E3F2]" />
+              <span className="w-full border-t border-[#D9E2EF]" />
             </div>
             <div className="relative flex justify-center">
-              <span className="bg-white px-3 text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
+              <span className="bg-white px-3 text-xs font-bold uppercase tracking-[0.06em] text-[#5A6B84]">
                 Még nem vagy fent
               </span>
             </div>
@@ -208,28 +208,28 @@ export default function LoginPage() {
 
           <Link
             href="/register"
-            className="group block min-h-11 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4 transition-colors hover:bg-[#F4F2FE]"
+            className="group block min-h-11 rounded-[10px] border border-[#D9E2EF] bg-[#F7F9FC] p-4 transition-colors hover:bg-[#EEF4FB]"
           >
             <div className="flex items-start gap-3">
-              <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#EFEDFD] text-[#5748D6]">
+              <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#E3EEF9] text-[#125E9F]">
                 <Users size={18} strokeWidth={2} />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="inline-flex items-center gap-1.5 text-sm font-bold leading-snug text-[#211D33]">
+                <p className="inline-flex items-center gap-1.5 text-sm font-bold leading-snug text-[#13233B]">
                   Jelentkezés várólistára
                   <ArrowRight
                     size={14}
-                    className="shrink-0 text-[#6D5DF6] transition-transform group-hover:translate-x-0.5"
+                    className="shrink-0 text-[#1673C4] transition-transform group-hover:translate-x-0.5"
                   />
                 </p>
-                <p className="mt-1 text-[13px] leading-relaxed text-[#6E6A82]">
+                <p className="mt-1 text-[13px] leading-relaxed text-[#5A6B84]">
                   Jelentkezz új háztartással — jóváhagyás után lehet belépni. Meghívóval azonnal csatlakozhatsz.
                 </p>
               </div>
             </div>
           </Link>
 
-          <p className="mt-6 text-center text-xs leading-relaxed text-[#6E6A82]">
+          <p className="mt-6 text-center text-xs leading-relaxed text-[#5A6B84]">
             Meghívót kaptál? A meghívóban lévő linkkel tudsz csatlakozni a háztartáshoz.
           </p>
         </motion.div>
