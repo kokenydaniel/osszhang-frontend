@@ -578,5 +578,5 @@ Adataim (kifizetett tételek alapján):
 export const BUDGET_YEAR_CHART_COLORS = {
   expense: 'oklch(0.62 0.22 25)',
   income: 'oklch(0.65 0.18 150)',
-  bars: ['oklch(0.55 0.22 275)', 'oklch(0.62 0.22 25)', 'oklch(0.72 0.16 60)', 'oklch(0.65 0.18 150)'] as const,
+  bars: ['#1673C4', 'oklch(0.62 0.22 25)', 'oklch(0.72 0.16 60)', 'oklch(0.65 0.18 150)'] as const,
 };

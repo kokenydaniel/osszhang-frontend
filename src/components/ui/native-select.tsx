@@ -15,7 +15,7 @@ export interface NativeSelectProps extends Omit<React.ComponentProps<'select'>, 
 
 /**
  * Shared native <select> in the new design tokens: white flat surface,
- * #E6E3F2 border, 8px radius, 44px touch height on mobile, chevron
+ * #D9E2EF border, 8px radius, 44px touch height on mobile, chevron
  * affordance. Use instead of hand-rolled select class strings so every
  * create/edit form looks the same.
  */
@@ -37,7 +37,7 @@ export function NativeSelect({
           'disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50',
           'aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20',
           size === 'sm' ? 'h-8 max-lg:h-11 text-xs max-lg:text-base' : 'h-9 max-lg:h-11',
-          surfaceClassName ?? 'border-[#E6E3F2] bg-white text-[#211D33]',
+          surfaceClassName ?? 'border-[#D9E2EF] bg-white text-[#13233B]',
           className,
         )}
         {...props}
@@ -48,7 +48,7 @@ export function NativeSelect({
         size={16}
         strokeWidth={2.2}
         aria-hidden
-        className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[#6E6A82]"
+        className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[#5A6B84]"
       />
     </span>
   );

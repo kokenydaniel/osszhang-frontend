@@ -148,7 +148,7 @@ export function FeedbackPage() {
         a „Korábbi bejelentéseim” alatt látod — pontosítást is küldhetsz.
       </InsightBanner>
 
-      <form onSubmit={(e) => void submit(e)} className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4 space-y-4">
+      <form onSubmit={(e) => void submit(e)} className="rounded-[10px] border border-[#D9E2EF] bg-white p-[22px] max-sm:p-4 space-y-4">
         <FormField label="Mi a helyzet?">
           <NativeSelect
             value={category}
@@ -160,7 +160,7 @@ export function FeedbackPage() {
               </option>
             ))}
           </NativeSelect>
-          <p className="text-[13px] leading-relaxed text-[#6E6A82] mt-1.5">{FEEDBACK_CATEGORY_HINTS[category]}</p>
+          <p className="text-[13px] leading-relaxed text-[#5A6B84] mt-1.5">{FEEDBACK_CATEGORY_HINTS[category]}</p>
         </FormField>
 
         <FormField label="Rövid tárgy (opcionális)">
@@ -184,7 +184,7 @@ export function FeedbackPage() {
         </FormField>
 
         <div className="space-y-2">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-[#211D33]">
+          <div className="flex items-center gap-1.5 text-xs font-bold text-[#13233B]">
             <Paperclip size={16} />
             Csatolmányok (opcionális, max. {FEEDBACK_MAX_FILES} fájl)
           </div>
@@ -194,7 +194,7 @@ export function FeedbackPage() {
               {files.map((file, index) => (
                 <li
                   key={`${file.name}-${index}`}
-                  className="flex min-h-11 items-center justify-between gap-2 rounded-[8px] border border-[#E6E3F2] bg-[#FAF9FF] px-3 py-1.5 text-[13px] leading-snug"
+                  className="flex min-h-11 items-center justify-between gap-2 rounded-[8px] border border-[#D9E2EF] bg-[#F7F9FC] px-3 py-1.5 text-[13px] leading-snug"
                 >
                   <span className="min-w-0 truncate font-medium">{file.name}</span>
                   <Button
@@ -212,10 +212,10 @@ export function FeedbackPage() {
             </ul>
           ) : null}
           <label
-            className={`inline-flex min-h-11 items-center gap-2 rounded-[8px] border border-[#E6E3F2] bg-white px-3.5 py-1.5 text-[13px] font-bold leading-snug text-[#211D33] transition-colors ${
+            className={`inline-flex min-h-11 items-center gap-2 rounded-[8px] border border-[#D9E2EF] bg-white px-3.5 py-1.5 text-[13px] font-bold leading-snug text-[#13233B] transition-colors ${
               files.length >= FEEDBACK_MAX_FILES
                 ? 'cursor-not-allowed opacity-50'
-                : 'cursor-pointer hover:bg-[#F4F2FE]'
+                : 'cursor-pointer hover:bg-[#EEF4FB]'
             }`}
           >
             <Upload size={16} />
@@ -239,20 +239,20 @@ export function FeedbackPage() {
       </form>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-bold leading-snug text-[#211D33]">Korábbi bejelentéseim</h2>
+        <h2 className="text-sm font-bold leading-snug text-[#13233B]">Korábbi bejelentéseim</h2>
         {mineLoading ? (
-          <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-4 sm:p-[22px] min-h-[120px] flex items-center justify-center">
+          <div className="rounded-[10px] border border-[#D9E2EF] bg-white p-4 sm:p-[22px] min-h-[120px] flex items-center justify-center">
             <div className="h-6 w-6 rounded-full border-2 border-primary border-t-transparent animate-spin" />
           </div>
         ) : mine.length === 0 ? (
           <p className="text-sm text-muted-foreground">Még nincs korábbi bejelentésed.</p>
         ) : (
-          <ul className="rounded-[10px] border border-[#E6E3F2] bg-white divide-y divide-[#E6E3F2]">
+          <ul className="rounded-[10px] border border-[#D9E2EF] bg-white divide-y divide-[#D9E2EF]">
             {mine.map((row) => (
               <li key={row.id}>
                 <button
                   type="button"
-                  className="min-h-11 w-full text-left px-4 py-3 hover:bg-[#F4F2FE] transition-colors"
+                  className="min-h-11 w-full text-left px-4 py-3 hover:bg-[#EEF4FB] transition-colors"
                   onClick={() => void openReport(row)}
                 >
                   <div className="flex flex-wrap items-center gap-2 mb-1">
@@ -266,9 +266,9 @@ export function FeedbackPage() {
                       {feedbackUserStatusLabel(row.status, row.hasUnreadReply)}
                     </StatusPill>
                   </div>
-                  <p className="text-[13px] leading-relaxed text-[#6E6A82] line-clamp-2">{row.message}</p>
+                  <p className="text-[13px] leading-relaxed text-[#5A6B84] line-clamp-2">{row.message}</p>
                   {row.createdAt ? (
-                    <p className="text-xs leading-snug text-[#6E6A82] mt-1.5">
+                    <p className="text-xs leading-snug text-[#5A6B84] mt-1.5">
                       {new Date(row.createdAt).toLocaleString('hu-HU')}
                     </p>
                   ) : null}

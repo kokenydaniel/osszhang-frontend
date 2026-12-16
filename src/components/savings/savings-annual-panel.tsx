@@ -62,19 +62,19 @@ export function SavingsAnnualPanel({
       description={hasMovements ? 'havi bontás' : 'nincs mozgás'}
       totalLabel={hasMovements ? `nettó ${formatHUF(annual.totalNetHuf)}` : undefined}
     >
-      <p className="text-[13px] text-[#6E6A82]">
+      <p className="text-[13px] text-[#5A6B84]">
         Havonta mennyi ment félre és mennyi jött ki, kivételnél az okkal együtt.
       </p>
       {hasMovements ? (
-        <dl className="flex flex-col divide-y divide-[#E6E3F2] rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4">
+        <dl className="flex flex-col divide-y divide-[#D9E2EF] rounded-[10px] border border-[#D9E2EF] bg-white p-[22px] max-sm:p-4">
           {[
             { label: 'Elrakva összesen', value: formatHUF(annual.totalDepositedHuf), emphasis: false },
             { label: 'Kivéve összesen', value: formatHUF(annual.totalWithdrawnHuf), emphasis: false },
             { label: 'Nettó félretétel', value: formatHUF(annual.totalNetHuf), emphasis: true },
           ].map((row) => (
             <div key={row.label} className="flex items-baseline justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
-              <dt className="min-w-0 text-[13px] leading-snug text-[#6E6A82]">{row.label}</dt>
-              <dd className={row.emphasis ? 'shrink-0 whitespace-nowrap text-sm font-bold tabular-nums text-[#211D33]' : 'shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums text-[#211D33]'}>
+              <dt className="min-w-0 text-[13px] leading-snug text-[#5A6B84]">{row.label}</dt>
+              <dd className={row.emphasis ? 'shrink-0 whitespace-nowrap text-sm font-bold tabular-nums text-[#13233B]' : 'shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums text-[#13233B]'}>
                 {row.value}
               </dd>
             </div>
@@ -88,21 +88,21 @@ export function SavingsAnnualPanel({
           description="A számlák és célok „Mozgások” gombjával rögzített befizetések és kivételek jelennek meg itt havonta."
         />
       ) : (
-        <div className="flex flex-col gap-5 rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4">
-          <ul className="flex flex-col divide-y divide-[#E6E3F2]">
+        <div className="flex flex-col gap-5 rounded-[10px] border border-[#D9E2EF] bg-white p-[22px] max-sm:p-4">
+          <ul className="flex flex-col divide-y divide-[#D9E2EF]">
             {[...annual.months].reverse().map((month) => (
               <li key={month.month} className="py-2">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-[13px]">
-                  <span className="font-bold text-[#211D33]">
+                  <span className="font-bold text-[#13233B]">
                     {MONTH_NAMES[month.month - 1]}
                   </span>
-                  <span className="tabular-nums text-[#6E6A82]">
+                  <span className="tabular-nums text-[#5A6B84]">
                     elrakva {formatHUF(month.depositedHuf)} · kivéve{' '}
                     {formatHUF(month.withdrawnHuf)} ·{' '}
                     <span
                       className={
                         month.netHuf >= 0
-                          ? 'font-bold text-[#211D33]'
+                          ? 'font-bold text-[#13233B]'
                           : 'font-bold text-[#DE3B4B]'
                       }
                     >
@@ -113,7 +113,7 @@ export function SavingsAnnualPanel({
                 {month.withdrawals.length > 0 ? (
                   <ul className="mt-1 flex flex-col gap-0.5 pl-3">
                     {month.withdrawals.map((w) => (
-                      <li key={w.id} className="text-xs text-[#6E6A82]">
+                      <li key={w.id} className="text-xs text-[#5A6B84]">
                         {formatDate(w.date)} · {w.accountName} · {w.reason} · −
                         {formatHUF(w.amountHuf)}
                       </li>
@@ -125,7 +125,7 @@ export function SavingsAnnualPanel({
           </ul>
 
           <div>
-            <p className="mb-2 text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
+            <p className="mb-2 text-xs font-bold uppercase tracking-[0.06em] text-[#5A6B84]">
               Mozgások számlánként · dátum szerint
             </p>
             <div className="flex flex-col gap-2">
@@ -134,7 +134,7 @@ export function SavingsAnnualPanel({
                 return (
                   <div
                     key={group.accountId}
-                    className="rounded-[10px] border border-[#E6E3F2] bg-[#FCFBFF] p-4 max-sm:rounded-none max-sm:border-0 max-sm:border-b max-sm:bg-transparent max-sm:px-1 max-sm:py-2.5"
+                    className="rounded-[10px] border border-[#D9E2EF] bg-[#F7F9FC] p-4 max-sm:rounded-none max-sm:border-0 max-sm:border-b max-sm:bg-transparent max-sm:px-1 max-sm:py-2.5"
                   >
                     <button
                       type="button"
@@ -142,7 +142,7 @@ export function SavingsAnnualPanel({
                       onClick={() => toggle(group.accountId)}
                       className="flex min-h-11 w-full flex-wrap items-center justify-between gap-x-3 gap-y-1 text-left"
                     >
-                      <span className="inline-flex min-w-0 flex-1 flex-wrap items-center gap-2.5 text-sm font-bold text-[#211D33]">
+                      <span className="inline-flex min-w-0 flex-1 flex-wrap items-center gap-2.5 text-sm font-bold text-[#13233B]">
                         <IconPod
                           icon={savingsItemIcon(group.accountName, group.accountType).icon}
                           tone={savingsItemIcon(group.accountName, group.accountType).tone}
@@ -151,19 +151,19 @@ export function SavingsAnnualPanel({
                           size={14}
                           aria-hidden
                           className={classNames(
-                            'shrink-0 text-[#5748D6] transition-transform',
+                            'shrink-0 text-[#125E9F] transition-transform',
                             open && 'rotate-180',
                           )}
                         />
                         <span className="min-w-0 break-words">{group.accountName}</span>
-                        <span className="shrink-0 font-normal text-[#6E6A82]">
+                        <span className="shrink-0 font-normal text-[#5A6B84]">
                           {group.owner} · {group.entryCount} mozgás
                         </span>
                       </span>
                       <span
                         className={classNames(
                           'shrink-0 whitespace-nowrap text-sm font-bold tabular-nums',
-                          group.netHuf >= 0 ? 'text-[#211D33]' : 'text-[#DE3B4B]',
+                          group.netHuf >= 0 ? 'text-[#13233B]' : 'text-[#DE3B4B]',
                         )}
                       >
                         {group.netHuf >= 0 ? '+' : '−'}
@@ -181,16 +181,16 @@ export function SavingsAnnualPanel({
                       </div>
                     ) : null}
                     {open ? (
-                      <ul className="mt-2.5 flex flex-col divide-y divide-[#E6E3F2] border-t border-dashed border-[#E6E3F2] pt-1">
+                      <ul className="mt-2.5 flex flex-col divide-y divide-[#D9E2EF] border-t border-dashed border-[#D9E2EF] pt-1">
                         {group.entries.map((entry) => (
                           <li
                             key={entry.id}
                             className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-1 py-2 text-[13px] sm:grid-cols-[minmax(84px,auto)_minmax(0,1fr)_auto_auto]"
                           >
-                            <span className="col-span-2 justify-self-start whitespace-nowrap rounded-[11px] border border-[#E6E3F2] bg-[#FAF9FF] px-1.5 py-1 text-center text-xs font-bold tabular-nums text-[#211D33] sm:col-span-1">
+                            <span className="col-span-2 justify-self-start whitespace-nowrap rounded-[11px] border border-[#D9E2EF] bg-[#F7F9FC] px-1.5 py-1 text-center text-xs font-bold tabular-nums text-[#13233B] sm:col-span-1">
                               {formatDate(entry.date)}
                             </span>
-                            <span className="min-w-0 flex-1 break-words font-medium text-[#211D33]">
+                            <span className="min-w-0 flex-1 break-words font-medium text-[#13233B]">
                               {entry.reason}
                             </span>
                             <span className="hidden sm:inline-flex"><StatusPill status={entry.amountHuf >= 0 ? 'success' : 'danger'}>
@@ -218,7 +218,7 @@ export function SavingsAnnualPanel({
           </div>
         </div>
       )}
-      <p className="text-[13px] leading-relaxed text-[#6E6A82]">
+      <p className="text-[13px] leading-relaxed text-[#5A6B84]">
         {annual.missingFxCurrencies.length > 0
           ? `Árfolyam nélkül kihagyva: ${annual.missingFxCurrencies.join(', ')}. Az összesítőbe nem számító számlák (pl. vállalkozás) nem szerepelnek itt.`
           : 'Az összesítőbe nem számító számlák (pl. vállalkozás) nem szerepelnek itt.'}

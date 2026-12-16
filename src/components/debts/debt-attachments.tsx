@@ -104,7 +104,7 @@ export function DebtAttachments({ debtId, canEdit = true, onCountChange }: DebtA
   }
 
   return (
-    <div className="space-y-2 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4">
+    <div className="space-y-2 rounded-[10px] border border-[#D9E2EF] bg-[#F7F9FC] p-4">
       <div className="flex items-center gap-1.5 text-[0.65rem] font-medium text-muted-foreground uppercase tracking-wider">
         <FileText size={12} />
         Dokumentumok

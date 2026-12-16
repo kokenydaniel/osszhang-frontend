@@ -35,8 +35,8 @@ const ACCESS_BADGE: Record<HelpAccessInfo['kind'], { label: string; className: s
   available: { label: 'Elérhető', className: 'bg-[#E7F6EE] text-[#177A4C]' },
   enable_module: { label: 'Bekapcsolás szükséges', className: 'bg-[#FDF0DC] text-[#9A5F04]' },
   no_permission: { label: 'Nincs jogosultság', className: 'bg-[#FDEBEC] text-[#B42332]' },
-  tier_locked: { label: 'Magasabb csomag', className: 'bg-[#EFEDFD] text-[#5748D6]' },
-  coming_soon: { label: 'Hamarosan', className: 'bg-[#F4F2FE] text-[#6E6A82]' },
+  tier_locked: { label: 'Magasabb csomag', className: 'bg-[#E3EEF9] text-[#125E9F]' },
+  coming_soon: { label: 'Hamarosan', className: 'bg-[#EEF4FB] text-[#5A6B84]' },
 };
 
 type HelpMessageBubbleProps = {
@@ -76,10 +76,10 @@ export function HelpMessageBubble({
         className={classNames(
           'max-w-[92%] min-w-0 break-words rounded-[10px] px-4 py-3 text-sm leading-relaxed',
           isUser
-            ? 'bg-[#6D5DF6] text-white rounded-br-[8px]'
+            ? 'bg-[#1673C4] text-white rounded-br-[8px]'
             : rejected
-              ? 'bg-[#FAF9FF] text-[#6E6A82] border border-[#E6E3F2] rounded-bl-[8px]'
-              : 'bg-[#F4F2FE] text-[#211D33] border border-[#E6E3F2] rounded-bl-[8px]',
+              ? 'bg-[#F7F9FC] text-[#5A6B84] border border-[#D9E2EF] rounded-bl-[8px]'
+              : 'bg-[#EEF4FB] text-[#13233B] border border-[#D9E2EF] rounded-bl-[8px]',
           compact && 'text-[13px] px-3 py-2',
         )}
       >

@@ -28,7 +28,7 @@ export function RentalIncomeForm({
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-[#6E6A82]">Időszak: <strong>{periodLabel}</strong></p>
+      <p className="text-sm text-[#5A6B84]">Időszak: <strong>{periodLabel}</strong></p>
       <FormField label="Ingatlan" required>
         <NativeSelect
           value={values.rentalPropertyId}

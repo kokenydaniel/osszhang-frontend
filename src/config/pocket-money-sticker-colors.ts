@@ -3,20 +3,20 @@ import type { CSSProperties } from 'react';
 export const POCKET_MONEY_STICKER_BG_PRESETS = [
   { hex: '#FCD34D', label: 'Napsárga' },
   { hex: '#FDBA74', label: 'Barack' },
-  { hex: '#FDA4AF', label: 'Rózsaszín' },
-  { hex: '#C4B5FD', label: 'Lila' },
+  { hex: '#F3B7BE', label: 'Rózsaszín' },
+  { hex: '#7FB3E0', label: 'Lila' },
   { hex: '#93C5FD', label: 'Égkék' },
   { hex: '#67E8F9', label: 'Türkiz' },
   { hex: '#6EE7B7', label: 'Menta' },
   { hex: '#BEF264', label: 'Lime' },
-  { hex: '#E9D5FF', label: 'Lavender' },
+  { hex: '#E3EEF9', label: 'Lavender' },
   { hex: '#F5F5F4', label: 'Krém' },
 ] as const;
 
 export const POCKET_MONEY_ICON_COLOR_PRESETS = [
   { hex: '#78350F', label: 'Barna' },
   { hex: '#9F1239', label: 'Bordó' },
-  { hex: '#5B21B6', label: 'Lila' },
+  { hex: '#0B3D6E', label: 'Lila' },
   { hex: '#1E3A8A', label: 'Kék' },
   { hex: '#065F46', label: 'Zöld' },
   { hex: '#1F2937', label: 'Sötét' },

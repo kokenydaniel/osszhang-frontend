@@ -170,10 +170,10 @@ export function DebtsTable({
   return (
     <section
       aria-label={title}
-      className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-3"
+      className="rounded-[10px] border border-[#D9E2EF] bg-white p-[22px] max-sm:p-3"
     >
       <div className="flex min-w-0 flex-col gap-y-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3">
-        <h2 className="min-w-0 break-normal text-[17px] font-bold leading-tight text-[#211D33] [overflow-wrap:normal] hyphens-none sm:flex-1">
+        <h2 className="min-w-0 break-normal text-[17px] font-bold leading-tight text-[#13233B] [overflow-wrap:normal] hyphens-none sm:flex-1">
           {title}
         </h2>
         <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 sm:contents">
@@ -183,7 +183,7 @@ export function DebtsTable({
             </StatusPill>
           </span>
           {!isCompleted && debtsWithPayoff.length > 0 ? (
-            <b className="ml-auto shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#211D33] sm:ml-0">
+            <b className="ml-auto shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#13233B] sm:ml-0">
               {formatHUF(totalDebt)}
             </b>
           ) : null}
@@ -192,7 +192,7 @@ export function DebtsTable({
       {sortedDebts.length > 0 ? (
         <button
           type="button"
-          className="inline-flex min-h-11 items-center text-[13px] font-bold text-[#5748D6] hover:underline"
+          className="inline-flex min-h-11 items-center text-[13px] font-bold text-[#125E9F] hover:underline"
           onClick={() =>
             persistOpen(allOpen ? new Set<number>() : new Set(sortedDebts.map((d) => d.id)))
           }
@@ -215,12 +215,12 @@ export function DebtsTable({
       ) : (
         <>
           {!isCompleted ? (
-            <p className="mb-1 text-[13px] text-[#6E6A82] max-sm:hidden">
+            <p className="mb-1 text-[13px] text-[#5A6B84] max-sm:hidden">
               Összesen {formatHUF(totalDebt)} van hátra · havi {formatHUF(monthlyMinimum)}{' '}
               törlesztés. Koppints egy tartozásra a részletekért és a műveletekért.
             </p>
           ) : (
-            <p className="mb-1 text-[13px] text-[#6E6A82] max-sm:hidden">
+            <p className="mb-1 text-[13px] text-[#5A6B84] max-sm:hidden">
               Teljesen kifizetett hitelek és kölcsönök — előzmények és dokumentumok továbbra is
               elérhetők a tartozás kinyitásával.
             </p>
@@ -235,7 +235,7 @@ export function DebtsTable({
               const Icon = presentation.icon;
               const badge = badgeOf(d);
               return (
-                <li key={d.id} className="border-b border-[#E6E3F2] py-1 last:border-0">
+                <li key={d.id} className="border-b border-[#D9E2EF] py-1 last:border-0">
                   <button
                     type="button"
                     aria-expanded={open}
@@ -244,15 +244,15 @@ export function DebtsTable({
                   >
                     <SummaryHeader
                       icon={
-                        <span className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#EFEDFD] text-[#5748D6]">
+                        <span className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#E3EEF9] text-[#125E9F]">
                           <Icon size={18} aria-hidden />
                         </span>
                       }
                       title={d.name}
-                      titleClassName="text-base text-[#211D33] max-sm:text-[15px]"
+                      titleClassName="text-base text-[#13233B] max-sm:text-[15px]"
                       className="max-sm:flex-row max-sm:items-center max-sm:gap-x-2 max-sm:[&>span:nth-child(2)]:shrink-0 max-sm:[&>span:nth-child(2)]:pl-0"
                       subtitle={
-                        <span className="hidden text-xs tabular-nums text-[#6E6A82] max-sm:block">
+                        <span className="hidden text-xs tabular-nums text-[#5A6B84] max-sm:block">
                           {[
                             d.dueDay ? `hó ${d.dueDay}.` : null,
                             d.minimumPayment ? `${formatHUF(d.minimumPayment)}/hó` : null,
@@ -268,7 +268,7 @@ export function DebtsTable({
                         </span>
                       }
                       amount={
-                        <b className={d.remaining <= 0 ? 'text-[#177A4C]' : 'text-[#211D33]'}>
+                        <b className={d.remaining <= 0 ? 'text-[#177A4C]' : 'text-[#13233B]'}>
                           {formatHUF(d.remaining)}
                         </b>
                       }
@@ -288,7 +288,7 @@ export function DebtsTable({
                   ) : null}
                   {open ? (
                     <div className="pb-3 pl-[44px] max-sm:pl-0">
-                      <p className="text-[13px] text-[#6E6A82]">
+                      <p className="text-[13px] text-[#5A6B84]">
                         {paidOffAt ? <>Kifizetve: {formatDate(paidOffAt)}{' · '}</> : null}
                         {d.dueDay ? `Minden hó ${d.dueDay}. · ` : ''}
                         Eredeti: {formatHUF(d.targetAmount)}

@@ -98,13 +98,13 @@ export function ProductUpdatePreview({
   return (
     <div
       className={classNames(
-        embedded ? 'bg-white' : 'overflow-hidden rounded-[10px] border border-[#E6E3F2] bg-white',
+        embedded ? 'bg-white' : 'overflow-hidden rounded-[10px] border border-[#D9E2EF] bg-white',
         className,
       )}
     >
-      <div className="relative overflow-hidden border-b border-[#E6E3F2] bg-[#FAF9FF] px-[22px] py-[22px] max-sm:px-4">
+      <div className="relative overflow-hidden border-b border-[#D9E2EF] bg-[#F7F9FC] px-[22px] py-[22px] max-sm:px-4">
         <div className="relative flex flex-col gap-4 pr-10 sm:flex-row sm:items-start sm:gap-4">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD] text-[#6D5DF6]">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-[#D9E2EF] bg-[#E3EEF9] text-[#1673C4]">
             <Icon size={compact ? 24 : 30} strokeWidth={2} />
           </div>
           <div className="min-w-0 flex-1 space-y-3">
@@ -123,14 +123,14 @@ export function ProductUpdatePreview({
               <h3
                 id={embedded ? 'product-update-title' : undefined}
                 className={classNames(
-                  'font-bold tracking-tight text-[#211D33]',
+                  'font-bold tracking-tight text-[#13233B]',
                   compact ? 'text-base' : 'text-lg leading-tight',
                 )}
               >
                 {update.title}
               </h3>
               {update.subtitle?.trim() ? (
-                <p className={classNames('text-[#6E6A82] mt-1.5', compact ? 'text-sm' : 'text-sm leading-relaxed')}>
+                <p className={classNames('text-[#5A6B84] mt-1.5', compact ? 'text-sm' : 'text-sm leading-relaxed')}>
                   {update.subtitle.trim()}
                 </p>
               ) : null}
@@ -140,7 +140,7 @@ export function ProductUpdatePreview({
       </div>
 
       <div className={classNames('space-y-4', compact ? 'p-4' : 'p-[22px] max-sm:p-4')}>
-        <p className={classNames('text-[#211D33] leading-relaxed', compact ? 'text-sm' : 'text-sm')}>
+        <p className={classNames('text-[#13233B] leading-relaxed', compact ? 'text-sm' : 'text-sm')}>
           {update.body}
         </p>
 
@@ -149,12 +149,12 @@ export function ProductUpdatePreview({
             {update.bullets.map((bullet) => (
               <div
                 key={bullet}
-                className="flex items-start gap-3 rounded-[10px] border border-[#E6E3F2] bg-white px-4 py-3"
+                className="flex items-start gap-3 rounded-[10px] border border-[#D9E2EF] bg-white px-4 py-3"
               >
                 <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#E7F6EE] text-[#177A4C]">
                   <Check size={13} strokeWidth={3} />
                 </span>
-                <span className={classNames('text-[#211D33] leading-relaxed', compact ? 'text-sm' : 'text-sm')}>
+                <span className={classNames('text-[#13233B] leading-relaxed', compact ? 'text-sm' : 'text-sm')}>
                   {bullet}
                 </span>
               </div>
@@ -163,11 +163,11 @@ export function ProductUpdatePreview({
         ) : null}
 
         {update.location_hint?.trim() ? (
-          <div className="rounded-[10px] border border-[#E6E3F2] bg-[#E8F1FC]/60 px-4 py-3.5">
+          <div className="rounded-[10px] border border-[#D9E2EF] bg-[#E8F1FC]/60 px-4 py-3.5">
             <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#1F5FA8]">
               Hol találod
             </p>
-            <p className="text-sm text-[#211D33] mt-1.5 leading-relaxed">{update.location_hint.trim()}</p>
+            <p className="text-sm text-[#13233B] mt-1.5 leading-relaxed">{update.location_hint.trim()}</p>
           </div>
         ) : null}
       </div>

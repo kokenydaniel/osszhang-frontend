@@ -99,7 +99,7 @@ export function SavingsInvestmentCard({
               {formatHUF(row.amount)}
             </span>
           ) : (
-            <span className="text-[13px] text-[#6E6A82]">{row.hint}</span>
+            <span className="text-[13px] text-[#5A6B84]">{row.hint}</span>
           ),
         })),
         {
@@ -116,13 +116,13 @@ export function SavingsInvestmentCard({
   ];
 
   return (
-    <article className="flex flex-col gap-4 rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:gap-2.5 max-sm:p-3">
+    <article className="flex flex-col gap-4 rounded-[10px] border border-[#D9E2EF] bg-white p-[22px] max-sm:gap-2.5 max-sm:p-3">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-3 min-w-0">
           <IconPod icon={itemIcon.icon} tone={itemIcon.tone} />
           <div className="min-w-0">
-            <p className="break-words text-[15px] font-bold text-[#211D33]">{inv.name}</p>
-            <p className="text-[13px] text-[#6E6A82]">
+            <p className="break-words text-[15px] font-bold text-[#13233B]">{inv.name}</p>
+            <p className="text-[13px] text-[#5A6B84]">
               {inv.owner} · {inv.type === 'bond' ? 'Állampapír' : inv.type}
             </p>
           </div>
@@ -133,7 +133,7 @@ export function SavingsInvestmentCard({
               <button
                 type="button"
                 onClick={() => onEditDetails(inv)}
-                className="flex min-h-11 min-w-11 items-center justify-center rounded-[8px] text-[#6E6A82] transition-colors hover:bg-[#EFEDFD] hover:text-[#211D33]"
+                className="flex min-h-11 min-w-11 items-center justify-center rounded-[8px] text-[#5A6B84] transition-colors hover:bg-[#E3EEF9] hover:text-[#13233B]"
                 aria-label={`${inv.name} részletes szerkesztése`}
               >
                 <Settings2 size={13} />
@@ -148,7 +148,7 @@ export function SavingsInvestmentCard({
                   onConfirm: () => deleteInvestment(inv.id),
                 })
               }
-              className="flex min-h-11 min-w-11 items-center justify-center rounded-[8px] text-[#6E6A82] transition-colors hover:bg-[#FDEBEC] hover:text-[#B42332]"
+              className="flex min-h-11 min-w-11 items-center justify-center rounded-[8px] text-[#5A6B84] transition-colors hover:bg-[#FDEBEC] hover:text-[#B42332]"
               aria-label={`${inv.name} befektetés törlése`}
             >
               <Trash2 size={13} />
@@ -165,7 +165,7 @@ export function SavingsInvestmentCard({
           {!editingValue && !isReader ? (
             <button
               onClick={startEditValue}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-[8px] px-2 text-xs font-bold text-[#5748D6] transition-colors hover:bg-[#EFEDFD] sm:min-h-7"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-[8px] px-2 text-xs font-bold text-[#125E9F] transition-colors hover:bg-[#E3EEF9] sm:min-h-7"
               aria-label={`${inv.name} aktuális értékének szerkesztése`}
             >
               <Pencil size={9} /> Szerkeszt
@@ -222,7 +222,7 @@ export function SavingsInvestmentCard({
 
       <button
         type="button"
-        className="flex min-h-11 items-center justify-between gap-2 rounded-[8px] border border-[#E6E3F2] px-4 text-xs font-bold text-[#211D33] sm:hidden"
+        className="flex min-h-11 items-center justify-between gap-2 rounded-[8px] border border-[#D9E2EF] px-4 text-xs font-bold text-[#13233B] sm:hidden"
         onClick={() => setDetailsOpen((open) => !open)}
         aria-expanded={detailsOpen}
       >
@@ -233,11 +233,11 @@ export function SavingsInvestmentCard({
         groups={detailGroups}
         columns={2}
         compact
-        className={classNames('border-t border-[#E6E3F2] pt-3', detailsOpen ? 'block' : 'hidden sm:block')}
+        className={classNames('border-t border-[#D9E2EF] pt-3', detailsOpen ? 'block' : 'hidden sm:block')}
       />
 
       {editingPayout ? (
-        <div className="space-y-2 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4">
+        <div className="space-y-2 rounded-[10px] border border-[#D9E2EF] bg-[#F7F9FC] p-4">
           <Input
             type="number"
             value={payoutAmount}
@@ -262,7 +262,7 @@ export function SavingsInvestmentCard({
         </div>
       ) : null}
 
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-[#E6E3F2] pt-3 max-sm:pt-2">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-[#D9E2EF] pt-3 max-sm:pt-2">
         <MiniSwitch
           checked={counted}
           onChange={(checked) => void updateInvestment(inv.id, { countInSavings: checked })}
@@ -271,7 +271,7 @@ export function SavingsInvestmentCard({
           tone="success"
           disabled={isReader}
         />
-        <span className="text-[13px] tabular-nums text-[#6E6A82] [overflow-wrap:anywhere]">
+        <span className="text-[13px] tabular-nums text-[#5A6B84] [overflow-wrap:anywhere]">
           Vásárlás: {formatDate(inv.purchaseDate)}
           {inv.maturityDate ? ` · Lejárat: ${formatDate(inv.maturityDate)}` : ''}
         </span>

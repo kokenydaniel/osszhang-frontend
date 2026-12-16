@@ -145,8 +145,8 @@ export function OnboardingPersonalizationStep({
                 aria-hidden
                 className={classNames(
                   'h-1.5 rounded-full transition-all',
-                  i === questionIndex ? 'w-5 bg-[#6D5DF6]' : 'w-1.5 bg-[#E6E3F2]',
-                  isQuestionAnswered(q, answers[q.id]) && i !== questionIndex && 'bg-[#CFC9EC]',
+                  i === questionIndex ? 'w-5 bg-[#1673C4]' : 'w-1.5 bg-[#D9E2EF]',
+                  isQuestionAnswered(q, answers[q.id]) && i !== questionIndex && 'bg-[#B9D2EC]',
                 )}
               />
             </button>
@@ -164,11 +164,11 @@ export function OnboardingPersonalizationStep({
             animate="center"
             exit="exit"
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-[22px] max-sm:p-4"
+            className="rounded-[10px] border border-[#D9E2EF] bg-[#F7F9FC] p-[22px] max-sm:p-4"
           >
             <div className="text-center space-y-2 mb-5">
               <motion.div
-                className="inline-flex h-14 w-14 items-center justify-center rounded-[10px] bg-[#EFEDFD] text-[#5748D6]"
+                className="inline-flex h-14 w-14 items-center justify-center rounded-[10px] bg-[#E3EEF9] text-[#125E9F]"
                 initial={{ scale: 0.6, rotate: -8 }}
                 animate={{ scale: 1, rotate: 0 }}
                 transition={{ type: 'spring', stiffness: 300, damping: 18 }}
@@ -178,7 +178,7 @@ export function OnboardingPersonalizationStep({
               <h3 className="text-lg font-semibold text-foreground tracking-tight">{question.title}</h3>
               <p className="text-sm text-muted-foreground leading-relaxed max-w-md mx-auto">{question.subtitle}</p>
               {question.infoNote && (
-                <p className="text-xs text-[#6E6A82] leading-relaxed max-w-md mx-auto rounded-[10px] border border-[#E6E3F2] bg-white px-3 py-2 text-left">
+                <p className="text-xs text-[#5A6B84] leading-relaxed max-w-md mx-auto rounded-[10px] border border-[#D9E2EF] bg-white px-3 py-2 text-left">
                   {question.infoNote}
                 </p>
               )}
@@ -192,8 +192,8 @@ export function OnboardingPersonalizationStep({
                 className={classNames(
                   'flex-1 min-h-11 rounded-[10px] border px-4 py-3 text-sm font-bold transition-colors',
                   answer.yes === true
-                    ? 'border-[#6D5DF6] bg-[#6D5DF6] text-white'
-                    : 'border-[#E6E3F2] bg-white text-[#211D33] hover:bg-[#F4F2FE]',
+                    ? 'border-[#1673C4] bg-[#1673C4] text-white'
+                    : 'border-[#D9E2EF] bg-white text-[#13233B] hover:bg-[#EEF4FB]',
                 )}
               >
                 {question.yesLabel ?? 'Igen'}
@@ -205,8 +205,8 @@ export function OnboardingPersonalizationStep({
                 className={classNames(
                   'flex-1 min-h-11 rounded-[10px] border px-4 py-3 text-sm font-bold transition-colors',
                   answer.yes === false
-                    ? 'border-[#211D33] bg-[#EFEDFD] text-[#211D33]'
-                    : 'border-[#E6E3F2] bg-white text-[#6E6A82] hover:bg-[#F4F2FE]',
+                    ? 'border-[#13233B] bg-[#E3EEF9] text-[#13233B]'
+                    : 'border-[#D9E2EF] bg-white text-[#5A6B84] hover:bg-[#EEF4FB]',
                 )}
               >
                 {question.noLabel ?? 'Nem'}
@@ -219,7 +219,7 @@ export function OnboardingPersonalizationStep({
                 animate={{ opacity: 1, y: 0 }}
                 className="mt-5 max-w-sm mx-auto space-y-2"
               >
-                <label className="text-xs font-bold text-[#211D33]">{question.followUp?.label}</label>
+                <label className="text-xs font-bold text-[#13233B]">{question.followUp?.label}</label>
                 <Input
                   value={answer.detail ?? ''}
                   onChange={(e) =>
@@ -254,8 +254,8 @@ export function OnboardingPersonalizationStep({
                           className={classNames(
                             'inline-flex min-h-11 items-center gap-1.5 rounded-full border px-[13px] py-1.5 text-[13px] font-bold transition-colors sm:min-h-0',
                             active
-                              ? 'border-[#6D5DF6] bg-[#EFEDFD] text-[#211D33] ring-1 ring-[#6D5DF6]/20'
-                              : 'border-[#E6E3F2] bg-white text-[#211D33] hover:bg-[#F4F2FE]',
+                              ? 'border-[#1673C4] bg-[#E3EEF9] text-[#13233B] ring-1 ring-[#1673C4]/20'
+                              : 'border-[#D9E2EF] bg-white text-[#13233B] hover:bg-[#EEF4FB]',
                           )}
                         >
                           {provider}
@@ -267,7 +267,7 @@ export function OnboardingPersonalizationStep({
                 </div>
                 {question.followUp && (
                   <div className="space-y-2">
-                    <label className="text-xs font-bold text-[#211D33]">{question.followUp.label}</label>
+                    <label className="text-xs font-bold text-[#13233B]">{question.followUp.label}</label>
                     <Input
                       value={answer.detail ?? ''}
                       onChange={(e) =>
@@ -289,7 +289,7 @@ export function OnboardingPersonalizationStep({
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  className="mt-4 text-center text-xs font-bold text-[#5748D6]"
+                  className="mt-4 text-center text-xs font-bold text-[#125E9F]"
                 >
                   {reaction}
                 </motion.p>
@@ -307,7 +307,7 @@ export function OnboardingPersonalizationStep({
                   {latestAddedCategories.map((cat) => (
                     <span
                       key={cat}
-                      className="inline-flex items-center gap-1 rounded-full border border-[#E6E3F2] bg-[#EFEDFD] px-[9px] py-[2px] text-xs font-bold text-[#5748D6]"
+                      className="inline-flex items-center gap-1 rounded-full border border-[#D9E2EF] bg-[#E3EEF9] px-[9px] py-[2px] text-xs font-bold text-[#125E9F]"
                     >
                       <Check size={10} /> + {cat}
                     </span>

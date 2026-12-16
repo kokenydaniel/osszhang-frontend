@@ -27,17 +27,17 @@ export function ClickableSelect({
 }) {
   const toneClass =
     tone === 'success'
-      ? 'border-[#E6E3F2] bg-[#E7F6EE] text-[#177A4C] hover:bg-[#E7F6EE]'
+      ? 'border-[#D9E2EF] bg-[#E7F6EE] text-[#177A4C] hover:bg-[#E7F6EE]'
       : tone === 'warning'
         ? 'border-[#F2DCAE] bg-[#FDF0DC] text-[#9A5F04] hover:bg-[#FDF0DC]'
-        : 'border-[#E6E3F2] bg-white text-[#211D33] hover:bg-[#F4F2FE]';
+        : 'border-[#D9E2EF] bg-white text-[#13233B] hover:bg-[#EEF4FB]';
 
   return (
     <label
       title={title}
       className={classNames(
         'group relative inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-[8px] border px-2.5 py-1 max-lg:min-h-11 transition-colors',
-        'cursor-pointer focus-within:ring-2 focus-within:ring-[#6D5DF6]/30',
+        'cursor-pointer focus-within:ring-2 focus-within:ring-[#1673C4]/30',
         disabled && 'cursor-not-allowed opacity-60',
         toneClass,
         className,
@@ -62,7 +62,7 @@ export function ClickableSelect({
       <ChevronDown
         size={14}
         strokeWidth={2.5}
-        className="pointer-events-none absolute right-2 text-[#6E6A82]"
+        className="pointer-events-none absolute right-2 text-[#5A6B84]"
         aria-hidden
       />
     </label>

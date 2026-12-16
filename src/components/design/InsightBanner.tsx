@@ -17,29 +17,29 @@ interface InsightBannerProps {
 
 const toneStyles: Record<InsightTone, { container: string; icon: string; title: string }> = {
   info: {
-    container: 'border-[#E6E3F2] bg-[#E8F1FC]/60',
+    container: 'border-[#D9E2EF] bg-[#E8F1FC]/60',
     icon: 'text-[#1F5FA8] bg-[#E8F1FC]',
-    title: 'text-[#211D33]',
+    title: 'text-[#13233B]',
   },
   success: {
-    container: 'border-[#E6E3F2] bg-[#E7F6EE]/60',
+    container: 'border-[#D9E2EF] bg-[#E7F6EE]/60',
     icon: 'text-[#177A4C] bg-[#E7F6EE]',
-    title: 'text-[#211D33]',
+    title: 'text-[#13233B]',
   },
   warning: {
     container: 'border-[#F2DCAE] bg-[#FDF0DC]/60',
     icon: 'text-[#9A5F04] bg-[#FDF0DC]',
-    title: 'text-[#211D33]',
+    title: 'text-[#13233B]',
   },
   danger: {
-    container: 'border-[#E6E3F2] bg-[#FDEBEC]/60',
+    container: 'border-[#D9E2EF] bg-[#FDEBEC]/60',
     icon: 'text-[#B42332] bg-[#FDEBEC]',
-    title: 'text-[#211D33]',
+    title: 'text-[#13233B]',
   },
   ai: {
-    container: 'border-[#E6E3F2] bg-[#EFEDFD]/60',
-    icon: 'text-[#5748D6] bg-[#EFEDFD]',
-    title: 'text-[#211D33]',
+    container: 'border-[#D9E2EF] bg-[#E3EEF9]/60',
+    icon: 'text-[#125E9F] bg-[#E3EEF9]',
+    title: 'text-[#13233B]',
   },
 };
 
@@ -63,7 +63,7 @@ export function InsightBanner({ tone = 'info', icon: Icon, title, children, acti
       )}
       <div className="min-w-0 flex-1 pt-[3px] text-sm">
         {title && <div className={classNames('font-bold leading-snug', styles.title)}>{title}</div>}
-        {children && <div className={classNames('text-[#6E6A82] mt-1 text-[13px]', title ? 'leading-relaxed' : undefined)}>{children}</div>}
+        {children && <div className={classNames('text-[#5A6B84] mt-1 text-[13px]', title ? 'leading-relaxed' : undefined)}>{children}</div>}
       </div>
       {action && <div className="min-w-0 max-w-full [&_a]:max-w-full [&_button]:max-w-full">{action}</div>}
     </motion.div>

@@ -56,13 +56,13 @@ export function SavingsGoalCard({
   const walletName = goal.wallet?.name ?? 'Kassza';
 
   return (
-    <article className="flex flex-col gap-4 rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:gap-2.5 max-sm:p-3">
+    <article className="flex flex-col gap-4 rounded-[10px] border border-[#D9E2EF] bg-white p-[22px] max-sm:gap-2.5 max-sm:p-3">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
           <IconPod icon={itemIcon.icon} tone={itemIcon.tone} />
           <div className="min-w-0 space-y-2 max-sm:space-y-1">
-          <h3 className="break-words text-[15px] font-bold text-[#211D33]">{goal.institution}</h3>
-          <p className="break-words text-[13px] text-[#6E6A82]">
+          <h3 className="break-words text-[15px] font-bold text-[#13233B]">{goal.institution}</h3>
+          <p className="break-words text-[13px] text-[#5A6B84]">
             {goal.owner} · {goal.currency}
           </p>
           <div className="flex flex-wrap items-center gap-1.5">
@@ -82,7 +82,7 @@ export function SavingsGoalCard({
             type="button"
             variant="ghost"
             size="xs"
-            className="min-h-11 shrink-0 px-3 text-xs text-[#6E6A82] hover:text-[#B42332] max-sm:min-w-11 sm:min-h-7"
+            className="min-h-11 shrink-0 px-3 text-xs text-[#5A6B84] hover:text-[#B42332] max-sm:min-w-11 sm:min-h-7"
             aria-label={`${goal.institution} cél törlése`}
             onClick={() =>
               requestDelete({
@@ -102,11 +102,11 @@ export function SavingsGoalCard({
           Aktuális összeg
         </span>
         <div className="mt-1 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
-          <p className="whitespace-nowrap text-[21px] font-extrabold leading-tight tabular-nums text-[#211D33] max-sm:text-[17px]">
+          <p className="whitespace-nowrap text-[21px] font-extrabold leading-tight tabular-nums text-[#13233B] max-sm:text-[17px]">
             {formatHUF(saved)}
           </p>
           <span className="flex shrink-0 items-center gap-2 pb-0.5">
-            <span className="whitespace-nowrap text-[13px] tabular-nums text-[#6E6A82]">/ {formatHUF(goal.goalAmount)}</span>
+            <span className="whitespace-nowrap text-[13px] tabular-nums text-[#5A6B84]">/ {formatHUF(goal.goalAmount)}</span>
             <StatusPill status={progress >= 100 ? 'success' : progress >= 50 ? 'info' : 'warning'}>
               {progress >= 100 ? 'Teljesült' : `${Math.round(progress)}%`}
             </StatusPill>
@@ -124,17 +124,17 @@ export function SavingsGoalCard({
         </div>
       </div>
 
-      <div className="space-y-1 text-sm text-[#211D33] max-sm:text-[13px]">
-        <p className="text-[#6E6A82]">
-          Hátralévő: <span className="font-bold text-[#211D33] tabular-nums">{formatHUF(remaining)}</span>
+      <div className="space-y-1 text-sm text-[#13233B] max-sm:text-[13px]">
+        <p className="text-[#5A6B84]">
+          Hátralévő: <span className="font-bold text-[#13233B] tabular-nums">{formatHUF(remaining)}</span>
         </p>
-        {monthlyHint && <p className="leading-relaxed text-[#211D33]">{monthlyHint}</p>}
+        {monthlyHint && <p className="leading-relaxed text-[#13233B]">{monthlyHint}</p>}
         {goal.targetDate && !monthlyHint && (
-          <p className="text-[#6E6A82]">Határidő: {savingsCalculations.formatGoalDeadline(goal.targetDate)}</p>
+          <p className="text-[#5A6B84]">Határidő: {savingsCalculations.formatGoalDeadline(goal.targetDate)}</p>
         )}
       </div>
 
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-[#E6E3F2] pt-3 max-sm:pt-2">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-[#D9E2EF] pt-3 max-sm:pt-2">
         <MiniSwitch
           checked={counted}
           onChange={(checked) => void updateSavingsAccount(goal.id, { count_in_savings: checked })}

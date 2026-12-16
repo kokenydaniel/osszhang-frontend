@@ -11,13 +11,13 @@ const badgeVariants = cva(
       variant: {
         default: "bg-primary text-primary-foreground [a]:hover:bg-primary/80",
         secondary:
-          "bg-[#EFEDFD] text-[#5748D6] [a]:hover:bg-[#E3DEFC]",
+          "bg-[#E3EEF9] text-[#125E9F] [a]:hover:bg-[#C9DDF2]",
         destructive:
           "bg-destructive/10 text-destructive focus-visible:ring-destructive/20 [a]:hover:bg-destructive/20",
         outline:
-          "border-[#E6E3F2] bg-white text-[#211D33] [a]:hover:bg-[#F4F2FE]",
+          "border-[#D9E2EF] bg-white text-[#13233B] [a]:hover:bg-[#EEF4FB]",
         ghost:
-          "text-[#6E6A82] hover:bg-[#F4F2FE] hover:text-[#211D33]",
+          "text-[#5A6B84] hover:bg-[#EEF4FB] hover:text-[#13233B]",
         link: "text-primary underline-offset-4 hover:underline",
       },
     },

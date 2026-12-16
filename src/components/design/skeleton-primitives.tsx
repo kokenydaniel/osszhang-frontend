@@ -6,7 +6,7 @@ export function SkeletonBlock({ className }: { className?: string }) {
 
 export function SkeletonCard({ className, children }: { className?: string; children?: React.ReactNode }) {
   return (
-    <div aria-hidden className={classNames('animate-pulse rounded-[10px] border border-[#E6E3F2] bg-white', className)}>
+    <div aria-hidden className={classNames('animate-pulse rounded-[10px] border border-[#D9E2EF] bg-white', className)}>
       {children ?? (
         <div className="flex flex-col gap-3 p-4 sm:p-[22px]">
           <div className="flex items-center gap-2">
@@ -44,12 +44,12 @@ export function SkeletonMetricStrip({ count = 4 }: { count?: number }) {
 
 export function SkeletonTableSection({ rows = 4 }: { rows?: number }) {
   return (
-    <div aria-hidden className="animate-pulse overflow-hidden rounded-[10px] border border-[#E6E3F2] bg-white">
-      <div className="flex items-center justify-between border-b border-[#E6E3F2] px-4 py-4 sm:px-[22px]">
+    <div aria-hidden className="animate-pulse overflow-hidden rounded-[10px] border border-[#D9E2EF] bg-white">
+      <div className="flex items-center justify-between border-b border-[#D9E2EF] px-4 py-4 sm:px-[22px]">
         <SkeletonBlock className="h-4 w-32" />
         <SkeletonBlock className="h-4 w-16" />
       </div>
-      <div className="divide-y divide-[#E6E3F2]">
+      <div className="divide-y divide-[#D9E2EF]">
         {[...Array(rows)].map((_, i) => (
           <div key={i} className="flex min-h-11 items-center gap-3 px-4 py-3 sm:px-[22px]">
             <SkeletonBlock className="h-8 w-8 rounded-full shrink-0" />

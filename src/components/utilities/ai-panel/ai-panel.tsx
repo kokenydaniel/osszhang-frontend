@@ -83,7 +83,7 @@ export function UtilitiesAiPanel({ selectedMonth, selectedYear }: AiPanelProps) 
           (an: { meter_id: number; meter_name: string; actual: number; expected: number; reason: string }) => (
             <li
               key={`${an.meter_id}-${an.actual}`}
-              className="flex items-start gap-2.5 border-b border-[#E6E3F2] py-2.5 text-sm last:border-0"
+              className="flex items-start gap-2.5 border-b border-[#D9E2EF] py-2.5 text-sm last:border-0"
             >
               <IconPod icon={Sparkles} tone="warning" />
               <span className="min-w-0 break-words">
@@ -96,7 +96,7 @@ export function UtilitiesAiPanel({ selectedMonth, selectedYear }: AiPanelProps) 
           ),
         )}
       </ul>
-      <p className="text-xs text-[#6E6A82]">{HELP.utilities.aiAnomaly}</p>
+      <p className="text-xs text-[#5A6B84]">{HELP.utilities.aiAnomaly}</p>
     </InsightPanel>
   );
 }

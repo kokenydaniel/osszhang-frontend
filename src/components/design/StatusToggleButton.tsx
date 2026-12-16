@@ -33,7 +33,7 @@ export function StatusToggleButton({
       className={classNames(
         'group inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-[8px] px-1.5 py-0.5',
         'cursor-pointer transition-all duration-150',
-        'border border-transparent hover:border-[#E6E3F2] hover:bg-[#F4F2FE]',
+        'border border-transparent hover:border-[#D9E2EF] hover:bg-[#EEF4FB]',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35',
         'active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50',
       )}

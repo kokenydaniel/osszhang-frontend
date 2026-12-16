@@ -37,7 +37,7 @@ export function SavingsRealReturnPanel({ investments }: { investments: Investmen
       description="Nominális kamat mínusz feltételezett infláció — ennyivel nő a pénzed vásárlóereje."
       icon={TrendingUp}
       action={
-        <label className="flex flex-wrap items-center gap-2 text-[13px] text-[#6E6A82]">
+        <label className="flex flex-wrap items-center gap-2 text-[13px] text-[#5A6B84]">
           Feltételezett infláció
           <span className="flex items-center gap-1">
             <Input
@@ -73,30 +73,30 @@ export function SavingsRealReturnPanel({ investments }: { investments: Investmen
           {result.weightedNominalPercent !== null &&
           result.weightedRealPercent !== null ? (
             <div className="grid grid-cols-1 gap-2 text-center [&>*]:min-w-0 sm:grid-cols-3">
-              <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-4">
-                <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
+              <div className="rounded-[10px] border border-[#D9E2EF] bg-white p-4">
+                <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#5A6B84]">
                   Nominális (súlyozott)
                 </p>
-                <p className="mt-1 text-[21px] max-sm:text-lg font-extrabold tabular-nums text-[#211D33]">
+                <p className="mt-1 text-[21px] max-sm:text-lg font-extrabold tabular-nums text-[#13233B]">
                   {formatPercent(result.weightedNominalPercent)}
                 </p>
               </div>
-              <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-4">
-                <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
+              <div className="rounded-[10px] border border-[#D9E2EF] bg-white p-4">
+                <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#5A6B84]">
                   Infláció (feltételezett)
                 </p>
-                <p className="mt-1 text-[21px] max-sm:text-lg font-extrabold tabular-nums text-[#211D33]">
+                <p className="mt-1 text-[21px] max-sm:text-lg font-extrabold tabular-nums text-[#13233B]">
                   {formatPercent(result.inflationAssumptionPercent)}
                 </p>
               </div>
-              <div className="rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD] p-4">
-                <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
+              <div className="rounded-[10px] border border-[#D9E2EF] bg-[#E3EEF9] p-4">
+                <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#5A6B84]">
                   Reálhozam
                 </p>
                 <p
                   className={
                     result.weightedRealPercent >= 0
-                      ? 'mt-1 text-[21px] max-sm:text-lg font-extrabold tabular-nums text-[#5748D6]'
+                      ? 'mt-1 text-[21px] max-sm:text-lg font-extrabold tabular-nums text-[#125E9F]'
                       : 'mt-1 text-[21px] max-sm:text-lg font-extrabold tabular-nums text-[#DE3B4B]'
                   }
                 >
@@ -105,7 +105,7 @@ export function SavingsRealReturnPanel({ investments }: { investments: Investmen
               </div>
             </div>
           ) : null}
-          <ul className="flex flex-col divide-y divide-[#E6E3F2]">
+          <ul className="flex flex-col divide-y divide-[#D9E2EF]">
             {result.rows.map((row) => (
               <li
                 key={row.investmentId}
@@ -116,14 +116,14 @@ export function SavingsRealReturnPanel({ investments }: { investments: Investmen
                     icon={row.realPercent >= 0 ? TrendingUp : TrendingDown}
                     tone={row.realPercent >= 0 ? 'success' : 'danger'}
                   />
-                  <span className="min-w-0 font-bold text-[#211D33]">
+                  <span className="min-w-0 font-bold text-[#13233B]">
                     {row.name}
-                    <span className="ml-1.5 font-normal text-[#6E6A82]">
+                    <span className="ml-1.5 font-normal text-[#5A6B84]">
                       {formatHUF(row.principalHuf)} tőke
                     </span>
                   </span>
                 </span>
-                <span className="flex items-center gap-2 tabular-nums text-[#6E6A82]">
+                <span className="flex items-center gap-2 tabular-nums text-[#5A6B84]">
                   {formatPercent(row.nominalPercent)} −{' '}
                   {formatPercent(result.inflationAssumptionPercent)} =
                   <StatusPill status={row.realPercent >= 0 ? 'success' : 'danger'}>

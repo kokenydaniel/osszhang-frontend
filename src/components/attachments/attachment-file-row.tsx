@@ -27,11 +27,11 @@ export function AttachmentFileRow({
   // downloadable; deleting it stays possible.
   const downloadBlocked = scanMeta !== null && !scanMeta.downloadable;
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-2 rounded-[10px] border border-[#E6E3F2] bg-white px-4 py-2">
+    <div className="flex min-w-0 flex-wrap items-center gap-2 rounded-[10px] border border-[#D9E2EF] bg-white px-4 py-2">
       <FileText size={16} className="shrink-0 text-muted-foreground" />
       <div className="min-w-0 flex-1 basis-40">
-        <p className="truncate text-xs font-bold text-[#211D33]">{file.originalName}</p>
-        <p className="break-words text-[0.65rem] text-[#6E6A82]">
+        <p className="truncate text-xs font-bold text-[#13233B]">{file.originalName}</p>
+        <p className="break-words text-[0.65rem] text-[#5A6B84]">
           {formatBytes(file.sizeBytes)}
           {file.source === 'sumup' ? ' · SumUp import' : ''}
           {file.label ? ` · ${file.label}` : ''}

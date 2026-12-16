@@ -339,7 +339,7 @@ export function PocketMoneyPage() {
                 })),
               ]}
             />
-            <p className="text-[13px] text-[#6E6A82]">
+            <p className="text-[13px] text-[#5A6B84]">
               A kamat (ha be van kapcsolva) a modul beállításokban állítható, majd hónap végén rögzíthető.
             </p>
           </div>
@@ -347,7 +347,7 @@ export function PocketMoneyPage() {
       </div>
 
       <DisclosureSection id="types-explained" title="Típusok és összegek" icon={Info} statusLabel="Magyarázat" statusTone="info" className="max-sm:hidden">
-        <p className="mb-2 text-sm text-[#6E6A82]">
+        <p className="mb-2 text-sm text-[#5A6B84]">
           Különböző pénznemű tételek (pl. HUF + EUR) együttes egyenlege forintra váltva jelenik meg, a költségvetéshez
           hasonló élő árfolyamon.
         </p>
@@ -362,7 +362,7 @@ export function PocketMoneyPage() {
             <strong>Korrekció</strong> — {POCKET_MONEY_ENTRY_HINTS.adjustment}
           </li>
         </ul>
-        <p className="mt-3 text-sm text-[#6E6A82]">
+        <p className="mt-3 text-sm text-[#5A6B84]">
           Az egyenleg hónapról hónapra gyűlik; a kamat (ha be van kapcsolva) a modul beállításokban állítható, majd hónap végén
           rögzíthető.
         </p>

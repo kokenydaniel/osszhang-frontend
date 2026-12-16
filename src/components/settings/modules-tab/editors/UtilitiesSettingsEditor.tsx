@@ -18,10 +18,10 @@ export function UtilitiesSettingsEditor({
 }) {
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#E6E3F2] bg-white px-4 py-3 [&>*:first-child]:min-w-0 [&>*:first-child]:flex-1">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#D9E2EF] bg-white px-4 py-3 [&>*:first-child]:min-w-0 [&>*:first-child]:flex-1">
         <div>
-          <p className="text-sm font-medium text-[#211D33]">Előző hónap sablonjainak másolása</p>
-          <p className="text-xs text-[#6E6A82] mt-0.5">Új hónapnál alapból másolja a rezsi sablon tételeket.</p>
+          <p className="text-sm font-medium text-[#13233B]">Előző hónap sablonjainak másolása</p>
+          <p className="text-xs text-[#5A6B84] mt-0.5">Új hónapnál alapból másolja a rezsi sablon tételeket.</p>
         </div>
         <Switch
           checked={value.clone_from_previous_month}
@@ -29,10 +29,10 @@ export function UtilitiesSettingsEditor({
         />
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#E6E3F2] bg-white px-4 py-3 [&>*:first-child]:min-w-0 [&>*:first-child]:flex-1">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#D9E2EF] bg-white px-4 py-3 [&>*:first-child]:min-w-0 [&>*:first-child]:flex-1">
         <div>
-          <p className="text-sm font-medium text-[#211D33]">Elszámolás javaslat</p>
-          <p className="text-xs text-[#6E6A82] mt-0.5">Havi elszámolásnál automatikus javaslat megjelenítése.</p>
+          <p className="text-sm font-medium text-[#13233B]">Elszámolás javaslat</p>
+          <p className="text-xs text-[#5A6B84] mt-0.5">Havi elszámolásnál automatikus javaslat megjelenítése.</p>
         </div>
         <Switch
           checked={value.settlement_auto_suggest}

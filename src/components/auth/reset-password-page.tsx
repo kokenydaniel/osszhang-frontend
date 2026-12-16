@@ -163,13 +163,13 @@ export function ResetPasswordPage() {
       <div className="mt-4 flex flex-wrap items-center justify-center gap-x-2">
         <Link
           href="/login"
-          className="inline-flex min-h-11 items-center gap-1.5 px-2 text-[13px] font-bold leading-snug text-[#5748D6] transition-colors hover:text-[#211D33]"
+          className="inline-flex min-h-11 items-center gap-1.5 px-2 text-[13px] font-bold leading-snug text-[#125E9F] transition-colors hover:text-[#13233B]"
         >
           <ArrowLeft size={16} className="shrink-0" /> Bejelentkezés
         </Link>
         <Link
           href="/forgot-password"
-          className="inline-flex min-h-11 items-center px-2 text-[13px] font-bold leading-snug text-[#5748D6] transition-colors hover:text-[#211D33]"
+          className="inline-flex min-h-11 items-center px-2 text-[13px] font-bold leading-snug text-[#125E9F] transition-colors hover:text-[#13233B]"
         >
           Új visszaállító link kérése
         </Link>

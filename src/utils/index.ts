@@ -107,6 +107,6 @@ export const STATUS_COLORS = {
 } as const;
 
 export const CATEGORY_COLORS = [
-  '#7c6af7', '#22d3ee', '#f472b6', '#22c55e', '#f59e0b',
-  '#ef4444', '#3b82f6', '#8b5cf6', '#ec4899', '#14b8a6',
+  '#2E7CD6', '#22d3ee', '#7FB3E0', '#22c55e', '#f59e0b',
+  '#ef4444', '#3b82f6', '#1673C4', '#1673C4', '#14b8a6',
 ];

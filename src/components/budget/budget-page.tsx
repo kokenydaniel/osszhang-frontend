@@ -724,8 +724,8 @@ export function BudgetPage() {
           <div className="col-span-2 min-w-0 [&_button]:min-h-11 [&_button]:w-full max-sm:order-4 max-sm:col-span-1 sm:col-span-1 sm:[&_button]:w-auto">
             <WalletSwitcher />
           </div>
-          <details className="col-span-2 min-w-0 text-[13px] text-[#6E6A82] max-sm:order-5 sm:col-span-1">
-            <summary className="flex min-h-11 cursor-pointer items-center font-bold text-[#5748D6]">Pénznemekről</summary>
+          <details className="col-span-2 min-w-0 text-[13px] text-[#5A6B84] max-sm:order-5 sm:col-span-1">
+            <summary className="flex min-h-11 cursor-pointer items-center font-bold text-[#125E9F]">Pénznemekről</summary>
             <p>Külföldi pénznemű tétel eredetiben látszik, az összesítők forintra számolnak élő árfolyamon.</p>
           </details>
         </div>
@@ -755,7 +755,7 @@ export function BudgetPage() {
                     <span className="min-w-0 flex-1 truncate sm:whitespace-normal">Várható hónap végi marad<span className="max-sm:hidden"> jelenlegi ütemmel</span></span>
                     <b className="shrink-0 whitespace-nowrap tabular-nums">{insights.forecast.projectedMonthEndBalance !== null ? formatHUF(insights.forecast.projectedMonthEndBalance) : '—'}</b>
                   </div>
-                  <div className="mt-0.5 text-[13px] text-[#E4E0FF] max-sm:hidden">
+                  <div className="mt-0.5 text-[13px] text-[#D6E6F5] max-sm:hidden">
                     {insights.forecast.projectedOverPlanned > 0
                       ? `A kiadás várható túllépése miatt kb. ${formatHUF(insights.forecast.projectedOverPlanned)} összeggel kevesebb a tervezettnél.`
                       : 'A kiadás a tervezeten belül alakulhat.'}
@@ -782,7 +782,7 @@ export function BudgetPage() {
               <span className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#FDF0DC] text-[#9A5F04]"><Sparkles size={18} /></span>
               <div>
                 <b>Elemzés: a kiadás a jelenlegi ütemmel {formatHUF(insights.forecast.projectedOverPlanned)} összeggel a tervezett fölé mehet.</b>
-                <div className="text-[13px] text-[#6E6A82]">Napi kb. {insights.daily.dailyAmount !== null ? formatHUF(insights.daily.dailyAmount) : '—'} fér bele a még elkölthető keretbe a hónap végéig.</div>
+                <div className="text-[13px] text-[#5A6B84]">Napi kb. {insights.daily.dailyAmount !== null ? formatHUF(insights.daily.dailyAmount) : '—'} fér bele a még elkölthető keretbe a hónap végéig.</div>
               </div>
             </div>
           ) : null}
@@ -790,7 +790,7 @@ export function BudgetPage() {
 
           <BudgetPlannedPaidStrip totals={insights.totals} />
           <MetricStrip items={kpiMetrics} columns={5} variant="separated" gridClassName="grid-cols-2 min-[900px]:grid-cols-3 lg:grid-cols-5" />
-          <details className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-3.5">
+          <details className="rounded-[10px] border border-[#D9E2EF] bg-white p-[22px] max-sm:p-3.5">
             <summary className="flex min-h-11 cursor-pointer items-center text-sm font-bold">További mutatók</summary>
             <div className="section-panel-body mt-3 max-sm:mt-2"><MetricStrip items={data.summaryMetrics} columns={2} variant="separated" gridClassName="grid-cols-2 md:grid-cols-3" /></div>
           </details>

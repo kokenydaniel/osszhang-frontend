@@ -38,15 +38,15 @@ const toneClass: Record<NonNullable<MetricItem['tone']>, { value: string; icon: 
     value: 'text-foreground',
     icon: 'text-foreground/70 bg-muted/50',
     bar: 'bg-foreground/15',
-    sparkStroke: 'oklch(0.50 0.012 260)',
-    sparkFill: 'oklch(0.50 0.012 260 / 0.18)',
+    sparkStroke: 'oklch(0.50 0.012 245)',
+    sparkFill: 'oklch(0.50 0.012 245 / 0.18)',
   },
   primary: {
     value: 'text-foreground',
     icon: 'text-primary bg-primary/12',
     bar: 'bg-primary',
-    sparkStroke: 'oklch(0.56 0.24 275)',
-    sparkFill: 'oklch(0.56 0.24 275 / 0.22)',
+    sparkStroke: '#1673C4',
+    sparkFill: 'rgb(22 115 196 / 0.22)',
   },
   success: {
     value: 'text-foreground',
@@ -88,10 +88,10 @@ const columnGridClass: Record<number, string> = {
 };
 
 const separatedCardClass =
-  'relative flex h-full min-w-0 max-w-full flex-col rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-3';
+  'relative flex h-full min-w-0 max-w-full flex-col rounded-[10px] border border-[#D9E2EF] bg-white p-[22px] max-sm:p-3';
 
 const unifiedCellClass =
-  'relative flex min-w-0 max-w-full flex-col gap-2 bg-white p-3 group max-sm:gap-1 sm:p-4 lg:p-[22px] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#FAF9FF] transition-colors';
+  'relative flex min-w-0 max-w-full flex-col gap-2 bg-white p-3 group max-sm:gap-1 sm:p-4 lg:p-[22px] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#F7F9FC] transition-colors';
 
 function MetricLabelRow({
   icon: Icon,
@@ -196,7 +196,7 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
                 {m.action ? <div className="min-w-0 max-w-full shrink-0 max-sm:w-full [&>*]:max-w-full [&_a]:max-w-full [&_button]:max-w-full">{m.action}</div> : null}
               </div>
               <div className="flex items-end justify-between gap-2 min-w-0">
-                <div className={classNames('mt-1 min-w-0 max-w-full break-normal [overflow-wrap:normal] hyphens-none text-[15px] min-[400px]:text-base sm:text-[21px] font-extrabold tabular-nums leading-tight [&>*]:max-w-full', m.tone === 'danger' ? 'text-[#DE3B4B]' : 'text-[#211D33]')}>
+                <div className={classNames('mt-1 min-w-0 max-w-full break-normal [overflow-wrap:normal] hyphens-none text-[15px] min-[400px]:text-base sm:text-[21px] font-extrabold tabular-nums leading-tight [&>*]:max-w-full', m.tone === 'danger' ? 'text-[#DE3B4B]' : 'text-[#13233B]')}>
                   {m.value}
                 </div>
                 {m.sparkline && m.sparkline.length > 1 && (
@@ -204,7 +204,7 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
                 )}
               </div>
               {(m.hint || m.trend) && (
-                <div className="mt-1 flex flex-wrap items-start gap-x-1.5 gap-y-1 text-xs sm:text-[13px] text-[#6E6A82] min-w-0">
+                <div className="mt-1 flex flex-wrap items-start gap-x-1.5 gap-y-1 text-xs sm:text-[13px] text-[#5A6B84] min-w-0">
                   {TrendIcon && (
                     <span className={classNames('inline-flex h-[22px] max-w-full min-w-0 items-center gap-1 overflow-hidden whitespace-nowrap font-medium px-[9px] rounded-full text-xs leading-none [&_svg]:block [&_svg]:shrink-0', trendToneMap[m.trend!])}>
                       <TrendIcon size={12} strokeWidth={2.5} className="shrink-0" />
@@ -224,7 +224,7 @@ export function MetricStrip({ items, columns = 4, className, variant = 'unified'
   return (
     <div
       className={classNames(
-        'grid min-w-0 max-w-full gap-px overflow-hidden rounded-[10px] border border-[#E6E3F2] bg-[#E6E3F2]',
+        'grid min-w-0 max-w-full gap-px overflow-hidden rounded-[10px] border border-[#D9E2EF] bg-[#D9E2EF]',
         gridClassName ?? columnGridClass[cols] ?? 'grid-cols-1',
         className,
       )}

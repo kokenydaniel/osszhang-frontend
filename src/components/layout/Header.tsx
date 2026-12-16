@@ -72,11 +72,11 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
     : 'ÖS';
 
   return (
-    <header className="sticky top-0 z-30 flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center gap-1.5 bg-[#F7F8FA] px-3 pt-[env(safe-area-inset-top)] sm:gap-3 sm:px-4 lg:px-[26px]">
+    <header className="sticky top-0 z-30 flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center gap-1.5 bg-[#F2F5F9] px-3 pt-[env(safe-area-inset-top)] sm:gap-3 sm:px-4 lg:px-[26px]">
       {/* One compact row at 360px: short title (never squeezed by the month
           pill), abbreviated month, 32px avatar. The max-width only guards
           against an unexpectedly long fallback title. */}
-      <p className="max-w-[42vw] flex-none truncate whitespace-nowrap text-[13px] font-bold leading-snug tracking-tight text-[#211D33] sm:text-sm lg:hidden">
+      <p className="max-w-[42vw] flex-none truncate whitespace-nowrap text-[13px] font-bold leading-snug tracking-tight text-[#13233B] sm:text-sm lg:hidden">
         {getPageTitle(pathname)}
       </p>
       <div className="min-w-0 flex-1 lg:hidden" aria-hidden />
@@ -85,7 +85,7 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
 
 
       {showMonthPicker && (
-      <div className="relative flex shrink-0 items-center self-center gap-0 rounded-full border border-[#E6E3F2] bg-white px-0.5 py-0.5 font-bold sm:gap-0.5 sm:px-1">
+      <div className="relative flex shrink-0 items-center self-center gap-0 rounded-full border border-[#D9E2EF] bg-white px-0.5 py-0.5 font-bold sm:gap-0.5 sm:px-1">
         <Button
           variant="ghost"
           size="icon-sm"
@@ -98,7 +98,7 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
         </Button>
         <button
           type="button"
-          className="flex min-h-10 shrink-0 items-center justify-center whitespace-nowrap px-0.5 text-center text-[13px] font-bold leading-none tabular-nums text-[#211D33] sm:px-1"
+          className="flex min-h-10 shrink-0 items-center justify-center whitespace-nowrap px-0.5 text-center text-[13px] font-bold leading-none tabular-nums text-[#13233B] sm:px-1"
           aria-label={`Hónap választása: ${formatMonthYear(month, year)}`}
           aria-expanded={pickerOpen}
           onClick={() => {
@@ -127,7 +127,7 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
               className="fixed inset-0 z-40 cursor-default"
               onClick={() => setPickerOpen(false)}
             />
-            <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-[min(16rem,calc(100vw-2rem))] rounded-[10px] border border-[#E6E3F2] bg-white p-4 shadow-lg">
+            <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-[min(16rem,calc(100vw-2rem))] rounded-[10px] border border-[#D9E2EF] bg-white p-4 shadow-lg">
               <div className="flex items-center justify-between">
                 <Button
                   variant="ghost"
@@ -138,7 +138,7 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
                 >
                   <ChevronLeft size={16} strokeWidth={2.5} />
                 </Button>
-                <p className="text-sm font-bold leading-none tabular-nums text-[#211D33]">{pickerYear}</p>
+                <p className="text-sm font-bold leading-none tabular-nums text-[#13233B]">{pickerYear}</p>
                 <Button
                   variant="ghost"
                   size="icon-sm"
@@ -175,7 +175,7 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
               </div>
               <button
                 type="button"
-                className="mt-2 h-11 w-full rounded-[8px] text-[13px] font-bold leading-none text-[#5748D6] hover:bg-[#F4F2FE] lg:h-10"
+                className="mt-2 h-11 w-full rounded-[8px] text-[13px] font-bold leading-none text-[#125E9F] hover:bg-[#EEF4FB] lg:h-10"
                 onClick={() => {
                   const now = new Date();
                   onYearChange(now.getFullYear());
@@ -215,8 +215,8 @@ export function Header({ pathname, month, year, onMonthChange, onYearChange, use
 
         <DropdownMenuContent align="end" className="min-w-52">
           <DropdownMenuLabel className="font-normal">
-            <p className="text-sm font-bold leading-snug break-words text-[#211D33]">{user?.name}</p>
-            <p className="mt-0.5 text-xs leading-snug text-[#6E6A82]">Háztartás tagja</p>
+            <p className="text-sm font-bold leading-snug break-words text-[#13233B]">{user?.name}</p>
+            <p className="mt-0.5 text-xs leading-snug text-[#5A6B84]">Háztartás tagja</p>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem

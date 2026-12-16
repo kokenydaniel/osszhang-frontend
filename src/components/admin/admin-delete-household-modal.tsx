@@ -56,18 +56,18 @@ export function AdminDeleteHouseholdModal({
     >
       <div className="space-y-4">
         <div className="space-y-3">
-          <p className="text-sm text-[#6E6A82] leading-relaxed">
-            A <span className="font-bold text-[#211D33]">{householdName}</span> háztartás és{' '}
+          <p className="text-sm text-[#5A6B84] leading-relaxed">
+            A <span className="font-bold text-[#13233B]">{householdName}</span> háztartás és{' '}
             {household.members_count} tag fiókja véglegesen törlődik, beleértve:
           </p>
-          <ul className="text-sm font-medium text-[#211D33] space-y-2 pl-4 list-disc marker:text-destructive">
+          <ul className="text-sm font-medium text-[#13233B] space-y-2 pl-4 list-disc marker:text-destructive">
             <li>Költségvetés, tranzakciók, megtakarítások</li>
             <li>Rezsi, tartozások, vállalkozási rendelések</li>
             <li>Minden csatolt adat és beállítás</li>
           </ul>
         </div>
 
-        <div className="rounded-[10px] border border-[#E6E3F2] bg-[#FDEBEC]/60 p-4">
+        <div className="rounded-[10px] border border-[#D9E2EF] bg-[#FDEBEC]/60 p-4">
           <label className="flex items-start gap-3 cursor-pointer">
             <input
               type="checkbox"
@@ -75,14 +75,14 @@ export function AdminDeleteHouseholdModal({
               onChange={(e) => setAcknowledged(e.target.checked)}
               className="mt-1 shrink-0 h-4 w-4 accent-[#B42332]"
             />
-            <span className="text-sm text-[#6E6A82] leading-snug">
+            <span className="text-sm text-[#5A6B84] leading-snug">
               Megértettem, hogy a törlés végleges és az adatok nem állíthatók helyre.
             </span>
           </label>
         </div>
 
         <div className="space-y-2">
-          <label className="text-sm font-bold text-[#211D33]">
+          <label className="text-sm font-bold text-[#13233B]">
             Gépeld be a háztartás nevét a megerősítéshez:
             <br />
             <span className="text-destructive font-bold tracking-tight select-none mt-1 inline-block">

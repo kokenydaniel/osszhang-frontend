@@ -150,7 +150,7 @@ export function SavingsLedgerModal({
               ]}
               animated={false}
             />
-            <p className="-mt-2 text-[13px] text-[#6E6A82]">
+            <p className="-mt-2 text-[13px] text-[#5A6B84]">
               {ledgerType === 'deposit' ? 'Növeli az egyenleget' : 'Csökkenti az egyenleget'}
             </p>
             <div className="space-y-1.5">
@@ -202,7 +202,7 @@ export function SavingsLedgerModal({
                       type="button"
                       variant="ghost"
                       size="icon-sm"
-                      className="text-[#6E6A82] hover:text-[#B42332]"
+                      className="text-[#5A6B84] hover:text-[#B42332]"
                       aria-label="Törlés"
                       onClick={() =>
                         requestDelete({

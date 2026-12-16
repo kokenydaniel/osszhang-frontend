@@ -17,11 +17,11 @@ function Row({ label, value, detail, bold, muted, indent }: RowProps) {
   return (
     <div
       className={`flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-sm ${
-        indent ? 'pl-3 border-l-2 border-[#E6E3F2]' : ''
+        indent ? 'pl-3 border-l-2 border-[#D9E2EF]' : ''
       }`}
     >
-      <span className={`min-w-0 break-words ${muted ? 'text-[#6E6A82]' : 'text-[#211D33]'}`}>{label}</span>
-      <span className={`ml-auto shrink-0 whitespace-nowrap tabular-nums ${bold ? 'font-bold text-[#211D33]' : 'font-medium text-[#211D33]'}`}>
+      <span className={`min-w-0 break-words ${muted ? 'text-[#5A6B84]' : 'text-[#13233B]'}`}>{label}</span>
+      <span className={`ml-auto shrink-0 whitespace-nowrap tabular-nums ${bold ? 'font-bold text-[#13233B]' : 'font-medium text-[#13233B]'}`}>
         {value}
       </span>
       {detail ? <span className="w-full text-xs text-muted-foreground">{detail}</span> : null}
@@ -39,7 +39,7 @@ export function BusinessRevenueReconciliation({ revenue, selectedYear }: Props) 
   const sumsMatch = Math.abs(sumCheck - revenue.totalAllOrdersNet) < 1;
 
   return (
-    <div className="space-y-2.5 rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD]/50 p-4">
+    <div className="space-y-2.5 rounded-[10px] border border-[#D9E2EF] bg-[#E3EEF9]/50 p-4">
       <p className="text-xs font-medium text-foreground">Összesítés · {selectedYear} (rendelés dátuma szerint)</p>
 
       <Row label="Összes rögzített rendelés" value={formatHUF(revenue.totalAllOrdersNet)} detail={`${revenue.allOrdersCount} tétel`} bold />
@@ -73,7 +73,7 @@ export function BusinessRevenueReconciliation({ revenue, selectedYear }: Props) 
       </p>
 
       {revenue.orderCount > 0 ? (
-        <div className="pt-2 border-t border-[#E6E3F2] space-y-1.5">
+        <div className="pt-2 border-t border-[#D9E2EF] space-y-1.5">
           <p className="text-xs text-muted-foreground">Az AAM bevételen belül (nem külön pluszban):</p>
           <Row
             label="„Számla készült” jelöléssel"

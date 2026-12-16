@@ -78,13 +78,13 @@ export function PocketMoneyInterestPanel({
         </InsightBanner>
 
         {eligible.length > 0 && showInterestReminder ? (
-          <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-4 space-y-3">
-            <p className="text-sm text-[#211D33]">
+          <div className="rounded-[10px] border border-[#D9E2EF] bg-white p-4 space-y-3">
+            <p className="text-sm text-[#13233B]">
               <strong>{periodLabel}</strong> — {eligible.length} gyereknek összesen{' '}
               <strong>{pocketMoneyCalculations.formatAmount(totalPreview, members[0]?.currency ?? 'HUF')}</strong>{' '}
               kamat adható.
             </p>
-            <ul className="text-xs text-[#6E6A82] space-y-1">
+            <ul className="text-xs text-[#5A6B84] space-y-1">
               {eligible.map((m) => (
                 <li key={m.memberKey}>
                   {m.memberLabel}: {pocketMoneyCalculations.formatAmount(m.interest?.previewAmount ?? 0, m.currency)}
@@ -99,16 +99,16 @@ export function PocketMoneyInterestPanel({
             ) : null}
           </div>
         ) : eligible.length > 0 && !showInterestReminder ? (
-          <p className="text-sm text-[#6E6A82]">
+          <p className="text-sm text-[#5A6B84]">
             {eligible.length} gyereknek kamat járhat ebben a hónapban — a kiosztás és a „Kamat rögzítése” gomb a hónap
             végén jelenik meg ({reminderPeriodLabel}), amíg a költések még változhatnak.
           </p>
         ) : applied.length > 0 ? (
-          <p className="text-sm text-[#6E6A82]">
+          <p className="text-sm text-[#5A6B84]">
             A kamat már rögzítve van ebben a hónapban ({applied.length} gyerek).
           </p>
         ) : (
-          <p className="text-sm text-[#6E6A82]">
+          <p className="text-sm text-[#5A6B84]">
             Ebben a hónapban nincs kamatra jogosult gyerek (pl. költés volt, vagy nincs egyenleg).
           </p>
         )}

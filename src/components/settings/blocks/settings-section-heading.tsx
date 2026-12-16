@@ -12,10 +12,10 @@ export function SettingsSectionHeading({
   return (
     <div className="flex flex-col gap-1">
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="text-[15px] font-bold text-[#211D33]">{title}</h3>
+        <h3 className="text-[15px] font-bold text-[#13233B]">{title}</h3>
         {badge}
       </div>
-      {description && <p className="text-[13px] leading-relaxed text-[#6E6A82]">{description}</p>}
+      {description && <p className="text-[13px] leading-relaxed text-[#5A6B84]">{description}</p>}
     </div>
   );
 }

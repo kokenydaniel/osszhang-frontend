@@ -70,8 +70,8 @@ export function InsurancePolicyCard({
 
   return (
     <article
-      className={`relative flex flex-col rounded-[10px] border border-[#E6E3F2] p-[22px] max-sm:rounded-none max-sm:border-0 max-sm:border-b max-sm:px-1 max-sm:py-2.5 ${
-        active ? 'bg-white' : 'bg-[#F7F8FA] opacity-90'
+      className={`relative flex flex-col rounded-[10px] border border-[#D9E2EF] p-[22px] max-sm:rounded-none max-sm:border-0 max-sm:border-b max-sm:px-1 max-sm:py-2.5 ${
+        active ? 'bg-white' : 'bg-[#F2F5F9] opacity-90'
       }`}
     >
       <button
@@ -79,20 +79,20 @@ export function InsurancePolicyCard({
         onClick={toggleOpen}
         aria-expanded={open}
         aria-label={`${p.name} részleteinek ${open ? 'összecsukása' : 'megnyitása'}`}
-        className="-m-1 flex min-h-11 w-[calc(100%+0.5rem)] min-w-0 items-center rounded-[8px] p-1 text-left hover:bg-[#F4F2FE]"
+        className="-m-1 flex min-h-11 w-[calc(100%+0.5rem)] min-w-0 items-center rounded-[8px] p-1 text-left hover:bg-[#EEF4FB]"
       >
         <SummaryHeader
           icon={<IconPod icon={policyPresentation(p).icon} tone={policyPresentation(p).tone} />}
           title={p.name}
-          titleClassName="text-base text-[#211D33] max-sm:text-[15px]"
+          titleClassName="text-base text-[#13233B] max-sm:text-[15px]"
           className="max-sm:flex-row max-sm:items-center max-sm:gap-x-2 max-sm:[&>span:nth-child(2)]:shrink-0 max-sm:[&>span:nth-child(2)]:pl-0"
           subtitle={
             open ? (
-              <span className="block break-normal text-sm text-[#6E6A82] [overflow-wrap:normal] hyphens-none">
+              <span className="block break-normal text-sm text-[#5A6B84] [overflow-wrap:normal] hyphens-none">
                 {p.insurer || '—'}
               </span>
             ) : (
-              <span className="hidden break-normal text-xs tabular-nums text-[#6E6A82] [overflow-wrap:normal] hyphens-none max-sm:block">
+              <span className="hidden break-normal text-xs tabular-nums text-[#5A6B84] [overflow-wrap:normal] hyphens-none max-sm:block">
                 {[
                   p.insurer || null,
                   policyStatusLabel(p) === 'Lejárt' && p.coveredUntil
@@ -116,13 +116,13 @@ export function InsurancePolicyCard({
             </span>
           }
           amount={
-            <b className="text-[15px] text-[#211D33]">
+            <b className="text-[15px] text-[#13233B]">
               {p.premiumFree ? (
                 'Díjmentes'
               ) : (
                 <>
                   {insuranceCalculations.formatPremium(annual, p.currency)}
-                  <span className="text-xs font-semibold text-[#6E6A82]"> / év</span>
+                  <span className="text-xs font-semibold text-[#5A6B84]"> / év</span>
                 </>
               )}
             </b>
@@ -182,8 +182,8 @@ export function InsurancePolicyCard({
       {coverage.coverageAmount !== null && coverage.replacementValue !== null ? (
         <div className="mb-3">
           <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 text-[13px]">
-            <span className="text-[#6E6A82]">Fedezet / pótlási érték</span>
-            <span className="font-bold tabular-nums text-[#211D33]">
+            <span className="text-[#5A6B84]">Fedezet / pótlási érték</span>
+            <span className="font-bold tabular-nums text-[#13233B]">
               {coverage.coveragePercent}%
             </span>
           </div>
@@ -193,7 +193,7 @@ export function InsurancePolicyCard({
             size="md"
             barClassName={coverageBarClass(coverage.coveragePercent ?? 0)}
           />
-          <p className="mt-1 text-[13px] tabular-nums text-[#6E6A82] [overflow-wrap:anywhere]">
+          <p className="mt-1 text-[13px] tabular-nums text-[#5A6B84] [overflow-wrap:anywhere]">
             {insuranceCalculations.formatPremium(coverage.coverageAmount, p.currency)} /{' '}
             {insuranceCalculations.formatPremium(coverage.replacementValue, p.currency)}
             {coverage.gapHuf !== null && coverage.gapHuf > 0
@@ -203,14 +203,14 @@ export function InsurancePolicyCard({
         </div>
       ) : null}
 
-      <div className="border-t border-[#E6E3F2] pt-2.5 mb-2.5 space-y-1.5">
-        <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82] mb-1.5">
+      <div className="border-t border-[#D9E2EF] pt-2.5 mb-2.5 space-y-1.5">
+        <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#5A6B84] mb-1.5">
           Szerződés érvényessége
         </p>
         <div className="flex flex-col gap-1 text-xs">
           {contractStartLabel ? (
             <div className="flex items-center gap-1.5 text-muted-foreground">
-              <Calendar size={11} className="shrink-0 text-[#5748D6]" />
+              <Calendar size={11} className="shrink-0 text-[#125E9F]" />
               <span>
                 Kezdete: <strong className="text-foreground">{contractStartLabel}</strong>
               </span>
@@ -235,7 +235,7 @@ export function InsurancePolicyCard({
       </div>
 
       {hasPaidHistory ? (
-        <div className="border-t border-[#E6E3F2] pt-2.5 mb-2.5">
+        <div className="border-t border-[#D9E2EF] pt-2.5 mb-2.5">
           <p className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
             Befizetések ({p.paidBudgetPeriods.length} db)
           </p>
@@ -256,20 +256,20 @@ export function InsurancePolicyCard({
           </p>
         </div>
       ) : p.budgetSyncEnabled && !p.premiumFree ? (
-        <p className="text-[13px] text-[#5748D6] mb-2">
+        <p className="text-[13px] text-[#125E9F] mb-2">
           Költségvetésben szinkron ({paymentFrequencyLabel(p.paymentFrequency)}) — még nincs rögzített befizetés
         </p>
       ) : null}
 
       {p.notes ? (
-        <p className="text-[13px] text-[#6E6A82] leading-relaxed border-t border-[#E6E3F2] pt-3 mb-3">
+        <p className="text-[13px] text-[#5A6B84] leading-relaxed border-t border-[#D9E2EF] pt-3 mb-3">
           {p.notes}
         </p>
       ) : null}
 
       {attachmentsEnabled ? (
         <details
-          className="border-t border-[#E6E3F2] pt-3 mb-2 group"
+          className="border-t border-[#D9E2EF] pt-3 mb-2 group"
           open={docsOpen}
           onToggle={(e) => setDocsOpen((e.target as HTMLDetailsElement).open)}
         >
@@ -294,7 +294,7 @@ export function InsurancePolicyCard({
       ) : null}
 
       {canEdit && (onEdit || onDelete) ? (
-        <div className="mt-auto flex flex-wrap gap-2 border-t border-[#E6E3F2] pt-3">
+        <div className="mt-auto flex flex-wrap gap-2 border-t border-[#D9E2EF] pt-3">
           {onEdit ? (
             <Button
               type="button"

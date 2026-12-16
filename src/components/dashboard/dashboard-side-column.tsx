@@ -39,12 +39,12 @@ export function DashboardSideColumn({
           description="Naptári hónapra felosztott értékek"
           icon={Gauge}
           action={
-            <Link href="/meters" className="-my-2 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-0.5 px-2 text-xs font-bold text-[#5748D6] hover:underline">
+            <Link href="/meters" className="-my-2 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-0.5 px-2 text-xs font-bold text-[#125E9F] hover:underline">
               Részletek <ChevronRight size={11} />
             </Link>
           }
         >
-          <div className="flex flex-col divide-y divide-[#E6E3F2]">
+          <div className="flex flex-col divide-y divide-[#D9E2EF]">
             {consumptionData.map((m) => {
               const itemIcon = consumptionIcon(m.name);
               const maxValue = Math.max(...consumptionData.map((c) => c.value ?? 0), 1);
@@ -57,9 +57,9 @@ export function DashboardSideColumn({
                   <div className="flex-1 min-w-0">
                     <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
                       <div className="min-w-0 flex-1 mr-2">
-                        <span className="block truncate text-sm font-bold text-[#211D33]">{m.name}</span>
+                        <span className="block truncate text-sm font-bold text-[#13233B]">{m.name}</span>
                         {(m.location || m.isPartial || m.isEstimated) && (
-                          <span className="block truncate text-xs text-[#6E6A82]">
+                          <span className="block truncate text-xs text-[#5A6B84]">
                             {[
                               m.location,
                               m.isProvisional
@@ -75,12 +75,12 @@ export function DashboardSideColumn({
                           </span>
                         )}
                       </div>
-                      <span className="shrink-0 whitespace-nowrap text-sm font-bold tabular-nums text-[#211D33]">
+                      <span className="shrink-0 whitespace-nowrap text-sm font-bold tabular-nums text-[#13233B]">
                         {m.value === null
                           ? '—'
                           : `${m.isPartial || m.isEstimated ? '~' : ''}${formatNumber(m.value)}`}
                         {m.value !== null && (
-                          <span className="ml-0.5 text-xs font-normal text-[#6E6A82]">
+                          <span className="ml-0.5 text-xs font-normal text-[#5A6B84]">
                             {m.unit === 'm3' ? 'm³' : m.unit}
                           </span>
                         )}
@@ -110,7 +110,7 @@ export function DashboardSideColumn({
               icon={PiggyBank}
               title="Nincs aktív állampapír"
               action={
-                <Link href="/budget" className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-xs font-bold text-[#5748D6] hover:underline">
+                <Link href="/budget" className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-xs font-bold text-[#125E9F] hover:underline">
                   Befektetések <ChevronRight size={11} aria-hidden />
                 </Link>
               }
@@ -118,13 +118,13 @@ export function DashboardSideColumn({
           ) : investmentPayouts.length === 0 ? (
             <EmptyState icon={Calendar} title="Nincs ütemezett kifizetés" description="Nem ismert következő kamatkifizetési dátum." />
           ) : (
-            <ul className="flex flex-col divide-y divide-[#E6E3F2]">
+            <ul className="flex flex-col divide-y divide-[#D9E2EF]">
               {investmentPayouts.slice(0, 4).map((p, idx) => (
                 <li key={idx} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0 max-sm:gap-2.5">
                   <IconPod icon={Landmark} tone="success" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-bold text-[#211D33]">{p.invName}</span>
-                    <span className="block truncate text-[13px] text-[#6E6A82]">
+                    <span className="block truncate text-sm font-bold text-[#13233B]">{p.invName}</span>
+                    <span className="block truncate text-[13px] text-[#5A6B84]">
                       {p.owner} · {p.label}
                     </span>
                   </span>

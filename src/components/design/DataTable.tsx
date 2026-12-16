@@ -55,7 +55,7 @@ export function DataTable<T>({
     s === 'left' ? 'sticky left-0 bg-card z-[1]' : s === 'right' ? 'sticky right-0 bg-card z-[1]' : '';
 
   if (data.length === 0 && empty) {
-    return <div className={classNames('rounded-[10px] border border-[#E6E3F2] bg-white overflow-hidden', className)}>{empty}</div>;
+    return <div className={classNames('rounded-[10px] border border-[#D9E2EF] bg-white overflow-hidden', className)}>{empty}</div>;
   }
 
   const groups: { name: string | null; rows: { row: T; idx: number }[] }[] = (() => {
@@ -76,7 +76,7 @@ export function DataTable<T>({
   return (
     <div
       className={classNames(
-        'rounded-[10px] border border-[#E6E3F2] bg-white overflow-hidden',
+        'rounded-[10px] border border-[#D9E2EF] bg-white overflow-hidden',
         className,
       )}
     >
@@ -104,9 +104,9 @@ export function DataTable<T>({
               <React.Fragment key={grp.name ?? `__nogrp-${gi}`}>
                 {grp.name !== null && (
                   <tr className="bg-muted/60">
-                    <td colSpan={columns.length} className="!py-2.5 !px-[22px] max-lg:!px-4 border-y border-[#E6E3F2]">
+                    <td colSpan={columns.length} className="!py-2.5 !px-[22px] max-lg:!px-4 border-y border-[#D9E2EF]">
                       {groupHeader ? groupHeader(grp.name, grp.rows.map((r) => r.row)) : (
-                        <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] leading-snug text-[#5748D6]">
+                        <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] leading-snug text-[#125E9F]">
                           <span className="h-1 w-1 rounded-full bg-primary" />
                           {grp.name}
                         </span>

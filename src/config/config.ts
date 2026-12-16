@@ -4,9 +4,9 @@ import { subscriptionConfig } from '@/config/subscription';
 const config = {
   branding: {
     appName: 'Összhang',
-    tagline: 'Pénzügyek, összhangban.',
+    tagline: 'Minden pénzügyed, egy helyen.',
     description:
-      'Bevételek, kiadások, rezsi, megtakarítások és tartozások — egyetlen letisztult, modern felületen.',
+      'Költségvetés, megtakarítások, rezsi, közműórák, tartozások és vállalkozás — minden pénzügyed egy helyen.',
     legacyAppNames: ['Aura', 'PénzPilot', 'PenzPilot'] as const,
   },
 

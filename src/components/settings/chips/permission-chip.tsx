@@ -29,9 +29,9 @@ export function PermissionChip({
       className={classNames(
         'inline-flex min-h-11 touch-manipulation items-center gap-1.5 rounded-full border px-[9px] py-[2px] text-xs font-bold transition-colors duration-100 sm:min-h-9',
         active
-          ? 'border-[#6D5DF6]/40 bg-[#EFEDFD] text-[#5748D6]'
-          : 'border-[#E6E3F2] bg-white text-[#6E6A82]',
-        !disabled && !pending && !active && 'cursor-pointer hover:border-[#6D5DF6]/50 hover:bg-[#EFEDFD]/60 hover:text-[#211D33]',
+          ? 'border-[#1673C4]/40 bg-[#E3EEF9] text-[#125E9F]'
+          : 'border-[#D9E2EF] bg-white text-[#5A6B84]',
+        !disabled && !pending && !active && 'cursor-pointer hover:border-[#1673C4]/50 hover:bg-[#E3EEF9]/60 hover:text-[#13233B]',
         disabled && 'cursor-default opacity-80',
         pending && 'opacity-60 pointer-events-none',
       )}

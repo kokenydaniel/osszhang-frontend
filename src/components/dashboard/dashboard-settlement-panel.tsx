@@ -134,8 +134,8 @@ export function DashboardSettlementPanel() {
       >
         <div className="flex min-w-0 flex-col gap-3">
           {isReader ? (
-            <p className="flex items-start gap-2 rounded-[8px] border border-[#E6E3F2] bg-[#F4F2FE] px-3 py-2.5 text-[13px] leading-relaxed text-[#211D33]">
-              <Eye size={16} className="mt-0.5 shrink-0 text-[#5748D6]" aria-hidden />
+            <p className="flex items-start gap-2 rounded-[8px] border border-[#D9E2EF] bg-[#EEF4FB] px-3 py-2.5 text-[13px] leading-relaxed text-[#13233B]">
+              <Eye size={16} className="mt-0.5 shrink-0 text-[#125E9F]" aria-hidden />
               <span className="min-w-0">
                 Csak néző vagy: az elszámolást megnézheted, de rendezni nem tudod.
               </span>
@@ -166,9 +166,9 @@ export function DashboardSettlementPanel() {
             </p>
           ) : (
             <>
-              <p className="text-[13px] font-medium text-[#6E6A82]">
+              <p className="text-[13px] font-medium text-[#5A6B84]">
                 Összesen rendezendő:{' '}
-                <span className="whitespace-nowrap font-bold text-[#211D33]">
+                <span className="whitespace-nowrap font-bold text-[#13233B]">
                   {formatHUF(totalDebt)}
                 </span>
               </p>
@@ -176,9 +176,9 @@ export function DashboardSettlementPanel() {
                 {balances.map((balance) => (
                   <li
                     key={`${balance.from_user_id}-${balance.to_user_id}`}
-                    className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] px-3 py-2.5"
+                    className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-[10px] border border-[#D9E2EF] bg-[#F7F9FC] px-3 py-2.5"
                   >
-                    <p className="min-w-0 flex-1 break-words text-sm font-bold leading-snug text-[#211D33]">
+                    <p className="min-w-0 flex-1 break-words text-sm font-bold leading-snug text-[#13233B]">
                       {settlementBalanceLabel(balance, formatHUF)}
                     </p>
                     <Button
@@ -197,24 +197,24 @@ export function DashboardSettlementPanel() {
             </>
           )}
 
-          <div className="overflow-hidden rounded-[10px] border border-[#E6E3F2] bg-white">
+          <div className="overflow-hidden rounded-[10px] border border-[#D9E2EF] bg-white">
             <button
               type="button"
-              className="flex min-h-11 w-full min-w-0 items-center justify-between gap-3 px-3 py-2.5 text-left hover:bg-[#F4F2FE] sm:px-4"
+              className="flex min-h-11 w-full min-w-0 items-center justify-between gap-3 px-3 py-2.5 text-left hover:bg-[#EEF4FB] sm:px-4"
               onClick={() => setHistoryOpen((open) => !open)}
               aria-expanded={historyOpen}
             >
-              <span className="min-w-0 break-words text-sm font-bold text-[#211D33]">
+              <span className="min-w-0 break-words text-sm font-bold text-[#13233B]">
                 Korábbi rendezések
               </span>
-              <span className="shrink-0 text-[13px] font-medium text-[#6E6A82]">
+              <span className="shrink-0 text-[13px] font-medium text-[#5A6B84]">
                 {history.length === 0 ? 'Még nincs' : `${history.length} tétel`}
               </span>
             </button>
             {historyOpen ? (
-              <div className="border-t border-[#E6E3F2] px-3 py-3 sm:px-4">
+              <div className="border-t border-[#D9E2EF] px-3 py-3 sm:px-4">
                 {history.length === 0 ? (
-                  <p className="text-sm leading-relaxed text-[#6E6A82]">
+                  <p className="text-sm leading-relaxed text-[#5A6B84]">
                     Amikor egy tartozást rendezettnek jelölsz, itt fog megjelenni.
                   </p>
                 ) : (
@@ -222,24 +222,24 @@ export function DashboardSettlementPanel() {
                     {history.map((entry) => (
                       <li
                         key={entry.id}
-                        className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-[10px] border border-[#E6E3F2] bg-white px-3 py-2.5"
+                        className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-[10px] border border-[#D9E2EF] bg-white px-3 py-2.5"
                       >
-                        <p className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm leading-snug text-[#211D33]">
+                        <p className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm leading-snug text-[#13233B]">
                           <span className="min-w-0 break-words font-bold">{entry.from_name}</span>
-                          <ArrowRight size={14} className="shrink-0 text-[#6E6A82]" aria-hidden />
+                          <ArrowRight size={14} className="shrink-0 text-[#5A6B84]" aria-hidden />
                           <span className="min-w-0 break-words font-bold">{entry.to_name}</span>
                           {entry.created_at ? (
-                            <span className="text-xs text-[#6E6A82]">
+                            <span className="text-xs text-[#5A6B84]">
                               {formatDate(entry.created_at)}
                             </span>
                           ) : null}
                           {entry.note ? (
-                            <span className="min-w-0 break-words text-xs text-[#6E6A82]">
+                            <span className="min-w-0 break-words text-xs text-[#5A6B84]">
                               {entry.note}
                             </span>
                           ) : null}
                         </p>
-                        <span className="whitespace-nowrap text-sm font-bold text-[#211D33]">
+                        <span className="whitespace-nowrap text-sm font-bold text-[#13233B]">
                           {formatHUF(entry.amount)}
                         </span>
                       </li>

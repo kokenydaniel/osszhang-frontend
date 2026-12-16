@@ -25,10 +25,10 @@ function daysUntil(dueDate: string, todayStr: string): number {
 }
 
 function duePill(days: number): { label: string; className: string } {
-  if (days < 0) return { label: 'lejárt', className: 'bg-[#FDECEF] text-[#DE3B4B]' };
+  if (days < 0) return { label: 'lejárt', className: 'bg-[#FBE5E8] text-[#DE3B4B]' };
   if (days === 0) return { label: 'ma', className: 'bg-[#FEF3E2] text-[#9A5F04]' };
   if (days === 1) return { label: 'holnap', className: 'bg-[#FEF3E2] text-[#9A5F04]' };
-  return { label: `${days} nap`, className: 'bg-[#EFEDFD] text-[#5748D6]' };
+  return { label: `${days} nap`, className: 'bg-[#E3EEF9] text-[#125E9F]' };
 }
 
 /**
@@ -52,26 +52,26 @@ export function DashboardUnpaidSection({
   return (
     <section
       aria-label="Következő esedékesek"
-      className="min-w-0 rounded-[10px] border border-[#E6E3F2] bg-white p-4 sm:p-5"
+      className="min-w-0 rounded-[10px] border border-[#D9E2EF] bg-white p-4 sm:p-5"
     >
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-[17px] font-bold leading-tight text-[#211D33]">
+        <h2 className="text-[17px] font-bold leading-tight text-[#13233B]">
           Következő esedékesek
         </h2>
         <Link
           href="/budget"
-          className="inline-flex min-h-11 shrink-0 items-center text-[13px] font-bold text-[#5748D6] hover:underline"
+          className="inline-flex min-h-11 shrink-0 items-center text-[13px] font-bold text-[#125E9F] hover:underline"
         >
           Költségvetés
         </Link>
       </div>
 
       {unpaidItemsList.length === 0 ? (
-        <p className="mt-2 text-sm text-[#6E6A82]">
+        <p className="mt-2 text-sm text-[#5A6B84]">
           Minden rendezve — ebben a hónapban nincs fizetendő tétel.
         </p>
       ) : (
-        <ul className="divide-y divide-[#E6E3F2]">
+        <ul className="divide-y divide-[#D9E2EF]">
           {visible.map((item) => {
             const days = daysUntil(item.dueDate, todayStr);
             const pill = duePill(days);
@@ -81,10 +81,10 @@ export function DashboardUnpaidSection({
                 className="flex items-center gap-2.5 py-2.5 first:pt-1 last:pb-0"
               >
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-[15px] font-semibold text-[#211D33]">
+                  <div className="truncate text-[15px] font-semibold text-[#13233B]">
                     {item.description}
                   </div>
-                  <div className="truncate text-xs text-[#6E6A82]">
+                  <div className="truncate text-xs text-[#5A6B84]">
                     {formatDate(item.dueDate)} · {item.category}
                   </div>
                 </div>
@@ -96,7 +96,7 @@ export function DashboardUnpaidSection({
                 >
                   {pill.label}
                 </span>
-                <span className="shrink-0 whitespace-nowrap text-right text-[15px] font-extrabold tabular-nums text-[#211D33]">
+                <span className="shrink-0 whitespace-nowrap text-right text-[15px] font-extrabold tabular-nums text-[#13233B]">
                   {formatTransactionAmount(item.amount, item.currency, exchangeRates)}
                 </span>
                 {isReader ? null : (
@@ -116,10 +116,10 @@ export function DashboardUnpaidSection({
           })}
           {rest.length > 0 ? (
             <li className="flex items-center justify-between gap-3 py-2.5 last:pb-0">
-              <span className="min-w-0 text-sm text-[#6E6A82]">
+              <span className="min-w-0 text-sm text-[#5A6B84]">
                 Egyéb fizetendő a hónapban · {rest.length} tétel
               </span>
-              <span className="shrink-0 whitespace-nowrap text-[15px] font-extrabold tabular-nums text-[#211D33]">
+              <span className="shrink-0 whitespace-nowrap text-[15px] font-extrabold tabular-nums text-[#13233B]">
                 {formatHUF(restTotal)}
               </span>
             </li>

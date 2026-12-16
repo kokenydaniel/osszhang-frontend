@@ -60,7 +60,7 @@ export function SavingsCollapsibleSection({
             title={title}
             pills={<span className="max-sm:hidden"><StatusPill status="primary">{description}</StatusPill></span>}
             amount={
-              totalLabel ? <b className="whitespace-nowrap tabular-nums text-[#211D33]">{totalLabel}</b> : undefined
+              totalLabel ? <b className="whitespace-nowrap tabular-nums text-[#13233B]">{totalLabel}</b> : undefined
             }
             className="max-sm:flex-row max-sm:items-center max-sm:gap-x-2 max-sm:[&>span:nth-child(2)]:shrink-0 max-sm:[&>span:nth-child(2)]:pl-0"
             open={open}

@@ -37,25 +37,25 @@ export function ChoiceCardGroup({ value, onChange, options, className }: ChoiceC
             className={classNames(
               'group relative min-h-11 overflow-hidden rounded-[10px] border p-4 text-left transition-colors',
               active
-                ? 'border-[#6D5DF6] bg-[#EFEDFD]/60 ring-1 ring-[#6D5DF6]/20'
-                : 'border-[#E6E3F2] bg-white hover:bg-[#F4F2FE]',
+                ? 'border-[#1673C4] bg-[#E3EEF9]/60 ring-1 ring-[#1673C4]/20'
+                : 'border-[#D9E2EF] bg-white hover:bg-[#EEF4FB]',
             )}
           >
             <div className="flex items-start gap-3">
               <div
-                className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#EFEDFD] text-[#5748D6]"
+                className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#E3EEF9] text-[#125E9F]"
               >
                 <Icon size={18} strokeWidth={2} />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="min-w-0 break-words text-sm font-bold leading-snug text-[#211D33]">{opt.label}</p>
+                  <p className="min-w-0 break-words text-sm font-bold leading-snug text-[#13233B]">{opt.label}</p>
                   {active ? <StatusPill status="primary" size="xs">aktív</StatusPill> : null}
                 </div>
-                {opt.subtitle ? <p className="text-xs leading-snug text-[#6E6A82] font-medium mt-0.5">{opt.subtitle}</p> : null}
-                {opt.description ? <p className="mt-2 text-[13px] text-[#6E6A82] leading-relaxed">{opt.description}</p> : null}
+                {opt.subtitle ? <p className="text-xs leading-snug text-[#5A6B84] font-medium mt-0.5">{opt.subtitle}</p> : null}
+                {opt.description ? <p className="mt-2 text-[13px] text-[#5A6B84] leading-relaxed">{opt.description}</p> : null}
                 {opt.bestFor ? (
-                  <p className="mt-2 text-xs leading-snug text-[#6E6A82] italic">{opt.bestFor}</p>
+                  <p className="mt-2 text-xs leading-snug text-[#5A6B84] italic">{opt.bestFor}</p>
                 ) : null}
               </div>
             </div>

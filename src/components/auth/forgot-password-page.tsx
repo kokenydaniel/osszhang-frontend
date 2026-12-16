@@ -80,10 +80,10 @@ export function ForgotPasswordPage() {
             <MailWarning size={18} strokeWidth={2} />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-bold leading-snug text-[#211D33]">
+            <p className="text-sm font-bold leading-snug text-[#13233B]">
               Most nem tudunk e-mailt küldeni
             </p>
-            <p className="mt-1 text-[13px] leading-relaxed text-[#6E6A82]">
+            <p className="mt-1 text-[13px] leading-relaxed text-[#5A6B84]">
               A szerveren jelenleg nincs beállítva az e-mail-küldés, ezért a
               jelszó-visszaállító link nem tud megérkezni. Kérd meg a háztartás
               tulajdonosát, hogy segítsen, vagy próbáld újra később.
@@ -125,7 +125,7 @@ export function ForgotPasswordPage() {
       <div className="mt-4 text-center">
         <Link
           href="/login"
-          className="inline-flex min-h-11 items-center gap-1.5 px-2 text-[13px] font-bold leading-snug text-[#5748D6] transition-colors hover:text-[#211D33]"
+          className="inline-flex min-h-11 items-center gap-1.5 px-2 text-[13px] font-bold leading-snug text-[#125E9F] transition-colors hover:text-[#13233B]"
         >
           <ArrowLeft size={16} className="shrink-0" /> Vissza a bejelentkezéshez
         </Link>

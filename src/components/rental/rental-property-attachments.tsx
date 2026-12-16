@@ -81,19 +81,19 @@ export function RentalPropertyAttachments({ propertyId, canEdit = true, onCountC
 
   if (!enabled) {
     return (
-      <p className="text-xs text-[#6E6A82]">
+      <p className="text-xs text-[#5A6B84]">
         A szerződés feltöltéséhez csatolás funkció és Premium szükséges.
       </p>
     );
   }
 
   return (
-    <div className="space-y-2 border-t border-[#E6E3F2] pt-4">
-      <div className="flex items-center gap-1.5 text-[0.65rem] font-medium text-[#6E6A82] uppercase tracking-wider">
+    <div className="space-y-2 border-t border-[#D9E2EF] pt-4">
+      <div className="flex items-center gap-1.5 text-[0.65rem] font-medium text-[#5A6B84] uppercase tracking-wider">
         <FileText size={12} />
         Szerződés / mellékletek
       </div>
-      <p className="text-xs text-[#6E6A82]">Pl. bérleti szerződés, kauciós megállapodás — PDF.</p>
+      <p className="text-xs text-[#5A6B84]">Pl. bérleti szerződés, kauciós megállapodás — PDF.</p>
       {files.map((file) => (
         <AttachmentFileRow
           key={file.id}

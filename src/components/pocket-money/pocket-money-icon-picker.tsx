@@ -35,7 +35,7 @@ export function PocketMoneyIconPicker({
             onClick={() => onChange(icon.id)}
             className={classNames(
               'flex min-h-11 w-full min-w-0 flex-col items-center gap-1 rounded-[10px] p-1.5 transition-colors',
-              selected ? 'bg-[#EFEDFD] ring-1 ring-[#6D5DF6]' : 'hover:bg-[#F4F2FE]',
+              selected ? 'bg-[#E3EEF9] ring-1 ring-[#1673C4]' : 'hover:bg-[#EEF4FB]',
             )}
           >
             <PocketMoneyAvatar
@@ -47,7 +47,7 @@ export function PocketMoneyIconPicker({
               iconColor={selected ? iconColor : null}
               className="!h-11 !w-11 [&_svg]:!h-5 [&_svg]:!w-5"
             />
-            <span className="w-full truncate text-center text-[0.65rem] text-[#6E6A82]">
+            <span className="w-full truncate text-center text-[0.65rem] text-[#5A6B84]">
               {icon.label}
             </span>
           </button>

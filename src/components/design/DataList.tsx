@@ -17,8 +17,8 @@ export function DataList({ children, className, bordered = true }: DataListProps
     <div
       data-inner-card={bordered || undefined}
       className={classNames(
-        'flex flex-col divide-y divide-[#E6E3F2]',
-        bordered && 'rounded-[10px] border border-[#E6E3F2] bg-white overflow-hidden',
+        'flex flex-col divide-y divide-[#D9E2EF]',
+        bordered && 'rounded-[10px] border border-[#D9E2EF] bg-white overflow-hidden',
         className,
       )}
     >
@@ -43,12 +43,12 @@ interface DataRowProps {
 }
 
 const iconToneClass = {
-  primary: 'bg-[#EFEDFD] text-[#5748D6]',
+  primary: 'bg-[#E3EEF9] text-[#125E9F]',
   success: 'bg-[#E7F6EE] text-[#177A4C]',
   danger: 'bg-[#FDEBEC] text-[#B42332]',
   warning: 'bg-[#FDF0DC] text-[#9A5F04]',
   info: 'bg-[#E8F1FC] text-[#1F5FA8]',
-  neutral: 'bg-[#EFEDFD] text-[#5748D6]',
+  neutral: 'bg-[#E3EEF9] text-[#125E9F]',
 };
 
 export function DataRow({
@@ -93,8 +93,8 @@ export function DataRow({
     >
       {iconNode}
       <div className="flex-1 min-w-0">
-        <div className="text-sm font-bold leading-snug text-[#211D33] truncate">{title}</div>
-        {subtitle && <div className="text-xs leading-snug text-[#6E6A82] mt-0.5 truncate">{subtitle}</div>}
+        <div className="text-sm font-bold leading-snug text-[#13233B] truncate">{title}</div>
+        {subtitle && <div className="text-xs leading-snug text-[#5A6B84] mt-0.5 truncate">{subtitle}</div>}
       </div>
       {meta && <div className="hidden sm:flex flex-col items-end gap-0.5 shrink-0 text-xs text-muted-foreground">{meta}</div>}
       {trailing && <div className="min-w-0 max-w-[50%] break-words text-right tabular-nums max-sm:shrink-0 max-sm:whitespace-nowrap">{trailing}</div>}
@@ -125,13 +125,13 @@ export function Section({ title, description, info, action, children, className,
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             {title && (
-              <h2 className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.06em] leading-snug text-[#6E6A82]">
+              <h2 className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.06em] leading-snug text-[#5A6B84]">
                 {title}
                 {info && <InfoTooltip content={info} />}
               </h2>
             )}
             {description && (
-              <p className="text-[13px] leading-relaxed text-[#6E6A82] mt-1">{description}</p>
+              <p className="text-[13px] leading-relaxed text-[#5A6B84] mt-1">{description}</p>
             )}
           </div>
           {action && <div className="min-w-0 max-w-full [&_a]:max-w-full [&_button]:max-w-full">{action}</div>}

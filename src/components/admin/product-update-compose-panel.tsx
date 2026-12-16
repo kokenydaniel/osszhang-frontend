@@ -77,7 +77,7 @@ export function ProductUpdateComposePanel({ creating = false, onPublish }: Produ
 
   return (
     <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
-      <div className="flex min-w-0 flex-col gap-4 rounded-[10px] border border-[#E6E3F2] bg-white p-4 sm:p-6">
+      <div className="flex min-w-0 flex-col gap-4 rounded-[10px] border border-[#D9E2EF] bg-white p-4 sm:p-6">
         <div>
           <h2 className="text-base font-semibold text-foreground">Mit jelentünk be?</h2>
           <p className="text-sm text-muted-foreground mt-1">
@@ -98,8 +98,8 @@ export function ProductUpdateComposePanel({ creating = false, onPublish }: Produ
               className={classNames(
                 'inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-bold transition-colors',
                 category === cat
-                  ? 'border-[#6D5DF6] bg-[#EFEDFD] text-[#5748D6]'
-                  : 'border-[#E6E3F2] bg-white text-[#6E6A82] hover:bg-[#F4F2FE] hover:text-[#211D33]',
+                  ? 'border-[#1673C4] bg-[#E3EEF9] text-[#125E9F]'
+                  : 'border-[#D9E2EF] bg-white text-[#5A6B84] hover:bg-[#EEF4FB] hover:text-[#13233B]',
               )}
             >
               {PRODUCT_UPDATE_CATEGORY_LABELS[cat]}
@@ -119,8 +119,8 @@ export function ProductUpdateComposePanel({ creating = false, onPublish }: Produ
                 className={classNames(
                   'flex min-h-11 min-w-0 items-start gap-3 rounded-[10px] border p-4 text-left transition-colors',
                   active
-                    ? 'border-[#6D5DF6] bg-[#EFEDFD] ring-1 ring-[#6D5DF6]'
-                    : 'border-[#E6E3F2] bg-white hover:bg-[#F4F2FE]',
+                    ? 'border-[#1673C4] bg-[#E3EEF9] ring-1 ring-[#1673C4]'
+                    : 'border-[#D9E2EF] bg-white hover:bg-[#EEF4FB]',
                 )}
               >
                 <span
@@ -142,7 +142,7 @@ export function ProductUpdateComposePanel({ creating = false, onPublish }: Produ
           })}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 border-t border-[#E6E3F2] pt-3 [&>button]:w-full sm:[&>button]:w-auto">
+        <div className="flex flex-wrap items-center gap-3 border-t border-[#D9E2EF] pt-3 [&>button]:w-full sm:[&>button]:w-auto">
           <Button
             size="lg"
             loading={creating}

@@ -16,8 +16,8 @@ const styles: Record<Status, { bg: string; text: string; dot: string }> = {
   danger: { bg: 'bg-[#FDEBEC]', text: 'text-[#B42332]', dot: 'bg-[#B42332]' },
   warning: { bg: 'bg-[#FDF0DC]', text: 'text-[#9A5F04]', dot: 'bg-[#9A5F04]' },
   info: { bg: 'bg-[#E8F1FC]', text: 'text-[#1F5FA8]', dot: 'bg-[#1F5FA8]' },
-  primary: { bg: 'bg-[#EFEDFD]', text: 'text-[#5748D6]', dot: 'bg-[#6D5DF6]' },
-  neutral: { bg: 'bg-[#F4F2FE]', text: 'text-[#6E6A82]', dot: 'bg-[#6E6A82]' },
+  primary: { bg: 'bg-[#E3EEF9]', text: 'text-[#125E9F]', dot: 'bg-[#1673C4]' },
+  neutral: { bg: 'bg-[#EEF4FB]', text: 'text-[#5A6B84]', dot: 'bg-[#5A6B84]' },
 };
 
 /**

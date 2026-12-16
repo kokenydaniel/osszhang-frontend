@@ -57,7 +57,7 @@ export function InsurancePoliciesTable({
     <div className="min-w-0 lg:overflow-x-auto">
       <table className="responsive-plain-table w-full text-sm border-collapse lg:min-w-[760px]">
         <thead>
-          <tr className="border-b border-[#E6E3F2] text-left text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
+          <tr className="border-b border-[#D9E2EF] text-left text-xs font-bold uppercase tracking-[0.06em] text-[#5A6B84]">
             <th className="py-2 px-2 font-medium">Név</th>
             <th className="py-2 px-2 font-medium">Biztosító</th>
             <th className="py-2 px-2 font-medium">Gyakoriság</th>
@@ -74,7 +74,7 @@ export function InsurancePoliciesTable({
           {policies.map((p) => {
             const coverage = computePolicyCoverage(p);
             return (
-            <tr key={p.id} className="border-b border-[#E6E3F2] hover:bg-[#EFEDFD]/50">
+            <tr key={p.id} className="border-b border-[#D9E2EF] hover:bg-[#E3EEF9]/50">
               <td className="py-2.5 px-2">
                 <EntityCell
                   icon={policyPresentation(p).icon}
@@ -105,7 +105,7 @@ export function InsurancePoliciesTable({
               <td className="py-2.5 px-2">
                 {coverage.coverageAmount !== null && coverage.replacementValue !== null ? (
                   <div className="flex flex-col gap-1">
-                    <span className="text-xs font-bold tabular-nums text-[#211D33]">
+                    <span className="text-xs font-bold tabular-nums text-[#13233B]">
                       {coverage.coveragePercent}%
                     </span>
                     <ProgressBar

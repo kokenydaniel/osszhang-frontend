@@ -30,7 +30,7 @@ function resolveToneClass(tone: ProgressBarTone, progress: number): string {
     case 'danger':
       return 'bg-[#DE3B4B]';
     case 'gradient':
-      return 'bg-[#6D5DF6]';
+      return 'bg-[#1673C4]';
     case 'thresholds':
       return resolveThresholdTone(progress);
     default:
@@ -48,7 +48,7 @@ export function ProgressBar({ value, max, size = 'sm', tone = 'primary', barClas
       aria-valuemax={100}
       aria-valuenow={Math.round(progress)}
       className={classNames(
-        'block w-full bg-[#ECEAF7] rounded-full overflow-hidden',
+        'block w-full bg-[#E8EEF6] rounded-full overflow-hidden',
         size === 'sm' ? 'h-[7px]' : 'h-[10px]',
         className,
       )}

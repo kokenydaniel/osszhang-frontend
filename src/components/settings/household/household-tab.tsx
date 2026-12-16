@@ -257,7 +257,7 @@ export function SettingsHouseholdTab() {
             title="Háztartás neve"
             description="Ez a megjelenő név az egész család számára."
             icon={Home}
-            toneClassName="bg-[#EFEDFD] text-[#5748D6]"
+            toneClassName="bg-[#E3EEF9] text-[#125E9F]"
             footer={
               <Button type="submit" form="household-name-form" disabled={isNameSaving}>
                 <Save size={13} />
@@ -350,7 +350,7 @@ export function SettingsHouseholdTab() {
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        className="min-h-11 min-w-11 text-[#6E6A82] hover:text-destructive sm:min-h-8 sm:min-w-8"
+                        className="min-h-11 min-w-11 text-[#5A6B84] hover:text-destructive sm:min-h-8 sm:min-w-8"
                         aria-label={`${formatDisplayName(member.first_name, member.last_name)} fiókjának törlése`}
                         onClick={() =>
                           requestDelete({
@@ -409,7 +409,7 @@ export function SettingsHouseholdTab() {
           onRoleChange={(role) => setNewMemberData((prev) => ({ ...prev, role }))}
         >
         <form id="new-member-form" onSubmit={handleAddMember} className="flex flex-col gap-4">
-          <p className="text-[13px] leading-relaxed text-[#6E6A82]">
+          <p className="text-[13px] leading-relaxed text-[#5A6B84]">
             Felhasználónév és ideiglenes jelszó — első belépéskor kötelező új
             jelszót választania. A szerepkör a fent kiválasztott lesz.
           </p>
@@ -450,7 +450,7 @@ export function SettingsHouseholdTab() {
               <div className="relative">
                 <Lock
                   size={14}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6E6A82] pointer-events-none"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[#5A6B84] pointer-events-none"
                 />
                 <Input
                   type="password"
@@ -463,7 +463,7 @@ export function SettingsHouseholdTab() {
               </div>
             </FormField>
           </div>
-          <div className="space-y-2 pt-2 border-t border-[#E6E3F2]">
+          <div className="space-y-2 pt-2 border-t border-[#D9E2EF]">
             <FieldLabel info={HELP.settings.invitePermissions}>Alapértelmezett modul jogosultságok</FieldLabel>
             <div className="flex flex-wrap gap-1.5">
               {activeAssignablePermissions.map((mod) => {

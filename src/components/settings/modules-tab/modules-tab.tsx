@@ -624,7 +624,7 @@ export function SettingsModulesTab() {
                 </>
               )}
             </p>
-            <label className="inline-flex min-h-11 shrink-0 items-center gap-2.5 rounded-[8px] border border-[#E6E3F2] bg-white px-3 py-2 text-sm font-medium cursor-pointer">
+            <label className="inline-flex min-h-11 shrink-0 items-center gap-2.5 rounded-[8px] border border-[#D9E2EF] bg-white px-3 py-2 text-sm font-medium cursor-pointer">
               <Switch
                 checked={previewAsRegularUser}
                 onCheckedChange={setPreviewAsRegularUser}
@@ -660,7 +660,7 @@ export function SettingsModulesTab() {
             enabled={budgetEnabled}
             onToggle={(next) => setBudgetEnabled(next)}
             icon={<Wallet size={22} strokeWidth={2} />}
-            iconClassName="bg-[#E7F6EE] text-[#177A4C] border border-[#E6E3F2]"
+            iconClassName="bg-[#E7F6EE] text-[#177A4C] border border-[#D9E2EF]"
             footer={
               <Button type="button" onClick={() => void handleBudgetSave()} loading={isBudgetSaving} disabled={isBudgetSaving}>
                 <Save size={13} />
@@ -673,7 +673,7 @@ export function SettingsModulesTab() {
             </SettingsCollapsibleSection>
 
             <SettingsCollapsibleSection title="Kategóriák" description="Költségkategóriák és színeik.">
-            <p className="text-sm text-[#6E6A82] leading-relaxed">
+            <p className="text-sm text-[#5A6B84] leading-relaxed">
               A költségvetésben használt címkék — strukturálják a kiadásokat és bevételeket.
             </p>
             <BudgetCategoryColorsEditor
@@ -689,7 +689,7 @@ export function SettingsModulesTab() {
                   setNewCat('');
                 }
               }}
-              className="flex flex-col gap-2 sm:flex-row sm:items-end rounded-[10px] border border-dashed border-[#E6E3F2] bg-[#EFEDFD]/60 p-4"
+              className="flex flex-col gap-2 sm:flex-row sm:items-end rounded-[10px] border border-dashed border-[#D9E2EF] bg-[#E3EEF9]/60 p-4"
             >
               <div className="flex-1">
                 <FormField label="Új kategória" info={HELP.settings.categoryName}>
@@ -739,7 +739,7 @@ export function SettingsModulesTab() {
             platformPreview={savingsProps.platformPreview}
             onToggle={savingsProps.onToggle}
             icon={<PiggyBank size={22} strokeWidth={2} />}
-            iconClassName="bg-[#EFEDFD] text-[#5748D6] border border-[#E6E3F2]"
+            iconClassName="bg-[#E3EEF9] text-[#125E9F] border border-[#D9E2EF]"
             footer={
               <Button type="button" onClick={() => void handleSavingsSave()} loading={isSavingsSaving} disabled={isSavingsSaving}>
                 <Save size={13} />
@@ -766,7 +766,7 @@ export function SettingsModulesTab() {
             platformPreview={debtsProps.platformPreview}
             onToggle={debtsProps.onToggle}
             icon={<TrendingDown size={22} strokeWidth={2} />}
-            iconClassName="bg-[#FDEBEC] text-[#B42332] border border-[#E6E3F2]"
+            iconClassName="bg-[#FDEBEC] text-[#B42332] border border-[#D9E2EF]"
             footer={
               <Button type="button" onClick={() => void handleDebtsSave()} loading={isDebtsSaving} disabled={isDebtsSaving}>
                 <Save size={13} />
@@ -793,7 +793,7 @@ export function SettingsModulesTab() {
             platformPreview={utilitiesProps.platformPreview}
             onToggle={utilitiesProps.onToggle}
             icon={<Droplets size={22} strokeWidth={2} />}
-            iconClassName="bg-[#E8F1FC] text-[#1F5FA8] border border-[#E6E3F2]"
+            iconClassName="bg-[#E8F1FC] text-[#1F5FA8] border border-[#D9E2EF]"
             footer={
               <Button type="button" onClick={() => void handleUtilitiesSave()} loading={isUtilitiesSaving} disabled={isUtilitiesSaving}>
                 <Save size={13} />
@@ -910,7 +910,7 @@ export function SettingsModulesTab() {
             platformPreview={businessProps.platformPreview}
             onToggle={businessProps.onToggle}
             icon={<TrendingUp size={22} strokeWidth={2} />}
-            iconClassName="bg-[#E7F6EE] text-[#177A4C] border border-[#E6E3F2]"
+            iconClassName="bg-[#E7F6EE] text-[#177A4C] border border-[#D9E2EF]"
             footer={
               <Button type="button" onClick={() => void handleBusinessSave()} loading={isBusinessSaving} disabled={isBusinessSaving}>
                 <Save size={13} />
@@ -953,7 +953,7 @@ export function SettingsModulesTab() {
                   disabled={!businessEnabled}
                 />
                 {shopifyImportEnabled && businessEnabled && shopifyAllowed ? (
-                  <div className="grid grid-cols-1 gap-4 rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD]/60 p-4">
+                  <div className="grid grid-cols-1 gap-4 rounded-[10px] border border-[#D9E2EF] bg-[#E3EEF9]/60 p-4">
                     <FormField label="Shopify bolt URL" info={HELP.settings.shopifyUrl}>
                       <Input
                         value={shopifyShopUrl}
@@ -973,7 +973,7 @@ export function SettingsModulesTab() {
                       <div className="relative">
                         <Lock
                           size={14}
-                          className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6E6A82] pointer-events-none"
+                          className="absolute left-3 top-1/2 -translate-y-1/2 text-[#5A6B84] pointer-events-none"
                         />
                         <Input
                           type="password"
@@ -1034,7 +1034,7 @@ export function SettingsModulesTab() {
                   disabled={!businessEnabled}
                 />
                 {woocommerceImportEnabled && businessEnabled && woocommerceAllowed ? (
-                  <div className="grid grid-cols-1 gap-4 rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD]/60 p-4">
+                  <div className="grid grid-cols-1 gap-4 rounded-[10px] border border-[#D9E2EF] bg-[#E3EEF9]/60 p-4">
                     <FormField label="Bolt URL">
                       <Input
                         value={woocommerceShopUrl}
@@ -1083,7 +1083,7 @@ export function SettingsModulesTab() {
                   disabled={!businessEnabled}
                 />
                 {unasImportEnabled && businessEnabled && unasAllowed ? (
-                  <div className="grid grid-cols-1 gap-4 rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD]/60 p-4">
+                  <div className="grid grid-cols-1 gap-4 rounded-[10px] border border-[#D9E2EF] bg-[#E3EEF9]/60 p-4">
                     <FormField label="Bolt azonosító">
                       <Input value={unasShopId} onChange={(e) => setUnasShopId(e.target.value)} placeholder="UNAS shop ID" />
                     </FormField>
@@ -1118,7 +1118,7 @@ export function SettingsModulesTab() {
                 disabled={!businessEnabled}
               />
               {sumupImportEnabled && businessEnabled && sumupAllowed ? (
-                <div className="grid grid-cols-1 gap-4 rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD]/60 p-4">
+                <div className="grid grid-cols-1 gap-4 rounded-[10px] border border-[#D9E2EF] bg-[#E3EEF9]/60 p-4">
                   <FormField label="Merchant kód" info={HELP.settings.sumupMerchantCode}>
                     <Input
                       value={sumupMerchantCode}
@@ -1140,7 +1140,7 @@ export function SettingsModulesTab() {
                       autoComplete="new-password"
                     />
                   </FormField>
-                  <p className="text-xs text-[#6E6A82]">
+                  <p className="text-xs text-[#5A6B84]">
                     {businessSettings.sumup_last_synced_at
                       ? `Utolsó SumUp import: ${new Date(businessSettings.sumup_last_synced_at).toLocaleString('hu-HU')}`
                       : 'Import: Vállalkozás → Dokumentumok → Importálás SumUp-ból.'}
@@ -1218,7 +1218,7 @@ export function SettingsModulesTab() {
             platformPreview={insuranceProps.platformPreview}
             onToggle={insuranceProps.onToggle}
             icon={<Shield size={22} strokeWidth={2} />}
-            iconClassName="bg-[#E8F1FC] text-[#1F5FA8] border border-[#E6E3F2]"
+            iconClassName="bg-[#E8F1FC] text-[#1F5FA8] border border-[#D9E2EF]"
             footer={
               <Button
                 type="button"
@@ -1253,7 +1253,7 @@ export function SettingsModulesTab() {
             platformPreview={rentalProps.platformPreview}
             onToggle={rentalProps.onToggle}
             icon={<Home size={22} strokeWidth={2} />}
-            iconClassName="bg-[#EFEDFD] text-[#5748D6] border border-[#E6E3F2]"
+            iconClassName="bg-[#E3EEF9] text-[#125E9F] border border-[#D9E2EF]"
             footer={
               <Button
                 type="button"
@@ -1311,7 +1311,7 @@ export function SettingsModulesTab() {
                 Ez a modul a Pro csomag része.
               </InsightBanner>
             ) : (
-              <p className="text-sm text-[#6E6A82]">
+              <p className="text-sm text-[#5A6B84]">
                 A Pénzügyek menüben jelenik meg. Nem keveredik a Tartozások modullal (amit te tartozol).
               </p>
             )}
@@ -1321,10 +1321,10 @@ export function SettingsModulesTab() {
       )}
 
       {isAdmin && (
-        <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4 space-y-4">
+        <div className="rounded-[10px] border border-[#D9E2EF] bg-white p-[22px] max-sm:p-4 space-y-4">
           <div>
-            <h3 className="text-base font-semibold text-[#211D33]">Vezérlőpult</h3>
-            <p className="text-sm text-[#6E6A82] mt-1">Widget sorrend és megjelenés — egész háztartásra érvényes.</p>
+            <h3 className="text-base font-semibold text-[#13233B]">Vezérlőpult</h3>
+            <p className="text-sm text-[#5A6B84] mt-1">Widget sorrend és megjelenés — egész háztartásra érvényes.</p>
           </div>
           <DashboardSettingsEditor value={dashboardSettings} onChange={setDashboardSettings} />
           <div className="flex justify-end pt-2">

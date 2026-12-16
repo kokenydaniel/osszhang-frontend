@@ -266,7 +266,7 @@ export function BudgetTransactionForm({
       </div>
 
       {showSharingFields ? (
-        <div className="grid min-w-0 grid-cols-1 gap-3 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-3 min-[420px]:grid-cols-2">
+        <div className="grid min-w-0 grid-cols-1 gap-3 rounded-[10px] border border-[#D9E2EF] bg-[#F7F9FC] p-3 min-[420px]:grid-cols-2">
           <div className="min-w-0 space-y-1.5">
             <FieldLabel hint="Aki ténylegesen kifizette ezt a kiadást.">Ki fizette?</FieldLabel>
             <NativeSelect

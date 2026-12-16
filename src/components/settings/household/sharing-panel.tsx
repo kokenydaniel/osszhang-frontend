@@ -188,10 +188,10 @@ export function SharingPanel() {
         title="Kassza szabályai"
         description="Hogyan osztoztok a pénzen. Ki tartozik kinek, az irányítópulton látszik. Teljesen közös kasszánál minden marad a régiben."
         icon={Scale}
-        toneClassName="bg-[#EFEDFD] text-[#5748D6]"
+        toneClassName="bg-[#E3EEF9] text-[#125E9F]"
       >
         {loading ? (
-          <p className="flex min-h-11 items-center gap-2 text-sm text-[#6E6A82]">
+          <p className="flex min-h-11 items-center gap-2 text-sm text-[#5A6B84]">
             <Loader2 size={16} className="shrink-0 animate-spin" aria-hidden />
             Kassza beállítások betöltése…
           </p>
@@ -215,8 +215,8 @@ export function SharingPanel() {
         ) : (
           <div className="flex min-w-0 flex-col gap-4">
             {isReader ? (
-              <p className="flex items-start gap-2 rounded-[8px] border border-[#E6E3F2] bg-[#F4F2FE] px-3 py-2.5 text-[13px] leading-relaxed text-[#211D33]">
-                <Eye size={16} className="mt-0.5 shrink-0 text-[#5748D6]" aria-hidden />
+              <p className="flex items-start gap-2 rounded-[8px] border border-[#D9E2EF] bg-[#EEF4FB] px-3 py-2.5 text-[13px] leading-relaxed text-[#13233B]">
+                <Eye size={16} className="mt-0.5 shrink-0 text-[#125E9F]" aria-hidden />
                 <span className="min-w-0">
                   Csak néző vagy: a kassza beállításait megnézheted, de
                   módosítani nem tudod.
@@ -245,8 +245,8 @@ export function SharingPanel() {
               ))}
             </div>
 
-            <p className="flex items-start gap-2 rounded-[8px] border border-[#E6E3F2] bg-[#FAF9FF] px-3 py-2.5 text-[13px] leading-relaxed text-[#211D33]">
-              <Lock size={16} className="mt-0.5 shrink-0 text-[#5748D6]" aria-hidden />
+            <p className="flex items-start gap-2 rounded-[8px] border border-[#D9E2EF] bg-[#F7F9FC] px-3 py-2.5 text-[13px] leading-relaxed text-[#13233B]">
+              <Lock size={16} className="mt-0.5 shrink-0 text-[#125E9F]" aria-hidden />
               <span className="min-w-0">
                 Privát kassza: a saját privát kasszáját mindenki csak maga látja — a
                 tulajdonos és a szerkesztő sem látja a másikét.
@@ -254,7 +254,7 @@ export function SharingPanel() {
             </p>
 
             {mode === 'fully_shared' ? (
-              <p className="text-sm leading-relaxed text-[#6E6A82]">
+              <p className="text-sm leading-relaxed text-[#5A6B84]">
                 Teljesen közös kasszánál nem kell tételenként választanod, ki fizette vagy
                 ki viseli a kiadást — minden a közös pénzből megy, ahogy eddig.
               </p>
@@ -264,13 +264,13 @@ export function SharingPanel() {
                   title="Tagok összegei"
                   description={`${potMembers.length} tag · havi jövedelem és fix hozzájárulás`}
                 >
-                  <p className="text-[13px] leading-relaxed text-[#6E6A82]">
+                  <p className="text-[13px] leading-relaxed text-[#5A6B84]">
                     A jövedelem a jövedelemarányos megosztáshoz kell, a fix hozzájárulás a
                     részben közös kasszához és a fix arányú megosztáshoz. Üresen is
                     hagyhatod, ha nem használod.
                   </p>
                   {potMembers.length === 0 ? (
-                    <p className="text-sm leading-relaxed text-[#6E6A82]">
+                    <p className="text-sm leading-relaxed text-[#5A6B84]">
                       Még nincs olyan tag, aki részt vesz a kasszában.
                     </p>
                   ) : (
@@ -279,9 +279,9 @@ export function SharingPanel() {
                         const key = String(member.id);
                         return (
                           <li key={member.id} className="flex min-w-0 flex-col gap-2">
-                            <p className="min-w-0 break-words text-sm font-bold leading-snug text-[#211D33]">
+                            <p className="min-w-0 break-words text-sm font-bold leading-snug text-[#13233B]">
                               {member.name}
-                              <span className="ml-2 text-xs font-medium text-[#6E6A82]">
+                              <span className="ml-2 text-xs font-medium text-[#5A6B84]">
                                 {householdRoleLabel(member.role)}
                               </span>
                             </p>
@@ -336,12 +336,12 @@ export function SharingPanel() {
                   title="Kategóriák szabálya"
                   description={`${categories.length} kategória · ki viseli az adott kiadást`}
                 >
-                  <p className="text-[13px] leading-relaxed text-[#6E6A82]">
+                  <p className="text-[13px] leading-relaxed text-[#5A6B84]">
                     Ez az alapértelmezés kategóriánként. Egy-egy kiadásnál ettől el is
                     térhetsz a tétel rögzítésekor.
                   </p>
                   {categories.length === 0 ? (
-                    <p className="text-sm leading-relaxed text-[#6E6A82]">
+                    <p className="text-sm leading-relaxed text-[#5A6B84]">
                       Még nincs kategória a háztartásban.
                     </p>
                   ) : (
@@ -351,7 +351,7 @@ export function SharingPanel() {
                           key={category}
                           className="grid min-w-0 grid-cols-1 items-center gap-1.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,260px)] sm:gap-3"
                         >
-                          <span className="min-w-0 break-words text-sm font-medium leading-snug text-[#211D33]">
+                          <span className="min-w-0 break-words text-sm font-medium leading-snug text-[#13233B]">
                             {category}
                           </span>
                           <NativeSelect
@@ -379,9 +379,9 @@ export function SharingPanel() {
               </>
             )}
 
-            <div className="flex min-w-0 flex-col gap-2 border-t border-[#E6E3F2] pt-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="min-w-0 text-[13px] leading-relaxed text-[#6E6A82]">
-                Jelenlegi beállítás: <strong className="text-[#211D33]">{sharingModeLabel(mode)}</strong>
+            <div className="flex min-w-0 flex-col gap-2 border-t border-[#D9E2EF] pt-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="min-w-0 text-[13px] leading-relaxed text-[#5A6B84]">
+                Jelenlegi beállítás: <strong className="text-[#13233B]">{sharingModeLabel(mode)}</strong>
               </p>
               <Button
                 type="button"

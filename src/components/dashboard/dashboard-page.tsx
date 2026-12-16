@@ -141,7 +141,7 @@ export function DashboardPage() {
             description="Az aktuális adatokra szabott összegzés"
             icon={Sparkles}
           >
-            <div className="min-w-0 break-words text-sm leading-relaxed text-[#211D33] [overflow-wrap:anywhere]">
+            <div className="min-w-0 break-words text-sm leading-relaxed text-[#13233B] [overflow-wrap:anywhere]">
               {state.aiDashboardAdvice}
             </div>
           </DashboardCollapsiblePanel>
@@ -200,7 +200,7 @@ export function DashboardPage() {
           <span className="flex flex-col gap-0.5">
             <span>Egyenleg, még elkölthető, esedékesek és figyelmeztetések – minden szám egyszer</span>
             <span className="inline-flex flex-wrap items-center gap-2">
-              <GreetingIcon size={14} className="shrink-0 text-[#5748D6]" />
+              <GreetingIcon size={14} className="shrink-0 text-[#125E9F]" />
               <span>
                 {state.greeting}, {formatGivenName(state.user?.first_name) || 'Gazda'}
               </span>
@@ -214,7 +214,7 @@ export function DashboardPage() {
             <WalletSwitcher className="min-w-0 flex-1 sm:w-auto sm:flex-none" />
             {state.householdMembers.length > 0 ? (
               <div className="flex shrink-0 items-center gap-2 sm:self-end">
-                <span className="hidden text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82] sm:inline">Család</span>
+                <span className="hidden text-xs font-bold uppercase tracking-[0.06em] text-[#5A6B84] sm:inline">Család</span>
                 <div className="flex -space-x-1.5 py-0.5 pr-0.5">
                   {state.householdMembers.slice(0, 5).map((member) => {
                     const mi = formatDisplayInitials(member.first_name, member.last_name);
@@ -222,7 +222,7 @@ export function DashboardPage() {
                       <div
                         key={member.id}
                         title={formatDisplayName(member.first_name, member.last_name)}
-                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EFEDFD] text-[0.6rem] font-bold text-[#5748D6] ring-2 ring-white"
+                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#E3EEF9] text-[0.6rem] font-bold text-[#125E9F] ring-2 ring-white"
                       >
                         {mi}
                       </div>

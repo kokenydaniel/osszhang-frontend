@@ -240,7 +240,7 @@ export function BankSyncPanel({
     <div className="flex flex-col gap-2.5">
       <label
         htmlFor={compact ? 'bank-aspsp-compact' : 'bank-aspsp'}
-        className="text-[13px] font-bold text-[#211D33]"
+        className="text-[13px] font-bold text-[#13233B]"
       >
         Melyik banknál van a számlád?
       </label>
@@ -277,7 +277,7 @@ export function BankSyncPanel({
               : 'Összekapcsolás a bankkal'}
         </Button>
       </div>
-      <p className="text-[13px] leading-snug text-[#6E6A82]">
+      <p className="text-[13px] leading-snug text-[#5A6B84]">
         A bank saját oldalára irányítunk át, ott adod meg a hozzájárulást az egyenleg
         lekérdezéséhez. A banki bejelentkezési adataidat ez az app soha nem látja.
       </p>
@@ -286,16 +286,16 @@ export function BankSyncPanel({
 
   const setupBlock = (
     <div className="flex flex-col gap-3">
-      <p className="text-[13px] leading-snug text-[#6E6A82]">
+      <p className="text-[13px] leading-snug text-[#5A6B84]">
         A banki szinkron még nincs beállítva a szerveren, ezért az egyenleg kézzel megadott.
         A beállítás egyszeri, utána itt tudod összekapcsolni a számlát.
       </p>
-      <div className="rounded-[10px] border border-[#E6E3F2] bg-[#F4F2FE] p-4">
-        <div className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
+      <div className="rounded-[10px] border border-[#D9E2EF] bg-[#EEF4FB] p-4">
+        <div className="text-xs font-bold uppercase tracking-[0.06em] text-[#5A6B84]">
           Redirect URL az Enable Banking appban
         </div>
         <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-          <code className="min-w-0 break-all text-[13px] font-bold text-[#211D33]">
+          <code className="min-w-0 break-all text-[13px] font-bold text-[#13233B]">
             {redirectUrl}
           </code>
           <Button
@@ -311,7 +311,7 @@ export function BankSyncPanel({
           </Button>
         </div>
       </div>
-      <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-[13px] leading-snug text-[#211D33]">
+      <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-[13px] leading-snug text-[#13233B]">
         {(status && status.setupSteps.length > 0
           ? status.setupSteps
           : defaultSetupSteps(redirectUrl)
@@ -332,26 +332,26 @@ export function BankSyncPanel({
     <div className="flex flex-col gap-3">
       <dl className="grid grid-cols-1 gap-x-4 gap-y-2 text-[13px] sm:grid-cols-2">
         <div>
-          <dt className="font-bold text-[#6E6A82]">Banki egyenleg</dt>
-          <dd className="whitespace-nowrap font-bold tabular-nums text-[#211D33]">
+          <dt className="font-bold text-[#5A6B84]">Banki egyenleg</dt>
+          <dd className="whitespace-nowrap font-bold tabular-nums text-[#13233B]">
             {connection.bankBalance !== null
               ? formatCurrency(connection.bankBalance, connection.currency)
               : 'Még nincs lekérdezve'}
           </dd>
         </div>
         <div>
-          <dt className="font-bold text-[#6E6A82]">Kézi egyenleg</dt>
-          <dd className="whitespace-nowrap font-bold tabular-nums text-[#211D33]">
+          <dt className="font-bold text-[#5A6B84]">Kézi egyenleg</dt>
+          <dd className="whitespace-nowrap font-bold tabular-nums text-[#13233B]">
             {formatCurrency(effectiveManualBalance, connection.currency)}
           </dd>
         </div>
         <div>
-          <dt className="font-bold text-[#6E6A82]">Különbség (banki − kézi)</dt>
+          <dt className="font-bold text-[#5A6B84]">Különbség (banki − kézi)</dt>
           <dd
             className={classNames(
               'whitespace-nowrap font-bold tabular-nums',
               difference === null || difference === 0
-                ? 'text-[#211D33]'
+                ? 'text-[#13233B]'
                 : difference > 0
                   ? 'text-[#177A4C]'
                   : 'text-[#B42332]',
@@ -365,12 +365,12 @@ export function BankSyncPanel({
           </dd>
         </div>
         <div>
-          <dt className="font-bold text-[#6E6A82]">Utolsó szinkron</dt>
-          <dd className="whitespace-nowrap text-[#211D33]">{formatDateTime(connection.lastSyncedAt)}</dd>
+          <dt className="font-bold text-[#5A6B84]">Utolsó szinkron</dt>
+          <dd className="whitespace-nowrap text-[#13233B]">{formatDateTime(connection.lastSyncedAt)}</dd>
         </div>
         <div>
-          <dt className="font-bold text-[#6E6A82]">Hozzájárulás érvényes</dt>
-          <dd className="whitespace-nowrap text-[#211D33]">
+          <dt className="font-bold text-[#5A6B84]">Hozzájárulás érvényes</dt>
+          <dd className="whitespace-nowrap text-[#13233B]">
             {connection.consentValidUntil
               ? `${formatDate(connection.consentValidUntil)}-ig`
               : '—'}
@@ -379,14 +379,14 @@ export function BankSyncPanel({
       </dl>
 
       {difference !== null && difference !== 0 ? (
-        <p className="text-[13px] leading-snug text-[#6E6A82]">
+        <p className="text-[13px] leading-snug text-[#5A6B84]">
           {difference > 0
             ? 'A bank többet mutat, mint a kézi egyenleg — például még rögzítetlen bevétel vagy visszautalás miatt.'
             : 'A kézi egyenleg magasabb, mint amit a bank mutat — például még rögzítetlen kiadás vagy zárolt összeg miatt.'}
         </p>
       ) : null}
 
-      <p className="text-[13px] leading-snug text-[#211D33]">
+      <p className="text-[13px] leading-snug text-[#13233B]">
         A költségvetés most a{' '}
         <b>{effective.source === 'bank' ? 'banki egyenleget' : 'kézi egyenleget'}</b>{' '}
         használja
@@ -445,14 +445,14 @@ export function BankSyncPanel({
   const body = (
     <div className="flex flex-col gap-3">
       {readOnly ? (
-        <p className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#6E6A82]">
+        <p className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#5A6B84]">
           <Lock size={13} aria-hidden />
           Csak megtekintés — olvasó jogosultsággal a banki kapcsolat nem módosítható.
         </p>
       ) : null}
 
       {loading ? (
-        <p className="text-[13px] text-[#6E6A82]" role="status">
+        <p className="text-[13px] text-[#5A6B84]" role="status">
           Banki szinkron állapotának betöltése…
         </p>
       ) : loadError ? (
@@ -473,11 +473,11 @@ export function BankSyncPanel({
         </div>
       ) : status?.status === 'not_configured' ? (
         compact ? (
-          <p className="text-[13px] leading-snug text-[#6E6A82]">
+          <p className="text-[13px] leading-snug text-[#5A6B84]">
             A banki szinkron még nincs beállítva, az egyenleg kézzel megadott.{' '}
             <Link
               href="/settings?tab=bank"
-              className="font-bold text-[#5748D6] underline-offset-2 hover:underline"
+              className="font-bold text-[#125E9F] underline-offset-2 hover:underline"
             >
               Beállítás lépései
             </Link>
@@ -487,7 +487,7 @@ export function BankSyncPanel({
         )
       ) : status?.status === 'disconnected' ? (
         <>
-          <p className="text-[13px] leading-snug text-[#6E6A82]">
+          <p className="text-[13px] leading-snug text-[#5A6B84]">
             Bank nincs összekötve, az egyenleg kézzel megadott. Összekapcsolás után
             a banki egyenleg automatikusan frissül, a kézi egyenleg bármikor felülírhatja.
           </p>
@@ -572,7 +572,7 @@ export function BankSyncPanel({
           type="button"
           aria-expanded={mobileOpen || urgent}
           onClick={() => setMobileOpen((v) => !v)}
-          className="flex min-h-11 w-full items-center justify-between gap-2 text-left text-[13px] font-bold text-[#5748D6]"
+          className="flex min-h-11 w-full items-center justify-between gap-2 text-left text-[13px] font-bold text-[#125E9F]"
         >
           <span className="inline-flex min-w-0 items-center gap-1.5">
             <Landmark size={15} aria-hidden className="shrink-0" />

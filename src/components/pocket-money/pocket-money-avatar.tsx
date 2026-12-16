@@ -30,10 +30,10 @@ const sizeClasses: Record<'sm' | 'md' | 'lg' | 'sticker', string> = {
 const STICKER_PALETTES = [
   { bg: 'bg-[#FDF0DC]', icon: 'text-[#9A5F04]' },
   { bg: 'bg-[#E3F0FB]', icon: 'text-[#1D5F9E]' },
-  { bg: 'bg-[#EFEDFD]', icon: 'text-[#5748D6]' },
+  { bg: 'bg-[#E3EEF9]', icon: 'text-[#125E9F]' },
   { bg: 'bg-[#E7F6EE]', icon: 'text-[#177A4C]' },
   { bg: 'bg-[#FDEBEC]', icon: 'text-[#B42332]' },
-  { bg: 'bg-[#FAF9FF]', icon: 'text-[#211D33]' },
+  { bg: 'bg-[#F7F9FC]', icon: 'text-[#13233B]' },
 ];
 
 function paletteForIcon(iconId: string) {
@@ -88,16 +88,16 @@ export function PocketMoneyAvatar({
     sizeClasses[resolvedSize],
     'rounded-full',
     !bgStyle && palette.bg,
-    'border border-[#E6E3F2]',
-    active && ['ring-2 ring-[#6D5DF6]', 'z-10'],
+    'border border-[#D9E2EF]',
+    active && ['ring-2 ring-[#1673C4]', 'z-10'],
     className,
   );
 
   const defaultClasses = classNames(
-    'relative inline-flex shrink-0 items-center justify-center rounded-[10px] border text-[#5748D6]',
-    'bg-[#EFEDFD] border-[#E6E3F2] transition-colors',
+    'relative inline-flex shrink-0 items-center justify-center rounded-[10px] border text-[#125E9F]',
+    'bg-[#E3EEF9] border-[#D9E2EF] transition-colors',
     sizeClasses[resolvedSize],
-    active && 'border-[#6D5DF6] ring-2 ring-[#6D5DF6]/30',
+    active && 'border-[#1673C4] ring-2 ring-[#1673C4]/30',
     className,
   );
 

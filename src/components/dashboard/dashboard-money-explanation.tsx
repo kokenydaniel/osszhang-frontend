@@ -31,18 +31,18 @@ export function DashboardMoneyExplanationPanel({
   return (
     <section
       aria-label="Miért ennyi a pénzünk?"
-      className="min-w-0 rounded-[10px] border border-[#E6E3F2] bg-white p-4 sm:p-5"
+      className="min-w-0 rounded-[10px] border border-[#D9E2EF] bg-white p-4 sm:p-5"
     >
-      <h2 className="text-[17px] font-bold leading-tight text-[#211D33]">
+      <h2 className="text-[17px] font-bold leading-tight text-[#13233B]">
         Miért ennyi a pénzünk?
       </h2>
-      <p className="mt-0.5 text-[13px] text-[#6E6A82]">
+      <p className="mt-0.5 text-[13px] text-[#5A6B84]">
         {monthLabel} · {balanceSource.hint}
       </p>
 
       {data ? (
         <>
-          <div className="mt-2 divide-y divide-[#E6E3F2]">
+          <div className="mt-2 divide-y divide-[#D9E2EF]">
             <WhyRow
               label="Hónap eleji egyenleg"
               hint="visszaszámolt nyitó"
@@ -64,21 +64,21 @@ export function DashboardMoneyExplanationPanel({
               tone="negative"
             />
           </div>
-          <div className="mt-3 flex items-baseline justify-between gap-3 rounded-[8px] bg-[#EFEDFD] px-3.5 py-3">
-            <span className="font-bold text-[#211D33]">Jelenlegi egyenleg</span>
-            <span className="whitespace-nowrap text-[17px] font-extrabold tabular-nums text-[#211D33]">
+          <div className="mt-3 flex items-baseline justify-between gap-3 rounded-[8px] bg-[#E3EEF9] px-3.5 py-3">
+            <span className="font-bold text-[#13233B]">Jelenlegi egyenleg</span>
+            <span className="whitespace-nowrap text-[17px] font-extrabold tabular-nums text-[#13233B]">
               {formatHUF(data.currentBalance)}
             </span>
           </div>
-          <p className="mt-2.5 text-[13px] leading-relaxed text-[#6E6A82]">
+          <p className="mt-2.5 text-[13px] leading-relaxed text-[#5A6B84]">
             Ebből még fizetendő{' '}
-            <b className="whitespace-nowrap tabular-nums text-[#211D33]">
+            <b className="whitespace-nowrap tabular-nums text-[#13233B]">
               {formatHUF(data.stillPayable)}
             </b>
             {data.reservesTotal > 0 ? (
               <>
                 , tartalékba félretéve{' '}
-                <b className="whitespace-nowrap tabular-nums text-[#211D33]">
+                <b className="whitespace-nowrap tabular-nums text-[#13233B]">
                   {formatHUF(data.reservesTotal)}
                 </b>
               </>
@@ -87,7 +87,7 @@ export function DashboardMoneyExplanationPanel({
             <b
               className={classNames(
                 'whitespace-nowrap tabular-nums',
-                data.stillSpendable < 0 ? 'text-[#DE3B4B]' : 'text-[#211D33]',
+                data.stillSpendable < 0 ? 'text-[#DE3B4B]' : 'text-[#13233B]',
               )}
             >
               {formatHUF(data.stillSpendable)}
@@ -124,7 +124,7 @@ export function DashboardMoneyExplanationPanel({
           </div>
         </>
       ) : (
-        <p className="mt-3 text-sm leading-relaxed text-[#211D33]">
+        <p className="mt-3 text-sm leading-relaxed text-[#13233B]">
           Ez a magyarázat csak az aktuális hónapra készül, mert a mostani egyenleghez csak
           az aktuális hónap bevételei és kifizetései köthetők. A kiválasztott hónap
           számai a KPI-sorban láthatók.
@@ -147,16 +147,16 @@ function WhyRow({
 }) {
   return (
     <div className="flex items-baseline justify-between gap-3 py-2">
-      <span className="min-w-0 text-[15px] text-[#211D33]">
+      <span className="min-w-0 text-[15px] text-[#13233B]">
         {label}
-        {hint ? <span className="block truncate text-xs text-[#6E6A82]">{hint}</span> : null}
+        {hint ? <span className="block truncate text-xs text-[#5A6B84]">{hint}</span> : null}
       </span>
       <span
         className={classNames(
           'shrink-0 whitespace-nowrap text-[15px] font-semibold tabular-nums',
           tone === 'positive' && 'text-[#1E9E6A]',
           tone === 'negative' && 'text-[#DE3B4B]',
-          !tone && 'text-[#211D33]',
+          !tone && 'text-[#13233B]',
         )}
       >
         {value}

@@ -156,7 +156,7 @@ export function ProductUpdateEditModal({ update, saving = false, onClose, onSave
           </Button>
 
           {showAdvanced ? (
-            <div className="grid grid-cols-1 gap-3 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4">
+            <div className="grid grid-cols-1 gap-3 rounded-[10px] border border-[#D9E2EF] bg-[#F7F9FC] p-4">
               <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Cím" />
               <Input value={subtitle} onChange={(e) => setSubtitle(e.target.value)} placeholder="Alcím" />
               <Textarea
@@ -198,7 +198,7 @@ export function ProductUpdateEditModal({ update, saving = false, onClose, onSave
         </div>
 
         <div className="hidden lg:block">
-          <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82] mb-3">
+          <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#5A6B84] mb-3">
             Nagy képernyőn
           </p>
           <ProductUpdatePreview update={preview} />

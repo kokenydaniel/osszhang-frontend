@@ -66,7 +66,7 @@ export function HelpCategoryPage({ categorySlug }: { categorySlug: string }) {
         title={section.title}
         description={section.description}
         meta={
-          <span className="inline-flex items-center gap-1.5 text-[13px] leading-snug text-[#6E6A82]">
+          <span className="inline-flex items-center gap-1.5 text-[13px] leading-snug text-[#5A6B84]">
             <BookOpen className="h-4 w-4 shrink-0" />
             {visibleTopics.length} modul · {totalFaqs} részletes válasz
           </span>
@@ -74,7 +74,7 @@ export function HelpCategoryPage({ categorySlug }: { categorySlug: string }) {
         actions={
           <Link
             href="/help"
-            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold leading-snug text-[#5748D6] hover:text-[#211D33] transition-colors"
+            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold leading-snug text-[#125E9F] hover:text-[#13233B] transition-colors"
           >
             <ChevronLeft className="h-4 w-4 shrink-0" />
             Vissza a témakörökhöz
@@ -83,7 +83,7 @@ export function HelpCategoryPage({ categorySlug }: { categorySlug: string }) {
       />
 
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6E6A82] pointer-events-none" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#5A6B84] pointer-events-none" />
         <Input
           type="search"
           value={query}
@@ -113,7 +113,7 @@ export function HelpCategoryPage({ categorySlug }: { categorySlug: string }) {
       </div>
 
       {visibleTopics.length === 0 && (
-        <div className="rounded-[10px] border border-dashed border-[#E6E3F2] bg-[#FAF9FF] px-4 py-10 text-center sm:p-[22px] sm:py-12">
+        <div className="rounded-[10px] border border-dashed border-[#D9E2EF] bg-[#F7F9FC] px-4 py-10 text-center sm:p-[22px] sm:py-12">
           <p className="text-sm text-muted-foreground">
             {searchResults
               ? 'Nincs találat — töröld a keresőt vagy próbálj általánosabb kifejezést.'

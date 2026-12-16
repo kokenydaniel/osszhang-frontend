@@ -308,12 +308,12 @@ export function BillingSettings({ user }: BillingSettingsProps) {
         <div className="flex items-start gap-3 rounded-[10px] border border-[#F0D9AE] bg-[#FDF0DC] px-4 py-3" role="alert">
           <AlertTriangle size={18} className="mt-0.5 shrink-0 text-[#9A5F04]" />
           <div className="space-y-1">
-            <p className="text-sm font-semibold text-[#211D33]">Előfizetés lemondva</p>
-            <p className="text-sm text-[#6E6A82] leading-relaxed">
+            <p className="text-sm font-semibold text-[#13233B]">Előfizetés lemondva</p>
+            <p className="text-sm text-[#5A6B84] leading-relaxed">
               {accessEndDate ? (
                 <>
                   A csomagod a periódus végéig aktív marad:{' '}
-                  <span className="font-medium text-[#211D33]">{formatBillingDate(accessEndDate)}</span>.
+                  <span className="font-medium text-[#13233B]">{formatBillingDate(accessEndDate)}</span>.
                   Utána visszaváltasz az ingyenes csomagra.
                 </>
               ) : (
@@ -331,17 +331,17 @@ export function BillingSettings({ user }: BillingSettingsProps) {
           isCanceled
             ? 'border-[#F0D9AE]'
             : displayTier === 'premium'
-            ? 'border-[#6D5DF6]/50'
+            ? 'border-[#1673C4]/50'
             : displayTier === 'pro'
               ? 'border-[#F0D9AE]'
-              : 'border-[#E6E3F2]',
+              : 'border-[#D9E2EF]',
         )}
       >
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            {displayTier === 'premium' && <Star size={18} className="fill-current text-[#5748D6]" />}
+            {displayTier === 'premium' && <Star size={18} className="fill-current text-[#125E9F]" />}
             {displayTier === 'pro' && <Sparkles size={18} className="text-[#9A5F04]" />}
-            <h3 className="text-[17px] font-bold text-[#211D33]">{planLabel}</h3>
+            <h3 className="text-[17px] font-bold text-[#13233B]">{planLabel}</h3>
             {displayTier === 'pro' && !isCanceled && <TierBadge tier="pro" />}
             {displayTier === 'premium' && !isCanceled && <TierBadge tier="premium" />}
             {isCanceled && (
@@ -354,33 +354,33 @@ export function BillingSettings({ user }: BillingSettingsProps) {
           {loading ? (
             <BillingLoadingSkeleton label="Előfizetés betöltése" />
           ) : displayTier === 'free' && billingTier === 'free' ? (
-            <p className="text-sm text-[#6E6A82] leading-relaxed max-w-lg">
+            <p className="text-sm text-[#5A6B84] leading-relaxed max-w-lg">
               Egy közös kassza és alap cashflow — ingyenesen, korlátozások nélkül az alapfunkciókra.
             </p>
           ) : displayTier === 'free' && billingTier !== 'free' ? (
-            <p className="text-sm text-[#6E6A82] leading-relaxed max-w-lg">
-              Fizetős előfizetésed: <span className="font-medium text-[#211D33]">{paidPlanLabel}</span>.
+            <p className="text-sm text-[#5A6B84] leading-relaxed max-w-lg">
+              Fizetős előfizetésed: <span className="font-medium text-[#13233B]">{paidPlanLabel}</span>.
             </p>
           ) : tierDiffersFromBilling ? (
-            <p className="text-sm text-[#6E6A82] leading-relaxed max-w-lg">
-              Hozzáférés: <span className="font-medium text-[#211D33]">{planLabel}</span>
+            <p className="text-sm text-[#5A6B84] leading-relaxed max-w-lg">
+              Hozzáférés: <span className="font-medium text-[#13233B]">{planLabel}</span>
               {' · '}
-              Fizetős csomag (számlázás): <span className="font-medium text-[#211D33]">{paidPlanLabel}</span>
+              Fizetős csomag (számlázás): <span className="font-medium text-[#13233B]">{paidPlanLabel}</span>
             </p>
           ) : isCanceled ? (
-            <p className="text-sm text-[#6E6A82]">
+            <p className="text-sm text-[#5A6B84]">
               {billing?.billing_amount ? maskBillingAmount(billing.billing_amount) : null}
               {accessEndDate ? ` · Hozzáférés eddig: ${formatBillingDate(accessEndDate)}` : ''}
             </p>
           ) : (
             <div className="space-y-1">
               {nextCharge && (
-                <p className="text-sm text-[#211D33]">
+                <p className="text-sm text-[#13233B]">
                   <span className="font-medium">{nextCharge}</span>
                 </p>
               )}
               {!nextCharge && billing?.billing_amount && (
-                <p className="text-sm text-[#6E6A82]">{maskBillingAmount(billing.billing_amount)}</p>
+                <p className="text-sm text-[#5A6B84]">{maskBillingAmount(billing.billing_amount)}</p>
               )}
             </div>
           )}
@@ -388,7 +388,7 @@ export function BillingSettings({ user }: BillingSettingsProps) {
       </div>
 
       {billingTier !== 'premium' && !betaMode && (
-        <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4">
+        <div className="rounded-[10px] border border-[#D9E2EF] bg-white p-[22px] max-sm:p-4">
           <SubscriptionPlanCards
             currentTier={billingTier}
             interval={billingInterval}
@@ -405,7 +405,7 @@ export function BillingSettings({ user }: BillingSettingsProps) {
         title="Mi van a csomagomban?"
         description="A jelenlegi előfizetési szinteddel elérhető funkciók."
         icon={Check}
-        toneClassName="bg-[#EFEDFD] text-[#5748D6]"
+        toneClassName="bg-[#E3EEF9] text-[#125E9F]"
       >
         <ul className="space-y-2.5">
           {BILLING_FEATURE_MATRIX.map((feature) => {
@@ -415,7 +415,7 @@ export function BillingSettings({ user }: BillingSettingsProps) {
                 key={feature.id}
                 className={classNames(
                   'flex flex-wrap items-center justify-between gap-3 rounded-[10px] border px-4 py-3',
-                  unlocked ? 'border-[#E6E3F2] bg-white' : 'border-[#E6E3F2]',
+                  unlocked ? 'border-[#D9E2EF] bg-white' : 'border-[#D9E2EF]',
                 )}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
@@ -424,7 +424,7 @@ export function BillingSettings({ user }: BillingSettingsProps) {
                       <Check size={13} strokeWidth={2.5} />
                     </span>
                   ) : (
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EFEDFD] text-[#6E6A82]">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#E3EEF9] text-[#5A6B84]">
                       <Lock size={12} />
                     </span>
                   )}
@@ -432,13 +432,13 @@ export function BillingSettings({ user }: BillingSettingsProps) {
                     <span
                       className={classNames(
                         'text-sm block',
-                        unlocked ? 'text-[#211D33] font-medium' : 'text-[#6E6A82]',
+                        unlocked ? 'text-[#13233B] font-medium' : 'text-[#5A6B84]',
                       )}
                     >
                       {feature.label}
                     </span>
                     {!unlocked ? (
-                      <span className="text-xs text-[#6E6A82] mt-0.5 block leading-relaxed">
+                      <span className="text-xs text-[#5A6B84] mt-0.5 block leading-relaxed">
                         {feature.upgradeHint}
                       </span>
                     ) : null}
@@ -472,7 +472,7 @@ export function BillingSettings({ user }: BillingSettingsProps) {
           ) : billing?.payment_method ? (
             <div
               className={classNames(
-                'relative mx-auto flex aspect-[1.586/1] w-full max-w-[320px] flex-col justify-between overflow-hidden rounded-[10px] bg-[#6D5DF6] p-4 text-white sm:mx-0 sm:p-5',
+                'relative mx-auto flex aspect-[1.586/1] w-full max-w-[320px] flex-col justify-between overflow-hidden rounded-[10px] bg-[#1673C4] p-4 text-white sm:mx-0 sm:p-5',
               )}
             >
               <div className="relative flex items-start justify-between gap-3">
@@ -489,7 +489,7 @@ export function BillingSettings({ user }: BillingSettingsProps) {
               </p>
             </div>
           ) : (
-            <p className="text-sm text-[#6E6A82]">
+            <p className="text-sm text-[#5A6B84]">
               Még nincs mentett fizetési mód. A kártyaadatokat a Stripe fizetéskor rögzítjük.
             </p>
           )}
@@ -509,14 +509,14 @@ export function BillingSettings({ user }: BillingSettingsProps) {
               <BillingLoadingSkeleton label="Számlázási előzmények betöltése" />
             </div>
           ) : !billing?.invoices.length ? (
-            <p className="text-sm text-[#6E6A82] py-4 rounded-lg border border-dashed border-[#E6E3F2] px-4">
+            <p className="text-sm text-[#5A6B84] py-4 rounded-lg border border-dashed border-[#D9E2EF] px-4">
               Még nincs számlázási előzmény.
             </p>
           ) : (
             <div className="min-w-0 sm:overflow-x-auto">
               <table className="responsive-plain-table w-full text-sm sm:min-w-[520px]">
                 <thead>
-                  <tr className="border-b border-[#E6E3F2] text-left text-[0.65rem] font-semibold uppercase tracking-wider text-[#6E6A82]">
+                  <tr className="border-b border-[#D9E2EF] text-left text-[0.65rem] font-semibold uppercase tracking-wider text-[#5A6B84]">
                     <th className="pb-2 pr-4 font-semibold">Dátum</th>
                     <th className="pb-2 pr-4 font-semibold">Csomag</th>
                     <th className="pb-2 pr-4 font-semibold">Összeg</th>
@@ -526,12 +526,12 @@ export function BillingSettings({ user }: BillingSettingsProps) {
                 </thead>
                 <tbody>
                   {sortByEntryDateDesc(billing.invoices, (invoice) => invoice.date).map((invoice) => (
-                    <tr key={invoice.id} className="border-b border-[#E6E3F2] last:border-0">
-                      <td className="py-3 pr-4 text-[#211D33] whitespace-nowrap">
+                    <tr key={invoice.id} className="border-b border-[#D9E2EF] last:border-0">
+                      <td className="py-3 pr-4 text-[#13233B] whitespace-nowrap">
                         {formatBillingDate(invoice.date)}
                       </td>
-                      <td className="py-3 pr-4 text-[#211D33]">{invoice.plan_label}</td>
-                      <td className="whitespace-nowrap py-3 pr-4 font-medium tabular-nums text-[#211D33]">{maskBillingAmount(invoice.amount)}</td>
+                      <td className="py-3 pr-4 text-[#13233B]">{invoice.plan_label}</td>
+                      <td className="whitespace-nowrap py-3 pr-4 font-medium tabular-nums text-[#13233B]">{maskBillingAmount(invoice.amount)}</td>
                       <td className="py-3 pr-4">
                         <InvoiceStatusBadge invoice={invoice} />
                       </td>
@@ -560,7 +560,7 @@ export function BillingSettings({ user }: BillingSettingsProps) {
         <div className="flex justify-center pt-1 pb-2">
           <button
             type="button"
-            className="min-h-11 px-4 text-sm text-[#6E6A82] hover:text-destructive transition-colors underline-offset-2 hover:underline disabled:opacity-50"
+            className="min-h-11 px-4 text-sm text-[#5A6B84] hover:text-destructive transition-colors underline-offset-2 hover:underline disabled:opacity-50"
             disabled={actionLoading}
             onClick={() => void handlePortal()}
           >
@@ -570,7 +570,7 @@ export function BillingSettings({ user }: BillingSettingsProps) {
       )}
 
       {displayTier === 'free' && !loading && !betaMode && (
-        <p className="text-xs text-[#6E6A82] text-center rounded-lg border border-dashed border-[#E6E3F2] px-4 py-3">
+        <p className="text-xs text-[#5A6B84] text-center rounded-lg border border-dashed border-[#D9E2EF] px-4 py-3">
           A fizetés Stripe Checkouton keresztül történik. Sikeres előfizetés után a háztartás csomagja automatikusan frissül.
         </p>
       )}

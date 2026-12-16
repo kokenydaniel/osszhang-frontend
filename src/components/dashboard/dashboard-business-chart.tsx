@@ -93,16 +93,16 @@ export function DashboardBusinessChart({ businessEnabled, chartData }: Props) {
       action={
         <Link
           href="/business"
-          className="-my-2 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-0.5 px-2 text-xs font-bold text-[#5748D6] hover:underline"
+          className="-my-2 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-0.5 px-2 text-xs font-bold text-[#125E9F] hover:underline"
         >
           Vállalkozás <ChevronRight size={11} />
         </Link>
       }
     >
-      <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-4">
-        <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-[#6E6A82]">
-          <span className="inline-flex items-center gap-1.5 font-bold text-[#211D33]">
-            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: '#6D5DF6' }} aria-hidden />
+      <div className="rounded-[10px] border border-[#D9E2EF] bg-white p-4">
+        <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-[#5A6B84]">
+          <span className="inline-flex items-center gap-1.5 font-bold text-[#13233B]">
+            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: '#1673C4' }} aria-hidden />
             Havi bevétel (Ft)
           </span>
           <span>Érintésre / kattintásra a pontos havi összeg jelenik meg.</span>
@@ -110,7 +110,7 @@ export function DashboardBusinessChart({ businessEnabled, chartData }: Props) {
         </div>
         <ResponsiveContainer width="100%" height={240}>
           <AreaChart data={points} margin={{ top: 4, right: 8, bottom: isNarrow ? 8 : 0, left: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E6E3F2" />
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#D9E2EF" />
             <XAxis
               dataKey="name"
               axisLine={false}
@@ -120,20 +120,20 @@ export function DashboardBusinessChart({ businessEnabled, chartData }: Props) {
               angle={isNarrow ? -35 : 0}
               textAnchor={isNarrow ? 'end' : 'middle'}
               height={isNarrow ? 44 : 30}
-              tick={{ fontSize: 11, fill: '#6E6A82' }}
+              tick={{ fontSize: 11, fill: '#5A6B84' }}
             />
             <YAxis
               axisLine={false}
               tickLine={false}
               width={isNarrow ? 64 : 76}
-              tick={{ fontSize: 11, fill: '#6E6A82' }}
+              tick={{ fontSize: 11, fill: '#5A6B84' }}
               tickFormatter={formatAxisHuf}
             />
             <Tooltip
               wrapperStyle={{ maxWidth: 'calc(100vw - 4rem)', outline: 'none' }}
               contentStyle={{
                 background: '#FFFFFF',
-                border: '1px solid #E6E3F2',
+                border: '1px solid #D9E2EF',
                 borderRadius: 10,
                 fontSize: 12,
               }}
@@ -149,12 +149,12 @@ export function DashboardBusinessChart({ businessEnabled, chartData }: Props) {
               dataKey="amount"
               name="Bevétel"
               connectNulls={false}
-              stroke="#6D5DF6"
+              stroke="#1673C4"
               strokeWidth={2}
               fillOpacity={1}
-              fill="#EFEDFD"
-              dot={{ r: 3, fill: '#6D5DF6' }}
-              activeDot={{ r: 5, fill: '#6D5DF6' }}
+              fill="#E3EEF9"
+              dot={{ r: 3, fill: '#1673C4' }}
+              activeDot={{ r: 5, fill: '#1673C4' }}
             />
           </AreaChart>
         </ResponsiveContainer>

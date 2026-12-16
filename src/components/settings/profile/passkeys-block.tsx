@@ -114,13 +114,13 @@ export function PasskeysBlock() {
     >
       <div className="flex flex-col gap-4">
         {loading ? (
-          <p className="flex items-center gap-2 text-sm text-[#6E6A82]">
+          <p className="flex items-center gap-2 text-sm text-[#5A6B84]">
             <Loader2 size={14} className="animate-spin" /> Passkey-ek betöltése…
           </p>
         ) : loadError ? (
-          <p className="text-sm text-[#6E6A82]">{loadError}</p>
+          <p className="text-sm text-[#5A6B84]">{loadError}</p>
         ) : passkeys.length === 0 ? (
-          <p className="text-sm text-[#6E6A82]">
+          <p className="text-sm text-[#5A6B84]">
             Még nincs regisztrált passkey a fiókodhoz.
           </p>
         ) : (
@@ -128,12 +128,12 @@ export function PasskeysBlock() {
             {passkeys.map((passkey) => (
               <li
                 key={passkey.id}
-                className="flex flex-wrap items-center gap-3 rounded-[10px] border border-[#E6E3F2] bg-white p-4"
+                className="flex flex-wrap items-center gap-3 rounded-[10px] border border-[#D9E2EF] bg-white p-4"
               >
-                <Fingerprint size={16} className="shrink-0 text-[#6E6A82]" />
+                <Fingerprint size={16} className="shrink-0 text-[#5A6B84]" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-[#211D33]">{passkey.name}</p>
-                  <p className="text-xs text-[#6E6A82]">
+                  <p className="truncate text-sm font-medium text-[#13233B]">{passkey.name}</p>
+                  <p className="text-xs text-[#5A6B84]">
                     {passkey.authenticator ? `${passkey.authenticator} · ` : ''}
                     {formatDate(passkey.created_at)
                       ? `Regisztrálva: ${formatDate(passkey.created_at)}`
@@ -166,7 +166,7 @@ export function PasskeysBlock() {
         <AppLockBlock hasPasskey={passkeys.length > 0} />
 
         {supported === false ? (
-          <p className="text-sm text-[#6E6A82]">
+          <p className="text-sm text-[#5A6B84]">
             Ez az eszköz vagy böngésző nem támogatja a passkey-t (iPhone-on iOS 16 vagy újabb
             kell hozzá). A jelszavas belépés továbbra is működik.
           </p>
@@ -195,12 +195,12 @@ export function PasskeysBlock() {
               </Button>
             </div>
             {supported && !platformAvailable && (
-              <p className="text-xs text-[#6E6A82]">
+              <p className="text-xs text-[#5A6B84]">
                 Ezen az eszközön nem érzékelünk Face ID-t / Touch ID-t; külső biztonsági kulcs
                 vagy másik eszköz is használható lehet.
               </p>
             )}
-            <p className="text-xs leading-relaxed text-[#6E6A82]">
+            <p className="text-xs leading-relaxed text-[#5A6B84]">
               iPhone-on a passkey az iCloud Kulcskarikába kerül, így a Safariban és a többi Apple
               eszközödön is működik. Ha törlöd itt, a belépés azonnal megszűnik vele; az iCloudból
               a Beállítások → Jelszavak menüben távolíthatod el végleg.

@@ -187,18 +187,18 @@ function AppLockScreenInner() {
   };
 
   const keyClass =
-    'flex h-[58px] items-center justify-center rounded-[14px] border border-[#ECE8F6] bg-[#FAF9FD] text-[21px] font-semibold text-[#211D33] transition-colors touch-manipulation hover:bg-[#F4F2FE] active:bg-[#EFEDFD] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D5DF6]/40';
+    'flex h-[58px] items-center justify-center rounded-[14px] border border-[#E8EEF6] bg-[#F7F9FC] text-[21px] font-semibold text-[#13233B] transition-colors touch-manipulation hover:bg-[#EEF4FB] active:bg-[#E3EEF9] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1673C4]/40';
 
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center bg-background px-4 py-[max(1.5rem,env(safe-area-inset-top))]">
       <div className="flex w-full max-w-sm flex-col items-center gap-5 text-center">
         <AppLogo />
-        <div className="flex h-[52px] w-[52px] items-center justify-center rounded-[14px] bg-[#EFEDFD] text-[#6D5DF6]">
+        <div className="flex h-[52px] w-[52px] items-center justify-center rounded-[14px] bg-[#E3EEF9] text-[#1673C4]">
           <Lock size={26} aria-hidden />
         </div>
         <div className="space-y-1.5">
-          <h1 className="text-lg font-semibold text-[#211D33]">Összhang zárolva</h1>
-          <p className="text-sm leading-relaxed text-[#6E6A82]">
+          <h1 className="text-lg font-semibold text-[#13233B]">Összhang zárolva</h1>
+          <p className="text-sm leading-relaxed text-[#5A6B84]">
             {pinReady
               ? 'Add meg a PIN-kódodat'
               : mode === 'pin'
@@ -223,14 +223,14 @@ function AppLockScreenInner() {
                   key={i}
                   className={
                     i < entered.length
-                      ? 'h-3.5 w-3.5 rounded-full border-2 border-[#6D5DF6] bg-[#6D5DF6]'
-                      : 'h-3.5 w-3.5 rounded-full border-2 border-[#C4B5FD]'
+                      ? 'h-3.5 w-3.5 rounded-full border-2 border-[#1673C4] bg-[#1673C4]'
+                      : 'h-3.5 w-3.5 rounded-full border-2 border-[#7FB3E0]'
                   }
                 />
               ))}
             </div>
             {retryAfterMs > 0 && (
-              <p className="text-sm text-[#6E6A82]" aria-live="polite">
+              <p className="text-sm text-[#5A6B84]" aria-live="polite">
                 Újrapróbálható {Math.ceil(retryAfterMs / 1000)} másodperc múlva.
               </p>
             )}
@@ -257,9 +257,9 @@ function AppLockScreenInner() {
                   title="Feloldás Face ID-val"
                 >
                   {busy === 'passkey' ? (
-                    <Loader2 size={26} className="animate-spin text-[#6D5DF6]" aria-hidden />
+                    <Loader2 size={26} className="animate-spin text-[#1673C4]" aria-hidden />
                   ) : (
-                    <ScanFace size={28} strokeWidth={1.8} className="text-[#6D5DF6]" aria-hidden />
+                    <ScanFace size={28} strokeWidth={1.8} className="text-[#1673C4]" aria-hidden />
                   )}
                 </button>
               ) : (
@@ -276,7 +276,7 @@ function AppLockScreenInner() {
               </button>
               <button
                 type="button"
-                className={`${keyClass} gap-1 text-[13px] font-medium text-[#5748D6]`}
+                className={`${keyClass} gap-1 text-[13px] font-medium text-[#125E9F]`}
                 disabled={busy !== null || entered.length === 0}
                 onClick={pressDelete}
                 aria-label="Törlés"
@@ -286,7 +286,7 @@ function AppLockScreenInner() {
               </button>
             </div>
             {busy === 'pin' && (
-              <p className="flex items-center gap-2 text-sm text-[#6E6A82]">
+              <p className="flex items-center gap-2 text-sm text-[#5A6B84]">
                 <Loader2 size={14} className="animate-spin" aria-hidden /> PIN ellenőrzése…
               </p>
             )}
@@ -313,7 +313,7 @@ function AppLockScreenInner() {
           <Button
             type="button"
             variant="ghost"
-            className="min-h-11 font-semibold text-[#5748D6]"
+            className="min-h-11 font-semibold text-[#125E9F]"
             disabled={busy !== null}
             onClick={() => {
               setUsername(user?.username ?? '');
@@ -353,7 +353,7 @@ function AppLockScreenInner() {
               <Button
                 type="button"
                 variant="ghost"
-                className="min-h-11 font-semibold text-[#5748D6]"
+                className="min-h-11 font-semibold text-[#125E9F]"
                 disabled={busy !== null}
                 onClick={() => setShowPassword(false)}
               >

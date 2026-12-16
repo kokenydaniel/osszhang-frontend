@@ -22,7 +22,7 @@ function SavingsGoalCardSkeleton() {
         </div>
         <SkeletonBlock className="h-4 w-full" />
         <SkeletonBlock className="h-4 w-4/5" />
-        <div className="flex items-center justify-between pt-2 border-t border-[#E6E3F2]">
+        <div className="flex items-center justify-between pt-2 border-t border-[#D9E2EF]">
           <SkeletonBlock className="h-6 w-24" />
           <SkeletonBlock className="h-7 w-24 rounded-md" />
         </div>

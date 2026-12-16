@@ -22,7 +22,7 @@ const summaryTitleBaseClassName =
   'min-w-0 break-normal hyphens-none [overflow-wrap:normal] font-bold leading-tight';
 
 /** Default title styling (17px). Reuse when a header is built by hand. */
-export const summaryTitleClassName = `${summaryTitleBaseClassName} text-[17px] text-[#211D33]`;
+export const summaryTitleClassName = `${summaryTitleBaseClassName} text-[17px] text-[#13233B]`;
 
 export interface SummaryHeaderProps {
   icon?: ReactNode;
@@ -38,7 +38,7 @@ export interface SummaryHeaderProps {
   chevronClassName?: string;
   /**
    * Replaces the default title size/color (the no-letter-break base is
-   * always applied), e.g. "text-sm text-[#211D33]".
+   * always applied), e.g. "text-sm text-[#13233B]".
    */
   titleClassName?: string;
   className?: string;
@@ -63,7 +63,7 @@ export function SummaryHeader({
       aria-hidden
       className={classNames(
         'shrink-0 transition-transform',
-        chevronClassName ?? 'text-[#6E6A82]',
+        chevronClassName ?? 'text-[#5A6B84]',
         open && 'rotate-180',
       )}
     />
@@ -90,7 +90,7 @@ export function SummaryHeader({
           {title}
         </span>
         {hasMetaLine ? (
-          <span className="mt-0.5 flex min-w-0 items-center gap-2 text-[13px] leading-snug text-[#6E6A82]">
+          <span className="mt-0.5 flex min-w-0 items-center gap-2 text-[13px] leading-snug text-[#5A6B84]">
             {subtitle ? (
               <span className="min-w-0 truncate sm:whitespace-normal">{subtitle}</span>
             ) : null}

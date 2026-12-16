@@ -11,7 +11,7 @@ import { FieldLabel } from '@/components/ui/FieldLabel';
 
 /**
  * Centered card shell shared by the public auth pages (register,
- * forgot/reset password, invitation accept). Keeps the Összhang purple
+ * forgot/reset password, invitation accept). Keeps the Összhang blue
  * identity and the mobile-first spacing of the register page: full-width
  * card with 16px padding on phones, 22px from sm up, 44px touch targets.
  */
@@ -41,19 +41,19 @@ export function AuthShell({
             <Link href="/login" className="mb-5 inline-flex min-h-11 items-center">
               <AppLogo size="lg" />
             </Link>
-            <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-[#E6E3F2] bg-[#EFEDFD] px-[9px] py-[2px]">
-              <BadgeIcon size={12} className="shrink-0 text-[#5748D6]" strokeWidth={2.3} />
-              <span className="text-xs font-bold leading-[18px] text-[#5748D6]">{badgeLabel}</span>
+            <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-[#D9E2EF] bg-[#E3EEF9] px-[9px] py-[2px]">
+              <BadgeIcon size={12} className="shrink-0 text-[#125E9F]" strokeWidth={2.3} />
+              <span className="text-xs font-bold leading-[18px] text-[#125E9F]">{badgeLabel}</span>
             </div>
-            <h1 className="max-w-full text-center text-[28px] font-extrabold leading-tight tracking-tight text-[#211D33] [overflow-wrap:anywhere]">
+            <h1 className="max-w-full text-center text-[28px] font-extrabold leading-tight tracking-tight text-[#13233B] [overflow-wrap:anywhere]">
               {title}
             </h1>
-            <p className="mt-2 max-w-sm text-center text-sm leading-relaxed text-[#6E6A82]">
+            <p className="mt-2 max-w-sm text-center text-sm leading-relaxed text-[#5A6B84]">
               {subtitle}
             </p>
           </div>
 
-          <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4">
+          <div className="rounded-[10px] border border-[#D9E2EF] bg-white p-[22px] max-sm:p-4">
             {children}
           </div>
         </motion.div>
@@ -72,7 +72,7 @@ export function AuthAlert({
   const styles = {
     error: 'border-destructive/30 bg-[#FDEBEC]/60 text-destructive',
     success: 'border-[#BFE6D2] bg-[#E7F6EE] text-[#177A4C]',
-    info: 'border-[#E6E3F2] bg-[#FAF9FF] text-[#211D33]',
+    info: 'border-[#D9E2EF] bg-[#F7F9FC] text-[#13233B]',
   } as const;
   const Icon = tone === 'success' ? CheckCircle2 : Info;
   return (

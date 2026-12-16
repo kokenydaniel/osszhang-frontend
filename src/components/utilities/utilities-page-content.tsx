@@ -279,10 +279,10 @@ export function UtilitiesPageContent({
             selectedMonth={selectedMonth}
             selectedYear={selectedYear}
           />
-          <details className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4">
+          <details className="rounded-[10px] border border-[#D9E2EF] bg-white p-[22px] max-sm:p-4">
             <summary className="flex min-h-11 cursor-pointer flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="inline-flex min-w-0 flex-1 items-center gap-2 break-words text-[17px] font-bold leading-tight text-[#211D33]">
-                <Scale size={18} aria-hidden className="shrink-0 text-[#5748D6]" />
+              <span className="inline-flex min-w-0 flex-1 items-center gap-2 break-words text-[17px] font-bold leading-tight text-[#13233B]">
+                <Scale size={18} aria-hidden className="shrink-0 text-[#125E9F]" />
                 Hogyan számol a rezsi?
               </span>
               {monthSummary.overdueCount > 0 ? (
@@ -294,11 +294,11 @@ export function UtilitiesPageContent({
                   Minden rendezve
                 </StatusPill>
               ) : null}
-              <b className="shrink-0 whitespace-nowrap tabular-nums text-[#211D33] max-sm:hidden">
+              <b className="shrink-0 whitespace-nowrap tabular-nums text-[#13233B] max-sm:hidden">
                 {formatHUF(monthSummary.total)}
               </b>
             </summary>
-            <dl className="mt-3 flex flex-col divide-y divide-[#E6E3F2]">
+            <dl className="mt-3 flex flex-col divide-y divide-[#D9E2EF]">
               {[
                 { label: 'Havi összes', value: formatHUF(monthSummary.total), emphasis: false },
                 { label: 'Kifizetve', value: formatHUF(monthSummary.paidTotal), emphasis: false },
@@ -310,14 +310,14 @@ export function UtilitiesPageContent({
                 },
               ].map((row) => (
                 <div key={row.label} className="flex items-baseline justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
-                  <dt className="min-w-0 text-[13px] leading-snug text-[#6E6A82]">{row.label}</dt>
-                  <dd className={row.emphasis ? 'shrink-0 whitespace-nowrap text-sm font-bold tabular-nums text-[#211D33]' : 'shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums text-[#211D33]'}>
+                  <dt className="min-w-0 text-[13px] leading-snug text-[#5A6B84]">{row.label}</dt>
+                  <dd className={row.emphasis ? 'shrink-0 whitespace-nowrap text-sm font-bold tabular-nums text-[#13233B]' : 'shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums text-[#13233B]'}>
                     {row.value}
                   </dd>
                 </div>
               ))}
             </dl>
-            <p className="mt-3 text-[13px] leading-relaxed text-[#6E6A82]">
+            <p className="mt-3 text-[13px] leading-relaxed text-[#5A6B84]">
               {utilitySplitEnabled ? (
                 <>
                   Miért térnek el az összegek? A „Te fizettél” és a „{utilityLabels.counterpartyLabel}{' '}

@@ -55,7 +55,7 @@ function FactCard({
   hint?: string;
 }) {
   return (
-    <div className="min-w-0 rounded-[10px] border border-[#E6E3F2] bg-white p-4">
+    <div className="min-w-0 rounded-[10px] border border-[#D9E2EF] bg-white p-4">
       <p className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">{label}</p>
       <p className="mt-1 text-sm font-medium text-foreground">{value}</p>
       {hint ? <p className="mt-1 text-[0.72rem] text-muted-foreground">{hint}</p> : null}
@@ -84,7 +84,7 @@ export function AdminHouseholdDetailPage({ householdId }: AdminHouseholdDetailPa
 
   if (data.isLoading && !household) {
     return (
-      <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-4 sm:p-12 flex items-center justify-center">
+      <div className="rounded-[10px] border border-[#D9E2EF] bg-white p-4 sm:p-12 flex items-center justify-center">
         <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
       </div>
     );
@@ -280,12 +280,12 @@ export function AdminHouseholdDetailPage({ householdId }: AdminHouseholdDetailPa
       >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {usageMetrics.map((item) => (
-            <div key={item.label} className="min-w-0 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4 text-center">
+            <div key={item.label} className="min-w-0 rounded-[10px] border border-[#D9E2EF] bg-[#F7F9FC] p-4 text-center">
               <p className="text-2xl font-semibold tabular-nums text-foreground">{item.value}</p>
               <p className="text-[0.72rem] text-muted-foreground mt-1">{item.label}</p>
             </div>
           ))}
-          <div className="min-w-0 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4 text-center">
+          <div className="min-w-0 rounded-[10px] border border-[#D9E2EF] bg-[#F7F9FC] p-4 text-center">
             <p className="text-2xl font-semibold tabular-nums text-foreground">{household.stats?.wallets ?? 0}</p>
             <p className="text-[0.72rem] text-muted-foreground mt-1">Pénztárcák</p>
           </div>

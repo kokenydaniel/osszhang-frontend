@@ -102,7 +102,7 @@ export function InsurancePolicyForm({ values, currencies, onChange }: InsuranceP
         </FormField>
       ) : null}
 
-      <div className="rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4">
+      <div className="rounded-[10px] border border-[#D9E2EF] bg-[#F7F9FC] p-4">
         <MiniSwitch
           checked={values.premiumFree}
           onChange={(premiumFree) =>
@@ -234,7 +234,7 @@ export function InsurancePolicyForm({ values, currencies, onChange }: InsuranceP
       </FormField>
 
       {paying && paymentNum > 0 ? (
-        <div className="rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4 space-y-3">
+        <div className="rounded-[10px] border border-[#D9E2EF] bg-[#F7F9FC] p-4 space-y-3">
           <MiniSwitch
             checked={values.budgetSyncEnabled}
             onChange={(budgetSyncEnabled) => onChange({ budgetSyncEnabled })}
@@ -284,7 +284,7 @@ export function InsurancePolicyForm({ values, currencies, onChange }: InsuranceP
         </div>
       ) : null}
 
-      <div className="rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4">
+      <div className="rounded-[10px] border border-[#D9E2EF] bg-[#F7F9FC] p-4">
         <MiniSwitch
           checked={values.isActive}
           onChange={(isActive) => onChange({ isActive })}

@@ -19,7 +19,7 @@ export function DangerZonePanel({
         </div>
         <div>
           <h3 className="text-[17px] font-bold leading-tight text-[#B42332]">{title}</h3>
-          <p className="mt-1 text-[13px] leading-relaxed text-[#6E6A82]">{description}</p>
+          <p className="mt-1 text-[13px] leading-relaxed text-[#5A6B84]">{description}</p>
         </div>
       </header>
       <div className="p-[22px] max-sm:p-4">{children}</div>

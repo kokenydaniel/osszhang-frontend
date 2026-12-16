@@ -205,7 +205,7 @@ export function ReceivablesPage() {
                 { label: 'Rögzített tételek', value: String(insights.entryCount) },
               ]}
             />
-            <p className="inline-flex items-center gap-1.5 text-[13px] text-[#6E6A82]">
+            <p className="inline-flex items-center gap-1.5 text-[13px] text-[#5A6B84]">
               <CalendarClock size={13} aria-hidden />
               Nyitott ügyek elöl, rendezett személyek a lista végén.
             </p>
@@ -235,10 +235,10 @@ export function ReceivablesPage() {
         />
       ) : (
         <div className="flex flex-col gap-3.5 max-sm:gap-2.5">
-          <h2 className="inline-flex items-center gap-2 text-[17px] font-bold text-[#211D33]">
-            <UserRound size={18} aria-hidden className="text-[#5748D6]" />
+          <h2 className="inline-flex items-center gap-2 text-[17px] font-bold text-[#13233B]">
+            <UserRound size={18} aria-hidden className="text-[#125E9F]" />
             Személyek
-            <span className="text-[13px] font-semibold text-[#6E6A82]">
+            <span className="text-[13px] font-semibold text-[#5A6B84]">
               {summary.openContactCount} nyitott · {insights.settledCount} rendezett
             </span>
           </h2>

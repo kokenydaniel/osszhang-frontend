@@ -105,22 +105,22 @@ export default function RegisterPage() {
         badgeLabel="Várólista"
         title={
           <>
-            Jelentkezésed <span className="text-[#6D5DF6]">megérkezett</span>
+            Jelentkezésed <span className="text-[#1673C4]">megérkezett</span>
           </>
         }
         subtitle="Jóváhagyás után tudsz majd belépni ezzel az e-mail-címmel és jelszóval."
       >
         <div className="space-y-4">
           <AuthAlert tone="success">{waitlistedMessage}</AuthAlert>
-          <div className="flex items-start gap-3 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4">
-            <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#EFEDFD] text-[#5748D6]">
+          <div className="flex items-start gap-3 rounded-[10px] border border-[#D9E2EF] bg-[#F7F9FC] p-4">
+            <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#E3EEF9] text-[#125E9F]">
               <TicketCheck size={18} strokeWidth={2} />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-bold leading-snug text-[#211D33]">
+              <p className="text-sm font-bold leading-snug text-[#13233B]">
                 Meghívóval azonnal csatlakozhatsz
               </p>
-              <p className="mt-1 text-[13px] leading-relaxed text-[#6E6A82]">
+              <p className="mt-1 text-[13px] leading-relaxed text-[#5A6B84]">
                 Ha egy meglévő háztartástól meghívó linket kaptál, azzal nem kell
                 várnod: a link megnyitásával rögtön beléphetsz.
               </p>
@@ -143,7 +143,7 @@ export default function RegisterPage() {
       badgeLabel="Várólista"
       title={
         <>
-          Jelentkezz a <span className="text-[#6D5DF6]">családi pénztárcára</span>
+          Jelentkezz a <span className="text-[#1673C4]">családi pénztárcára</span>
         </>
       }
       subtitle="Ez jelentkezés, nem azonnali regisztráció: jóváhagyás után lehet belépni. Meghívóval viszont azonnal csatlakozhatsz."
@@ -163,8 +163,8 @@ export default function RegisterPage() {
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <div className="space-y-3">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
-            <Users size={14} className="shrink-0 text-[#5748D6]" strokeWidth={2.3} />
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] text-[#5A6B84]">
+            <Users size={14} className="shrink-0 text-[#125E9F]" strokeWidth={2.3} />
             A te adataid
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -241,9 +241,9 @@ export default function RegisterPage() {
           </div>
         </div>
 
-        <div className="space-y-3 border-t border-[#E6E3F2] pt-3">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
-            <Home size={14} className="shrink-0 text-[#5748D6]" strokeWidth={2.3} />
+        <div className="space-y-3 border-t border-[#D9E2EF] pt-3">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] text-[#5A6B84]">
+            <Home size={14} className="shrink-0 text-[#125E9F]" strokeWidth={2.3} />
             Háztartás
           </div>
           <div className="min-w-0 space-y-1.5">
@@ -254,24 +254,24 @@ export default function RegisterPage() {
               {...register('householdName', { required: 'Adj nevet a háztartásnak.' })}
             />
             <AuthFieldError message={errors.householdName?.message} />
-            <p className="text-xs leading-snug text-[#6E6A82]">
+            <p className="text-xs leading-snug text-[#5A6B84]">
               Bármikor változtatható a beállításokban.
             </p>
           </div>
 
-          <div className="flex items-start gap-3 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4">
-            <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#EFEDFD] text-[#5748D6]">
+          <div className="flex items-start gap-3 rounded-[10px] border border-[#D9E2EF] bg-[#F7F9FC] p-4">
+            <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#E3EEF9] text-[#125E9F]">
               <Crown size={18} strokeWidth={2} />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-bold leading-snug text-[#211D33]">
+              <p className="text-sm font-bold leading-snug text-[#13233B]">
                 Jóváhagyás után te leszel a háztartás tulajdonosa
               </p>
-              <p className="mt-1 text-[13px] leading-relaxed text-[#6E6A82]">
+              <p className="mt-1 text-[13px] leading-relaxed text-[#5A6B84]">
                 {owner.summary} A többieket utána meghívóval tudod hozzáadni: lehetnek
                 szerkesztők, csak nézők, vagy részleges résztvevők, akik csak a rezsit látják.
               </p>
-              <p className="mt-1 text-xs italic leading-snug text-[#6E6A82]">
+              <p className="mt-1 text-xs italic leading-snug text-[#5A6B84]">
                 Példa: {owner.example}
               </p>
             </div>
@@ -293,7 +293,7 @@ export default function RegisterPage() {
       <div className="mt-4 text-center">
         <Link
           href="/login"
-          className="inline-flex min-h-11 items-center gap-1.5 px-2 text-[13px] font-bold leading-snug text-[#5748D6] transition-colors hover:text-[#211D33]"
+          className="inline-flex min-h-11 items-center gap-1.5 px-2 text-[13px] font-bold leading-snug text-[#125E9F] transition-colors hover:text-[#13233B]"
         >
           <ArrowLeft size={16} className="shrink-0" /> Vissza a bejelentkezéshez
         </Link>

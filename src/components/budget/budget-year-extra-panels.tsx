@@ -57,9 +57,9 @@ function MiniMonthChart({
     <ResponsiveContainer width="100%" height={160}>
       <BarChart data={data} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="oklch(0.92 0.004 250)" />
-        <XAxis dataKey="name" interval={0} tick={{ fontSize: 9, fill: 'oklch(0.50 0.012 260)' }} axisLine={false} tickLine={false} />
+        <XAxis dataKey="name" interval={0} tick={{ fontSize: 9, fill: 'oklch(0.50 0.012 245)' }} axisLine={false} tickLine={false} />
         <YAxis
-          tick={{ fontSize: 10, fill: 'oklch(0.50 0.012 260)' }}
+          tick={{ fontSize: 10, fill: 'oklch(0.50 0.012 245)' }}
           axisLine={false}
           tickLine={false}
           tickFormatter={(v) => formatCompactThousands(Number(v))}
@@ -138,16 +138,16 @@ function SavingsMonthChart({
       <ResponsiveContainer width="100%" height={170}>
         <BarChart data={data} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="oklch(0.92 0.004 250)" />
-          <XAxis dataKey="name" interval={0} tick={{ fontSize: 9, fill: 'oklch(0.50 0.012 260)' }} axisLine={false} tickLine={false} />
+          <XAxis dataKey="name" interval={0} tick={{ fontSize: 9, fill: 'oklch(0.50 0.012 245)' }} axisLine={false} tickLine={false} />
           <YAxis
-            tick={{ fontSize: 10, fill: 'oklch(0.50 0.012 260)' }}
+            tick={{ fontSize: 10, fill: 'oklch(0.50 0.012 245)' }}
             axisLine={false}
             tickLine={false}
             tickFormatter={(v) => formatCompactThousands(Number(v))}
             width={46}
           />
           <Tooltip content={<SavingsMonthTooltip />} />
-          <ReferenceLine y={0} stroke="oklch(0.70 0.01 260)" />
+          <ReferenceLine y={0} stroke="oklch(0.70 0.01 245)" />
           <Bar dataKey="net" name="Nettó félretett" radius={[3, 3, 0, 0]}>
             {data.map((row) => (
               <Cell

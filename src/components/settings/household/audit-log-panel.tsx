@@ -153,8 +153,8 @@ export function AuditLogPanel() {
                 className={classNames(
                   'inline-flex min-h-11 items-center rounded-full border px-3 text-[13px] font-bold leading-snug transition-colors sm:min-h-9',
                   filter === category
-                    ? 'border-[#6D5DF6] bg-[#6D5DF6] text-white'
-                    : 'border-[#E6E3F2] bg-white text-[#211D33] hover:bg-[#F4F2FE]',
+                    ? 'border-[#1673C4] bg-[#1673C4] text-white'
+                    : 'border-[#D9E2EF] bg-white text-[#13233B] hover:bg-[#EEF4FB]',
                 )}
               >
                 {AUDIT_CATEGORY_LABELS[category]}
@@ -163,25 +163,25 @@ export function AuditLogPanel() {
           </div>
 
           {visible.length === 0 ? (
-            <p className="py-6 text-center text-sm text-[#6E6A82]">
+            <p className="py-6 text-center text-sm text-[#5A6B84]">
               Ebben a csoportban nincs bejegyzés.
             </p>
           ) : (
-            <ul className="flex min-w-0 flex-col divide-y divide-[#E6E3F2]">
+            <ul className="flex min-w-0 flex-col divide-y divide-[#D9E2EF]">
               {visible.map((entry) => (
                 <li key={entry.id} className="flex min-w-0 items-start gap-3 py-3 first:pt-2 last:pb-0">
                   <span
                     aria-hidden
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#EFEDFD] text-[13px] font-extrabold text-[#5748D6]"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E3EEF9] text-[13px] font-extrabold text-[#125E9F]"
                   >
                     {initials(entry.actorName)}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="break-words text-sm leading-snug text-[#211D33]">
+                    <p className="break-words text-sm leading-snug text-[#13233B]">
                       <span className="font-bold">{entry.actorName}</span>{' '}
                       {auditWhatLabel(entry)}
                     </p>
-                    <p className="mt-0.5 text-[13px] leading-snug text-[#6E6A82]">
+                    <p className="mt-0.5 text-[13px] leading-snug text-[#5A6B84]">
                       {AUDIT_CATEGORY_LABELS[auditCategory(entry)]} ·{' '}
                       {formatWhen(entry.createdAt)}
                     </p>

@@ -10,10 +10,10 @@ export const Toaster: React.FC = () => {
   if (notifications.length === 0) return null;
 
   const config = {
-    success: { icon: CheckCircle2, className: 'bg-[#E7F6EE] border-[#E6E3F2] text-[#211D33]', iconClass: 'text-[#177A4C]' },
-    error:   { icon: XCircle,      className: 'bg-[#FDEBEC] border-[#E6E3F2] text-[#211D33]',        iconClass: 'text-[#B42332]' },
-    warning: { icon: AlertTriangle,className: 'bg-[#FDF0DC] border-[#F2DCAE] text-[#211D33]',       iconClass: 'text-[#9A5F04]' },
-    info:    { icon: Info,         className: 'bg-[#E8F1FC] border-[#E6E3F2] text-[#211D33]',           iconClass: 'text-[#1F5FA8]' },
+    success: { icon: CheckCircle2, className: 'bg-[#E7F6EE] border-[#D9E2EF] text-[#13233B]', iconClass: 'text-[#177A4C]' },
+    error:   { icon: XCircle,      className: 'bg-[#FDEBEC] border-[#D9E2EF] text-[#13233B]',        iconClass: 'text-[#B42332]' },
+    warning: { icon: AlertTriangle,className: 'bg-[#FDF0DC] border-[#F2DCAE] text-[#13233B]',       iconClass: 'text-[#9A5F04]' },
+    info:    { icon: Info,         className: 'bg-[#E8F1FC] border-[#D9E2EF] text-[#13233B]',           iconClass: 'text-[#1F5FA8]' },
   };
 
   return (
@@ -33,7 +33,7 @@ export const Toaster: React.FC = () => {
             <p className="flex-1 min-w-0 break-words text-sm font-semibold leading-snug">{n.message}</p>
             <button
               onClick={() => removeNotification(n.id)}
-              className="shrink-0 -my-2 -mr-2 flex h-11 w-11 items-center justify-center rounded-[8px] text-[#6E6A82] hover:bg-white/60 hover:text-[#211D33] transition-colors"
+              className="shrink-0 -my-2 -mr-2 flex h-11 w-11 items-center justify-center rounded-[8px] text-[#5A6B84] hover:bg-white/60 hover:text-[#13233B] transition-colors"
             >
               <X size={16} />
             </button>

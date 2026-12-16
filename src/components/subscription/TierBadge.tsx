@@ -15,7 +15,7 @@ export function TierBadge({ tier, className }: TierBadgeProps) {
       className={classNames(
         'inline-flex items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-[0.55rem] font-bold uppercase tracking-wider whitespace-nowrap',
         isPremium
-          ? 'border-[#CFC9EC] bg-[#EFEDFD] text-[#5748D6]'
+          ? 'border-[#B9D2EC] bg-[#E3EEF9] text-[#125E9F]'
           : 'border-[#F2DCAE] bg-[#FDF0DC] text-[#9A5F04]',
         className,
       )}

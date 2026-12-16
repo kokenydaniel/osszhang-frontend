@@ -25,13 +25,13 @@ export function DashboardPocketMoneyInterestBanner({ alert }: Props) {
       action={
         <Link
           href="/pocket-money"
-          className="text-xs font-bold text-[#5748D6] hover:underline shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 px-2 -my-2"
+          className="text-xs font-bold text-[#125E9F] hover:underline shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 px-2 -my-2"
         >
           Zsebpénz <ChevronRight size={11} />
         </Link>
       }
     >
-      <ul className="mt-1 space-y-1 text-[13px] text-[#6E6A82]">
+      <ul className="mt-1 space-y-1 text-[13px] text-[#5A6B84]">
         {alert.members.map((m) => (
           <li key={m.label}>
             {m.label}: {pocketMoneyCalculations.formatAmount(m.amount, m.currency)}

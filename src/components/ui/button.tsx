@@ -12,11 +12,11 @@ const buttonVariants = cva(
       variant: {
         default: "bg-primary text-primary-foreground hover:bg-primary/90",
         outline:
-          "border-[#E6E3F2] bg-white text-[#211D33] hover:bg-[#F4F2FE]",
+          "border-[#D9E2EF] bg-white text-[#13233B] hover:bg-[#EEF4FB]",
         secondary:
-          "bg-[#EFEDFD] text-[#5748D6] hover:bg-[#E3DEFC] aria-expanded:bg-[#E3DEFC]",
+          "bg-[#E3EEF9] text-[#125E9F] hover:bg-[#C9DDF2] aria-expanded:bg-[#C9DDF2]",
         ghost:
-          "text-[#211D33] hover:bg-[#F4F2FE] hover:text-[#211D33] aria-expanded:bg-[#F4F2FE]",
+          "text-[#13233B] hover:bg-[#EEF4FB] hover:text-[#13233B] aria-expanded:bg-[#EEF4FB]",
         destructive:
           "bg-destructive text-primary-foreground hover:bg-destructive/90",
         link: "text-primary underline-offset-4 hover:underline",

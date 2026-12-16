@@ -24,7 +24,7 @@ export function DashboardMetersAnomalyBanner({ anomalies }: Props) {
       action={
         <Link
           href="/meters"
-          className="text-xs font-bold text-[#5748D6] hover:underline shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 px-2 -my-2"
+          className="text-xs font-bold text-[#125E9F] hover:underline shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 px-2 -my-2"
         >
           Mérőórák <ChevronRight size={11} />
         </Link>
@@ -32,15 +32,15 @@ export function DashboardMetersAnomalyBanner({ anomalies }: Props) {
     >
       <ul className="space-y-1.5">
         {items.slice(0, 4).map((a) => (
-          <li key={`${a.meter_id}-${a.actual}`} className="flex items-start gap-2 text-sm text-[#211D33]">
+          <li key={`${a.meter_id}-${a.actual}`} className="flex items-start gap-2 text-sm text-[#13233B]">
             <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#E8890C]" />
             <span>
-              <b className="font-bold text-[#211D33]">{a.meter_name}</b>: {a.reason}
+              <b className="font-bold text-[#13233B]">{a.meter_name}</b>: {a.reason}
             </span>
           </li>
         ))}
         {items.length > 4 ? (
-          <li className="text-[13px] text-[#6E6A82]">+{items.length - 4} további</li>
+          <li className="text-[13px] text-[#5A6B84]">+{items.length - 4} további</li>
         ) : null}
       </ul>
     </AccentPanel>

@@ -9,11 +9,11 @@ export interface SegmentedBarSegment {
   valueLabel?: string;
   /** Extra legend text, e.g. "42% a bevételből". */
   hint?: string;
-  /** Tailwind bg class; defaults cycle the original purple family. */
+  /** Tailwind bg class; defaults cycle the blue family. */
   colorClassName?: string;
 }
 
-const DEFAULT_COLORS = ['bg-[#6D5DF6]', 'bg-[#E8890C]', 'bg-[#2E7CD6]', 'bg-[#1E9E6A]'];
+const DEFAULT_COLORS = ['bg-[#1673C4]', 'bg-[#E8890C]', 'bg-[#2E7CD6]', 'bg-[#1E9E6A]'];
 
 /**
  * Shared proportional bar with legend (fixed vs variable on budget;
@@ -33,7 +33,7 @@ export function SegmentedBar({
   return (
     <div className={className}>
       <div
-        className="my-3 flex h-3 w-full overflow-hidden rounded-full bg-[#ECEAF7]"
+        className="my-3 flex h-3 w-full overflow-hidden rounded-full bg-[#E8EEF6]"
         role="img"
         aria-label={
           ariaLabel ??
@@ -52,7 +52,7 @@ export function SegmentedBar({
       </div>
       <ul className="flex flex-col">
         {segments.map((seg, i) => (
-          <li key={seg.label} className="flex items-center justify-between gap-3 border-b border-[#E6E3F2] py-2 text-sm leading-snug last:border-0">
+          <li key={seg.label} className="flex items-center justify-between gap-3 border-b border-[#D9E2EF] py-2 text-sm leading-snug last:border-0">
             <span className="inline-flex min-w-0 items-center gap-1.5 text-muted-foreground">
               <span
                 className={classNames(
@@ -64,7 +64,7 @@ export function SegmentedBar({
               <span className="truncate">{seg.label}</span>
               {seg.hint ? <span className="shrink-0 text-xs">· {seg.hint}</span> : null}
             </span>
-            <span className="shrink-0 font-bold leading-snug tabular-nums text-[#211D33]">
+            <span className="shrink-0 font-bold leading-snug tabular-nums text-[#13233B]">
               {seg.valueLabel ?? seg.value}
             </span>
           </li>

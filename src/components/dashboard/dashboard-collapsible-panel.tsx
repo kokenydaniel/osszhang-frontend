@@ -79,7 +79,7 @@ export function DashboardCollapsiblePanel({
   return (
     <section
       className={classNames(
-        'min-w-0 overflow-hidden rounded-[10px] border border-[#E6E3F2] bg-white',
+        'min-w-0 overflow-hidden rounded-[10px] border border-[#D9E2EF] bg-white',
         className,
       )}
     >
@@ -88,7 +88,7 @@ export function DashboardCollapsiblePanel({
         onClick={toggle}
         aria-expanded={open}
         aria-controls={contentId}
-        className="flex min-h-11 w-full min-w-0 items-center px-3.5 py-2.5 text-left hover:bg-[#F4F2FE] sm:px-[22px] sm:py-3"
+        className="flex min-h-11 w-full min-w-0 items-center px-3.5 py-2.5 text-left hover:bg-[#EEF4FB] sm:px-[22px] sm:py-3"
       >
         <SummaryHeader
           icon={icon ? <IconPod icon={icon} tone={tone} size="sm" /> : undefined}
@@ -96,7 +96,7 @@ export function DashboardCollapsiblePanel({
           pills={badge}
           amount={
             summary ? (
-              <span className="text-base font-extrabold leading-tight text-[#211D33]">
+              <span className="text-base font-extrabold leading-tight text-[#13233B]">
                 {summary}
               </span>
             ) : undefined
@@ -105,9 +105,9 @@ export function DashboardCollapsiblePanel({
         />
       </button>
       {open ? (
-        <div id={contentId} className="section-panel-body min-w-0 border-t border-[#E6E3F2] p-3.5 sm:p-5">
+        <div id={contentId} className="section-panel-body min-w-0 border-t border-[#D9E2EF] p-3.5 sm:p-5">
           {description ? (
-            <p className="mb-3 text-[13px] leading-relaxed text-[#6E6A82]">{description}</p>
+            <p className="mb-3 text-[13px] leading-relaxed text-[#5A6B84]">{description}</p>
           ) : null}
           {action ? <div className="mb-3 flex flex-wrap justify-end gap-2">{action}</div> : null}
           <div className="min-w-0">{children}</div>
@@ -161,7 +161,7 @@ export function DashboardHowItWorks({
           className={classNames(
             'flex min-w-0 flex-col gap-2 pb-3 text-[13px] leading-relaxed [overflow-wrap:anywhere]',
             onDark
-              ? 'text-[#E4E0FF] [&_strong]:text-white'
+              ? 'text-[#D6E6F5] [&_strong]:text-white'
               : 'text-muted-foreground [&_strong]:text-foreground',
           )}
         >

@@ -87,14 +87,14 @@ export function LedgerEntryAttachments({ ledgerEntryId, transactionId, compact }
 
   if (!enabled) {
     return compact ? null : (
-      <p className="text-xs text-[#6E6A82]">Nyugta csatolás Premium csomagban érhető el.</p>
+      <p className="text-xs text-[#5A6B84]">Nyugta csatolás Premium csomagban érhető el.</p>
     );
   }
 
   return (
     <div className={compact ? 'mt-1.5 space-y-1' : 'space-y-2'}>
       {!compact ? (
-        <div className="flex items-center gap-1.5 text-xs font-bold text-[#211D33]">
+        <div className="flex items-center gap-1.5 text-xs font-bold text-[#13233B]">
           <Paperclip size={12} />
           Nyugták
         </div>

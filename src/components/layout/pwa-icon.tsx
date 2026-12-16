@@ -6,31 +6,29 @@ interface PwaIconOptions {
 }
 
 export function createPwaIcon({ size, maskable = false }: PwaIconOptions) {
-  const glyphSize = Math.round(size * (maskable ? 0.52 : 0.62));
+  const glyphSize = Math.round(size * (maskable ? 0.58 : 0.72));
 
   return new ImageResponse(
     (
       <div
         style={{
           alignItems: 'center',
-          background: '#6d5df6',
+          background: '#0B3D6E',
           display: 'flex',
           height: '100%',
           justifyContent: 'center',
           width: '100%',
         }}
       >
-        <svg
-          width={glyphSize}
-          height={glyphSize}
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="#ffffff"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3" />
+        <svg width={glyphSize} height={glyphSize} viewBox="0 0 40 40" fill="none">
+          <path
+            d="M8 21 L20 10 L32 21"
+            stroke="#ffffff"
+            strokeWidth="3.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path d="M13 27 h14" stroke="#7FB3E0" strokeWidth="3.4" strokeLinecap="round" />
         </svg>
       </div>
     ),

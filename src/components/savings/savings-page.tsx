@@ -120,7 +120,7 @@ export function SavingsPage() {
         <SavingsPageSkeleton />
       ) : (
         <>
-          {/* Design: hero grid 1.4fr/1fr, solid purple hero + composition */}
+          {/* Design: hero grid 1.4fr/1fr, solid deep-blue hero + composition */}
           <div className="grid items-start gap-4 max-sm:gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
             <HeroCard
               label="Megtakarítás összesen"
@@ -186,7 +186,7 @@ export function SavingsPage() {
                   ]}
                 />
               ) : (
-                <p className="text-[13px] text-[#6E6A82]">
+                <p className="text-[13px] text-[#5A6B84]">
                   Még nincs beszámító tétel — amint rögzítesz számlát, célt vagy befektetést,
                   itt jelenik meg a megoszlás.
                 </p>
@@ -203,7 +203,7 @@ export function SavingsPage() {
             />
             {data.investments.length > 0 &&
             data.savingsMetrics.some((m) => m.label === 'Befektetési arány' && m.value === '0%') ? (
-              <p className="mt-3 flex items-start gap-3 rounded-[10px] border border-[#F2DCAE] bg-[#FDF0DC] p-4 text-[13px] leading-relaxed text-[#211D33] max-sm:mt-2 max-sm:p-3 max-sm:text-xs">
+              <p className="mt-3 flex items-start gap-3 rounded-[10px] border border-[#F2DCAE] bg-[#FDF0DC] p-4 text-[13px] leading-relaxed text-[#13233B] max-sm:mt-2 max-sm:p-3 max-sm:text-xs">
                 A befektetési arány azért 0%, mert csak az összesítőbe számító befektetések
                 számítanak bele. A kártyákon kikapcsolt („nem számít az összesítőbe”) tételek
                 kimaradnak az arányból is — az egyenlegük a kártyán ettől még látható.

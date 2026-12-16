@@ -360,14 +360,14 @@ export function BudgetAiReceiptModal({
   );
 
   const usageLine = usage ? (
-    <p className="text-[13px] text-[#6E6A82]">
-      Ebben a hónapban: <b className="text-[#211D33]">{usage.used} / {usage.limit}</b> nyugta
+    <p className="text-[13px] text-[#5A6B84]">
+      Ebben a hónapban: <b className="text-[#13233B]">{usage.used} / {usage.limit}</b> nyugta
       {usage.remaining > 0 ? ` · még ${usage.remaining} fér bele` : ' · a havi limit betelt'}
     </p>
   ) : usageError ? (
     <p className="text-[13px] text-[#9A5F04]">{usageError}</p>
   ) : (
-    <p className="text-[13px] text-[#6E6A82]">Havi keret betöltése…</p>
+    <p className="text-[13px] text-[#5A6B84]">Havi keret betöltése…</p>
   );
 
   return (
@@ -422,7 +422,7 @@ export function BudgetAiReceiptModal({
             <img
               src={previewUrl}
               alt="A kiválasztott nyugta képe"
-              className="max-h-64 w-full rounded-[10px] border border-[#E6E3F2] object-contain"
+              className="max-h-64 w-full rounded-[10px] border border-[#D9E2EF] object-contain"
             />
           ) : null}
           {error ? (
@@ -431,7 +431,7 @@ export function BudgetAiReceiptModal({
             </p>
           ) : null}
           {step === 'extracting' ? (
-            <p className="flex items-center gap-2 text-sm font-bold text-[#5748D6]">
+            <p className="flex items-center gap-2 text-sm font-bold text-[#125E9F]">
               <Loader2 size={16} className="animate-spin" /> Az AI olvassa a nyugtát…
             </p>
           ) : (
@@ -465,7 +465,7 @@ export function BudgetAiReceiptModal({
               Ugyanez a kép újra
             </Button>
           ) : null}
-          <p className="text-[13px] leading-relaxed text-[#6E6A82]">
+          <p className="text-[13px] leading-relaxed text-[#5A6B84]">
             A kép csak akkor kerül feldolgozásra, ha te indítod. Mentés után a nyugta képe a
             tétel mellett marad, később is megnézheted.
           </p>
@@ -481,7 +481,7 @@ export function BudgetAiReceiptModal({
             <img
               src={previewUrl}
               alt="A beolvasott nyugta képe"
-              className="max-h-44 w-full rounded-[10px] border border-[#E6E3F2] object-contain"
+              className="max-h-44 w-full rounded-[10px] border border-[#D9E2EF] object-contain"
             />
           ) : null}
           {extraction && extraction.uncertainFields.length > 0 ? (
@@ -628,7 +628,7 @@ export function BudgetAiReceiptModal({
               <option value="new">Új kiadás tételként</option>
             </NativeSelect>
             {selectedFrame && frameRemainingAfter !== null ? (
-              <p className="text-[13px] text-[#6E6A82]">
+              <p className="text-[13px] text-[#5A6B84]">
                 {frameRemainingAfter >= 0
                   ? `Keretből maradna: ${formatHUF(Math.round(frameRemainingAfter))}`
                   : `Túllépnénk a keretet ${formatHUF(Math.round(Math.abs(frameRemainingAfter)))} összeggel`}

@@ -126,11 +126,11 @@ export function BusinessOrderForm({ form, bizOptions, isEdit, onCancel, onSubmit
         </div>
       </div>
 
-      <div className="space-y-3 rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD]/50 p-3.5">
+      <div className="space-y-3 rounded-[10px] border border-[#D9E2EF] bg-[#E3EEF9]/50 p-3.5">
         <LabelWithInfo className="text-xs font-medium" info={HELP.business.paymentSection}>
           Kifizetés és számla
         </LabelWithInfo>
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#E6E3F2] bg-white px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#D9E2EF] bg-white px-4 py-3">
           <div>
             <p className="text-xs font-medium text-foreground">Számla vagy nyugta készült</p>
             <p className="text-[0.65rem] text-muted-foreground mt-0.5">

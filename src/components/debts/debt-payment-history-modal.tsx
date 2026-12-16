@@ -119,7 +119,7 @@ export function DebtPaymentHistoryModal({
         animateContent={false}
       >
         {missed.length > 0 ? (
-          <div className="mb-4 flex items-start gap-2.5 rounded-[10px] border border-[#E6E3F2] bg-[#FDF0DC] p-4 text-[#211D33]">
+          <div className="mb-4 flex items-start gap-2.5 rounded-[10px] border border-[#D9E2EF] bg-[#FDF0DC] p-4 text-[#13233B]">
             <AlertCircle className="h-4 w-4 text-[#9A5F04] shrink-0 mt-0.5" />
             <div className="min-w-0 flex-1">
               <p className="text-xs font-semibold text-foreground">
@@ -146,7 +146,7 @@ export function DebtPaymentHistoryModal({
             {payments.map((row, index) => {
               const key = paymentKey(row, index);
               return (
-                <li key={key} className="rounded-[10px] border border-[#E6E3F2] bg-white p-4">
+                <li key={key} className="rounded-[10px] border border-[#D9E2EF] bg-white p-4">
                   <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
                     <span className="font-medium text-foreground">
                       {formatShortPeriodLabel(row.period)}
@@ -174,7 +174,7 @@ export function DebtPaymentHistoryModal({
                     ) : null}
                   </dl>
                   {canEdit ? (
-                    <div className="mt-3 flex justify-end border-t border-[#E6E3F2] pt-3.5">
+                    <div className="mt-3 flex justify-end border-t border-[#D9E2EF] pt-3.5">
                       <Button
                         type="button"
                         variant="ghost"
@@ -195,7 +195,7 @@ export function DebtPaymentHistoryModal({
           <div className="hidden overflow-x-auto -mx-1 md:block">
             <table className="w-full text-sm border-collapse min-w-[580px]">
               <thead>
-                <tr className="text-left text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82] border-b border-[#E6E3F2]">
+                <tr className="text-left text-xs font-bold uppercase tracking-[0.06em] text-[#5A6B84] border-b border-[#D9E2EF]">
                   <th className="py-2 px-2 font-medium w-24">Hónap</th>
                   <th className="py-2 px-2 font-medium w-24">Dátum</th>
                   <th className="py-2 px-2 font-medium text-right w-24">Összeg</th>
@@ -208,7 +208,7 @@ export function DebtPaymentHistoryModal({
                 {payments.map((row, index) => {
                   const key = paymentKey(row, index);
                   return (
-                    <tr key={key} className="border-b border-[#E6E3F2]">
+                    <tr key={key} className="border-b border-[#D9E2EF]">
                       <td className="py-2.5 px-2 font-medium whitespace-nowrap">
                         {formatShortPeriodLabel(row.period)}
                       </td>

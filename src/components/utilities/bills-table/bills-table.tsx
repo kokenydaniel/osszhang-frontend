@@ -303,10 +303,10 @@ export function UtilitiesBillsTable({
   return (
     <section
       aria-label={`Számlák · ${selectedYear}. ${String(selectedMonth).padStart(2, '0')}.`}
-      className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-3.5"
+      className="rounded-[10px] border border-[#D9E2EF] bg-white p-[22px] max-sm:p-3.5"
     >
       <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-        <h2 className="min-w-0 flex-1 break-normal text-[17px] font-bold leading-tight text-[#211D33] [overflow-wrap:normal] hyphens-none">
+        <h2 className="min-w-0 flex-1 break-normal text-[17px] font-bold leading-tight text-[#13233B] [overflow-wrap:normal] hyphens-none">
           Számlák · {selectedYear}. {String(selectedMonth).padStart(2, '0')}.
         </h2>
         <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 sm:contents">
@@ -317,7 +317,7 @@ export function UtilitiesBillsTable({
           ) : sortedBills.length > 0 ? (
             <StatusPill status="primary" className="max-sm:hidden">{sortedBills.length} tétel</StatusPill>
           ) : null}
-          <b className="ml-auto shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#211D33] max-sm:hidden sm:ml-0">
+          <b className="ml-auto shrink-0 whitespace-nowrap text-[15px] tabular-nums text-[#13233B] max-sm:hidden sm:ml-0">
             {formatHUF(billsTotal)}
           </b>
         </span>
@@ -325,7 +325,7 @@ export function UtilitiesBillsTable({
         <button
           type="button"
           aria-label={allOpen ? 'Összes tétel becsukása' : 'Összes tétel kinyitása'}
-          className="inline-flex min-h-11 items-center text-[13px] font-bold text-[#5748D6] hover:underline max-sm:min-h-9"
+          className="inline-flex min-h-11 items-center text-[13px] font-bold text-[#125E9F] hover:underline max-sm:min-h-9"
           onClick={() =>
             persistOpen(allOpen ? new Set<number>() : new Set(sortedBills.map((b) => b.id)))
           }
@@ -357,7 +357,7 @@ export function UtilitiesBillsTable({
                 <li
                   key={bill.id}
                   className={classNames(
-                    'border-b border-[#E6E3F2] last:border-0',
+                    'border-b border-[#D9E2EF] last:border-0',
                     overdue ? 'max-sm:order-1' : unsettled ? 'max-sm:order-2' : 'max-sm:order-3',
                   )}
                 >
@@ -367,14 +367,14 @@ export function UtilitiesBillsTable({
                     onClick={() => toggleBill(bill.id)}
                     className="flex min-h-[64px] w-full min-w-0 items-center gap-2.5 py-2 text-left sm:min-h-11 sm:py-2.5"
                   >
-                    <span className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#EFEDFD] text-[#5748D6]">
+                    <span className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#E3EEF9] text-[#125E9F]">
                       <Icon size={18} aria-hidden />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[15px] font-bold leading-tight text-[#211D33] sm:text-base">
+                      <span className="block truncate text-[15px] font-bold leading-tight text-[#13233B] sm:text-base">
                         {bill.type}
                       </span>
-                      <span className="mt-0.5 block truncate text-xs leading-tight text-[#6E6A82]">
+                      <span className="mt-0.5 block truncate text-xs leading-tight text-[#5A6B84]">
                         Határidő: {shortUtilityDate(bill.dueDate)}
                         {!unsettled
                           ? ` · ${compactUtilityPaidLabel(bill.dueDate, bill.paidDate) ?? 'Kifizetve'}`
@@ -391,13 +391,13 @@ export function UtilitiesBillsTable({
                         {!unsettled ? 'Kifizetve' : overdue ? 'Lejárt' : 'Függőben'}
                       </StatusPill>
                     </span>
-                    <b className="shrink-0 whitespace-nowrap tabular-nums text-[#211D33]">
+                    <b className="shrink-0 whitespace-nowrap tabular-nums text-[#13233B]">
                       {formatHUF(bill.total)}
                     </b>
                     <ChevronDown
                       size={16}
                       aria-hidden
-                      className={classNames('shrink-0 text-[#6E6A82] transition-transform', open && 'rotate-180')}
+                      className={classNames('shrink-0 text-[#5A6B84] transition-transform', open && 'rotate-180')}
                     />
                   </button>
                   {open ? (
@@ -429,8 +429,8 @@ export function UtilitiesBillsTable({
               );
             })}
           </ul>
-          <details className="mt-2 text-[13px] text-[#6E6A82]">
-            <summary className="flex min-h-11 cursor-pointer items-center font-bold text-[#5748D6]">
+          <details className="mt-2 text-[13px] text-[#5A6B84]">
+            <summary className="flex min-h-11 cursor-pointer items-center font-bold text-[#125E9F]">
               Hogyan jelölöm a fizetést?
             </summary>
             <p>
@@ -459,14 +459,14 @@ export function UtilitiesBillsTable({
       >
         {paymentDraft && (
           <div className="flex min-w-0 flex-col gap-3.5">
-            <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4">
-              <span className="text-[13px] text-[#6E6A82]">Kifizetett összeg</span>
+            <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-[10px] border border-[#D9E2EF] bg-[#F7F9FC] p-4">
+              <span className="text-[13px] text-[#5A6B84]">Kifizetett összeg</span>
               <b className="whitespace-nowrap tabular-nums">{formatHUF(paymentDraft.bill.total)}</b>
             </div>
 
             {utilitySplitEnabled ? (
               <fieldset className="min-w-0">
-                <legend className="mb-1.5 text-[13px] font-semibold text-[#211D33]">Ki fizette?</legend>
+                <legend className="mb-1.5 text-[13px] font-semibold text-[#13233B]">Ki fizette?</legend>
                 <div className="flex flex-wrap gap-2">
                   {(
                     [
@@ -485,8 +485,8 @@ export function UtilitiesBillsTable({
                         className={classNames(
                           'inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-[13px] py-1.5 text-[13px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-0 sm:flex-none',
                           selected
-                            ? 'bg-[#6D5DF6] text-white'
-                            : 'bg-[#EFEDFD] text-[#5748D6] hover:bg-[#E3DEFC]',
+                            ? 'bg-[#1673C4] text-white'
+                            : 'bg-[#E3EEF9] text-[#125E9F] hover:bg-[#C9DDF2]',
                         )}
                       >
                         <Icon size={13} strokeWidth={2.4} aria-hidden /> {label}
@@ -495,7 +495,7 @@ export function UtilitiesBillsTable({
                   })}
                 </div>
                 {paymentDraft.payer === null ? (
-                  <p className="mt-1.5 text-xs text-[#6E6A82]">
+                  <p className="mt-1.5 text-xs text-[#5A6B84]">
                     Válaszd ki, ki fizette — vagy állítsd vissza fizetetlenre lent.
                   </p>
                 ) : null}
@@ -503,7 +503,7 @@ export function UtilitiesBillsTable({
             ) : null}
 
             <div className="space-y-1.5">
-              <p className="text-[13px] font-semibold text-[#211D33]">Mikor?</p>
+              <p className="text-[13px] font-semibold text-[#13233B]">Mikor?</p>
               <div className="flex flex-wrap gap-2">
                 {[
                   { label: 'Ma', date: todayStr, custom: false },
@@ -522,8 +522,8 @@ export function UtilitiesBillsTable({
                       className={classNames(
                         'min-h-11 flex-1 whitespace-nowrap rounded-full px-[13px] py-1.5 text-[13px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-0 sm:flex-none',
                         selected
-                          ? 'bg-[#6D5DF6] text-white'
-                          : 'bg-[#EFEDFD] text-[#5748D6] hover:bg-[#E3DEFC]',
+                          ? 'bg-[#1673C4] text-white'
+                          : 'bg-[#E3EEF9] text-[#125E9F] hover:bg-[#C9DDF2]',
                       )}
                     >
                       {q.label}
@@ -539,8 +539,8 @@ export function UtilitiesBillsTable({
                   className={classNames(
                     'inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-[13px] py-1.5 text-[13px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-0 sm:flex-none',
                     paymentDraft.custom
-                      ? 'bg-[#6D5DF6] text-white'
-                      : 'bg-[#EFEDFD] text-[#5748D6] hover:bg-[#E3DEFC]',
+                      ? 'bg-[#1673C4] text-white'
+                      : 'bg-[#E3EEF9] text-[#125E9F] hover:bg-[#C9DDF2]',
                   )}
                 >
                   <CalendarDays size={13} strokeWidth={2.4} aria-hidden /> Másik nap…
@@ -561,11 +561,11 @@ export function UtilitiesBillsTable({
                   <StatusBadge kind={draftTiming?.kind ?? 'paid'} label={draftPaidLabel} />
                 </p>
               ) : (
-                <p className="text-xs text-[#6E6A82]">Válassz fizetési dátumot a mentéshez.</p>
+                <p className="text-xs text-[#5A6B84]">Válassz fizetési dátumot a mentéshez.</p>
               )}
             </div>
 
-            <div className="grid w-full grid-cols-1 gap-2 border-t border-[#E6E3F2] pt-4 min-[420px]:grid-cols-2">
+            <div className="grid w-full grid-cols-1 gap-2 border-t border-[#D9E2EF] pt-4 min-[420px]:grid-cols-2">
               <div className="contents">
                 <Button
                   type="button"
@@ -671,7 +671,7 @@ function BillStatusCell({
               : `${bill.type}: fizetési dátum megadása`
           }
           className={classNames(
-            'inline-flex items-center gap-1 rounded-[8px] border border-[#E6E3F2] bg-white px-2 text-xs font-bold text-[#5748D6] transition-colors hover:bg-[#F4F2FE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 disabled:cursor-not-allowed disabled:opacity-60',
+            'inline-flex items-center gap-1 rounded-[8px] border border-[#D9E2EF] bg-white px-2 text-xs font-bold text-[#125E9F] transition-colors hover:bg-[#EEF4FB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 disabled:cursor-not-allowed disabled:opacity-60',
             touchTarget ? 'min-h-11' : 'min-h-7',
           )}
         >

@@ -123,7 +123,7 @@ export function MetersPage() {
                   return (
                     <li
                       key={m.id}
-                      className="flex min-h-[56px] min-w-0 items-center gap-2 border-b border-[#E6E3F2] py-1.5 last:border-0"
+                      className="flex min-h-[56px] min-w-0 items-center gap-2 border-b border-[#D9E2EF] py-1.5 last:border-0"
                     >
                       <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#DE3B4B]" aria-hidden />
                       <a
@@ -132,7 +132,7 @@ export function MetersPage() {
                         className="min-w-0 flex-1 rounded-[8px] text-sm text-foreground/80 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                       >
                         <b className="block truncate font-medium text-foreground">{m.name}</b>
-                        <span className="block truncate text-xs text-[#6E6A82]">
+                        <span className="block truncate text-xs text-[#5A6B84]">
                           {m.location || 'Nincs helyszín'} · leolvasás hiányzik
                         </span>
                       </a>

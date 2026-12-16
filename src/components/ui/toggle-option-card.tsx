@@ -41,27 +41,27 @@ export function ToggleOptionCard({
       }}
       className={classNames(
         'flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-[10px] border p-4 text-left transition-colors outline-none',
-        'focus-visible:ring-2 focus-visible:ring-[#6D5DF6]/30',
+        'focus-visible:ring-2 focus-visible:ring-[#1673C4]/30',
         disabled && 'cursor-not-allowed opacity-50',
         checked
-          ? classNames('border-[#6D5DF6] bg-[#EFEDFD]/60 ring-1 ring-[#6D5DF6]/20', activeClassName)
-          : 'border-[#E6E3F2] bg-white hover:bg-[#F4F2FE]',
+          ? classNames('border-[#1673C4] bg-[#E3EEF9]/60 ring-1 ring-[#1673C4]/20', activeClassName)
+          : 'border-[#D9E2EF] bg-white hover:bg-[#EEF4FB]',
       )}
     >
       <div
         className={classNames(
           'flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] transition-colors',
           checked
-            ? iconClassName ?? 'bg-[#EFEDFD] text-[#5748D6]'
-            : 'bg-[#F4F2FE] text-[#6E6A82]',
+            ? iconClassName ?? 'bg-[#E3EEF9] text-[#125E9F]'
+            : 'bg-[#EEF4FB] text-[#5A6B84]',
         )}
       >
         <Icon size={18} strokeWidth={2} />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-bold text-[#211D33] leading-snug">{title}</p>
+        <p className="text-sm font-bold text-[#13233B] leading-snug">{title}</p>
         {description ? (
-          <p className="text-[13px] text-[#6E6A82] mt-1 leading-relaxed">{description}</p>
+          <p className="text-[13px] text-[#5A6B84] mt-1 leading-relaxed">{description}</p>
         ) : null}
       </div>
       <div className="flex h-[34px] shrink-0 items-center" onClick={(e) => e.stopPropagation()}>

@@ -9,10 +9,10 @@ const cardVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-white border border-[#E6E3F2] text-[#211D33]",
-        muted: "bg-[#FAF9FF] border border-[#E6E3F2] shadow-none",
-        outline: "bg-transparent border border-[#E6E3F2] shadow-none",
-        primary: "bg-[#EFEDFD]/60 border border-[#E6E3F2]",
+        default: "bg-white border border-[#D9E2EF] text-[#13233B]",
+        muted: "bg-[#F7F9FC] border border-[#D9E2EF] shadow-none",
+        outline: "bg-transparent border border-[#D9E2EF] shadow-none",
+        primary: "bg-[#E3EEF9]/60 border border-[#D9E2EF]",
         destructive: "bg-[#FDEBEC]/60 border border-destructive/30 text-destructive",
       },
     },
@@ -102,7 +102,7 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-footer"
       className={classNames(
-        "flex flex-wrap items-center gap-2 rounded-b-[10px] border-t border-[#E6E3F2] bg-[#FAF9FF] p-[22px] max-sm:p-4 group-data-[size=sm]/card:p-3",
+        "flex flex-wrap items-center gap-2 rounded-b-[10px] border-t border-[#D9E2EF] bg-[#F7F9FC] p-[22px] max-sm:p-4 group-data-[size=sm]/card:p-3",
         className
       )}
       {...props}

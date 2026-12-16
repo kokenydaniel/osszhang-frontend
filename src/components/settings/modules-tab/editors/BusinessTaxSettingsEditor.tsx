@@ -56,7 +56,7 @@ export function BusinessTaxSettingsEditor({
         </NativeSelect>
       </FormField>
 
-      <p className="text-xs text-[#6E6A82] leading-relaxed rounded-lg border border-[#E6E3F2] bg-[#EFEDFD]/60 px-3 py-2.5">
+      <p className="text-xs text-[#5A6B84] leading-relaxed rounded-lg border border-[#D9E2EF] bg-[#E3EEF9]/60 px-3 py-2.5">
         {TAX_REGIME_HINTS[value.tax_regime]}
       </p>
 

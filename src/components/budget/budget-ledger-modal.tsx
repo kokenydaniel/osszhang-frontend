@@ -382,13 +382,13 @@ function BudgetLedgerHistory({
     ? sortByEntryDateDesc(items, (item) => item.date, (item) => item.id)
     : [];
   return (
-    <div className="min-w-0 border-t border-[#E6E3F2] pt-4">
-      <p className="mb-3 text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
+    <div className="min-w-0 border-t border-[#D9E2EF] pt-4">
+      <p className="mb-3 text-xs font-bold uppercase tracking-[0.06em] text-[#5A6B84]">
         {heading}
       </p>
       <div className="flex max-h-[320px] min-w-0 flex-col gap-2 overflow-y-auto overscroll-contain">
         {sorted.length === 0 ? (
-          <p className="rounded-[10px] border border-dashed border-[#E6E3F2] px-4 py-5 text-center text-sm text-[#6E6A82]">
+          <p className="rounded-[10px] border border-dashed border-[#D9E2EF] px-4 py-5 text-center text-sm text-[#5A6B84]">
             {emptyText}
           </p>
         ) : (
@@ -396,15 +396,15 @@ function BudgetLedgerHistory({
             <div
               key={item.id}
               className={classNames(
-                'min-w-0 rounded-[10px] border border-[#E6E3F2] bg-white px-3.5 py-3',
-                editingId === item.id && 'bg-[#EFEDFD]/60 ring-1 ring-[#6D5DF6]/30',
+                'min-w-0 rounded-[10px] border border-[#D9E2EF] bg-white px-3.5 py-3',
+                editingId === item.id && 'bg-[#E3EEF9]/60 ring-1 ring-[#1673C4]/30',
               )}
             >
-              <p className="min-w-0 break-words text-sm font-bold leading-snug text-[#211D33]">
+              <p className="min-w-0 break-words text-sm font-bold leading-snug text-[#13233B]">
                 {item.reason}
               </p>
               <div className="mt-1 flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                <span className="whitespace-nowrap text-[13px] tabular-nums text-[#6E6A82]">
+                <span className="whitespace-nowrap text-[13px] tabular-nums text-[#5A6B84]">
                   {formatDate(item.date)}
                 </span>
                 <b
@@ -421,7 +421,7 @@ function BudgetLedgerHistory({
                 <div className="mt-2 flex min-w-0 gap-2">{actions(item)}</div>
               ) : null}
               {rowFooter ? (
-                <div className="mt-2 border-t border-[#E6E3F2] pt-2">{rowFooter(item)}</div>
+                <div className="mt-2 border-t border-[#D9E2EF] pt-2">{rowFooter(item)}</div>
               ) : null}
             </div>
           ))

@@ -149,7 +149,7 @@ export function BusinessDocumentsTab({
         title={`Könyvelési csomag — ${monthLabel}`}
         badge={<StatusPill status="primary">{totalCount} fájl</StatusPill>}
       >
-        <p className="mb-3 text-sm leading-relaxed text-[#6E6A82]">
+        <p className="mb-3 text-sm leading-relaxed text-[#5A6B84]">
           Töltsd fel a hónap dokumentumait (bank, SumUp, Barion, piaci nyugták), majd egy ZIP-ben küldd a könyvelőnek.
           A SumUp-ból automatikusan is importálhatsz tranzakció- és kifizetés-kimutatást — a kézi feltöltés továbbra is megmarad.
         </p>

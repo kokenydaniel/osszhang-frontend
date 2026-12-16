@@ -21,8 +21,8 @@ export function PocketMoneyInterestSettingsEditor({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium text-[#211D33]">Havi kamatozás</p>
-          <p className="text-xs text-[#6E6A82] mt-0.5">
+          <p className="text-sm font-medium text-[#13233B]">Havi kamatozás</p>
+          <p className="text-xs text-[#5A6B84] mt-0.5">
             Opcionális jutalom — a zsebpénz oldalon hónap végén rögzíthető korrekcióként.
           </p>
         </div>

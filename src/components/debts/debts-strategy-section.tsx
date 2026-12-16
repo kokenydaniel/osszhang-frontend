@@ -164,10 +164,10 @@ export function DebtsStrategySection({
               onClick={() => setStrategy(opt.id)}
               className={classNames(
                 'group relative min-h-11 overflow-hidden rounded-[10px] border p-4 text-left transition-colors',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D5DF6]/40',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1673C4]/40',
                 active
-                  ? 'border-[#6D5DF6] bg-[#EFEDFD]'
-                  : 'border-[#E6E3F2] bg-white hover:border-[#6D5DF6]/50',
+                  ? 'border-[#1673C4] bg-[#E3EEF9]'
+                  : 'border-[#D9E2EF] bg-white hover:border-[#1673C4]/50',
               )}
             >
               <div className="flex items-start gap-3">
@@ -206,7 +206,7 @@ export function DebtsStrategySection({
       </p>
 
       {!aiDebtPlan || orderedDebts.length === 0 ? (
-        <div className="rounded-[10px] border border-dashed border-[#E6E3F2] bg-white p-4 text-center sm:px-5 sm:py-8">
+        <div className="rounded-[10px] border border-dashed border-[#D9E2EF] bg-white p-4 text-center sm:px-5 sm:py-8">
           <div className="mb-3 flex justify-center">
             <IconPod icon={Cpu} tone="primary" />
           </div>
@@ -219,8 +219,8 @@ export function DebtsStrategySection({
           </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-[10px] border border-[#E6E3F2] bg-white">
-          <div className="grid grid-cols-1 divide-y divide-[#E6E3F2] bg-[#EFEDFD] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <div className="overflow-hidden rounded-[10px] border border-[#D9E2EF] bg-white">
+          <div className="grid grid-cols-1 divide-y divide-[#D9E2EF] bg-[#E3EEF9] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
             <div className="px-4 py-3 flex items-center gap-3">
               <IconPod
                 icon={aiDebtPlan.strategy === 'avalanche' ? Mountain : Snowflake}
@@ -281,8 +281,8 @@ export function DebtsStrategySection({
                   className={classNames(
                     'flex h-[34px] w-[34px] items-center justify-center rounded-[11px] text-xs font-bold',
                     idx === 0
-                      ? 'bg-[#6D5DF6] text-white'
-                      : 'bg-[#EFEDFD] text-[#5748D6]',
+                      ? 'bg-[#1673C4] text-white'
+                      : 'bg-[#E3EEF9] text-[#125E9F]',
                   )}
                 >
                   {idx + 1}
@@ -335,7 +335,7 @@ export function DebtsStrategySection({
           </div>
 
           {focusDebt && !focusDebt.payoff.isUnderwater ? (
-            <div className="border-t border-[#E6E3F2] bg-[#EFEDFD] p-4 sm:p-5">
+            <div className="border-t border-[#D9E2EF] bg-[#E3EEF9] p-4 sm:p-5">
               <div className="flex items-center gap-2 mb-3">
                 <Zap size={14} className="text-primary" strokeWidth={2.2} />
                 <p className="text-sm font-semibold text-foreground inline-flex items-center gap-1.5">
@@ -357,8 +357,8 @@ export function DebtsStrategySection({
                     className={classNames(
                       'inline-flex min-h-11 items-center gap-1 rounded-full border px-3 py-1 text-xs font-bold whitespace-nowrap shrink-0 transition-colors sm:min-h-0',
                       extraMonthly === amt
-                        ? 'border-[#6D5DF6] bg-[#6D5DF6] text-white'
-                        : 'border-[#E6E3F2] bg-white text-[#211D33] hover:border-[#6D5DF6]/50',
+                        ? 'border-[#1673C4] bg-[#1673C4] text-white'
+                        : 'border-[#D9E2EF] bg-white text-[#13233B] hover:border-[#1673C4]/50',
                     )}
                   >
                     +{formatHUF(amt)}/hó
@@ -367,21 +367,21 @@ export function DebtsStrategySection({
               </div>
               {acceleration ? (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-4">
+                  <div className="rounded-[10px] border border-[#D9E2EF] bg-white p-4">
                     <p className={metricLabelClassName()}>Új lejárat</p>
                     <p className="text-base font-semibold text-foreground tabular-nums mt-0.5">
                       {debtsCalculations.formatPayoffDate(acceleration.newPayoffDate)}
                     </p>
                     <p className="text-[0.7rem] text-muted-foreground">{debtsCalculations.formatTerm(acceleration.newTotalMonths)}</p>
                   </div>
-                  <div className="rounded-[10px] border border-[#E6E3F2] bg-[#E7F6EE] p-4">
+                  <div className="rounded-[10px] border border-[#D9E2EF] bg-[#E7F6EE] p-4">
                     <p className={metricLabelClassName('text-[#177A4C]')}>Megspórolt idő</p>
                     <p className="text-base font-extrabold text-[#177A4C] tabular-nums mt-0.5">
                       {debtsCalculations.formatTerm(acceleration.monthsSaved)}
                     </p>
                     <p className="text-[13px] text-[#177A4C]">ennyivel hamarabb fizeted le</p>
                   </div>
-                  <div className="rounded-[10px] border border-[#E6E3F2] bg-[#E7F6EE] p-4">
+                  <div className="rounded-[10px] border border-[#D9E2EF] bg-[#E7F6EE] p-4">
                     <p className={metricLabelClassName('text-[#177A4C]')}>Megspórolt kamat</p>
                     <p className="text-base font-extrabold text-[#177A4C] tabular-nums mt-0.5">
                       {formatHUF(acceleration.interestSaved)}

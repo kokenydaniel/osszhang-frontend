@@ -4,12 +4,12 @@ import { NativeSelect } from '@/components/ui/native-select';
 import type { OrderStatusTone } from '@/settings/business';
 
 const toneStyles: Record<OrderStatusTone, string> = {
-  success: 'border-[#E6E3F2] bg-[#E7F6EE] text-[#177A4C]',
-  danger: 'border-[#E6E3F2] bg-[#FDEBEC] text-[#B42332]',
+  success: 'border-[#D9E2EF] bg-[#E7F6EE] text-[#177A4C]',
+  danger: 'border-[#D9E2EF] bg-[#FDEBEC] text-[#B42332]',
   warning: 'border-[#F2DCAE] bg-[#FDF0DC] text-[#9A5F04]',
-  info: 'border-[#E6E3F2] bg-[#E8F1FC] text-[#1F5FA8]',
-  primary: 'border-[#E6E3F2] bg-[#EFEDFD] text-[#5748D6]',
-  neutral: 'border-[#E6E3F2] bg-white text-[#211D33]',
+  info: 'border-[#D9E2EF] bg-[#E8F1FC] text-[#1F5FA8]',
+  primary: 'border-[#D9E2EF] bg-[#E3EEF9] text-[#125E9F]',
+  neutral: 'border-[#D9E2EF] bg-white text-[#13233B]',
 };
 
 export const orderStatusToneStyles = toneStyles;

@@ -26,7 +26,7 @@ interface SubscriptionPlanCardsProps {
 
 function planIcon(tier: 'pro' | 'premium') {
   if (tier === 'premium') {
-    return <Star size={18} className="fill-current text-[#5748D6]" />;
+    return <Star size={18} className="fill-current text-[#125E9F]" />;
   }
   return <Sparkles size={18} className="text-[#9A5F04]" />;
 }
@@ -72,8 +72,8 @@ export function SubscriptionPlanCards({
             className={classNames(
               'relative flex min-w-0 flex-col rounded-[10px] border p-4 sm:p-5',
               currentTier === 'free'
-                ? 'border-[#6D5DF6] bg-[#FAF9FF] ring-1 ring-[#6D5DF6]'
-                : 'border-[#E6E3F2] bg-white',
+                ? 'border-[#1673C4] bg-[#F7F9FC] ring-1 ring-[#1673C4]'
+                : 'border-[#D9E2EF] bg-white',
             )}
           >
             {currentTier === 'free' && (
@@ -83,7 +83,7 @@ export function SubscriptionPlanCards({
             )}
             <div className="mb-4">
               <h4 className="text-lg font-semibold text-foreground">Ingyenes</h4>
-              <p className="mt-2 break-words text-3xl font-bold tracking-tight text-[#211D33] tabular-nums">
+              <p className="mt-2 break-words text-3xl font-bold tracking-tight text-[#13233B] tabular-nums">
                 {formatHUF(0)}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">örökre ingyenes</p>
@@ -121,9 +121,9 @@ export function SubscriptionPlanCards({
                 plan.highlighted && !isPremium
                   ? 'border-[#F2DCAE] bg-[#FDF0DC]/60'
                   : isPremium
-                    ? 'border-[#CFC9EC] bg-[#FAF9FF]'
-                    : 'border-[#E6E3F2] bg-white',
-                isCurrent && 'ring-1 ring-[#6D5DF6]',
+                    ? 'border-[#B9D2EC] bg-[#F7F9FC]'
+                    : 'border-[#D9E2EF] bg-white',
+                isCurrent && 'ring-1 ring-[#1673C4]',
               )}
             >
               {isCurrent && (
@@ -143,7 +143,7 @@ export function SubscriptionPlanCards({
                   <h4 className="text-lg font-semibold text-foreground">{plan.name}</h4>
                   <TierBadge tier={plan.id} />
                 </div>
-                <p className="mt-3 break-words text-3xl font-bold tracking-tight text-[#211D33] tabular-nums">
+                <p className="mt-3 break-words text-3xl font-bold tracking-tight text-[#13233B] tabular-nums">
                   {formatPlanPrice(plan.id, interval)}
                 </p>
                 {subline ? (
@@ -160,7 +160,7 @@ export function SubscriptionPlanCards({
                     <span
                       className={classNames(
                         'mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full',
-                        isPremium ? 'bg-[#EFEDFD] text-[#5748D6]' : 'bg-[#FDF0DC] text-[#9A5F04]',
+                        isPremium ? 'bg-[#E3EEF9] text-[#125E9F]' : 'bg-[#FDF0DC] text-[#9A5F04]',
                       )}
                     >
                       <Check size={10} strokeWidth={3} />
@@ -176,7 +176,7 @@ export function SubscriptionPlanCards({
                 size="lg"
                 className={classNames(
                   'w-full min-h-11 h-auto whitespace-normal py-3 text-center leading-snug',
-                  isPremium && !isCurrent && 'bg-[#6D5DF6] hover:bg-[#5748D6]',
+                  isPremium && !isCurrent && 'bg-[#1673C4] hover:bg-[#125E9F]',
                 )}
                 disabled={isCurrent || (isBelowCurrent && !isCurrent)}
                 loading={loadingPriceId === pricing.priceId}

@@ -109,15 +109,15 @@ function FilterChip({
         'inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-[13px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 sm:min-h-0',
         count === 0 && !active && 'max-sm:hidden',
         active
-          ? 'border-[#6D5DF6] bg-[#6D5DF6] text-white'
-          : 'border-[#E6E3F2] bg-white text-[#211D33] hover:bg-[#F4F2FE]',
+          ? 'border-[#1673C4] bg-[#1673C4] text-white'
+          : 'border-[#D9E2EF] bg-white text-[#13233B] hover:bg-[#EEF4FB]',
       )}
     >
       <span className="min-w-0 break-words text-left">{label}</span>
       <span
         className={classNames(
           'shrink-0 rounded-full px-1.5 py-px text-[11px] font-extrabold tabular-nums',
-          active ? 'bg-white/25 text-white' : 'bg-[#EFEDFD] text-[#5748D6]',
+          active ? 'bg-white/25 text-white' : 'bg-[#E3EEF9] text-[#125E9F]',
         )}
       >
         {count}
@@ -136,8 +136,8 @@ function DetailField({
 }) {
   return (
     <div className="min-w-0">
-      <dt className="text-xs font-bold uppercase tracking-wide text-[#6E6A82]">{label}</dt>
-      <dd className="mt-0.5 min-w-0 break-words text-[13px] font-medium text-[#211D33]">
+      <dt className="text-xs font-bold uppercase tracking-wide text-[#5A6B84]">{label}</dt>
+      <dd className="mt-0.5 min-w-0 break-words text-[13px] font-medium text-[#13233B]">
         {children}
       </dd>
     </div>
@@ -237,7 +237,7 @@ export function BusinessOrdersTable({
           a chipek tördelnek, vízszintes görgetés nincs. */}
       <div className="mb-3 space-y-2 max-sm:flex max-sm:items-center max-sm:gap-1.5 max-sm:-mx-3.5 max-sm:mb-2 max-sm:space-y-0 max-sm:overflow-x-auto max-sm:px-3.5 max-sm:pb-1">
         <div className="flex flex-wrap items-center gap-1.5 max-sm:flex-nowrap" role="group" aria-label="Szűrés fizetés szerint">
-          <span className="w-16 shrink-0 text-xs font-extrabold uppercase tracking-wide text-[#6E6A82] max-sm:hidden">
+          <span className="w-16 shrink-0 text-xs font-extrabold uppercase tracking-wide text-[#5A6B84] max-sm:hidden">
             Fizetés
           </span>
           {PAYMENT_FILTERS.map((option) => (
@@ -251,7 +251,7 @@ export function BusinessOrdersTable({
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-1.5 max-sm:flex-nowrap" role="group" aria-label="Szűrés folyamat szerint">
-          <span className="w-16 shrink-0 text-xs font-extrabold uppercase tracking-wide text-[#6E6A82] max-sm:hidden">
+          <span className="w-16 shrink-0 text-xs font-extrabold uppercase tracking-wide text-[#5A6B84] max-sm:hidden">
             Folyamat
           </span>
           <FilterChip
@@ -271,7 +271,7 @@ export function BusinessOrdersTable({
           ))}
         </div>
         {visibleOrders.length !== filteredOrders.length ? (
-          <p className="text-xs text-[#6E6A82] max-sm:shrink-0 max-sm:whitespace-nowrap" aria-live="polite">
+          <p className="text-xs text-[#5A6B84] max-sm:shrink-0 max-sm:whitespace-nowrap" aria-live="polite">
             {visibleOrders.length} / {filteredOrders.length} rendelés · legújabb elöl
           </p>
         ) : null}
@@ -307,7 +307,7 @@ export function BusinessOrdersTable({
             return (
               <li
                 key={order.id}
-                className="@container min-w-0 overflow-hidden rounded-[10px] border border-[#E6E3F2] bg-white max-sm:rounded-none max-sm:border-x-0 max-sm:border-t-0 max-sm:last:border-b-0"
+                className="@container min-w-0 overflow-hidden rounded-[10px] border border-[#D9E2EF] bg-white max-sm:rounded-none max-sm:border-x-0 max-sm:border-t-0 max-sm:last:border-b-0"
               >
                 {/* Compact row (64px mobile): name + amount, thin meta
                     line (date · workflow · channel); payment pill only
@@ -317,14 +317,14 @@ export function BusinessOrdersTable({
                   onClick={() => toggleOrder(order.id)}
                   aria-expanded={open}
                   aria-controls={detailsId}
-                  className="flex min-h-[64px] w-full min-w-0 items-center gap-2.5 px-3 py-2 text-left hover:bg-[#F4F2FE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/35 max-sm:px-0 sm:min-h-11 sm:px-4 sm:py-2.5"
+                  className="flex min-h-[64px] w-full min-w-0 items-center gap-2.5 px-3 py-2 text-left hover:bg-[#EEF4FB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/35 max-sm:px-0 sm:min-h-11 sm:px-4 sm:py-2.5"
                 >
                   <IconPod icon={visual.icon} tone={visual.tone} size="sm" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-bold leading-tight text-[#211D33]">
+                    <span className="block truncate text-sm font-bold leading-tight text-[#13233B]">
                       {order.customerName}
                     </span>
-                    <span className="mt-0.5 block truncate text-xs leading-tight text-[#6E6A82]">
+                    <span className="mt-0.5 block truncate text-xs leading-tight text-[#5A6B84]">
                       {formatDate(order.date)} · {workflowLabel}
                       {order.channel ? ` · ${order.channel}` : ''}
                     </span>
@@ -344,20 +344,20 @@ export function BusinessOrdersTable({
                       {workflowLabel}
                     </StatusPill>
                   </span>
-                  <span className="shrink-0 whitespace-nowrap text-[15px] font-extrabold tabular-nums text-[#211D33]">
+                  <span className="shrink-0 whitespace-nowrap text-[15px] font-extrabold tabular-nums text-[#13233B]">
                     {formatHUF(order.amount)}
                   </span>
                   <ChevronDown
                     size={18}
                     aria-hidden
-                    className={classNames('shrink-0 text-[#6E6A82] transition-transform', open && 'rotate-180')}
+                    className={classNames('shrink-0 text-[#5A6B84] transition-transform', open && 'rotate-180')}
                   />
                 </button>
 
                 {open ? (
                   <div
                     id={detailsId}
-                    className="min-w-0 border-t border-[#E6E3F2] px-3 py-3 max-sm:px-0 sm:px-4"
+                    className="min-w-0 border-t border-[#D9E2EF] px-3 py-3 max-sm:px-0 sm:px-4"
                   >
                     <dl className="grid min-w-0 grid-cols-1 gap-x-4 gap-y-2.5 min-[420px]:grid-cols-2">
                       <DetailField label="Vevő">{order.customerName || '—'}</DetailField>
@@ -410,7 +410,7 @@ export function BusinessOrdersTable({
                       ) : null}
                     </dl>
 
-                    <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#E6E3F2] pt-3">
+                    <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#D9E2EF] pt-3">
                       {isReader ? (
                         <StatusPill status={workflowTone} className="min-w-0 max-w-full">
                           <ClipboardList aria-hidden />
@@ -418,7 +418,7 @@ export function BusinessOrdersTable({
                         </StatusPill>
                       ) : (
                         <label className="flex min-w-[min(100%,11rem)] max-w-full flex-1 items-center gap-2 sm:flex-none">
-                          <span className="shrink-0 text-xs font-bold text-[#6E6A82]">Folyamat</span>
+                          <span className="shrink-0 text-xs font-bold text-[#5A6B84]">Folyamat</span>
                           <OptionsSelect
                             value={workflowLabel}
                             onChange={(status) => void handleStatusChange(order, status)}

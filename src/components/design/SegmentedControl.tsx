@@ -34,24 +34,24 @@ const toneStyles: Record<
   { active: string; icon: string; ring: string }
 > = {
   positive: {
-    active: 'border-[#177A4C] bg-[#E7F6EE] text-[#211D33]',
+    active: 'border-[#177A4C] bg-[#E7F6EE] text-[#13233B]',
     icon: 'bg-[#E7F6EE] text-[#177A4C]',
     ring: 'ring-[#177A4C]/20',
   },
   negative: {
-    active: 'border-[#B42332] bg-[#FDEBEC] text-[#211D33]',
+    active: 'border-[#B42332] bg-[#FDEBEC] text-[#13233B]',
     icon: 'bg-[#FDEBEC] text-[#B42332]',
     ring: 'ring-[#B42332]/20',
   },
   primary: {
-    active: 'border-[#6D5DF6] bg-[#EFEDFD] text-[#211D33]',
-    icon: 'bg-[#EFEDFD] text-[#5748D6]',
-    ring: 'ring-[#6D5DF6]/20',
+    active: 'border-[#1673C4] bg-[#E3EEF9] text-[#13233B]',
+    icon: 'bg-[#E3EEF9] text-[#125E9F]',
+    ring: 'ring-[#1673C4]/20',
   },
   accent: {
-    active: 'border-[#6D5DF6] bg-[#EFEDFD] text-[#211D33]',
-    icon: 'bg-[#EFEDFD] text-[#5748D6]',
-    ring: 'ring-[#6D5DF6]/20',
+    active: 'border-[#1673C4] bg-[#E3EEF9] text-[#13233B]',
+    icon: 'bg-[#E3EEF9] text-[#125E9F]',
+    ring: 'ring-[#1673C4]/20',
   },
 };
 
@@ -97,14 +97,14 @@ export function SegmentedControl<T extends string = string>({
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
                 active
                   ? classNames(styles.active, styles.ring, 'ring-1')
-                  : 'border-[#E6E3F2] bg-white text-[#6E6A82] hover:bg-[#F4F2FE] hover:text-[#211D33]',
+                  : 'border-[#D9E2EF] bg-white text-[#5A6B84] hover:bg-[#EEF4FB] hover:text-[#13233B]',
               )}
             >
               {Icon && (
                 <span
                   className={classNames(
                     'flex h-[34px] w-[34px] items-center justify-center rounded-[11px] transition-colors',
-                    active ? styles.icon : 'bg-[#F4F2FE] text-[#6E6A82]',
+                    active ? styles.icon : 'bg-[#EEF4FB] text-[#5A6B84]',
                   )}
                 >
                   <Icon size={18} strokeWidth={2} />
@@ -117,14 +117,14 @@ export function SegmentedControl<T extends string = string>({
                 <span
                   className={classNames(
                     'text-xs leading-snug max-w-[11rem]',
-                    active ? 'text-[#6E6A82]' : 'text-[#6E6A82]',
+                    active ? 'text-[#5A6B84]' : 'text-[#5A6B84]',
                   )}
                 >
                   {opt.description}
                 </span>
               )}
               {opt.count !== undefined && (
-                <span className="absolute top-2 right-2 rounded-full bg-[#EFEDFD] px-[9px] py-[2px] text-xs font-bold leading-[18px] text-[#5748D6] tabular-nums">
+                <span className="absolute top-2 right-2 rounded-full bg-[#E3EEF9] px-[9px] py-[2px] text-xs font-bold leading-[18px] text-[#125E9F] tabular-nums">
                   {opt.count}
                 </span>
               )}
@@ -164,8 +164,8 @@ export function SegmentedControl<T extends string = string>({
               active
                 ? styles
                   ? classNames(styles.active, 'border-0 shadow-none')
-                  : 'border-[#6D5DF6] text-white'
-                : 'border-[#E6E3F2] bg-white text-[#211D33] hover:bg-[#F4F2FE]',
+                  : 'border-[#1673C4] text-white'
+                : 'border-[#D9E2EF] bg-white text-[#13233B] hover:bg-[#EEF4FB]',
             )}
           >
             {active &&
@@ -174,14 +174,14 @@ export function SegmentedControl<T extends string = string>({
                   layoutId={pillLayoutId}
                   transition={{ type: 'spring', stiffness: 320, damping: 30 }}
                   className={classNames(
-                    'absolute inset-0 rounded-full bg-[#6D5DF6]',
+                    'absolute inset-0 rounded-full bg-[#1673C4]',
                     styles && 'border-transparent',
                   )}
                 />
               ) : (
                 <span
                   className={classNames(
-                    'absolute inset-0 rounded-full bg-[#6D5DF6]',
+                    'absolute inset-0 rounded-full bg-[#1673C4]',
                     styles && classNames(styles.active, 'border'),
                   )}
                 />
@@ -198,7 +198,7 @@ export function SegmentedControl<T extends string = string>({
               <span
                 className={classNames(
                   'relative rounded-full px-[9px] py-[2px] text-xs font-bold leading-[18px] tabular-nums',
-                  active ? 'bg-white/20 text-white' : 'bg-[#EFEDFD] text-[#5748D6]',
+                  active ? 'bg-white/20 text-white' : 'bg-[#E3EEF9] text-[#125E9F]',
                 )}
               >
                 {opt.count}

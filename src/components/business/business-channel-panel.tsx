@@ -49,23 +49,23 @@ export function BusinessChannelPanel({
       badge={badge}
     >
       {sorted.length === 0 ? (
-        <p className="py-6 text-center text-sm text-[#6E6A82]">{emptyText}</p>
+        <p className="py-6 text-center text-sm text-[#5A6B84]">{emptyText}</p>
       ) : (
         <ul className="flex flex-col">
           {sorted.map((channel) => {
             const visual = channelVisual(channel.name);
             const share = denominator > 0 ? (channel.value / denominator) * 100 : 0;
             return (
-              <li key={channel.name} className="border-b border-[#E6E3F2] py-2.5 last:border-0">
+              <li key={channel.name} className="border-b border-[#D9E2EF] py-2.5 last:border-0">
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
                   <IconPod icon={visual.icon} tone={visual.tone} />
-                  <span className="min-w-0 flex-1 truncate text-sm font-bold text-[#211D33]">
+                  <span className="min-w-0 flex-1 truncate text-sm font-bold text-[#13233B]">
                     {channel.name}
                   </span>
                   <StatusPill status="neutral">
                     {share.toLocaleString('hu-HU', { maximumFractionDigits: 0 })}%
                   </StatusPill>
-                  <span className="ml-auto shrink-0 whitespace-nowrap text-sm font-extrabold tabular-nums text-[#211D33]">
+                  <span className="ml-auto shrink-0 whitespace-nowrap text-sm font-extrabold tabular-nums text-[#13233B]">
                     {formatHUF(channel.value)}
                   </span>
                 </div>

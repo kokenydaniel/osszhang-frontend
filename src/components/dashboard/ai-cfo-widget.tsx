@@ -64,7 +64,7 @@ export function AiCfoWidget({ context, financialDataReady, enabled = true }: AiC
         title={aiFeatureLabel('monthly_advisor')}
         description="Személyre szabott havi összefoglaló, tanácsok és figyelmeztetések a rögzített adataidból"
       >
-        <p className="min-w-0 break-words text-sm leading-relaxed text-[#211D33] [overflow-wrap:anywhere]">{brief.summary}</p>
+        <p className="min-w-0 break-words text-sm leading-relaxed text-[#13233B] [overflow-wrap:anywhere]">{brief.summary}</p>
       </TierGatedAiPanel>
     );
   }
@@ -91,14 +91,14 @@ export function AiCfoWidget({ context, financialDataReady, enabled = true }: AiC
       }
     >
       <div className="flex flex-col gap-5 max-sm:gap-3">
-        <p className="min-w-0 break-words text-sm leading-relaxed text-[#211D33] [overflow-wrap:anywhere]">{brief.summary}</p>
+        <p className="min-w-0 break-words text-sm leading-relaxed text-[#13233B] [overflow-wrap:anywhere]">{brief.summary}</p>
 
         {brief.tips.length > 0 ? (
-          <div className="rounded-[10px] border border-[#E6E3F2] bg-[#EFEDFD] p-4 max-sm:p-3.5">
-            <p className="flex items-center gap-2.5 text-sm font-bold text-[#211D33]">
+          <div className="rounded-[10px] border border-[#D9E2EF] bg-[#E3EEF9] p-4 max-sm:p-3.5">
+            <p className="flex items-center gap-2.5 text-sm font-bold text-[#13233B]">
               <IconPod icon={Lightbulb} tone="primary" /> Tanácsok
             </p>
-            <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-[#211D33]">
+            <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-[#13233B]">
               {brief.tips.map((tip) => (
                 <li key={tip}>{tip}</li>
               ))}
@@ -108,10 +108,10 @@ export function AiCfoWidget({ context, financialDataReady, enabled = true }: AiC
 
         {brief.warnings.length > 0 ? (
           <div className="rounded-[10px] border border-[#F2DCAE] bg-[#FDF0DC] p-4 max-sm:p-3.5">
-            <p className="flex items-center gap-2.5 text-sm font-bold text-[#211D33]">
+            <p className="flex items-center gap-2.5 text-sm font-bold text-[#13233B]">
               <IconPod icon={AlertTriangle} tone="warning" /> Figyelmeztetések
             </p>
-            <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-[#211D33]">
+            <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-[#13233B]">
               {brief.warnings.map((warning) => (
                 <li key={warning}>{warning}</li>
               ))}

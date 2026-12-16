@@ -31,28 +31,28 @@ export function OnboardingLivePreview({
   return (
     <div
       className={classNames(
-        'rounded-[10px] border border-[#E6E3F2] bg-[#FAF9FF] p-4 space-y-3',
+        'rounded-[10px] border border-[#D9E2EF] bg-[#F7F9FC] p-4 space-y-3',
         className,
       )}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[#EFEDFD] text-[#5748D6]">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[#E3EEF9] text-[#125E9F]">
             <Sparkles size={15} />
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#5748D6]">Épül a háztartás</p>
+            <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#125E9F]">Épül a háztartás</p>
             <p className="text-xs font-semibold text-foreground truncate">
               {householdName.trim() || 'A ti nevetek…'}
             </p>
           </div>
         </div>
-        <span className="text-xs font-bold tabular-nums text-[#5748D6] shrink-0">{progress}%</span>
+        <span className="text-xs font-bold tabular-nums text-[#125E9F] shrink-0">{progress}%</span>
       </div>
 
-      <div className="h-1.5 rounded-full bg-[#E6E3F2] overflow-hidden">
+      <div className="h-1.5 rounded-full bg-[#D9E2EF] overflow-hidden">
         <motion.div
-          className="h-full rounded-full bg-[#6D5DF6]"
+          className="h-full rounded-full bg-[#1673C4]"
           initial={false}
           animate={{ width: `${progress}%` }}
           transition={{ type: 'spring', stiffness: 120, damping: 20 }}
@@ -60,7 +60,7 @@ export function OnboardingLivePreview({
       </div>
 
       <div className="space-y-2">
-        <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
+        <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.06em] text-[#5A6B84]">
           <Tag size={11} />
           Kategóriák
         </div>
@@ -92,8 +92,8 @@ export function OnboardingLivePreview({
                     className={classNames(
                       'inline-flex items-center gap-1 rounded-full border px-[9px] py-[2px] text-xs font-bold',
                       isPersonalized
-                        ? 'border-[#E6E3F2] bg-[#EFEDFD] text-[#5748D6]'
-                        : 'border-[#E6E3F2] bg-white text-[#6E6A82]',
+                        ? 'border-[#D9E2EF] bg-[#E3EEF9] text-[#125E9F]'
+                        : 'border-[#D9E2EF] bg-white text-[#5A6B84]',
                     )}
                   >
                     {isPersonalized && <Sparkles size={10} className="shrink-0" />}
@@ -114,7 +114,7 @@ export function OnboardingLivePreview({
             exit={{ opacity: 0, height: 0 }}
             className="space-y-1.5 overflow-hidden"
           >
-            <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#6E6A82]">
+            <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#5A6B84]">
               Ajánlott modulok
             </p>
             <div className="flex flex-wrap gap-1.5">

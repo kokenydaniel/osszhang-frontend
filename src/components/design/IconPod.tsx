@@ -2,8 +2,8 @@ import classNames from 'classnames';
 import type { LucideIcon } from 'lucide-react';
 
 const tones = {
-  primary: 'bg-[#EFEDFD] text-[#5748D6]',
-  neutral: 'bg-[#EFEDFD] text-[#5748D6]',
+  primary: 'bg-[#E3EEF9] text-[#125E9F]',
+  neutral: 'bg-[#E3EEF9] text-[#125E9F]',
   success: 'bg-[#E7F6EE] text-[#177A4C]',
   warning: 'bg-[#FDF0DC] text-[#9A5F04]',
   danger: 'bg-[#FDEBEC] text-[#B42332]',

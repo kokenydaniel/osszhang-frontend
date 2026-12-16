@@ -25,9 +25,9 @@ export function ModulePrepPage({
       />
 
       {plannedFeatures && plannedFeatures.length > 0 ? (
-        <div className="rounded-[10px] border border-[#E6E3F2] bg-white p-[22px] max-sm:p-4 space-y-3">
-          <h3 className="text-sm font-bold leading-snug text-[#211D33]">Mit fog tartalmazni</h3>
-          <ul className="text-sm leading-relaxed text-[#6E6A82] space-y-2 list-disc pl-5">
+        <div className="rounded-[10px] border border-[#D9E2EF] bg-white p-[22px] max-sm:p-4 space-y-3">
+          <h3 className="text-sm font-bold leading-snug text-[#13233B]">Mit fog tartalmazni</h3>
+          <ul className="text-sm leading-relaxed text-[#5A6B84] space-y-2 list-disc pl-5">
             {plannedFeatures.map((item) => (
               <li key={item}>{item}</li>
             ))}

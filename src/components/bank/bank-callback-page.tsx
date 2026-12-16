@@ -78,7 +78,7 @@ export function BankCallbackPage() {
         icon={Landmark}
       >
         {state.phase === 'working' ? (
-          <p className="inline-flex items-center gap-2 text-sm text-[#6E6A82]" role="status">
+          <p className="inline-flex items-center gap-2 text-sm text-[#5A6B84]" role="status">
             <RefreshCw size={15} className="animate-spin" aria-hidden />
             A banki hozzájárulás feldolgozása és az első egyenleg lekérdezése…
           </p>
@@ -91,7 +91,7 @@ export function BankCallbackPage() {
                 ? ` Banki egyenleg: ${formatCurrency(connection.bankBalance, connection.currency)}.`
                 : ''}
             </p>
-            <p className="text-[13px] leading-snug text-[#6E6A82]">
+            <p className="text-[13px] leading-snug text-[#5A6B84]">
               A költségvetés mostantól a banki egyenleget használja. A kézi egyenleg
               bármikor felülírhatja a banki szinkron panelen.
             </p>
@@ -113,7 +113,7 @@ export function BankCallbackPage() {
               <AlertTriangle size={17} className="mt-px shrink-0" aria-hidden />
               Az összekapcsolás nem sikerült. {state.message}
             </p>
-            <p className="text-[13px] leading-snug text-[#6E6A82]">
+            <p className="text-[13px] leading-snug text-[#5A6B84]">
               Semmi nem változott: az egyenleg továbbra is kézzel megadott. Próbáld újra a
               beállításokból.
             </p>
