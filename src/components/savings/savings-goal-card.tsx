@@ -1,12 +1,11 @@
 'use client';
 
 import { History, Lock, Users } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { IconPod, MiniSwitch, ProgressBar, StatusPill, metricLabelClassName } from '@/components/design';
+import { IconPod, ProgressBar, StatusPill } from '@/components/design';
 import { savingsItemIcon } from './savings-item-icon';
+import { SavingsRowActions } from './savings-row-actions';
 import { formatHUF } from '@/utils';
 import { savingsCalculations } from '@/calculations/savings';
-import { SAVINGS_INCLUDE_IN_SUMMARY_SWITCH } from './savings-ui';
 import type { SavingsAccount } from '@/types';
 
 type SavingsGoalCardProps = {
@@ -20,15 +19,7 @@ type SavingsGoalCardProps = {
   selectedYear: number;
 };
 
-function WalletBadge({ isShared, name }: { isShared: boolean; name: string }) {
-  return (
-    <StatusPill status={isShared ? 'info' : 'primary'}>
-      {isShared ? <Users size={11} aria-hidden /> : <Lock size={11} aria-hidden />}
-      {isShared ? 'Közös' : 'Privát'} · {name}
-    </StatusPill>
-  );
-}
-
+/** Compact goal row: progress, remaining and monthly need in one row. */
 export function SavingsGoalCard({
   goal,
   updateSavingsAccount,
@@ -42,11 +33,10 @@ export function SavingsGoalCard({
   const saved = savingsCalculations.computeBalance(goal);
   const progress = savingsCalculations.goalProgress(saved, goal.goalAmount);
   const remaining = savingsCalculations.goalRemaining(saved, goal.goalAmount);
-  const monthlyHint = savingsCalculations.goalMonthlyHint(
+  const monthlyNeeded = savingsCalculations.goalMonthlyNeeded(
     goal.ledger,
     goal.goalAmount,
     goal.targetDate,
-    formatHUF,
     selectedYear,
     selectedMonth,
   );
@@ -54,98 +44,103 @@ export function SavingsGoalCard({
   const counted = goal.count_in_savings !== false;
   const walletIsShared = goal.wallet?.isShared ?? goal.wallet?.is_shared ?? true;
   const walletName = goal.wallet?.name ?? 'Kassza';
+  const completed = progress >= 100;
+  const now = new Date();
+  const monthsToDeadline = goal.targetDate
+    ? savingsCalculations.goalMonthsRemaining(
+        goal.targetDate,
+        now.getFullYear(),
+        now.getMonth() + 1,
+      )
+    : null;
+  const deadlinePassed = monthsToDeadline === 0 && !completed;
+  const deadlineNear =
+    monthsToDeadline !== null && monthsToDeadline > 0 && monthsToDeadline <= 3 && !completed;
 
   return (
-    <article className="flex flex-col gap-4 rounded-[10px] border border-[#D9E2EF] bg-white p-[22px] max-sm:gap-2.5 max-sm:p-3">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 items-start gap-3">
-          <IconPod icon={itemIcon.icon} tone={itemIcon.tone} />
-          <div className="min-w-0 space-y-2 max-sm:space-y-1">
-          <h3 className="break-words text-[15px] font-bold text-[#13233B]">{goal.institution}</h3>
-          <p className="break-words text-[13px] text-[#5A6B84]">
-            {goal.owner} · {goal.currency}
-          </p>
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="max-sm:hidden">
-              <WalletBadge isShared={walletIsShared} name={walletName} />
+    <article className="flex min-w-0 items-center gap-2 border-t border-[#DCE6F2] py-1 first:border-t-0 sm:gap-3">
+      <button
+        type="button"
+        onClick={() => onOpenLedger(goal.id)}
+        aria-label={`${goal.institution} cél mozgásai`}
+        title="Mozgások"
+        className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-[10px] px-1 py-1.5 text-left transition-colors hover:bg-[#F2F5F9] focus-visible:outline-3 focus-visible:outline-[#9CC8EE] max-sm:gap-2.5"
+      >
+        <IconPod icon={itemIcon.icon} tone={completed ? 'success' : itemIcon.tone} />
+        <span className="min-w-0 flex-1">
+          <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="min-w-0 truncate text-[15px] font-extrabold leading-tight text-[#13233A]" title={goal.institution}>
+              {goal.institution}
             </span>
-            <span className={counted ? 'max-sm:hidden' : undefined}>
-              <StatusPill status={counted ? 'success' : 'neutral'} dot>
-                {counted ? 'Számít a megtakarításba' : 'Nem számít bele'}
-              </StatusPill>
+            {completed ? <StatusPill status="success">Teljesült</StatusPill> : null}
+            {deadlineNear ? <StatusPill status="warning">Közel a határidő</StatusPill> : null}
+            {deadlinePassed ? <StatusPill status="warning">Határidő elmúlt</StatusPill> : null}
+            {!counted ? <StatusPill status="neutral">Nem számít bele</StatusPill> : null}
+          </span>
+          <ProgressBar
+            value={saved}
+            max={goal.goalAmount}
+            size="sm"
+            tone="goal"
+            barClassName={deadlineNear || deadlinePassed ? 'bg-[#E8890C]' : undefined}
+            ariaLabel={`${goal.institution} haladása: ${Math.round(progress)}%`}
+            className="mt-2"
+          />
+          <span className="mt-1.5 block text-[12.5px] leading-snug text-[#64748B]">
+            {completed ? (
+              <>Célösszeg elérve</>
+            ) : (
+              <>
+                Hátralévő{' '}
+                <b className="tabular-nums text-[#13233A]">{formatHUF(remaining)}</b>
+                {monthlyNeeded !== null && monthlyNeeded > 0 ? (
+                  <>
+                    {' '}· havi{' '}
+                    <b className="tabular-nums text-[#13233A]">{formatHUF(monthlyNeeded)}</b>{' '}
+                    kell
+                  </>
+                ) : null}
+                {goal.targetDate ? (
+                  <> · határidő {savingsCalculations.formatGoalDeadline(goal.targetDate)}</>
+                ) : null}
+              </>
+            )}
+          </span>
+          <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] leading-tight text-[#64748B]">
+            <span>
+              {goal.owner} · {goal.currency}
             </span>
-          </div>
-          </div>
-        </div>
-        {!isReader && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            className="min-h-11 shrink-0 px-3 text-xs text-[#5A6B84] hover:text-[#B42332] max-sm:min-w-11 sm:min-h-7"
-            aria-label={`${goal.institution} cél törlése`}
-            onClick={() =>
-              requestDelete({
-                title: 'Cél törlése',
-                message: `Biztosan törlöd a „${goal.institution}" megtakarítási célt és az összes mozgást?`,
-                onConfirm: () => deleteSavingsAccount(goal.id),
-              })
-            }
-          >
-            Törlés
-          </Button>
-        )}
-      </div>
-
-      <div>
-        <span className={`${metricLabelClassName()} max-sm:hidden`}>
-          Aktuális összeg
-        </span>
-        <div className="mt-1 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
-          <p className="whitespace-nowrap text-[21px] font-extrabold leading-tight tabular-nums text-[#13233B] max-sm:text-[17px]">
-            {formatHUF(saved)}
-          </p>
-          <span className="flex shrink-0 items-center gap-2 pb-0.5">
-            <span className="whitespace-nowrap text-[13px] tabular-nums text-[#5A6B84]">/ {formatHUF(goal.goalAmount)}</span>
-            <StatusPill status={progress >= 100 ? 'success' : progress >= 50 ? 'info' : 'warning'}>
-              {progress >= 100 ? 'Teljesült' : `${Math.round(progress)}%`}
+            <StatusPill status={walletIsShared ? 'info' : 'primary'}>
+              {walletIsShared ? <Users size={11} aria-hidden /> : <Lock size={11} aria-hidden />}
+              {walletIsShared ? 'Közös' : 'Privát'} · {walletName}
             </StatusPill>
           </span>
-        </div>
-        <div
-          className="mt-3 max-sm:mt-2"
-          role="progressbar"
-          aria-label={`${goal.institution} haladása`}
-          aria-valuenow={Math.round(progress)}
-          aria-valuemin={0}
-          aria-valuemax={100}
-        >
-          <ProgressBar value={saved} max={goal.goalAmount} size="md" tone="goal" />
-        </div>
-      </div>
-
-      <div className="space-y-1 text-sm text-[#13233B] max-sm:text-[13px]">
-        <p className="text-[#5A6B84]">
-          Hátralévő: <span className="font-bold text-[#13233B] tabular-nums">{formatHUF(remaining)}</span>
-        </p>
-        {monthlyHint && <p className="leading-relaxed text-[#13233B]">{monthlyHint}</p>}
-        {goal.targetDate && !monthlyHint && (
-          <p className="text-[#5A6B84]">Határidő: {savingsCalculations.formatGoalDeadline(goal.targetDate)}</p>
-        )}
-      </div>
-
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-[#D9E2EF] pt-3 max-sm:pt-2">
-        <MiniSwitch
-          checked={counted}
-          onChange={(checked) => void updateSavingsAccount(goal.id, { count_in_savings: checked })}
-          label={SAVINGS_INCLUDE_IN_SUMMARY_SWITCH.label}
-          title={SAVINGS_INCLUDE_IN_SUMMARY_SWITCH.title}
-          disabled={isReader}
-        />
-        <Button type="button" variant="ghost" size="xs" className="min-h-11 flex-1 px-3 text-xs sm:min-h-7 sm:flex-none" onClick={() => onOpenLedger(goal.id)} aria-label={`${goal.institution} mozgásai`}>
-          <History size={12} /> Mozgások
-        </Button>
-      </div>
+        </span>
+        <span className="shrink-0 text-right">
+          <span className="block whitespace-nowrap text-base font-extrabold leading-tight tabular-nums text-[#0B3D6E] max-sm:text-[15px]">
+            {formatHUF(saved)}
+          </span>
+          <span className="mt-0.5 block whitespace-nowrap text-[12.5px] tabular-nums text-[#64748B]">
+            / {formatHUF(goal.goalAmount)} · {Math.round(progress)}%
+          </span>
+        </span>
+      </button>
+      <SavingsRowActions
+        itemLabel={`${goal.institution} cél`}
+        actions={[{ label: 'Mozgások', icon: History, onSelect: () => onOpenLedger(goal.id) }]}
+        counted={counted}
+        onCountedChange={(checked) =>
+          void updateSavingsAccount(goal.id, { count_in_savings: checked })
+        }
+        onDelete={() =>
+          requestDelete({
+            title: 'Cél törlése',
+            message: `Biztosan törlöd a „${goal.institution}” megtakarítási célt (${formatHUF(saved)} / ${formatHUF(goal.goalAmount)}) és az összes mozgását? Ez a művelet nem vonható vissza.`,
+            onConfirm: () => deleteSavingsAccount(goal.id),
+          })
+        }
+        isReader={isReader}
+      />
     </article>
   );
 }

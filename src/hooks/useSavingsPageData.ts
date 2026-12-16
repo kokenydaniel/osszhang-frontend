@@ -12,12 +12,25 @@ import { useAuthStore } from '@/stores/useAuthStore';
 import { useWalletStore } from '@/stores/useWalletStore';
 import { usePeriodStore } from '@/stores/usePeriodStore';
 import { useExchangeRatesStore } from '@/stores/useExchangeRatesStore';
-import { formatCurrency, formatHUF } from '@/utils';
+import { formatCurrency } from '@/utils';
 import { isHouseholdReader } from '@/utils/household-role';
-import { PiggyBank, Sparkles, TrendingUp, Wallet } from 'lucide-react';
-import { HELP } from '@/config/help';
-import type { MetricItem } from '@/components/design';
-import type { CreateSavingsPayload, Investment, SavingsAccount } from '@/types';
+import { isSavingsGoalTransaction, type CreateSavingsPayload, type Investment, type SavingsAccount, type UtilityBill } from '@/types';
+import { useBudgetStore } from '@/stores/budgetStore';
+import { useUtilitiesStore } from '@/stores/utilitiesStore';
+import { useDebtsStore } from '@/stores/debtsStore';
+import { useInsuranceStore } from '@/stores/insuranceStore';
+import { computeFixedVariableSplit } from '@/calculations/budget-insights';
+import { dedupeDebtInstallmentExpenses } from '@/calculations/budget';
+import { utilitiesCalculations } from '@/calculations/utilities';
+import { computeEmergencyFund } from '@/calculations/net-worth';
+import { computeNamedEmergencyReserve } from '@/calculations/savings-insights';
+import { canUseModuleWithTier, type ModuleId } from '@/helpers/module-access';
+import { canUseFeature } from '@/helpers/check-access';
+import { resolveDebtsSettings } from '@/settings/debts';
+import { resolveInsuranceSettings } from '@/settings/insurance';
+import { useDebtBudgetInstallments } from '@/hooks/useDebtBudgetInstallments';
+import { useInsuranceBudgetPremiums } from '@/hooks/useInsuranceBudgetPremiums';
+import { LoadableStatus } from '@/utils/loadable-status';
 import { fetchExchangeRates } from '@/utils/exchange-rates';
 
 export function useSavingsPageData() {
@@ -34,6 +47,26 @@ export function useSavingsPageData() {
   const setInvestments = useSavingsStore((s) => s.setInvestments);
   const loading = isStoreLoading(status);
 
+  // Monthly fixed costs for the emergency-months KPI come from the same
+  // budget composition the dashboard uses (budget rows + utility bills +
+  // synced debt installments and insurance premiums), never from a
+  // second, savings-only estimate.
+  const transactions = useBudgetStore((s) => s.transactions);
+  const goalRows = useBudgetStore((s) => s.goalRows);
+  const budgetStatus = useBudgetStore((s) => s.status);
+  const budgetLoadedKey = useBudgetStore((s) => s.loadedKey);
+  const bills = useUtilitiesStore((s) => s.bills);
+  const utilitiesStatus = useUtilitiesStore((s) => s.status);
+  const debts = useDebtsStore((s) => s.debts);
+  const debtsStatus = useDebtsStore((s) => s.status);
+  const debtsLoadedWalletId = useDebtsStore((s) => s.loadedWalletId);
+  const insurancePolicies = useInsuranceStore((s) => s.budgetPolicies);
+  const insuranceStatus = useInsuranceStore((s) => s.status);
+  const canUse = useCallback(
+    (moduleId: ModuleId) => canUseModuleWithTier(user, moduleId),
+    [user],
+  );
+
   useEffect(() => {
     void useSavingsStore.getState().fetch(activeWalletId);
   }, [activeWalletId]);
@@ -41,6 +74,26 @@ export function useSavingsPageData() {
   useEffect(() => {
     void fetchExchangeRates().then(setExchangeRates);
   }, [setExchangeRates]);
+
+  const hasNamedEmergencyReserve = savings.some(
+    (account) =>
+      account.count_in_savings !== false &&
+      account.institution
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/\p{M}/gu, '')
+        .includes('vesztartalek'),
+  );
+
+  useEffect(() => {
+    if (!user || activeWalletId === null || !hasNamedEmergencyReserve) return;
+    if (canUse('budget')) {
+      void useBudgetStore.getState().fetch(activeWalletId, selectedYear, selectedMonth);
+    }
+    if (canUse('utilities')) void useUtilitiesStore.getState().fetch();
+    if (canUse('debts')) void useDebtsStore.getState().fetch(activeWalletId);
+    if (canUse('insurance')) void useInsuranceStore.getState().fetch();
+  }, [activeWalletId, canUse, hasNamedEmergencyReserve, selectedMonth, selectedYear, user]);
 
   const refresh = useCallback(() => {
     void useSavingsStore.getState().fetch(activeWalletId, true);
@@ -69,7 +122,7 @@ export function useSavingsPageData() {
     () => (separateOwner ? accounts.filter((s) => s.owner !== separateOwner) : accounts),
     [accounts, separateOwner],
   );
-  const wifeAccounts = useMemo(
+  const separateOwnerAccounts = useMemo(
     () => (separateOwner ? accounts.filter((s) => s.owner === separateOwner) : []),
     [accounts, separateOwner],
   );
@@ -77,42 +130,9 @@ export function useSavingsPageData() {
     () => (separateOwner ? investments.filter((i) => i.owner !== separateOwner) : investments),
     [investments, separateOwner],
   );
-  const wifeInvestments = useMemo(
+  const separateOwnerInvestments = useMemo(
     () => (separateOwner ? investments.filter((i) => i.owner === separateOwner) : []),
     [investments, separateOwner],
-  );
-
-  const sumDisplayPersonalAccounts = useMemo(
-    () =>
-      personalAccounts.reduce(
-        (sum, acc) => sum + convertToHUF(savingsCalculations.computeBalance(acc), acc.currency),
-        0,
-      ),
-    [personalAccounts, convertToHUF],
-  );
-  const sumDisplayWifeAccounts = useMemo(
-    () =>
-      wifeAccounts.reduce(
-        (sum, acc) => sum + convertToHUF(savingsCalculations.computeBalance(acc), acc.currency),
-        0,
-      ),
-    [wifeAccounts, convertToHUF],
-  );
-  const sumDisplayGoals = useMemo(
-    () =>
-      goals.reduce(
-        (sum, goal) => sum + convertToHUF(savingsCalculations.computeBalance(goal), goal.currency),
-        0,
-      ),
-    [goals, convertToHUF],
-  );
-  const sumDisplayAllInvestments = useMemo(
-    () =>
-      investments.reduce(
-        (sum, inv) => sum + savingsCalculations.computeInvestmentValue(inv).totalValue,
-        0,
-      ),
-    [investments],
   );
 
   const sumPersonalInvestments = useMemo(
@@ -122,12 +142,12 @@ export function useSavingsPageData() {
         .reduce((sum, inv) => sum + savingsCalculations.computeInvestmentValue(inv).totalValue, 0),
     [personalInvestments],
   );
-  const sumWifeInvestments = useMemo(
+  const sumSeparateOwnerInvestments = useMemo(
     () =>
-      wifeInvestments
+      separateOwnerInvestments
         .filter((i) => i.countInSavings !== false)
         .reduce((sum, inv) => sum + savingsCalculations.computeInvestmentValue(inv).totalValue, 0),
-    [wifeInvestments],
+    [separateOwnerInvestments],
   );
 
   const sumPersonal = useMemo(
@@ -138,69 +158,129 @@ export function useSavingsPageData() {
       sumPersonalInvestments,
     [personalAccounts, goals, separateOwner, convertToHUF, sumPersonalInvestments],
   );
-  const sumWife = useMemo(
+  const sumSeparateOwner = useMemo(
     () =>
-      [...wifeAccounts, ...goals.filter((g) => separateOwner && g.owner === separateOwner)]
+      [...separateOwnerAccounts, ...goals.filter((g) => separateOwner && g.owner === separateOwner)]
         .filter((s) => s.count_in_savings !== false)
         .reduce((sum, acc) => sum + convertToHUF(savingsCalculations.computeBalance(acc), acc.currency), 0) +
-      sumWifeInvestments,
-    [wifeAccounts, goals, separateOwner, convertToHUF, sumWifeInvestments],
+      sumSeparateOwnerInvestments,
+    [separateOwnerAccounts, goals, separateOwner, convertToHUF, sumSeparateOwnerInvestments],
   );
 
-  const savingsMetrics = useMemo((): MetricItem[] => [
-    {
-      label: separateOwner ? 'Saját + Közös' : 'Megtakarítások',
-      value: formatHUF(sumPersonal),
-      info: HELP.savings.personal,
-      hint: `${personalAccounts.length} számla · ${goals.length} cél · ${personalInvestments.length} papír`,
-      icon: Wallet,
-      tone: 'primary',
-      emphasis: true,
-    },
-    ...(separateOwner
-      ? [
-          {
-            label: separateOwner,
-            value: formatHUF(sumWife),
-            info: HELP.savings.wife,
-            hint: `${wifeAccounts.length} számla · ${wifeInvestments.length} papír`,
-            icon: PiggyBank,
-            tone: 'info' as const,
-          },
-        ]
-      : []),
-    {
-      label: 'Teljes vagyon',
-      value: formatHUF(sumPersonal + sumWife),
-      info: HELP.savings.totalWealth,
-      hint: 'Számlák és állampapírok',
-      icon: TrendingUp,
-      tone: 'success',
-      emphasis: true,
-    },
-    {
-      label: 'Befektetési arány',
-      value:
-        sumPersonal + sumWife > 0
-          ? `${Math.round(((sumPersonalInvestments + sumWifeInvestments) / (sumPersonal + sumWife)) * 100)}%`
-          : '0%',
-      info: HELP.savings.investRatio,
-      hint: `${formatHUF(sumPersonalInvestments + sumWifeInvestments)} állampapír`,
-      icon: Sparkles,
-      tone: 'default',
-    },
-  ], [
-    separateOwner,
-    sumPersonal,
-    sumWife,
-    sumPersonalInvestments,
-    sumWifeInvestments,
-    personalAccounts.length,
-    goals.length,
-    personalInvestments.length,
-    wifeAccounts.length,
-    wifeInvestments.length,
+  const categories = useMemo(
+    () =>
+      user?.household?.categories?.length
+        ? user.household.categories
+        : ['Fizetés', 'Élelmiszer', 'Rezsi'],
+    [user],
+  );
+  const debtsSettings = useMemo(() => resolveDebtsSettings(user?.household), [user?.household]);
+  const insuranceSettings = useMemo(
+    () => resolveInsuranceSettings(user?.household),
+    [user?.household],
+  );
+  const debtInstallments = useDebtBudgetInstallments({
+    debts,
+    user,
+    selectedYear,
+    selectedMonth,
+    categories,
+    paymentCategoryPattern: debtsSettings.payment_category_pattern,
+    enabled: canUse('budget') && canUse('debts'),
+  });
+  const insurancePremiums = useInsuranceBudgetPremiums({
+    policies: insurancePolicies,
+    user,
+    selectedYear,
+    selectedMonth,
+    categories,
+    paymentCategoryPattern: insuranceSettings.payment_category_pattern,
+    enabled: canUse('budget') && canUse('insurance'),
+  });
+  const utilitySplitEnabled =
+    canUse('utilities') &&
+    (user?.household?.utility_split_enabled ?? false) &&
+    canUseFeature(user, 'utility_split');
+  const { onHouseholdSide } = useMemo(
+    () => utilitiesCalculations.resolveSplitLabels(user),
+    [user],
+  );
+
+  const monthlyFixedCosts = useMemo(() => {
+    if (!canUse('budget')) return 0;
+    const prefix = `${selectedYear}-${String(selectedMonth).padStart(2, '0')}`;
+    const monthTransactions = transactions.filter((t) => t.dueDate.startsWith(prefix));
+    const expenses = dedupeDebtInstallmentExpenses([
+      ...monthTransactions.filter((t) => t.type === 'expense' && !t.isReserve),
+      ...goalRows,
+      ...debtInstallments,
+      ...insurancePremiums,
+    ]);
+    const monthBills = canUse('utilities')
+      ? bills.filter(
+          (bill) =>
+            bill.dueDate.startsWith(prefix) &&
+            !utilitiesCalculations.isLegacySettlementBill(bill),
+        )
+      : [];
+    const split = computeFixedVariableSplit({
+      // Savings-goal set-asides are saving, not a cost that keeps
+      // running without income (same rule as the dashboard).
+      expenses: expenses.filter((tx) => !isSavingsGoalTransaction(tx)),
+      bills: monthBills,
+      getBillObligationPortion: (bill: UtilityBill) =>
+        utilitiesCalculations.ourUtilityPortion(bill, onHouseholdSide, utilitySplitEnabled),
+      getBillPaidPortion: (bill: UtilityBill) =>
+        utilitiesCalculations.budgetBillPortion(bill, onHouseholdSide, utilitySplitEnabled),
+      exchangeRates,
+    });
+    return split.fixed.planned;
+  }, [
+    bills,
+    canUse,
+    debtInstallments,
+    exchangeRates,
+    goalRows,
+    insurancePremiums,
+    onHouseholdSide,
+    selectedMonth,
+    selectedYear,
+    transactions,
+    utilitySplitEnabled,
   ]);
+
+  const fixedCostSourcePending = (status: LoadableStatus) =>
+    status === LoadableStatus.Unloaded || status === LoadableStatus.Loading;
+  const fixedCostsLoading =
+    (canUse('budget') &&
+      (fixedCostSourcePending(budgetStatus) ||
+        (budgetStatus === LoadableStatus.Loaded &&
+          budgetLoadedKey !== `${activeWalletId}-${selectedYear}-${selectedMonth}`))) ||
+    (canUse('utilities') && fixedCostSourcePending(utilitiesStatus)) ||
+    (canUse('debts') &&
+      (fixedCostSourcePending(debtsStatus) ||
+        (debtsStatus === LoadableStatus.Loaded && debtsLoadedWalletId !== activeWalletId))) ||
+    (canUse('insurance') && fixedCostSourcePending(insuranceStatus));
+  const fixedCostsUnavailable =
+    (canUse('budget') && budgetStatus === LoadableStatus.Error) ||
+    (canUse('utilities') && utilitiesStatus === LoadableStatus.Error) ||
+    (canUse('debts') && debtsStatus === LoadableStatus.Error) ||
+    (canUse('insurance') && insuranceStatus === LoadableStatus.Error);
+
+  const emergency = useMemo(() => {
+    const reserve = computeNamedEmergencyReserve(savings, exchangeRates);
+    return {
+      reserve,
+      fund: reserve
+        ? computeEmergencyFund({
+            reserve: reserve.amountHuf,
+            monthlyFixedCosts: fixedCostsUnavailable ? 0 : monthlyFixedCosts,
+          })
+        : null,
+      loading: reserve !== null && fixedCostsLoading,
+      hasFixedCostSource: canUse('budget') && !fixedCostsUnavailable,
+    };
+  }, [canUse, exchangeRates, fixedCostsLoading, fixedCostsUnavailable, monthlyFixedCosts, savings]);
 
   const getAccountById = useCallback(
     (id: number) => savings.find((s) => s.id === id) ?? null,
@@ -361,16 +441,10 @@ export function useSavingsPageData() {
     accounts,
     goals,
     personalAccounts,
-    wifeAccounts,
-    personalInvestments,
-    wifeInvestments,
-    savingsMetrics,
-    sumPersonalInvestments,
-    sumWifeInvestments,
-    sumDisplayPersonalAccounts,
-    sumDisplayWifeAccounts,
-    sumDisplayGoals,
-    sumDisplayAllInvestments,
+    separateOwnerAccounts,
+    emergency,
+    sumPersonal,
+    sumSeparateOwner,
     convertToHUF,
     formatCurrencyAmount,
     getInvestmentValue: savingsCalculations.computeInvestmentValue,

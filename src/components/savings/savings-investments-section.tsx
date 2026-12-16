@@ -1,16 +1,15 @@
 'use client';
 
+import { Landmark } from 'lucide-react';
 import { formatHUF } from '@/utils';
-import { EmptyState } from '@/components/design';
-import { SavingsCollapsibleSection } from './savings-section-header';
-import { Landmark, Plus } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import type { Investment } from '@/types';
 import { SavingsInvestmentCard } from './savings-investment-card';
+import { SavingsEmptyRow, SavingsGroupLabel, SavingsSection } from './savings-section-header';
 
 type SavingsInvestmentsSectionProps = {
   investments: Investment[];
-  sumDisplayAllInvestments: number;
+  /** Counted investments total from the overview formula (HUF). */
+  countedTotalHuf: number;
   getInvestmentValue: (inv: Investment) => {
     totalValue: number;
     accruedInterest: number;
@@ -26,50 +25,62 @@ type SavingsInvestmentsSectionProps = {
 
 export function SavingsInvestmentsSection({
   investments,
-  sumDisplayAllInvestments,
+  countedTotalHuf,
   onAddInvestment,
   ...cardProps
 }: SavingsInvestmentsSectionProps) {
+  const byValueDesc = (a: Investment, b: Investment) =>
+    cardProps.getInvestmentValue(b).totalValue - cardProps.getInvestmentValue(a).totalValue;
+  const counted = investments.filter((inv) => inv.countInSavings !== false).sort(byValueDesc);
+  const excluded = investments.filter((inv) => inv.countInSavings === false).sort(byValueDesc);
+  const excludedTotal = excluded.reduce(
+    (sum, inv) => sum + cardProps.getInvestmentValue(inv).totalValue,
+    0,
+  );
+
+  const renderRows = (rows: Investment[]) =>
+    rows.map((inv) => (
+      <SavingsInvestmentCard
+        key={inv.id}
+        inv={inv}
+        {...cardProps}
+        onEditDetails={cardProps.onEditInvestment}
+      />
+    ));
+
   return (
-    <SavingsCollapsibleSection
+    <SavingsSection
+      id="savings-investments"
       icon={Landmark}
       tone="success"
-      title="Állampapírok és kincstári számlák"
-      description={`${investments.length} aktív befektetés`}
-      totalLabel={formatHUF(sumDisplayAllInvestments)}
-      action={
-        onAddInvestment ? (
-          <Button type="button" variant="outline" size="sm" className="min-h-11 px-3 sm:min-h-9" onClick={onAddInvestment}>
-            <Plus size={14} /> Befektetés
-          </Button>
-        ) : undefined
-      }
+      title="Befektetések"
+      description="Állampapír és más befektetés egy listában, érték szerint. Sor koppintásra: részletek."
+      totalLabel={formatHUF(countedTotalHuf)}
+      addLabel="Új befektetés"
+      onAdd={onAddInvestment}
     >
       {investments.length === 0 ? (
-        <EmptyState
-          icon={Landmark}
-          title="Nincs befektetés"
-          description="Adj hozzá állampapírt vagy kincstári számlát."
-          action={
-            onAddInvestment ? (
-              <Button type="button" className="min-h-11 px-4" onClick={onAddInvestment}>
-                <Plus size={14} /> Befektetés hozzáadása
-              </Button>
-            ) : undefined
-          }
-        />
+        <SavingsEmptyRow>
+          Még nincs befektetés. Adj hozzá állampapírt vagy más befektetést a + gombbal.
+        </SavingsEmptyRow>
       ) : (
-        <div className="grid grid-cols-1 gap-4 max-sm:gap-2.5 md:grid-cols-2">
-          {investments.map((inv) => (
-            <SavingsInvestmentCard
-              key={inv.id}
-              inv={inv}
-              {...cardProps}
-              onEditDetails={cardProps.onEditInvestment}
-            />
-          ))}
-        </div>
+        <>
+          {counted.length > 0 ? (
+            <div>
+              {excluded.length > 0 ? <SavingsGroupLabel>Beszámító</SavingsGroupLabel> : null}
+              {renderRows(counted)}
+            </div>
+          ) : null}
+          {excluded.length > 0 ? (
+            <div>
+              <SavingsGroupLabel totalLabel={formatHUF(excludedTotal)}>
+                Nem számít bele
+              </SavingsGroupLabel>
+              {renderRows(excluded)}
+            </div>
+          ) : null}
+        </>
       )}
-    </SavingsCollapsibleSection>
+    </SavingsSection>
   );
 }

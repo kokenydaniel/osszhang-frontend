@@ -1,19 +1,18 @@
 'use client';
 
+import { Wallet } from 'lucide-react';
 import { formatHUF } from '@/utils';
-import { EmptyState } from '@/components/design';
-import { SavingsCollapsibleSection } from './savings-section-header';
-import { Plus, UserRound, Wallet } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { savingsCalculations } from '@/calculations/savings';
 import type { SavingsAccount } from '@/types';
 import { SavingsAccountCard } from './savings-account-card';
+import { SavingsEmptyRow, SavingsGroupLabel, SavingsSection } from './savings-section-header';
 
 type SavingsAccountsSectionProps = {
   personalAccounts: SavingsAccount[];
-  wifeAccounts: SavingsAccount[];
+  separateOwnerAccounts: SavingsAccount[];
   separateOwner: string;
-  sumDisplayPersonalAccounts: number;
-  sumDisplayWifeAccounts: number;
+  /** Counted accounts total from the overview formula (HUF). */
+  countedTotalHuf: number;
   convertToHUF: (amount: number, currency: string) => number;
   formatCurrencyAmount: (amount: number, currency: string) => string;
   updateSavingsAccount: (id: number, partial: Partial<Omit<SavingsAccount, 'id' | 'ledger'>>) => Promise<void>;
@@ -26,79 +25,65 @@ type SavingsAccountsSectionProps = {
 
 export function SavingsAccountsSection({
   personalAccounts,
-  wifeAccounts,
+  separateOwnerAccounts,
   separateOwner,
-  sumDisplayPersonalAccounts,
-  sumDisplayWifeAccounts,
+  countedTotalHuf,
   onAddAccount,
   ...cardProps
 }: SavingsAccountsSectionProps) {
-  const addButton = onAddAccount ? (
-    <Button type="button" variant="outline" size="sm" className="min-h-11 px-3 sm:min-h-9" onClick={onAddAccount}>
-      <Plus size={14} /> Számla
-    </Button>
-  ) : undefined;
+  const allAccounts = [...personalAccounts, ...separateOwnerAccounts];
+  const countedPersonal = personalAccounts.filter((acc) => acc.count_in_savings !== false);
+  const countedSeparate = separateOwnerAccounts.filter(
+    (acc) => acc.count_in_savings !== false,
+  );
+  const excluded = allAccounts.filter((acc) => acc.count_in_savings === false);
+  const groupTotal = (accounts: SavingsAccount[]) =>
+    accounts.reduce(
+      (sum, acc) =>
+        sum + cardProps.convertToHUF(savingsCalculations.computeBalance(acc), acc.currency),
+      0,
+    );
+  const showGroupLabels =
+    excluded.length > 0 || (countedPersonal.length > 0 && countedSeparate.length > 0);
+
+  const renderGroup = (label: string, accounts: SavingsAccount[]) =>
+    accounts.length > 0 ? (
+      <div key={label}>
+        {showGroupLabels ? (
+          <SavingsGroupLabel totalLabel={formatHUF(groupTotal(accounts))}>
+            {label}
+          </SavingsGroupLabel>
+        ) : null}
+        <div>
+          {accounts.map((acc) => (
+            <SavingsAccountCard key={acc.id} acc={acc} {...cardProps} />
+          ))}
+        </div>
+      </div>
+    ) : null;
 
   return (
-    <>
-      <SavingsCollapsibleSection
-        icon={Wallet}
-        title="Számlák és vagyon"
-        description={`${personalAccounts.length} aktív számla`}
-        totalLabel={formatHUF(sumDisplayPersonalAccounts)}
-        action={addButton}
-      >
-        {personalAccounts.length === 0 ? (
-          <EmptyState
-            icon={Wallet}
-            title="Nincs számla vagy vagyon tétel"
-            description="Adj hozzá egy bankszámlát, Revolutot vagy készpénzt."
-            action={
-              onAddAccount ? (
-                <Button type="button" className="min-h-11 px-4" onClick={onAddAccount}>
-                  <Plus size={14} /> Számla hozzáadása
-                </Button>
-              ) : undefined
-            }
-          />
-        ) : (
-          <div className="grid grid-cols-1 gap-4 max-sm:gap-2.5 md:grid-cols-2">
-            {personalAccounts.map((acc) => (
-              <SavingsAccountCard
-                key={acc.id}
-                acc={acc}
-                accent="primary"
-                isDuplicateName={
-                  personalAccounts.filter((a) => a.institution === acc.institution).length > 1
-                }
-                {...cardProps}
-              />
-            ))}
-          </div>
-        )}
-      </SavingsCollapsibleSection>
-
-      {separateOwner && wifeAccounts.length > 0 ? (
-        <SavingsCollapsibleSection
-          icon={UserRound}
-          tone="info"
-          title={`${separateOwner} számlák`}
-          description={`${wifeAccounts.length} aktív számla`}
-          totalLabel={formatHUF(sumDisplayWifeAccounts)}
-        >
-          <div className="grid grid-cols-1 gap-4 max-sm:gap-2.5 md:grid-cols-2">
-            {wifeAccounts.map((acc) => (
-              <SavingsAccountCard
-                key={acc.id}
-                acc={acc}
-                accent="rose"
-                isDuplicateName={wifeAccounts.filter((a) => a.institution === acc.institution).length > 1}
-                {...cardProps}
-              />
-            ))}
-          </div>
-        </SavingsCollapsibleSection>
-      ) : null}
-    </>
+    <SavingsSection
+      id="savings-accounts"
+      icon={Wallet}
+      title="Számlák és vagyon"
+      description="Sor koppintásra: mozgások. A ⋮ menüben beszámítás és törlés."
+      totalLabel={formatHUF(countedTotalHuf)}
+      addLabel="Új számla"
+      onAdd={onAddAccount}
+    >
+      {allAccounts.length === 0 ? (
+        <SavingsEmptyRow>
+          Még nincs számla vagy vagyon tétel. Adj hozzá bankszámlát, készpénzt vagy más vagyont
+          a + gombbal.
+        </SavingsEmptyRow>
+      ) : (
+        <>
+          {renderGroup(separateOwner ? 'Saját és közös' : 'Beszámító', countedPersonal)}
+          {separateOwner ? renderGroup(separateOwner, countedSeparate) : null}
+          {renderGroup('Nem számít bele', excluded)}
+        </>
+      )}
+    </SavingsSection>
   );
 }

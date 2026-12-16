@@ -1,8 +1,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { CalendarClock, HeartPulse, Landmark, LineChart, type LucideIcon } from 'lucide-react';
-import { EmptyState, IconPod, InsightPanel, ProgressBar, StatusPill, type IconPodTone } from '@/components/design';
+import { CalendarClock, ChevronDown, HeartPulse, Landmark, LineChart, type LucideIcon } from 'lucide-react';
+import { IconPod, ProgressBar, StatusPill, type IconPodTone } from '@/components/design';
 import {
   computeTaxOptimization,
   detectTaxAdvantageKind,
@@ -13,6 +13,7 @@ import { TAX_ADVANTAGE_RULES } from '@/config/finance-insights';
 import { savingsClient } from '@/lib/api-client';
 import { formatHUF } from '@/utils';
 import { NativeSelect } from '@/components/ui/native-select';
+import { SavingsEmptyRow, SavingsSection } from './savings-section-header';
 
 type SavingsTaxPanelProps = {
   accounts: SavingsAccountWithTaxTag[];
@@ -32,7 +33,8 @@ const KIND_ICONS: Record<TaxAdvantageKind, { icon: LucideIcon; tone: IconPodTone
  * Adóoptimalizálás: this year's recorded deposits on tax-advantaged
  * accounts vs the 20% SZJA refund caps. Real movements only — an
  * account with no recorded deposit shows 0 Ft paid, and untagged
- * accounts can be tagged right here.
+ * accounts can be tagged right here. Only kinds with a tagged account
+ * get a row; with none tagged the panel is a one-line reminder.
  */
 export function SavingsTaxPanel({
   accounts,
@@ -47,6 +49,7 @@ export function SavingsTaxPanel({
   );
   const [savingId, setSavingId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const taggedRows = result.rows.filter((row) => row.accountNames.length > 0);
 
   const tagAccount = async (accountId: number, value: string) => {
     setSavingId(accountId);
@@ -66,94 +69,82 @@ export function SavingsTaxPanel({
   };
 
   return (
-    <InsightPanel
-      title={`Adóoptimalizálás · ${year}`}
-      description="A befizetések 20%-a jár vissza az SZJA-ból, fajtánként és összesen is plafonnal."
+    <SavingsSection
       icon={Landmark}
-      badge={
+      title={`Adóoptimalizálás · ${year}`}
+      description="Befizetés 20%-a visszajár, fajtánként és összesen is plafonnal."
+      headerAction={
         result.hasAnyAccount ? (
-          <StatusPill status="primary">
-            Várható visszatérítés: {formatHUF(result.totalRefundHuf)}
+          <StatusPill status="success">
+            Visszajár: {formatHUF(result.totalRefundHuf)}
           </StatusPill>
         ) : undefined
       }
-      footer={
-        <span className="inline-flex items-start gap-1.5">
-          <CalendarClock size={13} className="mt-0.5 shrink-0 text-[#125E9F]" aria-hidden />
-          Csak a {year}. december 31-ig befizetett összeg számít bele az idei
-          visszatérítésbe. A szám a rögzített befizetésekből készül; a kivételek nem
-          csökkentik. A visszatérítés a pénztári/számlás egyenlegre érkezik, nem
-          készpénzben.
-        </span>
-      }
     >
       {!result.hasAnyAccount ? (
-        <EmptyState
-          icon={Landmark}
-          title="Nincs adókedvezményes számla jelölve"
-          description="Ha van önkéntes nyugdíjpénztárad, egészségpénztárad vagy NYESZ számlád, jelöld meg lent a számláid közül — onnantól a rögzített befizetésekből számolunk."
-        />
+        <SavingsEmptyRow>
+          Nincs adókedvezményes számla jelölve. Ha van önkéntes nyugdíjpénztárad,
+          egészségpénztárad vagy NYESZ számlád, jelöld meg lent — onnantól a rögzített
+          befizetésekből számolunk.
+        </SavingsEmptyRow>
       ) : (
-        <div className="flex flex-col gap-4">
-          {result.rows.map((row) => (
-            <div key={row.rule.kind} className="flex flex-col gap-2">
-              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-                <span className="flex min-w-0 items-center gap-2.5">
-                  <IconPod icon={KIND_ICONS[row.rule.kind].icon} tone={KIND_ICONS[row.rule.kind].tone} />
-                  <span className="text-sm font-bold text-[#13233B]">{row.rule.label}</span>
-                  {row.accountNames.length > 0 ? (
-                    row.isMaxedOut ? (
-                      <StatusPill status="success">Maximum elérve</StatusPill>
-                    ) : (
-                      <StatusPill status="warning">Még {formatHUF(row.remainingToMaxHuf)} fér bele</StatusPill>
-                    )
-                  ) : null}
-                </span>
-                {row.accountNames.length > 0 ? (
-                  <p className="text-sm font-bold tabular-nums text-[#13233B] [overflow-wrap:anywhere]">
-                    {formatHUF(row.paidThisYearHuf)}
-                    <span className="font-normal text-[#5A6B84]">
-                      {' '}
-                      / {formatHUF(row.rule.contributionCapHuf)} befizetve
-                    </span>
-                  </p>
-                ) : (
-                  <StatusPill status="neutral">Nincs ilyen számla jelölve</StatusPill>
-                )}
+        <div>
+          {taggedRows.map((row) => (
+            <article
+              key={row.rule.kind}
+              className="flex min-w-0 items-center gap-3 border-t border-[#DCE6F2] py-2.5 first:border-t-0 max-sm:gap-2.5"
+            >
+              <IconPod icon={KIND_ICONS[row.rule.kind].icon} tone={KIND_ICONS[row.rule.kind].tone} />
+              <div className="min-w-0 flex-1">
+                <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                  <h3 className="min-w-0 truncate text-[15px] font-extrabold leading-tight text-[#13233A]">
+                    {row.rule.label}
+                  </h3>
+                  {row.isMaxedOut ? (
+                    <StatusPill status="success">Maximum elérve</StatusPill>
+                  ) : (
+                    <StatusPill status="warning">
+                      Még {formatHUF(row.remainingToMaxHuf)} fér bele
+                    </StatusPill>
+                  )}
+                </div>
+                <ProgressBar
+                  value={row.paidThisYearHuf}
+                  max={row.rule.contributionCapHuf}
+                  size="sm"
+                  tone="goal"
+                  ariaLabel={`${row.rule.label}: ${formatHUF(row.paidThisYearHuf)} befizetve a ${formatHUF(row.rule.contributionCapHuf)} maximumból`}
+                  className="mt-2"
+                />
+                <p className="mt-1.5 text-[12.5px] leading-snug text-[#64748B]">
+                  {row.accountNames.join(' · ')} · {row.paymentCount} befizetés idén ·
+                  visszatérítés eddig{' '}
+                  <b className="tabular-nums text-[#13233A]">{formatHUF(row.refundHuf)}</b>{' '}
+                  (plafon {formatHUF(row.rule.refundCapHuf)})
+                  {row.isMaxedOut
+                    ? ' · a maximumot elérted'
+                    : ` · még ${formatHUF(row.remainingToMaxHuf)} befizetéssel +${formatHUF(row.extraRefundHuf)} visszatérítés jár`}
+                </p>
               </div>
-              {row.accountNames.length > 0 ? (
-                <>
-                  <ProgressBar
-                    value={row.paidThisYearHuf}
-                    max={row.rule.contributionCapHuf}
-                    size="md"
-                    tone="goal"
-                  />
-                  <p className="text-[13px] text-[#5A6B84]">
-                    {row.accountNames.join(' · ')} · {row.paymentCount} befizetés idén ·
-                    visszatérítés eddig{' '}
-                    <span className="font-bold text-[#13233B]">
-                      {formatHUF(row.refundHuf)}
-                    </span>{' '}
-                    (plafon {formatHUF(row.rule.refundCapHuf)})
-                    {row.isMaxedOut
-                      ? ' · a maximumot elérted'
-                      : ` · még ${formatHUF(row.remainingToMaxHuf)} befizetéssel +${formatHUF(row.extraRefundHuf)} visszatérítés jár`}
-                  </p>
-                </>
-              ) : null}
-            </div>
+              <div className="shrink-0 text-right">
+                <b className="block whitespace-nowrap text-base font-extrabold tabular-nums text-[#0B3D6E] max-sm:text-[15px]">
+                  {formatHUF(row.paidThisYearHuf)}
+                </b>
+                <span className="mt-0.5 block whitespace-nowrap text-[12.5px] tabular-nums text-[#64748B]">
+                  / {formatHUF(row.rule.contributionCapHuf)}
+                </span>
+              </div>
+            </article>
           ))}
           {result.combinedCapApplied ? (
-            <p className="text-[13px] text-[#5A6B84]">
+            <p className="border-t border-[#DCE6F2] py-2.5 text-[13px] leading-relaxed text-[#64748B]">
               A három fajta együttes plafonja {formatHUF(result.combinedCapHuf)}: a
-              fajtánkénti összegek ({formatHUF(result.refundBeforeCombinedCapHuf)}) e
-              fölé mennének, ezért a várható visszatérítés{' '}
-              {formatHUF(result.totalRefundHuf)}.
+              fajtánkénti összegek ({formatHUF(result.refundBeforeCombinedCapHuf)}) e fölé
+              mennének, ezért a várható visszatérítés {formatHUF(result.totalRefundHuf)}.
             </p>
           ) : null}
           {result.missingFxCurrencies.length > 0 ? (
-            <p className="text-[13px] text-[#5A6B84]">
+            <p className="py-1 text-[13px] text-[#64748B]">
               Árfolyam nélkül kihagyva: {result.missingFxCurrencies.join(', ')}.
             </p>
           ) : null}
@@ -161,9 +152,14 @@ export function SavingsTaxPanel({
       )}
 
       {!isReader && accounts.length > 0 ? (
-        <details className="rounded-[10px] border border-[#D9E2EF] bg-[#F7F9FC] px-4 py-2">
-          <summary className="flex min-h-11 cursor-pointer items-center text-[13px] font-bold text-[#13233B]">
+        <details className="group mt-1 border-t border-[#DCE6F2] pt-1">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-sm font-extrabold text-[#0B3D6E] [&::-webkit-details-marker]:hidden">
             Számlák jelölése adókedvezményesnek
+            <ChevronDown
+              size={16}
+              aria-hidden
+              className="shrink-0 text-[#64748B] transition-transform group-open:rotate-180"
+            />
           </summary>
           <div className="flex flex-col gap-2 pb-2">
             {accounts.map((account) => {
@@ -174,11 +170,11 @@ export function SavingsTaxPanel({
                   key={account.id}
                   className="flex flex-col gap-2 text-xs sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
                 >
-                  <span className="min-w-0 font-medium text-[#13233B]">
+                  <span className="min-w-0 font-medium text-[#13233A]">
                     {account.institution}
-                    <span className="text-[#5A6B84]"> · {account.owner}</span>
+                    <span className="text-[#64748B]"> · {account.owner}</span>
                     {detected ? (
-                      <span className="block text-xs text-[#5A6B84]">
+                      <span className="block text-xs text-[#64748B]">
                         Név alapján felismerve:{' '}
                         {TAX_ADVANTAGE_RULES.find((r) => r.kind === detected)?.label}
                       </span>
@@ -202,10 +198,17 @@ export function SavingsTaxPanel({
                 </label>
               );
             })}
-            {error ? <p className="text-[13px] font-medium text-[#B42332]">{error}</p> : null}
+            {error ? <p className="text-[13px] font-medium text-[#C62828]">{error}</p> : null}
           </div>
         </details>
       ) : null}
-    </InsightPanel>
+
+      <p className="mt-2 flex items-start gap-1.5 text-[12.5px] leading-relaxed text-[#64748B]">
+        <CalendarClock size={13} className="mt-0.5 shrink-0 text-[#1673C4]" aria-hidden />
+        Csak a {year}. december 31-ig befizetett összeg számít bele az idei visszatérítésbe. A
+        szám a rögzített befizetésekből készül; a kivételek nem csökkentik. A visszatérítés a
+        pénztári/számlás egyenlegre érkezik, nem készpénzben.
+      </p>
+    </SavingsSection>
   );
 }

@@ -1,6 +1,5 @@
-
 export const SAVINGS_INCLUDE_IN_SUMMARY_SWITCH = {
   label: 'Számít a megtakarításba',
   title:
-    'Beleszámít a vagyon összesítőbe és az éves nézet elrakott/kivett kimutatásába. Vállalkozási (Little Loom) számlán kapcsold ki, hogy a pénze ne számítson családi megtakarításnak. Az egyenleg a kártyán mindig látható.',
+    'Beleszámít a megtakarítás összesenbe és az éves elrakott/kivett kimutatásba. Kapcsold ki, ha ez a pénz nem családi megtakarítás. Az egyenleg a sorban mindig látható.',
 } as const;

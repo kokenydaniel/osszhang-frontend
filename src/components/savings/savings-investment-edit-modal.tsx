@@ -133,7 +133,7 @@ export function SavingsInvestmentEditModal({
             />
           </div>
           <div className="space-y-1.5">
-            <FieldLabel>MÁK / aktuális érték (Ft)</FieldLabel>
+            <FieldLabel>Aktuális érték kézzel (Ft)</FieldLabel>
             <Input type="number" value={currentValue} onChange={(e) => setCurrentValue(e.target.value)} />
           </div>
         </div>
