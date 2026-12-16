@@ -127,12 +127,12 @@ export function DebtForm({
         <MiniSwitch
           checked={budgetSyncEnabled}
           onChange={(checked) => setValue('budgetSyncEnabled', checked)}
-          label="Költségvetésbe szinkron"
-          title="A havi részlet megjelenik a cashflow kiadások között"
+          label="Tervezett részletsor a költségvetésben"
+          title="A még fizetendő havi részlet tervezett sorként látszik a költségvetésben; a rögzített befizetés enélkül is megjelenik"
           disabled={!minimumPayment}
         />
         {budgetSyncEnabled && minimumPayment ? (
-          <FormField label="Szinkron indulása (hónap)" hint="Ettől a hónaptól jelenik meg a költségvetésben.">
+          <FormField label="Szinkron indulása (hónap)" hint="Ettől a hónaptól jelenik meg a tervezett részletsor.">
             <Input type="month" aria-label="Szinkron indulásának hónapja" className="max-md:h-11" {...register('budgetStartMonth', { required: 'Kötelező ha szinkron be van kapcsolva' })} />
           </FormField>
         ) : null}

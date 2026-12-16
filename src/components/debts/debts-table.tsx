@@ -26,7 +26,11 @@ import {
   Edit3,
   Trash2,
 } from 'lucide-react';
-import { resolveInstallmentPayments, resolveLastInstallmentPaidAt } from '@/helpers/debt-installment-payments';
+import {
+  paidInstallmentPeriods,
+  resolveInstallmentPayments,
+  resolveLastInstallmentPaidAt,
+} from '@/helpers/debt-installment-payments';
 import { debtStatusBadge } from '@/calculations/debt-cost';
 import { today } from '@/utils/dates';
 import type { DebtWithPayoff } from '@/calculations/debts';
@@ -67,7 +71,7 @@ export function DebtsTable({
     debtStatusBadge(
       d,
       today(),
-      resolveInstallmentPayments(d).map((p) => p.period),
+      paidInstallmentPeriods(d),
     );
   const sortedDebts = debtsWithPayoff.slice().sort((a, b) => {
     const rank = (d: DebtWithPayoff) =>

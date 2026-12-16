@@ -1,48 +1,64 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
+import classNames from 'classnames';
 import { formatHUF, formatDate } from '@/utils';
 import { yearMonthPrefix } from '@/utils/dates';
 import { DatePicker } from '@/components/ui/DatePicker';
 import { IconPod, ModalFormFooter, ObjectDetails, InsightBanner } from '@/components/design';
 import { Input } from '@/components/ui/input';
 import { FieldLabel } from '@/components/ui/FieldLabel';
-import { InfoTooltip } from '@/components/ui/InfoTooltip';
 import { HELP } from '@/config/help';
-import { Banknote, CalendarDays, CheckCircle2, RefreshCw, Wallet } from 'lucide-react';
-import { debtsCalculations } from '@/calculations/debts';
-import type { Debt } from '@/types';
 import {
-  formatInstallmentPeriodLabel,
+  Banknote,
+  CalendarDays,
+  CheckCircle2,
+  PiggyBank,
+  ReceiptText,
+  RefreshCw,
+} from 'lucide-react';
+import { debtsCalculations } from '@/calculations/debts';
+import type { Debt, DebtInstallmentPayment, DebtPaymentKind } from '@/types';
+import {
+  estimateDebtPaymentBreakdown,
   findInstallmentPaymentsForPeriod,
+  formatInstallmentPeriodLabel,
+  paymentKind,
   resolveLastInstallmentPaidAt,
 } from '@/helpers/debt-installment-payments';
-import { NativeSelect } from '@/components/ui/native-select';
 
 export type DebtPayFormValues = {
+  payKind: DebtPaymentKind;
   payAmount: string;
   payDate: string;
   payNote: string;
-  payAddToBudget: boolean;
-  payCategory: string;
+  principalAmount: string;
+  interestAmount: string;
+  feeAmount: string;
 };
 
 type DebtPayFormProps = {
   form: UseFormReturn<DebtPayFormValues>;
   debt: Debt;
-  categories: string[];
   selectedYear: number;
   selectedMonth: number;
+  editingPayment?: DebtInstallmentPayment | null;
   onCancel: () => void;
   onSubmit: ReturnType<UseFormReturn<DebtPayFormValues>['handleSubmit']>;
 };
 
+function parseAmount(raw: string): number {
+  const value = Number(String(raw).replace(/\s/g, '').replace(',', '.'));
+  return Number.isFinite(value) ? value : 0;
+}
+
 export function DebtPayForm({
   form,
   debt,
-  categories,
   selectedYear,
   selectedMonth,
+  editingPayment = null,
   onCancel,
   onSubmit,
 }: DebtPayFormProps) {
@@ -50,24 +66,102 @@ export function DebtPayForm({
     register,
     watch,
     setValue,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, dirtyFields },
   } = form;
 
-  const payAddToBudget = watch('payAddToBudget');
+  const payKind = watch('payKind');
   const payAmount = watch('payAmount');
   const payDate = watch('payDate');
+  const principalAmount = watch('principalAmount');
+  const interestAmount = watch('interestAmount');
+  const feeAmount = watch('feeAmount');
+
   const remaining = debtsCalculations.remaining(debt);
   const period = yearMonthPrefix(selectedYear, selectedMonth);
   const periodLabel = formatInstallmentPeriodLabel(period);
-  const existingForPeriod = findInstallmentPaymentsForPeriod(debt, selectedYear, selectedMonth);
+  const existingInstallments = findInstallmentPaymentsForPeriod(
+    debt,
+    selectedYear,
+    selectedMonth,
+  ).filter((row) => row.id == null || row.id !== editingPayment?.id);
   const parsedAmount = debtsCalculations.parsePaymentAmount(payAmount);
-  const willFullyPay = parsedAmount !== null && parsedAmount >= remaining && remaining > 0;
+  const breakdownSum =
+    parseAmount(principalAmount) + parseAmount(interestAmount) + parseAmount(feeAmount);
+  const breakdownDiff = parsedAmount === null ? null : breakdownSum - parsedAmount;
+  const breakdownMatches = breakdownDiff !== null && Math.abs(breakdownDiff) <= 0.01;
+  const duplicateInstallment =
+    payKind === 'installment' && existingInstallments.length > 0;
+  const willFullyPay =
+    parsedAmount !== null &&
+    parseAmount(principalAmount) >= remaining &&
+    remaining > 0 &&
+    !editingPayment;
   const lastPaidAt = resolveLastInstallmentPaidAt(debt);
+
+  // The split is auto-estimated from amount + kind until the user edits
+  // it by hand; after that their numbers stay and the sum check guards
+  // against a mismatch.
+  const breakdownTouched =
+    !!dirtyFields.principalAmount ||
+    !!dirtyFields.interestAmount ||
+    !!dirtyFields.feeAmount;
+  const lastEstimatedFor = useRef<string>('');
+  useEffect(() => {
+    const signature = `${payKind}:${payAmount}:${editingPayment?.id ?? 'new'}`;
+    if (lastEstimatedFor.current === signature) return;
+    const firstForThisPayment = !lastEstimatedFor.current.endsWith(
+      `:${editingPayment?.id ?? 'new'}`,
+    );
+    lastEstimatedFor.current = signature;
+    if (breakdownTouched || parsedAmount === null) return;
+    // Opening the editor keeps the stored split; only a later amount or
+    // kind change re-estimates.
+    if (editingPayment && firstForThisPayment) return;
+    const estimate = estimateDebtPaymentBreakdown(debt, parsedAmount, payKind, {
+      remainingBefore: editingPayment
+        ? remaining + (Number(editingPayment.principalAmount) || 0)
+        : undefined,
+    });
+    setValue('principalAmount', String(estimate.principalAmount), { shouldDirty: false });
+    setValue('interestAmount', String(estimate.interestAmount), { shouldDirty: false });
+    setValue('feeAmount', String(estimate.feeAmount), { shouldDirty: false });
+  }, [
+    breakdownTouched,
+    debt,
+    editingPayment,
+    parsedAmount,
+    payAmount,
+    payKind,
+    remaining,
+    setValue,
+  ]);
+
+  const kindOptions: Array<{
+    kind: DebtPaymentKind;
+    label: string;
+    hint: string;
+    icon: typeof ReceiptText;
+  }> = [
+    {
+      kind: 'installment',
+      label: 'Részlet',
+      hint: `${periodLabel} havi részlete`,
+      icon: ReceiptText,
+    },
+    {
+      kind: 'extra',
+      label: 'Előtörlesztés',
+      hint: 'A részleten felüli plusz befizetés',
+      icon: PiggyBank,
+    },
+  ];
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
       {errors.root?.message ? (
-        <p className="text-sm text-destructive">{errors.root.message}</p>
+        <p className="text-sm text-destructive" role="alert">
+          {errors.root.message}
+        </p>
       ) : null}
       <ObjectDetails
         compact
@@ -78,7 +172,7 @@ export function DebtPayForm({
               { label: 'Hátralévő', value: formatHUF(remaining) },
               { label: 'Eredeti összeg', value: formatHUF(Number(debt.targetAmount)) },
               {
-                label: 'Havi minimum',
+                label: 'Havi részlet',
                 value: debt.minimumPayment ? formatHUF(Number(debt.minimumPayment)) : '—',
               },
               {
@@ -90,6 +184,42 @@ export function DebtPayForm({
         ]}
         className="rounded-[10px] border border-[#D9E2EF] bg-white p-4"
       />
+
+      <div className="space-y-2">
+        <FieldLabel info={HELP.debts.payKind}>Befizetés típusa</FieldLabel>
+        <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Befizetés típusa">
+          {kindOptions.map((option) => {
+            const Icon = option.icon;
+            const active = payKind === option.kind;
+            return (
+              <button
+                key={option.kind}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => setValue('payKind', option.kind, { shouldDirty: true })}
+                className={classNames(
+                  'flex min-h-11 min-w-0 items-start gap-2.5 rounded-[10px] border p-3 text-left transition-colors',
+                  active
+                    ? 'border-[#1673C4] bg-[#E3EEF9] ring-1 ring-[#1673C4]/30'
+                    : 'border-[#D9E2EF] bg-white hover:bg-[#EEF4FB]',
+                )}
+              >
+                <IconPod icon={Icon} tone="primary" />
+                <span className="min-w-0">
+                  <span className="block text-sm font-bold leading-tight text-[#13233B]">
+                    {option.label}
+                  </span>
+                  <span className="mt-0.5 block text-xs leading-snug text-[#5A6B84]">
+                    {option.hint}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <div className="space-y-2 rounded-[10px] border border-[#D9E2EF] bg-[#E3EEF9] p-4">
         <div className="flex items-start gap-2.5">
           <IconPod icon={CalendarDays} tone="primary" />
@@ -97,112 +227,179 @@ export function DebtPayForm({
             <p className="text-sm font-medium text-foreground">
               Törlesztési hónap: <span className="text-primary">{periodLabel}</span>
             </p>
-            <p className="text-[0.72rem] text-muted-foreground leading-relaxed">
-              A fejlécben kiválasztott hónap — ehhez az időszakhoz számít a befizetés, függetlenül attól,
-              melyik napon történt a tényleges átutalás.
+            <p className="text-[0.72rem] leading-relaxed text-muted-foreground">
+              Egy befizetés, egy nyilvántartás: ugyanaz a rekord csökkenti a tartozást és
+              jelenik meg a költségvetésben is — nem kell külön rögzíteni.
             </p>
           </div>
         </div>
-        {existingForPeriod.length > 0 ? (
-          <InsightBanner tone="warning" title="Ehhez a hónaphoz már van rögzített befizetés">
-            {existingForPeriod.map((row, index) => (
-              <span key={`${row.paidAt}-${row.amount}-${index}`}>
+        {existingInstallments.length > 0 ? (
+          <InsightBanner
+            tone="warning"
+            title={
+              duplicateInstallment
+                ? 'Erre a hónapra már van részlet'
+                : 'A havi részlet már rögzítve van'
+            }
+          >
+            {existingInstallments.map((row, index) => (
+              <span key={`${row.id ?? index}-${row.paidAt}-${row.amount}`}>
                 {index > 0 ? ' · ' : ''}
                 {formatHUF(row.amount)}
                 {row.paidAt ? ` (${formatDate(row.paidAt)})` : ''}
               </span>
             ))}
-            . Az új befizetés külön sorba kerül.
+            {duplicateInstallment
+              ? '. Ugyanarra a hónapra nem rögzíthető második részlet — ha ez plusz pénz, válaszd az Előtörlesztést.'
+              : '. Ez a befizetés előtörlesztésként kerül mellé.'}
           </InsightBanner>
         ) : null}
       </div>
-      <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
+
+      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
         <div className="space-y-1.5">
           <FieldLabel info={HELP.debts.payAmount}>Összeg (Ft)</FieldLabel>
           <Input
             type="number"
             inputMode="decimal"
             step="any"
+            min={0}
             placeholder="0"
             aria-label="Befizetés összege forintban"
             className="max-md:h-11"
             {...register('payAmount', { required: 'Kötelező mező' })}
           />
-          {debt.minimumPayment &&
+          {errors.payAmount?.message ? (
+            <p className="text-xs text-destructive">{errors.payAmount.message}</p>
+          ) : debt.minimumPayment &&
+            payKind === 'installment' &&
             Number(payAmount) > 0 &&
-            Number(payAmount) !== Number(debt.minimumPayment) && (
-              <p className="text-[0.7rem] text-muted-foreground">
-                Eltér a havi részlettől ({formatHUF(debt.minimumPayment)})
-              </p>
-            )}
+            Number(payAmount) !== Number(debt.minimumPayment) ? (
+            <p className="text-[0.7rem] text-muted-foreground">
+              Eltér a havi részlettől ({formatHUF(debt.minimumPayment)})
+            </p>
+          ) : null}
         </div>
         <div className="space-y-1.5">
           <FieldLabel info={HELP.debts.payDate}>Befizetés napja</FieldLabel>
-          <DatePicker value={payDate} onChange={(value) => setValue('payDate', value)} />
+          <DatePicker
+            value={payDate}
+            onChange={(value) => setValue('payDate', value, { shouldDirty: true })}
+          />
           <p className="text-[0.7rem] text-muted-foreground">
-            Mikor történt a tényleges befizetés — ez jelenik meg az előzményekben
+            Mikor történt a tényleges befizetés
             {payDate ? `: ${formatDate(payDate)}` : ''}.
           </p>
         </div>
       </div>
+
+      <fieldset className="space-y-2 rounded-[10px] border border-[#D9E2EF] bg-[#F7F9FC] p-4">
+        <legend className="px-1 text-sm font-bold text-[#13233B]">
+          Az összeg bontása
+        </legend>
+        <p className="text-xs leading-relaxed text-[#5A6B84]">
+          {payKind === 'extra'
+            ? 'Előtörlesztésnél alapból az egész összeg tőke. Ha a bank díjat vont le, írd át.'
+            : 'Becslés: a kamat a hátralévő összeg egy havi kamata, a maradék tőke. A banki értesítő alapján átírhatod.'}
+        </p>
+        <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-3">
+          <div className="space-y-1.5">
+            <FieldLabel info={HELP.debts.payPrincipal}>Tőke (Ft)</FieldLabel>
+            <Input
+              type="number"
+              inputMode="decimal"
+              step="any"
+              min={0}
+              aria-label="Tőke forintban"
+              className="max-md:h-11"
+              {...register('principalAmount')}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <FieldLabel info={HELP.debts.payInterest}>Kamat (Ft)</FieldLabel>
+            <Input
+              type="number"
+              inputMode="decimal"
+              step="any"
+              min={0}
+              aria-label="Kamat forintban"
+              className="max-md:h-11"
+              {...register('interestAmount')}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <FieldLabel info={HELP.debts.payFee}>Díj (Ft)</FieldLabel>
+            <Input
+              type="number"
+              inputMode="decimal"
+              step="any"
+              min={0}
+              aria-label="Díj forintban"
+              className="max-md:h-11"
+              {...register('feeAmount')}
+            />
+          </div>
+        </div>
+        {parsedAmount !== null ? (
+          <p
+            className={classNames(
+              'text-xs font-medium tabular-nums',
+              breakdownMatches ? 'text-[#177A4C]' : 'text-[#B42332]',
+            )}
+            role={breakdownMatches ? undefined : 'alert'}
+          >
+            Tőke + kamat + díj = {formatHUF(breakdownSum)}
+            {breakdownMatches
+              ? ' — egyezik az összeggel.'
+              : ` — ${formatHUF(Math.abs(breakdownDiff ?? 0))} ${
+                  (breakdownDiff ?? 0) > 0 ? 'több' : 'kevesebb'
+                }, mint a befizetés összege (${formatHUF(parsedAmount)}).`}
+          </p>
+        ) : null}
+        {errors.principalAmount?.message ? (
+          <p className="text-xs text-destructive">{errors.principalAmount.message}</p>
+        ) : null}
+      </fieldset>
+
       {parsedAmount !== null && payDate ? (
         <InsightBanner tone="success" icon={CheckCircle2} title="Rögzítés előnézet">
-          {formatHUF(parsedAmount)} · {periodLabel} havi részlet · befizetve {formatDate(payDate)}
-          {willFullyPay ? ' · a tartozás teljesen kifizetve lesz' : ''}.
+          {formatHUF(parsedAmount)} ·{' '}
+          {payKind === 'extra' ? 'előtörlesztés' : `${periodLabel} havi részlet`} · befizetve{' '}
+          {formatDate(payDate)}
+          {willFullyPay ? ' · a tartozás ezzel rendezve lesz' : ''}. Mentés után a
+          Tartozások és a Költségvetés oldalon is ez az egy befizetés látszik.
         </InsightBanner>
       ) : null}
-      {remaining <= 0 && lastPaidAt ? (
+      {remaining <= 0 && lastPaidAt && !editingPayment ? (
         <InsightBanner tone="success" icon={CheckCircle2} title="Teljesen kifizetve">
           Ez a tartozás már rendezve ({formatDate(lastPaidAt)}).
         </InsightBanner>
       ) : null}
+
       <div className="space-y-1.5">
         <FieldLabel info={HELP.debts.payNote}>Megjegyzés</FieldLabel>
-        <Input placeholder="pl. Júniusi részlet" {...register('payNote')} />
+        <Input
+          placeholder={
+            editingPayment && paymentKind(editingPayment) === 'extra'
+              ? 'pl. Bónuszból előtörlesztés'
+              : 'pl. Júniusi részlet'
+          }
+          {...register('payNote')}
+        />
       </div>
-      <div className="space-y-3 rounded-[10px] border border-[#D9E2EF] bg-[#E3EEF9] p-4">
-        <p className="text-[0.72rem] text-muted-foreground leading-snug">{HELP.debts.payBudget}</p>
-        <label className="flex min-h-11 flex-wrap items-center gap-2.5 text-sm text-[#13233B] cursor-pointer">
-          <input type="checkbox" className="h-5 w-5 shrink-0 accent-primary" {...register('payAddToBudget')} />
-          <span className="inline-flex items-center gap-1.5">
-            <IconPod icon={Wallet} tone="primary" />
-            <span className="font-medium">Költségvetésbe is rögzítem</span>
-            <InfoTooltip content={HELP.debts.payBudget} />
-          </span>
-        </label>
-        {payAddToBudget ? (
-          <div className="space-y-1.5 sm:pl-7">
-            <FieldLabel className="text-[0.7rem] text-muted-foreground" info={HELP.debts.payCategory}>
-              Kategória
-            </FieldLabel>
-            {categories.length === 0 ? (
-              <p className="text-xs text-[#9A5F04] bg-[#FDF0DC] border border-[#F2DCAE] rounded-[8px] px-2.5 py-1.5">
-                Még nincs kategória. Hozz létre egyet a Beállításokban.
-              </p>
-            ) : (
-              <NativeSelect
-                aria-label="Költségvetési kategória"
-                {...register('payCategory', { required: payAddToBudget ? 'Válassz kategóriát' : false })}
-              >
-                {categories.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </NativeSelect>
-            )}
-            <p className="text-[0.7rem] text-muted-foreground">
-              Egy „kifizetve” státuszú kiadás-tételt rögzít a {selectedYear}.{' '}
-              {String(selectedMonth).padStart(2, '0')}. hónapra.
-            </p>
-          </div>
-        ) : null}
-      </div>
+
       <ModalFormFooter
         onCancel={onCancel}
-        submitLabel="Befizetés rögzítése"
-        submitIcon={isSubmitting ? <RefreshCw size={13} className="animate-spin" /> : <Banknote size={13} />}
+        submitLabel={editingPayment ? 'Befizetés mentése' : 'Befizetés rögzítése'}
+        submitIcon={
+          isSubmitting ? (
+            <RefreshCw size={13} className="animate-spin" />
+          ) : (
+            <Banknote size={13} />
+          )
+        }
         loading={isSubmitting}
+        submitDisabled={duplicateInstallment || (parsedAmount !== null && !breakdownMatches)}
       />
     </form>
   );

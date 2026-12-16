@@ -12,7 +12,17 @@ import { useNotificationStore } from '@/stores/useNotificationStore';
 import { useConfirmDelete } from '@/hooks/useConfirmDelete';
 import { useAsyncAction, usePendingIds } from '@/hooks/useAsyncAction';
 import { budgetClient, debtsClient, insuranceClient, rentalClient, utilitiesClient, walletClient } from '@/lib/api-client';
-import { buildDebtInstallmentBudgetUpdate, parseDebtInstallmentId } from '@/helpers/debt-budget';
+import { parseDebtInstallmentId, parseDebtPaymentId } from '@/helpers/debt-budget';
+import {
+  buildCreateDebtPaymentPayload,
+  buildUpdatePaymentPaidAtPayload,
+  findInstallmentPaymentsForPeriod,
+} from '@/helpers/debt-installment-payments';
+import {
+  debtFromPaymentResult,
+  paymentResultErrorMessage,
+  type DebtPaymentResult,
+} from '@/lib/api-client/clients/debts-client';
 import { compareRecordedIdDesc, isExternallyManagedBudgetRow } from '@/helpers/budget-feed';
 import {
   parseInsurancePremiumId,
@@ -478,29 +488,97 @@ export function BudgetPage() {
     patch: Partial<Omit<CashTransaction, 'id'>>,
   ) {
     if (!canEditHousehold(data.user)) return;
+    // Debt rows are one recorded payment, not a separate budget item:
+    // marking paid creates/patches that payment, unmarking deletes only
+    // the installment, and an extra row's date edits the same record.
+    const extraPayment = parseDebtPaymentId(id);
+    if (extraPayment) {
+      const debt = data.debts.find((d) => d.id === extraPayment.debtId);
+      const payment = debt?.installmentPayments?.find(
+        (row) => row.id === extraPayment.paymentId,
+      );
+      if (!debt || !payment) return;
+      const result: DebtPaymentResult = patch.paidDate
+        ? await debtsClient.updatePayment(
+            debt.id,
+            extraPayment.paymentId,
+            buildUpdatePaymentPaidAtPayload(debt, payment, patch.paidDate),
+          )
+        : await debtsClient.deletePayment(debt.id, extraPayment.paymentId);
+      const updated = debtFromPaymentResult(result);
+      if (!updated) {
+        addNotification(paymentResultErrorMessage(result), 'error');
+        return;
+      }
+      useDebtsStore.getState().patchDebt(debt.id, updated);
+      addNotification(
+        patch.paidDate ? 'Előtörlesztés dátuma frissítve.' : 'Előtörlesztés törölve.',
+        'success',
+      );
+      return;
+    }
+
     const installment = parseDebtInstallmentId(id);
     if (installment) {
       const debt = data.debts.find((d) => d.id === installment.debtId);
       if (!debt) return;
-      try {
-        const paid = !!patch.paidDate;
-        const res = await debtsClient.update(
-          debt.id,
-          buildDebtInstallmentBudgetUpdate(
-            debt,
-            installment.year,
-            installment.month,
-            paid,
-            patch.paidDate ?? todayDate(),
-          ),
-        );
-        if (!res || res[0] !== StatusCodes.Http200) throw new Error();
-        useDebtsStore.getState().patchDebt(debt.id, res[1]);
-        if (paid && patch.paidDate) {
-          addNotification('Tartozás részlet kifizetve.', 'success');
+      const existing =
+        findInstallmentPaymentsForPeriod(debt, installment.year, installment.month).find(
+          (row) =>
+            installment.paymentId === null || row.id === installment.paymentId,
+        ) ?? null;
+      let result: DebtPaymentResult;
+      if (patch.paidDate) {
+        if (existing?.id != null) {
+          result = await debtsClient.updatePayment(
+            debt.id,
+            existing.id,
+            buildUpdatePaymentPaidAtPayload(debt, existing, patch.paidDate),
+          );
+        } else if (existing) {
+          addNotification(
+            'Ez a régi befizetés még nem szerkeszthető itt, mert nincs azonosítója.',
+            'error',
+          );
+          return;
+        } else {
+          const row = data.expenses.find((tx) => String(tx.id) === String(id));
+          const amount = Math.abs(Number(row?.amount ?? debt.minimumPayment) || 0);
+          if (amount <= 0) {
+            addNotification('A részlet összege hiányzik a tartozásnál.', 'error');
+            return;
+          }
+          result = await debtsClient.createPayment(
+            debt.id,
+            buildCreateDebtPaymentPayload({
+              debt,
+              year: installment.year,
+              month: installment.month,
+              paidAt: patch.paidDate,
+              amount,
+              kind: 'installment',
+            }),
+          );
         }
-      } catch {
-        addNotification('A tartozás részlet állapota nem menthető.', 'error');
+      } else {
+        if (!existing) return;
+        if (existing.id == null) {
+          addNotification(
+            'Ez a régi befizetés még nem törölhető itt, mert nincs azonosítója.',
+            'error',
+          );
+          return;
+        }
+        result = await debtsClient.deletePayment(debt.id, existing.id);
+      }
+      const updated = debtFromPaymentResult(result);
+      if (!updated) {
+        addNotification(paymentResultErrorMessage(result), 'error');
+        return;
+      }
+      useDebtsStore.getState().patchDebt(debt.id, updated);
+      if (patch.paidDate) {
+        addNotification('Tartozás részlet kifizetve.', 'success');
       }
       return;
     }
@@ -609,6 +687,48 @@ export function BudgetPage() {
 
   async function deleteTransaction(id: number | string) {
     if (!canEditHousehold(data.user)) return;
+    // An extra prepayment row deletes the one payment record itself.
+    const extraPayment = parseDebtPaymentId(id);
+    if (extraPayment) {
+      const result = await debtsClient.deletePayment(
+        extraPayment.debtId,
+        extraPayment.paymentId,
+      );
+      const updated = debtFromPaymentResult(result);
+      if (!updated) {
+        addNotification(paymentResultErrorMessage(result), 'error');
+        return;
+      }
+      useDebtsStore.getState().patchDebt(extraPayment.debtId, updated);
+      addNotification('Előtörlesztés törölve.', 'success');
+      return;
+    }
+    const installment = parseDebtInstallmentId(id);
+    if (installment) {
+      const debt = data.debts.find((d) => d.id === installment.debtId);
+      const existing = debt
+        ? findInstallmentPaymentsForPeriod(debt, installment.year, installment.month).find(
+            (row) =>
+              installment.paymentId === null || row.id === installment.paymentId,
+          )
+        : undefined;
+      if (!debt || !existing || existing.id == null) {
+        addNotification(
+          'A tervezett részlet nem törölhető innen — a szinkront a Tartozások oldalon kapcsolhatod ki.',
+          'error',
+        );
+        return;
+      }
+      const result = await debtsClient.deletePayment(debt.id, existing.id);
+      const updated = debtFromPaymentResult(result);
+      if (!updated) {
+        addNotification(paymentResultErrorMessage(result), 'error');
+        return;
+      }
+      useDebtsStore.getState().patchDebt(debt.id, updated);
+      addNotification('Tartozás részlet befizetése törölve.', 'success');
+      return;
+    }
     if (isExternallyManagedBudgetRow(id)) {
       addNotification(
         'A szinkronizált díjat a Biztosítások vagy Tartozások modulban kezeld — a költségvetésből nem törölhető.',

@@ -70,11 +70,9 @@ export function DebtFormModal({ open, debt, walletId, onClose, onSaved }: DebtFo
     const payload = debtsCalculations.buildDebtFormPayload(values);
 
     if (isEdit && debt) {
-      const res = await debtsClient.update(debt.id, {
-        ...payload,
-        paidInstallmentMonths: debt.paidInstallmentMonths,
-        installmentPayments: debt.installmentPayments,
-      });
+      // Payments are their own records now; a debt edit must not send a
+      // possibly stale copy of them back over the payment endpoints.
+      const res = await debtsClient.update(debt.id, payload);
       if (!res || res[0] !== StatusCodes.Http200) {
         form.setError('root', { message: 'A tartozás mentése nem sikerült.' });
         return;

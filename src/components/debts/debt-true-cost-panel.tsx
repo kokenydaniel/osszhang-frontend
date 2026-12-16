@@ -20,7 +20,7 @@ import {
 } from '@/calculations/debt-cost';
 import { debtPresentation } from './debt-presentation';
 import { debtsCalculations } from '@/calculations/debts';
-import { resolveInstallmentPayments } from '@/helpers/debt-installment-payments';
+import { paidInstallmentPeriods } from '@/helpers/debt-installment-payments';
 import { formatDate, formatHUF } from '@/utils';
 import { today } from '@/utils/dates';
 import type { Debt } from '@/types';
@@ -102,7 +102,7 @@ export function DebtTrueCostPanel({ debts, total }: { debts: Debt[]; total: Tota
                 ? debtStatusBadge(
                     debt,
                     todayIso,
-                    resolveInstallmentPayments(debt).map((p) => p.period),
+                    paidInstallmentPeriods(debt),
                   )
                 : null;
               return (

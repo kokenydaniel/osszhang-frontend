@@ -13,7 +13,7 @@ import { savingsCalculations } from '@/calculations/savings';
 import { budgetCalculations } from '@/calculations/budget';
 import { computeMerchantBreakdown, paymentTimingBadge } from '@/calculations/budget-insights';
 import { isExternallyManagedBudgetRow, mapTransactionsToGroupedFeed, type BudgetTableItem } from '@/helpers/budget-feed';
-import { parseDebtInstallmentId } from '@/helpers/debt-budget';
+import { parseDebtInstallmentId, parseDebtPaymentId } from '@/helpers/debt-budget';
 import { parseInsurancePremiumId } from '@/helpers/insurance-budget';
 import { parseRentalIncomeId } from '@/helpers/rental-budget';
 import { Button } from '@/components/ui/button';
@@ -91,8 +91,11 @@ function categoryPill(params: {
 
 /** Where an externally managed (synthetic) row is edited for real. */
 function externalSource(id: string | number): { href: string; moduleLabel: string; note: string } | null {
+  if (parseDebtPaymentId(id)) {
+    return { href: '/debts', moduleLabel: 'Tartozások', note: 'Ez az előtörlesztés egy befizetési rekord: itt a dátumát módosíthatod vagy törölheted, az összeget és a bontást a Tartozások oldalon szerkesztheted. Ugyanaz a befizetés látszik mindkét helyen.' };
+  }
   if (parseDebtInstallmentId(id)) {
-    return { href: '/debts', moduleLabel: 'Tartozások', note: 'Ez a részlet a Tartozások modulból jön: az összeget és a feltételeket ott tudod módosítani. Itt csak a fizetés dátumát rögzítheted.' };
+    return { href: '/debts', moduleLabel: 'Tartozások', note: 'Ez a részlet egy befizetési rekord: itt a fizetés dátumát rögzítheted vagy vonhatod vissza, az összeget és a bontást a Tartozások oldalon szerkesztheted. Ugyanaz a befizetés látszik mindkét helyen.' };
   }
   if (parseInsurancePremiumId(id)) {
     return { href: '/insurance', moduleLabel: 'Biztosítások', note: 'Ez a díj a Biztosítások modulból jön: az összeget és a feltételeket ott tudod módosítani. Itt csak a fizetést jelölheted.' };
@@ -372,6 +375,19 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
           ? [
               { label: 'note', note: external.note },
               { label: dateLabel, icon: CalendarCheck, onClick: () => openTxDateModal(t as unknown as CashTransaction) },
+              ...(parseDebtPaymentId(t.id)
+                ? [{
+                    label: 'Törlés',
+                    icon: Trash2,
+                    danger: true,
+                    onClick: () =>
+                      requestDelete({
+                        title: 'Előtörlesztés törlése',
+                        message: `Törlöd a „${t.description}" befizetést (${signed})? A tartozás és a költségvetés is frissül. Ezt nem lehet visszavonni.`,
+                        onConfirm: () => onDeleteTransaction(t.id),
+                      }),
+                  }]
+                : []),
               { label: `Megnyitás: ${external.moduleLabel}`, icon: ExternalLink, href: external.href },
             ]
           : [

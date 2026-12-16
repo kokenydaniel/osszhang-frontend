@@ -46,7 +46,13 @@ export type {
 } from './utilities';
 export type { MeterReading, Meter } from './meters';
 export type { BusinessOrder } from './business';
-export type { Debt } from './debts';
+export type {
+  Debt,
+  DebtInstallmentPayment,
+  DebtPaymentKind,
+  CreateDebtPaymentPayload,
+  UpdateDebtPaymentPayload,
+} from './debts';
 export type {
   AiMeta,
   AiEnvelope,

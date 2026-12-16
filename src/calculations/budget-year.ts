@@ -17,7 +17,7 @@ import {
 import { utilitiesCalculations } from '@/calculations/utilities';
 import { buildInsuranceBudgetExpenses } from '@/helpers/insurance-budget';
 import { buildRentalBudgetIncomes } from '@/helpers/rental-budget';
-import { resolveInstallmentPayments } from '@/helpers/debt-installment-payments';
+import { paymentKind, resolveInstallmentPayments } from '@/helpers/debt-installment-payments';
 import { matchPaymentCategory } from '@/settings/debts';
 import { isSavingsGoalTransaction } from '@/types';
 import type { RentalIncomeEntry, RentalProperty } from '@/types/rental';
@@ -103,7 +103,7 @@ export function incomeReceivedAmount(tx: CashTransaction, rates: Record<string, 
 }
 
 /**
- * Actual recorded installment payments for the year, at the amount that was
+ * Actual recorded payments (installments and extras) for the year, at the amount that was
  * really paid in that month. A fully repaid debt keeps its history (the old
  * virtual-row generation dropped it once nothing remained, and always used
  * today's minimum payment, rewriting past months after a fee change).
@@ -124,11 +124,15 @@ function debtInstallmentsForYear(
       const amount = Number(payment.amount) || 0;
       if (amount <= 0) continue;
       const [y, m] = date.split('-').map(Number);
+      const extra = paymentKind(payment) === 'extra';
       rows.push({
-        id: `debt-installment-${debt.id}-${y}-${m}`,
+        id:
+          extra && payment.id != null
+            ? `debt-payment-${debt.id}-${payment.id}`
+            : `debt-installment-${debt.id}-${y}-${m}`,
         walletId: debt.walletId ?? null,
         type: 'expense',
-        description: `${debt.name} — havi részlet`,
+        description: extra ? `${debt.name} — előtörlesztés` : `${debt.name} — havi részlet`,
         category,
         amount,
         dueDate: date,
