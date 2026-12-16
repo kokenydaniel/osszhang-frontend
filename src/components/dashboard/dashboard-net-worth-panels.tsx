@@ -629,7 +629,7 @@ export function DashboardEmergencySavingsPanel({
             value={Math.max(0, emergency.reserve)}
             max={emergency.targetAmount}
             size="md"
-            tone="thresholds"
+            tone="goal"
           />
           <p className="text-xs text-muted-foreground">
             A {emergency.targetMonths} hónapos cél {Math.round(emergency.percentOfTarget)}%-a

@@ -18,11 +18,6 @@ type Props = {
   bizSettings: BusinessSettings;
 };
 
-function usageBarTone(percent: number): 'thresholds' | 'danger' {
-  if (percent >= 90) return 'thresholds';
-  return 'thresholds';
-}
-
 export function BusinessAnnualTaxPanel({ selectedYear, orders, bizSettings }: Props) {
   const revenue = useMemo(
     () => businessCalculations.computeAnnualRevenue(orders, selectedYear, bizSettings),
@@ -67,10 +62,10 @@ export function BusinessAnnualTaxPanel({ selectedYear, orders, bizSettings }: Pr
           </div>
 
           <ProgressBar
-            value={Math.min(used, limit)}
+            value={used}
             max={limit}
             size="md"
-            tone={usageBarTone(percent)}
+            tone="frame"
             className={percent > 100 ? '[&>span]:!w-full' : undefined}
             barStyle={percent > 100 ? { width: '100%', backgroundColor: '#DE3B4B' } : undefined}
           />

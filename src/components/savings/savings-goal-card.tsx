@@ -120,7 +120,7 @@ export function SavingsGoalCard({
           aria-valuemin={0}
           aria-valuemax={100}
         >
-          <ProgressBar value={saved} max={goal.goalAmount} size="md" tone="thresholds" />
+          <ProgressBar value={saved} max={goal.goalAmount} size="md" tone="goal" />
         </div>
       </div>
 

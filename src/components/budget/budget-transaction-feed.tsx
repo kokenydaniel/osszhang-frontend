@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import classNames from 'classnames';
-import { Check, MoreHorizontal, PiggyBank } from 'lucide-react';
+import { CalendarCheck, Check, ExternalLink, MoreHorizontal, Pencil, PiggyBank, Trash2, Wallet, type LucideIcon } from 'lucide-react';
 import { budgetCategoryIcon } from './category-icon';
 import { formatHUF, formatDate, isDueOverdue, hasSettlementDate, today as todayDate } from '@/utils';
 import { formatTransactionAmount, toHuf } from '@/utils/money';
@@ -39,6 +39,8 @@ export type BudgetTransactionFeedProps = {
   onEdit: (tx: CashTransaction) => void;
   /** Opens the költésnapló; with entryId the entry opens straight in edit mode. */
   onOpenLedger: (txId: number | string, entryId?: number) => void;
+  /** Delete one költésnapló entry of an envelope (caller confirms in UI). */
+  onDeleteLedgerEntry?: (txId: number | string, entryId: number) => Promise<void>;
   onOpenGoalPayment: (goalRow: CashTransaction) => void;
   onUpdateTransaction: (id: number | string, data: Partial<Omit<CashTransaction, 'id'>>) => Promise<void>;
   onDeleteTransaction: (id: number | string) => Promise<void>;
@@ -67,8 +69,24 @@ function yesterdayDate(): string {
   const [y, m, d] = todayDate().split('-').map(Number);
   return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
 }
-function percentPill(pct: number) {
-  return pct >= 90 ? 'danger' : pct >= 70 ? 'warning' : pct >= 50 ? 'info' : 'success';
+/** Category state pill: colour always paired with words, never % alone
+ *  when the state matters (kész / túllépve / lejárt). */
+function categoryPill(params: {
+  allEnvelopes: boolean;
+  paid: number;
+  groupTotal: number;
+  pct: number;
+  overdueCount: number;
+}): { status: 'success' | 'danger' | 'warning' | 'info'; label: string } {
+  const { allEnvelopes, paid, groupTotal, pct, overdueCount } = params;
+  if (allEnvelopes) {
+    if (paid > groupTotal) return { status: 'danger', label: 'Túllépve' };
+    if (groupTotal > 0 && paid / groupTotal >= 0.8) return { status: 'warning', label: 'Közel a kerethez' };
+    return { status: 'info', label: `${pct}%` };
+  }
+  if (overdueCount > 0) return { status: 'danger', label: `${overdueCount} lejárt` };
+  if (groupTotal > 0 && paid >= groupTotal) return { status: 'success', label: '✓ Kész' };
+  return { status: 'info', label: `${pct}%` };
 }
 
 /** Where an externally managed (synthetic) row is edited for real. */
@@ -87,6 +105,7 @@ function externalSource(id: string | number): { href: string; moduleLabel: strin
 
 type RowMenuItem = {
   label: string;
+  icon?: LucideIcon;
   onClick?: () => void;
   href?: string;
   danger?: boolean;
@@ -112,7 +131,7 @@ function RowMenu({
 }) {
   const itemClass = (danger?: boolean) =>
     classNames(
-      'flex min-h-11 w-full items-center rounded-[8px] px-3 py-2 text-left text-sm font-semibold',
+      'flex min-h-11 w-full items-center gap-2.5 rounded-[8px] px-3 py-2 text-left text-sm font-semibold',
       danger ? 'text-[#B42332] hover:bg-[#FDEBEC]' : 'text-[#13233B] hover:bg-[#EEF4FB]',
     );
   return (
@@ -146,6 +165,7 @@ function RowMenu({
                 </span>
               ) : item.href ? (
                 <Link key={item.label} href={item.href} role="menuitem" className={itemClass(item.danger)} onClick={onClose}>
+                  {item.icon ? <item.icon size={16} aria-hidden /> : null}
                   {item.label}
                 </Link>
               ) : (
@@ -156,6 +176,7 @@ function RowMenu({
                   className={itemClass(item.danger)}
                   onClick={() => { onClose(); item.onClick?.(); }}
                 >
+                  {item.icon ? <item.icon size={16} aria-hidden /> : null}
                   {item.label}
                 </button>
               ),
@@ -174,7 +195,7 @@ type DateModalTarget =
 export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
   const {
     items, title, subtitle, totalLabel, type, includeBills = false, categories, monthlyBills,
-    getBillPortion, today, isReader, onEdit, onOpenLedger, onOpenGoalPayment,
+    getBillPortion, today, isReader, onEdit, onOpenLedger, onDeleteLedgerEntry, onOpenGoalPayment,
     onUpdateTransaction, onDeleteTransaction, onEditBill, onUpdateBill, onDeleteBill,
     billPayerOptions, requestDelete, exchangeRates = { HUF: 1 },
   } = props;
@@ -229,7 +250,6 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
   const flat = Object.values(grouped).flat();
   const total = flat.reduce((s, r) => s + toHuf(r.amount, r.currency, exchangeRates), 0);
   const groupedView = type === 'expense' && includeBills;
-  const allGroupKeys = groupedView ? Object.keys(grouped) : ['__section__'];
   const openGroups: ReadonlySet<string> = openGroupsChoice ?? new Set<string>();
   const toggleGroup = (group: string) => {
     const next = new Set(openGroups);
@@ -259,50 +279,34 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
             spentAmount={spent}
             open={openEnvelopeIds.has(String(t.id))}
             onOpenChange={(open) => toggleEnvelope(t.id, open)}
+            onAdd={isReader ? undefined : () => onOpenLedger(t.id)}
+            addLabel={`Új költés a ${t.description} keretbe`}
+            onEdit={!isReader && original ? () => onEdit(original) : undefined}
+            editLabel="Keret szerkesztése"
+            onDelete={
+              isReader
+                ? undefined
+                : () =>
+                    requestDelete({
+                      title: 'Keret törlése',
+                      message: `Törlöd a „${t.description}" keretet? Keret: ${formatHUF(Math.round(toHuf(t.amount, t.currency, exchangeRates)))}, költésnaplójában ${(t.subItems ?? []).length} tétel van, a csatolt nyugtaképek is törlődnek. Ezt nem lehet visszavonni.`,
+                      onConfirm: () => onDeleteTransaction(t.id),
+                    })
+            }
+            deleteLabel="Keret törlése"
             onEntryTap={isReader ? undefined : (entry) => onOpenLedger(t.id, entry.id)}
+            onEntryDelete={
+              isReader || !onDeleteLedgerEntry
+                ? undefined
+                : (entry) =>
+                    requestDelete({
+                      title: 'Költés törlése',
+                      message: `Törlöd ezt a költést? ${entry.reason} · −${formatHUF(Math.abs(entry.spentAmount))} · ${shortDate(entry.date)}. A csatolt nyugta képe is törlődik. Ezt nem lehet visszavonni.`,
+                      onConfirm: () => onDeleteLedgerEntry(t.id, entry.id),
+                    })
+            }
             onMerchantTap={isReader ? undefined : () => onOpenLedger(t.id)}
           />
-          {!isReader ? (
-            <div className="mt-1.5 grid grid-cols-3 gap-1.5">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="min-h-11 min-w-0 px-1 text-[13px]"
-                aria-label={`${t.description} keret szerkesztése`}
-                disabled={!original}
-                onClick={() => { if (original) onEdit(original); }}
-              >
-                Szerkesztés
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="min-h-11 min-w-0 px-1 text-[13px]"
-                aria-label={`Új költés rögzítése a ${t.description} keretbe`}
-                onClick={() => onOpenLedger(t.id)}
-              >
-                Új költés
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="min-h-11 min-w-0 px-1 text-[13px] text-[#B42332] hover:bg-[#FDEBEC]"
-                aria-label={`${t.description} keret törlése`}
-                onClick={() =>
-                  requestDelete({
-                    title: 'Keret törlése',
-                    message: `Biztosan törlöd a „${t.description}" keretet a költésnaplójával együtt? Ez a művelet nem vonható vissza.`,
-                    onConfirm: () => onDeleteTransaction(t.id),
-                  })
-                }
-              >
-                Törlés
-              </Button>
-            </div>
-          ) : null}
         </div>
       );
     }
@@ -343,16 +347,17 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
 
     const menuItems: RowMenuItem[] = t.isBill
       ? [
-          ...(bill && onEditBill ? [{ label: 'Szerkesztés', onClick: () => onEditBill(bill) }] : []),
-          ...(bill && onUpdateBill ? [{ label: dateLabel, onClick: () => openBillDateModal(bill) }] : []),
+          ...(bill && onEditBill ? [{ label: 'Szerkesztés', icon: Pencil, onClick: () => onEditBill(bill) }] : []),
+          ...(bill && onUpdateBill ? [{ label: dateLabel, icon: CalendarCheck, onClick: () => openBillDateModal(bill) }] : []),
           ...(bill && onDeleteBill
             ? [{
                 label: 'Törlés',
+                icon: Trash2,
                 danger: true,
                 onClick: () =>
                   requestDelete({
                     title: 'Rezsi tétel törlése',
-                    message: `Biztosan törlöd a „${t.description}" rezsi tételt? Ez a művelet nem vonható vissza.`,
+                    message: `Törlöd a „${t.description}" rezsi tételt (${signed})? Ezt nem lehet visszavonni.`,
                     onConfirm: () => onDeleteBill(bill),
                   }),
               }]
@@ -360,25 +365,26 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
         ]
       : t.isSavingsGoal
         ? [
-            { label: 'Befizetés', onClick: () => onOpenGoalPayment(t as unknown as CashTransaction) },
-            { label: 'Cél szerkesztése / törlése a Megtakarítás oldalon', href: '/savings' },
+            { label: 'Befizetés', icon: Wallet, onClick: () => onOpenGoalPayment(t as unknown as CashTransaction) },
+            { label: 'Cél szerkesztése / törlése a Megtakarítás oldalon', icon: ExternalLink, href: '/savings' },
           ]
         : external
           ? [
               { label: 'note', note: external.note },
-              { label: dateLabel, onClick: () => openTxDateModal(t as unknown as CashTransaction) },
-              { label: `Megnyitás: ${external.moduleLabel}`, href: external.href },
+              { label: dateLabel, icon: CalendarCheck, onClick: () => openTxDateModal(t as unknown as CashTransaction) },
+              { label: `Megnyitás: ${external.moduleLabel}`, icon: ExternalLink, href: external.href },
             ]
           : [
-              ...(original ? [{ label: 'Szerkesztés', onClick: () => onEdit(original) }] : []),
-              { label: dateLabel, onClick: () => openTxDateModal(t as unknown as CashTransaction) },
+              ...(original ? [{ label: 'Szerkesztés', icon: Pencil, onClick: () => onEdit(original) }] : []),
+              { label: dateLabel, icon: CalendarCheck, onClick: () => openTxDateModal(t as unknown as CashTransaction) },
               {
                 label: 'Törlés',
+                icon: Trash2,
                 danger: true,
                 onClick: () =>
                   requestDelete({
                     title: 'Tétel törlése',
-                    message: `Biztosan törlöd a „${t.description}" tételt? Ez a művelet nem vonható vissza.`,
+                    message: `Törlöd a „${t.description}" tételt (${signed})? A csatolt fájlok is törlődnek. Ezt nem lehet visszavonni.`,
                     onConfirm: () => onDeleteTransaction(t.id),
                   }),
               },
@@ -499,7 +505,6 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
           ? `${flat.length} tétel · ${type === 'income' ? 'még várható' : 'még fizetendő'}`
           : `${flat.length} tétel · rendezve`;
   const statusTone = overdueCount > 0 ? 'danger' : remainingTotal > 0 ? 'warning' : 'success';
-  const allOpen = allGroupKeys.length > 0 && allGroupKeys.every((k) => openGroups.has(k));
 
   return (
     <section className="section-panel-body rounded-[10px] border border-[#D9E2EF] bg-white p-[22px] max-sm:p-4" aria-label={title}>
@@ -527,15 +532,6 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
           </button>
         )}
       </div>
-      {flat.length > 0 ? (
-        <button
-          type="button"
-          className="inline-flex min-h-11 items-center text-[13px] font-bold text-[#125E9F] hover:underline"
-          onClick={() => persistGroups(allOpen ? new Set<string>() : new Set(allGroupKeys))}
-        >
-          {allOpen ? 'Összes becsukása' : 'Összes kinyitása'}
-        </button>
-      ) : null}
       {subtitle && sectionOpen ? <p className="mb-3 mt-1 text-[13px] text-[#5A6B84] max-sm:mb-2 max-sm:line-clamp-2">{subtitle}</p> : null}
       {flat.length === 0 ? (
         <EmptyState icon={PiggyBank} title={`Nincs ${type === 'income' ? 'bevétel' : 'kiadás'}`}
@@ -547,45 +543,56 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
             const paid = rows.reduce((s, r) => s + paidOf(r), 0);
             const allEnvelopes = rows.length > 0 && rows.every((r) => r.isBudget && !r.isSavingsGoal);
             const pct = groupTotal > 0 ? Math.round((paid / groupTotal) * 100) : 0;
+            const groupOverdue = rows.filter(
+              (r) => !r.isBudget && isDueOverdue(r, today) && !hasSettlementDate(r.paidDate),
+            ).length;
+            const pill = categoryPill({ allEnvelopes, paid, groupTotal, pct, overdueCount: groupOverdue });
+            const allPaid = !allEnvelopes && groupTotal > 0 && paid >= groupTotal;
+            const subtitle = allEnvelopes
+              ? `Keret ${formatHUF(Math.round(groupTotal))} · ${frameRemainingText(Math.round(groupTotal - paid), formatHUF)}`
+              : allPaid
+                ? `${rows.length} tétel · minden kifizetve`
+                : `${rows.length} tétel · kifizetve ${formatHUF(Math.round(paid))} · még fizetendő ${formatHUF(Math.round(Math.max(0, groupTotal - paid)))}`;
             const Icon = budgetCategoryIcon(group);
+            const groupOpen = openGroups.has(group);
             return (
-              <div key={group} className="border-b border-[#D9E2EF] py-3.5 last:border-0 max-sm:py-2">
-                <button type="button" aria-expanded={openGroups.has(group)} onClick={() => toggleGroup(group)} className="flex min-h-11 w-full cursor-pointer items-center text-left">
+              <div key={group} className="border-b border-[#D9E2EF] py-2.5 last:border-0 max-sm:py-2">
+                <button type="button" aria-expanded={groupOpen} onClick={() => toggleGroup(group)} className="flex min-h-11 w-full cursor-pointer items-center rounded-[8px] text-left hover:bg-[#F7FBFF]">
                   <SummaryHeader
                     icon={<span className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[#E3EEF9] text-[#125E9F]"><Icon size={18} /></span>}
                     title={group}
+                    subtitle={subtitle}
                     titleClassName="text-base text-[#13233B]"
-                    pills={<StatusPill status={percentPill(pct)}>{pct}%</StatusPill>}
+                    pills={<StatusPill status={pill.status}>{pill.label}</StatusPill>}
                     amount={<b className="text-[#13233B]">{formatHUF(Math.round(allEnvelopes ? paid : groupTotal))}</b>}
-                    open={openGroups.has(group)}
+                    open={groupOpen}
                     chevronSize={16}
                   />
                 </button>
-                {openGroups.has(group) ? (
-                  <>
-                    <div className="my-2.5 max-sm:my-1.5"><ProgressBar value={paid} max={groupTotal} size="md" tone="thresholds" /></div>
-                    <div className="mb-1.5 flex flex-wrap justify-between gap-2 text-[13px] text-[#5A6B84] max-sm:text-xs">
-                      <span className="min-w-0">Kifizetve <span className="whitespace-nowrap tabular-nums">{formatHUF(Math.round(paid))}</span> · még fizetendő <span className="whitespace-nowrap tabular-nums">{formatHUF(Math.round(Math.max(0, groupTotal - paid)))}</span>{allEnvelopes ? <> · keret <span className="whitespace-nowrap tabular-nums">{formatHUF(Math.round(groupTotal))}</span></> : null}</span>
-                      {allEnvelopes ? <span className={classNames('whitespace-nowrap tabular-nums', groupTotal - paid < 0 && 'font-bold text-[#DE3B4B]')}>{frameRemainingText(Math.round(groupTotal - paid), formatHUF)}</span> : null}
-                    </div>
-                  </>
-                ) : null}
-                {openGroups.has(group) ? (
-                  <>
+                <div className="ml-[46px] mt-1.5 max-sm:ml-0">
+                  <ProgressBar
+                    value={paid}
+                    max={groupTotal}
+                    size="sm"
+                    tone={allEnvelopes ? 'frame' : groupOverdue > 0 ? 'danger' : 'completion'}
+                    ariaLabel={
+                      allEnvelopes
+                        ? `${group}: ${formatHUF(Math.round(paid))} a ${formatHUF(Math.round(groupTotal))} keretből`
+                        : `${group}: ${formatHUF(Math.round(paid))} kifizetve a ${formatHUF(Math.round(groupTotal))} összegből`
+                    }
+                  />
+                </div>
+                {groupOpen ? (
+                  <div className="ml-[46px] mt-2 border-l-2 border-[#D9E2EF] pl-3 max-sm:ml-1 max-sm:pl-2">
+                    <p className="mb-1 text-xs text-[#5A6B84]">
+                      <b className="text-[#0B3D6E]">{group}</b> › {allEnvelopes ? 'keretek › költésnapló' : 'tételek'}
+                    </p>
                     <div>{rows.map(renderItem)}</div>
-                  </>
+                  </div>
                 ) : null}
               </div>
             );
           })}
-          {sectionOpen ? (
-          <div className="mt-3 flex flex-wrap gap-x-3.5 gap-y-1 text-xs text-[#5A6B84]">
-            <span><i className="mr-1 inline-block h-2 w-[22px] rounded-full bg-[#1E9E6A] align-middle" />rendben</span>
-            <span><i className="mr-1 inline-block h-2 w-[22px] rounded-full bg-[#2E7CD6] align-middle" />félúton</span>
-            <span><i className="mr-1 inline-block h-2 w-[22px] rounded-full bg-[#E8890C] align-middle" />figyelj</span>
-            <span><i className="mr-1 inline-block h-2 w-[22px] rounded-full bg-[#DE3B4B] align-middle" />majdnem tele / túllépve</span>
-          </div>
-          ) : null}
         </>
       ) : (
         openGroups.has('__section__') ? (

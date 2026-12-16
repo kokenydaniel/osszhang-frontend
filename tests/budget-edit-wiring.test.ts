@@ -9,6 +9,7 @@ const feed = read('src/components/budget/budget-transaction-feed.tsx');
 const page = read('src/components/budget/budget-page.tsx');
 const txModal = read('src/components/budget/budget-transaction-modal.tsx');
 const ledgerModal = read('src/components/budget/budget-ledger-modal.tsx');
+const accordion = read('src/components/design/sub-envelope-accordion.tsx');
 
 /**
  * Regression guard for "keret/alkeret items not editable on mobile":
@@ -18,15 +19,18 @@ const ledgerModal = read('src/components/budget/budget-ledger-modal.tsx');
  */
 describe('budget envelope edit/delete wiring', () => {
   it('envelope has explicit Szerkesztés / Új költés / Törlés actions', () => {
-    expect(feed).toContain('keret szerkesztése');
-    expect(feed).toContain('onClick={() => { if (original) onEdit(original); }}');
-    expect(feed).toContain('onClick={() => onOpenLedger(t.id)}');
-    expect(feed).toContain('keret törlése');
+    // Approved compact preview: small + icon in the frame header for
+    // Új költés, edit/delete in the header ... menu (icon + label),
+    // all 44px targets with aria-labels. No text button row.
+    expect(feed).toContain('addLabel={`Új költés a ${t.description} keretbe`}');
+    expect(feed).toContain('onAdd={isReader ? undefined : () => onOpenLedger(t.id)}');
+    expect(feed).toContain('onEdit={!isReader && original ? () => onEdit(original) : undefined}');
+    expect(feed).toContain("title: 'Keret törlése'");
     expect(feed).toContain('onConfirm: () => onDeleteTransaction(t.id)');
-    // Actions are a compact 3-column grid of 44px buttons under the
-    // accordion, not squeezed into the accordion header or a menu.
-    expect(feed).toContain('mt-1.5 grid grid-cols-3 gap-1.5');
-    expect(feed).not.toContain('actions={rowMenu(t.id');
+    expect(feed).not.toContain('grid grid-cols-3');
+    expect(accordion).toContain('aria-label={addLabel}');
+    expect(accordion).toContain('keret műveletei');
+    expect(accordion).toContain('h-11 w-11');
   });
 
   it('categories/sections default collapsed, explicit open remembered', () => {
@@ -60,7 +64,9 @@ describe('budget envelope edit/delete wiring', () => {
 
   it('reader is read-only in feed, page handlers and modals', () => {
     expect(page).toContain('isReader: data.isReader || !canEditHousehold(data.user)');
-    expect(feed).toContain('{!isReader ? (');
+    expect(feed).toContain('onAdd={isReader ? undefined');
+    expect(feed).toContain('onEntryDelete={');
+    expect(feed).toContain('isReader || !onDeleteLedgerEntry');
     expect(page).toContain('if (!canEditHousehold(data.user)) return;');
     expect(txModal).toContain('if (isReader) return;');
     expect(ledgerModal).toContain('if (!target || isReader) return;');
