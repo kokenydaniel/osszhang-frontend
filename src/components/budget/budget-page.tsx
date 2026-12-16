@@ -388,6 +388,18 @@ export function BudgetPage() {
         defaultReason: `Költségvetés – ${title}`,
       });
     },
+    onDeleteLedgerEntry: async (txId: number | string, entryId: number) => {
+      if (!canEditHousehold(data.user)) return;
+      const res = await budgetClient.deleteItem(txId, entryId);
+      if (!res || res[0] !== StatusCodes.Http200) {
+        addNotification('A költés törlése nem sikerült.', 'error');
+        return;
+      }
+      data.setTransactions(
+        data.transactions.map((t) => (String(t.id) === String(res[1].id) ? res[1] : t)),
+      );
+      addNotification('Költés törölve.', 'success');
+    },
     onUpdateTransaction: updateTransaction,
     onDeleteTransaction: deleteTransaction,
     onEditBill: (bill: UtilityBill) => {
@@ -647,6 +659,9 @@ export function BudgetPage() {
     ...(data.budgetCashflow.overdueTotal > 0 ? [] : [overdueKpi]),
     { label: 'Befolyt bevétel', value: nowrapAmount(data.totalIncomeReceived), hint: `várható még ${formatHUF(insights.totals.income?.stillExpected ?? 0)}` },
     { label: 'Megtakarítási arány', value: <span className="whitespace-nowrap tabular-nums">{savingsRate === null ? '—' : `${savingsRate}%`}</span>, hint: `${formatHUF(Math.round(insights.reservesTotal))} a ${formatHUF(data.totalProjectedIncome)} bevételből` },
+    // Formerly hidden under "További mutatók" (removed): its one unique
+    // figure lives in the KPI row now, derivation in the hint.
+    ...data.summaryMetrics,
   ];
   const movements = [
     ...data.incomes.filter((t) => t.paidDate).map((t) => ({ id: `inc-${t.id}`, date: t.paidDate!.slice(0, 10), label: t.description, detail: 'bevétel · mozgás', amount: Math.round(toHuf(Math.abs(t.amount), t.currency, exchangeRates)) })),
@@ -789,11 +804,7 @@ export function BudgetPage() {
           <BudgetMissedIncomeBanner summary={data.missedIncomeSummary} />
 
           <BudgetPlannedPaidStrip totals={insights.totals} />
-          <MetricStrip items={kpiMetrics} columns={5} variant="separated" gridClassName="grid-cols-2 min-[900px]:grid-cols-3 lg:grid-cols-5" />
-          <details className="rounded-[10px] border border-[#D9E2EF] bg-white p-[22px] max-sm:p-3.5">
-            <summary className="flex min-h-11 cursor-pointer items-center text-sm font-bold">További mutatók</summary>
-            <div className="section-panel-body mt-3 max-sm:mt-2"><MetricStrip items={data.summaryMetrics} columns={2} variant="separated" gridClassName="grid-cols-2 md:grid-cols-3" /></div>
-          </details>
+          <MetricStrip items={kpiMetrics} columns={6} variant="separated" gridClassName="grid-cols-2 min-[900px]:grid-cols-3 xl:grid-cols-6" />
 
           {/* Design: grid 1.65fr/1fr, main left, sidebar right */}
           <div className="grid min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] max-sm:gap-3">
@@ -847,8 +858,8 @@ export function BudgetPage() {
           requestDelete({
             title: tx.isBudget ? 'Keret törlése' : 'Tétel törlése',
             message: tx.isBudget
-              ? `Biztosan törlöd a „${tx.description}" keretet a költésnaplójával együtt? Ez a művelet nem vonható vissza.`
-              : `Biztosan törlöd a „${tx.description}" tételt? Ez a művelet nem vonható vissza.`,
+              ? `Törlöd a „${tx.description}" keretet a költésnaplójával és a csatolt nyugtaképekkel együtt? Ezt nem lehet visszavonni.`
+              : `Törlöd a „${tx.description}" tételt a csatolt fájlokkal együtt? Ezt nem lehet visszavonni.`,
             onConfirm: async () => {
               await deleteTransaction(tx.id);
               setTxModal(null);

@@ -85,7 +85,7 @@ export function PocketMoneyMemberCard({
       </button>
       {!open && spendingShare !== null ? (
         <div className="hidden px-3 pb-2.5 pl-[58px] max-sm:block" aria-hidden>
-          <ProgressBar value={spendingShare} max={100} size="sm" tone="thresholds" />
+          <ProgressBar value={spendingShare} max={100} size="sm" tone="frame" />
         </div>
       ) : null}
 
@@ -117,7 +117,7 @@ export function PocketMoneyMemberCard({
 
           {spendingShare !== null ? (
             <div className="mt-3">
-              <ProgressBar value={spendingShare} max={100} size="md" tone="thresholds" />
+              <ProgressBar value={spendingShare} max={100} size="md" tone="frame" />
               <p className="mt-1 text-xs text-[#5A6B84]">
                 Havi költés a kiosztás {Math.round(spendingShare)}%-a
               </p>

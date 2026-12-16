@@ -127,7 +127,7 @@ export function SavingsTaxPanel({
                     value={row.paidThisYearHuf}
                     max={row.rule.contributionCapHuf}
                     size="md"
-                    tone="thresholds"
+                    tone="goal"
                   />
                   <p className="text-[13px] text-[#5A6B84]">
                     {row.accountNames.join(' · ')} · {row.paymentCount} befizetés idén ·

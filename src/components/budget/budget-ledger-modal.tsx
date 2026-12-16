@@ -282,27 +282,31 @@ export function BudgetLedgerModal({
                     <>
                       <Button
                         type="button"
-                        variant="outline"
-                        className="min-h-11 min-w-0 flex-1 px-2"
+                        variant="ghost"
+                        size="icon"
+                        className="h-11 w-11 shrink-0 text-[#5A6B84] hover:bg-[#E3EEF9] hover:text-[#125E9F]"
                         aria-label={`${item.reason} költés szerkesztése`}
+                        title="Szerkesztés"
                         onClick={() => startEditLedger(item)}
                       >
-                        <Edit3 size={14} /> Szerkesztés
+                        <Edit3 size={17} aria-hidden />
                       </Button>
                       <Button
                         type="button"
-                        variant="outline"
-                        className="min-h-11 min-w-0 flex-1 px-2 text-[#B42332] hover:bg-[#FDEBEC]"
+                        variant="ghost"
+                        size="icon"
+                        className="h-11 w-11 shrink-0 text-[#5A6B84] hover:bg-[#FDEBEC] hover:text-[#B42332]"
                         aria-label={`${item.reason} költés törlése`}
+                        title="Törlés"
                         onClick={() =>
                           requestDelete({
                             title: 'Költés törlése',
-                            message: `Biztosan törlöd a „${item.reason}" tételt?`,
+                            message: `Törlöd ezt a költést? ${item.reason} · ${formatHUF(item.amount)} · ${formatDate(item.date)}. A csatolt nyugta képe is törlődik. Ezt nem lehet visszavonni.`,
                             onConfirm: () => deleteLedgerEntry(item),
                           })
                         }
                       >
-                        <Trash2 size={14} /> Törlés
+                        <Trash2 size={17} aria-hidden />
                       </Button>
                     </>
                   )
@@ -335,18 +339,20 @@ export function BudgetLedgerModal({
                 : (item) => (
                     <Button
                       type="button"
-                      variant="outline"
-                      className="min-h-11 min-w-0 flex-1 px-2 text-[#B42332] hover:bg-[#FDEBEC]"
+                      variant="ghost"
+                      size="icon"
+                      className="h-11 w-11 shrink-0 text-[#5A6B84] hover:bg-[#FDEBEC] hover:text-[#B42332]"
                       aria-label={`${item.reason} befizetés törlése`}
+                      title="Törlés"
                       onClick={() =>
                         requestDelete({
                           title: 'Befizetés törlése',
-                          message: `Biztosan törlöd a „${item.reason}" befizetést? A cél összege is frissül.`,
+                          message: `Törlöd a „${item.reason}" befizetést (${formatHUF(item.amount)})? A cél összege is frissül. Ezt nem lehet visszavonni.`,
                           onConfirm: () => deleteLedgerEntry(item),
                         })
                       }
                     >
-                      <Trash2 size={14} /> Törlés
+                      <Trash2 size={17} aria-hidden />
                     </Button>
                   )
             }
@@ -360,8 +366,8 @@ export function BudgetLedgerModal({
 /**
  * Költésnapló history inside the budget ledger modal. Local (not the shared
  * panel) so each entry gets a stacked mobile row: reason wraps, date and
- * amount stay nowrap on their own line, edit/delete are explicit 44px
- * text buttons under the entry instead of squeezed icon buttons.
+ * amount stay nowrap on their own line, edit/delete are 44px icon
+ * buttons (aria-label + tooltip) at the row's end.
  */
 function BudgetLedgerHistory({
   items,
@@ -418,7 +424,7 @@ function BudgetLedgerHistory({
                 </b>
               </div>
               {actions ? (
-                <div className="mt-2 flex min-w-0 gap-2">{actions(item)}</div>
+                <div className="mt-1 flex min-w-0 justify-end gap-1">{actions(item)}</div>
               ) : null}
               {rowFooter ? (
                 <div className="mt-2 border-t border-[#D9E2EF] pt-2">{rowFooter(item)}</div>

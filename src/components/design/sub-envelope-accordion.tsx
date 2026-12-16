@@ -2,10 +2,15 @@
 
 import { useState } from 'react';
 import classNames from 'classnames';
-import { Pencil } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { MoreHorizontal, MoreVertical, Pencil, Plus, Receipt, Trash2 } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { ProgressBar } from './ProgressBar';
-import { StatusPill } from './StatusPill';
 import { SummaryHeader } from './summary-header';
 import { formatDate, formatHUF } from '@/utils';
 import { frameRemainingText } from '@/utils/frame-label';
@@ -27,10 +32,13 @@ export function SubEnvelopeAccordion({
   frameAmount,
   spentAmount,
   onAdd,
-  addLabel = '+ Új költés',
+  addLabel = 'Új költés',
   onEdit,
   editLabel,
   onEntryTap,
+  onEntryDelete,
+  onDelete,
+  deleteLabel,
   onMerchantTap,
   actions,
   open: openProp,
@@ -51,6 +59,11 @@ export function SubEnvelopeAccordion({
   editLabel?: string;
   /** Tap a költésnapló entry (opens it for editing in the ledger). */
   onEntryTap?: (entry: MerchantEntry) => void;
+  /** Delete a költésnapló entry (caller confirms first). */
+  onEntryDelete?: (entry: MerchantEntry) => void;
+  /** Delete the envelope/frame itself (caller confirms first). */
+  onDelete?: () => void;
+  deleteLabel?: string;
   /** Tap a place/merchant row (opens the költésnapló). */
   onMerchantTap?: (merchant: string) => void;
   /** Extra header actions (e.g. the row ... menu), rendered before the edit button. */
@@ -71,7 +84,14 @@ export function SubEnvelopeAccordion({
   const spent = spentAmount ?? breakdown.totalSpent;
 
   return (
-    <div data-inner-card className={classNames('rounded-[10px] border border-[#D9E2EF] bg-[#F7F9FC] p-3 max-sm:p-2.5', className)}>
+    <div
+      data-inner-card
+      className={classNames(
+        'rounded-[11px] border bg-white p-3 max-sm:p-2.5',
+        open ? 'border-2 border-[#1673C4] bg-[#F7FBFF]' : 'border-[#D9E2EF]',
+        className,
+      )}
+    >
       <div className="flex min-w-0 items-center gap-1">
       <button
         type="button"
@@ -85,10 +105,10 @@ export function SubEnvelopeAccordion({
         <SummaryHeader
           title={title}
           titleClassName="text-base text-[#13233B]"
-          pills={
-            <>
-<StatusPill status="primary">saját költésnapló</StatusPill>
-            </>
+          subtitle={
+            frameAmount !== undefined
+              ? `${breakdown.entryCount} költés · ${frameRemainingText(frameAmount - spent, formatAmount)}${open ? ' · nyitva' : ''}`
+              : `${breakdown.entryCount} költés${open ? ' · nyitva' : ''}`
           }
           amount={
             <span className="whitespace-nowrap text-right tabular-nums sm:whitespace-normal">
@@ -101,25 +121,56 @@ export function SubEnvelopeAccordion({
         />
       </button>
       {actions}
-      {onEdit ? (
+      {onAdd ? (
         <button
           type="button"
-          aria-label={editLabel ?? `${title} szerkesztése`}
-          title={editLabel ?? 'Keret szerkesztése'}
-          onClick={(e) => { e.stopPropagation(); onEdit(); }}
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] text-[#5A6B84] hover:bg-[#E3EEF9] hover:text-[#125E9F]"
+          aria-label={addLabel}
+          title={addLabel}
+          onClick={(e) => { e.stopPropagation(); onAdd(); }}
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] bg-[#1673C4] text-white hover:bg-[#0B3D6E] focus-visible:outline-3 focus-visible:outline-[#9CC8EE]"
         >
-          <Pencil size={17} />
+          <Plus size={19} aria-hidden />
         </button>
+      ) : null}
+      {onEdit || onDelete ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              aria-label={`${title} keret műveletei`}
+              title="Keret műveletei"
+              onClick={(e) => e.stopPropagation()}
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-[#D9E2EF] bg-white text-[#5A6B84] hover:bg-[#E3EEF9] hover:text-[#13233B]"
+            >
+              <MoreHorizontal size={19} aria-hidden />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-60">
+            {onEdit ? (
+              <DropdownMenuItem onSelect={() => onEdit()}>
+                <Pencil aria-hidden /> {editLabel ?? 'Keret szerkesztése'}
+              </DropdownMenuItem>
+            ) : null}
+            {onAdd ? (
+              <DropdownMenuItem onSelect={() => onAdd()}>
+                <Plus aria-hidden /> Új költés
+              </DropdownMenuItem>
+            ) : null}
+            {onDelete ? (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem variant="destructive" onSelect={() => onDelete()}>
+                  <Trash2 aria-hidden /> {deleteLabel ?? 'Keret törlése'}
+                </DropdownMenuItem>
+              </>
+            ) : null}
+          </DropdownMenuContent>
+        </DropdownMenu>
       ) : null}
       </div>
       {frameAmount !== undefined ? (
         <>
-          <div className="my-2"><ProgressBar value={spent} max={frameAmount} size="sm" tone="thresholds" /></div>
-          <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-[13px] leading-snug text-[#5A6B84] max-sm:flex-nowrap max-sm:truncate">
-            <span className={frameAmount - spent < 0 ? 'font-bold text-[#DE3B4B]' : undefined}>{frameRemainingText(frameAmount - spent, formatAmount)}</span>
-            <span>{breakdown.entryCount} költés ebben a hónapban</span>
-          </div>
+          <div className="my-2"><ProgressBar value={spent} max={frameAmount} size="sm" tone="frame" ariaLabel={`${title}: ${formatAmount(spent)} a ${formatAmount(frameAmount)} keretből`} /></div>
         </>
       ) : null}
 
@@ -167,7 +218,7 @@ export function SubEnvelopeAccordion({
               </p>
               <ul className="flex flex-col divide-y divide-[#D9E2EF]">
                 {breakdown.chronologicalEntries.map((entry) => {
-                  const rowClass = 'grid w-full grid-cols-[minmax(84px,auto)_minmax(0,1fr)_auto] items-center gap-2.5 text-[13px] max-sm:grid-cols-[minmax(76px,auto)_minmax(0,1fr)_auto] max-sm:gap-2';
+                  const rowClass = 'grid min-w-0 flex-1 grid-cols-[minmax(84px,auto)_minmax(0,1fr)_auto_auto] items-center gap-2.5 text-[13px] max-sm:grid-cols-[minmax(76px,auto)_minmax(0,1fr)_auto] max-sm:gap-2';
                   const inner = (
                     <>
                       <span className="whitespace-nowrap text-left font-bold tabular-nums text-[#5A6B84]">{formatDate(entry.date)}</span>
@@ -182,19 +233,56 @@ export function SubEnvelopeAccordion({
                           ? `+${formatAmount(Math.abs(entry.spentAmount))}`
                           : `−${formatAmount(entry.spentAmount)}`}
                       </span>
+                      <Pencil size={14} aria-hidden className="text-[#1673C4] opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 max-sm:hidden" />
                     </>
                   );
                   return (
-                    <li key={entry.id} className="border-b border-[#D9E2EF] last:border-0">
+                    <li key={entry.id} className="flex min-w-0 items-center border-b border-[#D9E2EF] last:border-0">
                       {onEntryTap ? (
                         <button type="button" aria-label={`${entry.reason} költés szerkesztése`}
+                          title="Költés szerkesztése"
                           onClick={(e) => { e.stopPropagation(); onEntryTap(entry); }}
-                          className={classNames(rowClass, 'min-h-11 rounded-[8px] px-1 hover:bg-[#EEF4FB]')}>
+                          className={classNames(rowClass, 'group min-h-11 rounded-[8px] px-1 text-left hover:bg-[#EEF4FB]')}>
                           {inner}
                         </button>
                       ) : (
                         <div className={classNames(rowClass, 'min-h-11 py-2')}>{inner}</div>
                       )}
+                      {onEntryTap || onEntryDelete ? (
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <button
+                              type="button"
+                              aria-label={`${entry.reason} költés műveletei`}
+                              title="Költés műveletei"
+                              onClick={(e) => e.stopPropagation()}
+                              className="inline-flex h-11 w-10 shrink-0 items-center justify-center rounded-[8px] text-[#5A6B84] hover:bg-[#E3EEF9] hover:text-[#13233B]"
+                            >
+                              <MoreVertical size={17} aria-hidden />
+                            </button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="w-60">
+                            {onEntryTap ? (
+                              <>
+                                <DropdownMenuItem onSelect={() => onEntryTap(entry)}>
+                                  <Pencil aria-hidden /> Szerkesztés
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onSelect={() => onEntryTap(entry)}>
+                                  <Receipt aria-hidden /> Nyugta / csatolmányok
+                                </DropdownMenuItem>
+                              </>
+                            ) : null}
+                            {onEntryDelete ? (
+                              <>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem variant="destructive" onSelect={() => onEntryDelete(entry)}>
+                                  <Trash2 aria-hidden /> Törlés
+                                </DropdownMenuItem>
+                              </>
+                            ) : null}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      ) : null}
                     </li>
                   );
                 })}
@@ -202,20 +290,6 @@ export function SubEnvelopeAccordion({
             </div>
           ) : null}
 
-          {onAdd ? (
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              className="min-h-11 self-start gap-1.5"
-              onClick={(e) => {
-                e.stopPropagation();
-                onAdd();
-              }}
-            >
-              {addLabel}
-            </Button>
-          ) : null}
         </div>
       ) : null}
     </div>

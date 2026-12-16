@@ -318,7 +318,7 @@ export function PocketMoneyPage() {
           summary={fmt(insights.monthNet)}
         >
           <div className="flex min-w-0 flex-col gap-4">
-            <ProgressBar value={insights.spendingShare} max={100} size="md" tone="thresholds" />
+            <ProgressBar value={insights.spendingShare} max={100} size="md" tone="frame" />
             <DisclosureRows
               rows={[
                 {
