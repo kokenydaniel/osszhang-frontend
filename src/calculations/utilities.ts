@@ -496,6 +496,7 @@ export const utilitiesCalculations = {
       partnerId: household?.utility_split_partner_id ?? null,
       partnerSharePercent: settings.partner_share_percent,
       members: household?.users ?? [],
+      defaultPayerId: settings.default_payer_user_id,
     });
   },
 
