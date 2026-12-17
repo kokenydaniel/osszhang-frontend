@@ -1,5 +1,11 @@
 import config from '@/config/config';
-import { normalizeSplitParticipants } from '@/calculations/utility-split';
+import {
+  isGroupParticipant,
+  normalizeSplitParticipants,
+  participantMemberIds,
+  participantToSetting,
+  type SplitParticipant,
+} from '@/calculations/utility-split';
 import type { UtilitySplitParticipantSetting } from '@/types/utilities';
 
 export type UtilitiesSettings = {
@@ -9,8 +15,9 @@ export type UtilitiesSettings = {
   /** The split partner's default share of shared bills, in percent (0-100). */
   partner_share_percent: number;
   /**
-   * Default multi-participant split: members and percents summing to
-   * 100. Empty = not configured; the legacy partner fields apply.
+   * Default multi-participant split: person and group participants
+   * with percents summing to 100. Empty = not configured; the
+   * legacy partner fields apply.
    */
   split_participants: UtilitySplitParticipantSetting[];
 };
@@ -50,9 +57,7 @@ export function resolveUtilitiesSettings(household?: HouseholdLike | null): Util
       raw.partner_share_percent,
       DEFAULT_UTILITIES_SETTINGS.partner_share_percent,
     ),
-    split_participants: participants
-      ? participants.map((p) => ({ user_id: p.userId, percent: p.percent }))
-      : [],
+    split_participants: participants ? participants.map(participantToSetting) : [],
   };
 }
 
@@ -68,9 +73,7 @@ export function utilitiesSettingsForApi(value: UtilitiesSettings): UtilitiesSett
     settlement_auto_suggest: value.settlement_auto_suggest,
     default_payer_user_id: value.default_payer_user_id,
     partner_share_percent: normalizePartnerSharePercent(value.partner_share_percent),
-    split_participants: participants
-      ? participants.map((p) => ({ user_id: p.userId, percent: p.percent }))
-      : [],
+    split_participants: participants ? participants.map(participantToSetting) : [],
   };
 }
 
@@ -86,6 +89,8 @@ export function validateUtilitySplitSettings(input: {
   partnerId: number | null;
   partnerSharePercent: number;
   participantCount?: number;
+  participants?: SplitParticipant[];
+  members?: Array<{ id: number; role?: string }>;
 }): string | null {
   if (
     !Number.isFinite(input.partnerSharePercent) ||
@@ -99,6 +104,29 @@ export function validateUtilitySplitSettings(input: {
   }
   if (input.splitEnabled && input.participantCount !== undefined && input.participantCount < 2) {
     return 'Legalább két résztvevő kell a rezsi megosztáshoz.';
+  }
+  if (input.splitEnabled && input.participants) {
+    const claimed = new Set<number>();
+    for (const participant of input.participants) {
+      if (isGroupParticipant(participant)) {
+        if (!participant.name.trim()) return 'Adj nevet a csoportnak.';
+        if (participant.memberUserIds.length < 2) {
+          return 'Egy csoportba legalább két tag kell.';
+        }
+        const partialMember = participant.memberUserIds.some(
+          (id) => input.members?.find((m) => Number(m.id) === id)?.role === 'partial',
+        );
+        if (partialMember) {
+          return 'Részleges résztvevő nem lehet csoport tagja, csak önálló résztvevő.';
+        }
+      }
+      for (const memberId of participantMemberIds(participant)) {
+        if (claimed.has(memberId)) {
+          return 'Egy ember csak egy résztvevőhöz tartozhat.';
+        }
+        claimed.add(memberId);
+      }
+    }
   }
   return null;
 }

@@ -13,6 +13,9 @@ import {
 import { paymentTimingBadge } from '@/calculations/budget-insights';
 import {
   billShares,
+  isGroupParticipant,
+  participantForUser,
+  participantName,
   participantsEqual,
   splitPercentsLabel,
   type SplitContext,
@@ -26,7 +29,7 @@ import { Modal } from '@/components/ui/Modal';
 import { useConfirmDelete } from '@/hooks/useConfirmDelete';
 import { BillRowActions } from './bill-row-actions';
 import { StatusBadge, StatusPill, EmptyState } from '@/components/design';
-import { CalendarDays, Check, ChevronDown, Receipt } from 'lucide-react';
+import { ArrowRight, CalendarDays, Check, ChevronDown, Receipt } from 'lucide-react';
 import type { UserProfile, UtilityBill } from '@/types';
 import { utilityVisual } from '../utility-visual';
 import { compactUtilityPaidLabel, shortUtilityDate } from '../bill-payment-label';
@@ -127,6 +130,22 @@ export function UtilitiesBillsTable({
 
   const payerName = (bill: UtilityBill) =>
     utilitiesCalculations.resolvePayerName(bill, members, utilityLabels);
+
+  // The participant a payer's payment counts for: their group when
+  // they are in one (the bill's own snapshot first), else themselves.
+  const creditedParticipantName = (bill: UtilityBill): string | null => {
+    if (!utilitySplitEnabled || bill.paidByUserId == null) return null;
+    const participant =
+      participantForUser(bill.splitParticipants, bill.paidByUserId) ??
+      participantForUser(splitCtx.defaultParticipants, bill.paidByUserId);
+    return participant ? participantName(participant, splitCtx.members) : null;
+  };
+  const payerMappingName = (userId: number): string | null => {
+    if (!utilitySplitEnabled) return null;
+    const participant = participantForUser(splitCtx.defaultParticipants, userId);
+    if (!participant || !isGroupParticipant(participant)) return null;
+    return participant.name;
+  };
 
   const updateBill = async (bill: UtilityBill, payload: Record<string, unknown>): Promise<boolean> => {
     const previous = bill;
@@ -338,6 +357,20 @@ export function UtilitiesBillsTable({
                       <p>
                         Ki fizette:{' '}
                         <b className="text-[#13233B]">{paidByName ?? 'még nincs rögzítve'}</b>
+                        {paidByName &&
+                        creditedParticipantName(bill) &&
+                        creditedParticipantName(bill) !== paidByName ? (
+                          <>
+                            {' '}
+                            <ArrowRight
+                              size={13}
+                              aria-hidden
+                              className="inline shrink-0 text-[#125E9F]"
+                            />{' '}
+                            <b className="text-[#13233B]">{creditedParticipantName(bill)}</b>{' '}
+                            résztvevőhöz számít
+                          </>
+                        ) : null}
                         {utilitySplitEnabled && bill.splitRule !== 'shared' ? (
                           <>
                             {' · Magánköltség'}
@@ -365,12 +398,7 @@ export function UtilitiesBillsTable({
                           <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                             <span className="text-[13px] font-bold text-[#13233B]">
                               Kinek mekkora rész jut ·{' '}
-                              {splitPercentsLabel(
-                                shares.map((share) => ({
-                                  userId: share.userId,
-                                  percent: share.percent,
-                                })),
-                              )}
+                              {splitPercentsLabel(shares)}
                             </span>
                             {isOverrideSplit ? (
                               <StatusPill status="warning">Eltérő arány</StatusPill>
@@ -381,11 +409,21 @@ export function UtilitiesBillsTable({
                           <ul className="mt-1.5 flex min-w-0 flex-wrap gap-1.5">
                             {shares.map((share) => (
                               <li
-                                key={share.userId}
+                                key={share.key}
                                 className="inline-flex min-w-0 items-center gap-1.5 rounded-full border border-[#D9E2EF] bg-white px-2.5 py-1 text-xs text-[#40596F]"
                               >
                                 <span className="min-w-0 truncate font-bold text-[#13233B]">
                                   {share.name}
+                                  {share.isGroup
+                                    ? ` (${share.memberUserIds
+                                        .map(
+                                          (id) =>
+                                            splitCtx.members.find(
+                                              (m) => Number(m.id) === id,
+                                            )?.name ?? 'Családtag',
+                                        )
+                                        .join(' + ')})`
+                                    : ''}
                                 </span>
                                 <span className="shrink-0 tabular-nums">{share.percent}%</span>
                                 <span className="shrink-0 font-bold tabular-nums text-[#13233B]">
@@ -562,10 +600,25 @@ export function UtilitiesBillsTable({
                         {memberId === currentUserId ? (
                           <span className="shrink-0 text-xs font-normal text-[#5A6B84]">(te)</span>
                         ) : null}
+                        {payerMappingName(memberId) ? (
+                          <span className="ml-auto inline-flex min-w-0 shrink items-center gap-1 text-xs font-normal text-[#5A6B84]">
+                            <ArrowRight size={12} aria-hidden className="shrink-0 text-[#125E9F]" />
+                            <span className="min-w-0 truncate">
+                              {payerMappingName(memberId)} fizetett
+                            </span>
+                          </span>
+                        ) : null}
                       </button>
                     );
                   })}
                 </div>
+                {utilitySplitEnabled &&
+                (splitCtx.defaultParticipants ?? []).some(isGroupParticipant) ? (
+                  <p className="mt-1.5 text-[13px] leading-relaxed text-[#5A6B84]">
+                    A fizető mindig egy konkrét ember. Ha csoport tagja fizet, a befizetés a
+                    csoportjához számít az elszámolásban.
+                  </p>
+                ) : null}
               </fieldset>
             ) : null}
 

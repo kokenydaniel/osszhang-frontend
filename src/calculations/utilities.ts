@@ -15,10 +15,14 @@ import { normalizePartnerSharePercent, resolveUtilitiesSettings } from '@/settin
 import {
   billSharePercents,
   defaultParticipantsFromLegacy,
+  isGroupParticipant,
+  normalizePrivateOwnerParticipant,
   normalizeSplitParticipants,
+  participantMemberIds,
   type SplitContext,
   type SplitParticipant,
 } from '@/calculations/utility-split';
+import type { UtilityPrivateOwnerParticipant } from '@/types/utilities';
 import { formatDisplayName as formatMemberName } from '@/utils/person-name';
 
 export { normalizePartnerSharePercent };
@@ -86,6 +90,8 @@ export interface UtilityBillFormFields {
   splitParticipants?: SplitParticipant[] | null;
   /** Owner of a private bill; null clears it back to the side rule. */
   privateOwnerUserId?: number | null;
+  /** Group bearing a private bill (snapshot); exclusive with the owner. */
+  privateOwnerParticipant?: UtilityPrivateOwnerParticipant | null;
 }
 
 /**
@@ -181,6 +187,9 @@ export function normalizeUtilityBill(bill: RawUtilityBill): UtilityBill {
     splitParticipants: normalizeSplitParticipants(bill.splitParticipants),
     privateOwnerUserId:
       ownerId !== null && Number.isFinite(ownerId) && ownerId > 0 ? ownerId : null,
+    privateOwnerParticipant: normalizePrivateOwnerParticipant(
+      bill.privateOwnerParticipant,
+    ),
   };
 }
 
@@ -551,6 +560,7 @@ export const utilitiesCalculations = {
     bill: Pick<UtilityBill, 'total' | 'splitRule' | 'partnerSharePercent'> & {
       splitParticipants?: SplitParticipant[] | null;
       privateOwnerUserId?: number | null;
+      privateOwnerParticipant?: UtilityPrivateOwnerParticipant | null;
     },
     ctx: UtilityViewerContext,
   ): number {
@@ -561,7 +571,11 @@ export const utilitiesCalculations = {
       members: ctx.members.map((m) => ({ id: m.id, name: '', role: m.role })),
     });
     if (ctx.isPartial) {
-      const own = shares.find((share) => share.userId === ctx.viewerId);
+      // A partial participant is always standalone, so their own
+      // share is the person share naming them.
+      const own = shares.find(
+        (share) => !isGroupParticipant(share) && share.userId === ctx.viewerId,
+      );
       return own ? (bill.total * own.percent) / 100 : 0;
     }
     const pureLegacy = !bill.splitParticipants?.length && !ctx.hasConfiguredParticipants;
@@ -571,8 +585,10 @@ export const utilitiesCalculations = {
     const outsidePercent = shares
       .filter(
         (share) =>
-          partialIds.has(share.userId) ||
-          (pureLegacy && ctx.partnerId != null && share.userId === ctx.partnerId),
+          (!isGroupParticipant(share) && partialIds.has(share.userId)) ||
+          (pureLegacy &&
+            ctx.partnerId != null &&
+            participantMemberIds(share).includes(ctx.partnerId)),
       )
       .reduce((sum, share) => sum + share.percent, 0);
     return (bill.total * Math.max(0, 100 - outsidePercent)) / 100;
@@ -588,6 +604,7 @@ export const utilitiesCalculations = {
       paidByUserId?: number | null;
       splitParticipants?: SplitParticipant[] | null;
       privateOwnerUserId?: number | null;
+      privateOwnerParticipant?: UtilityPrivateOwnerParticipant | null;
     },
     ctx: UtilityViewerContext,
   ): number {
@@ -817,13 +834,23 @@ export const utilitiesCalculations = {
             ? (existingBill?.splitParticipants ?? null)
             : normalizeSplitParticipants(fields.splitParticipants)
           : null,
+      // Private bearer: a person or a group snapshot, never both.
       privateOwnerUserId: keepExistingRule
         ? (existingBill.privateOwnerUserId ?? null)
-        : splitRule === 'shared'
+        : splitRule === 'shared' || fields.privateOwnerParticipant
           ? null
           : fields.privateOwnerUserId === undefined
             ? (existingBill?.privateOwnerUserId ?? null)
             : fields.privateOwnerUserId,
+      privateOwnerParticipant: keepExistingRule
+        ? (existingBill.privateOwnerParticipant ?? null)
+        : splitRule === 'shared'
+          ? null
+          : fields.privateOwnerParticipant === undefined
+            ? fields.privateOwnerUserId === undefined
+              ? (existingBill?.privateOwnerParticipant ?? null)
+              : null
+            : normalizePrivateOwnerParticipant(fields.privateOwnerParticipant),
       paidBy: existingBill ? existingBill.paidBy : null,
       paidByUserId: existingBill ? existingBill.paidByUserId : null,
       paidDate: existingBill ? existingBill.paidDate : null,
@@ -856,6 +883,7 @@ export const utilitiesCalculations = {
           ? normalizeSplitParticipants(defaultParticipants)
           : null,
       privateOwnerUserId: null,
+      privateOwnerParticipant: null,
       paidBy: null,
       paidByUserId: null,
       paidDate: null,

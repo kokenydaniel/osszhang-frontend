@@ -15,7 +15,13 @@ import {
   billSharePercents,
   deriveLegacyPartner,
   equalSplit,
+  isGroupParticipant,
+  participantForUser,
+  participantKey,
+  participantMemberIds,
+  participantName,
   participantsEqual,
+  type ParticipantKey,
   type SplitParticipant,
 } from '@/calculations/utility-split';
 import { useAuthStore } from '@/stores/useAuthStore';
@@ -60,30 +66,43 @@ export function UtilitiesBillModal({ open, editingBill, onClose, onSaved }: Util
     [user?.household?.users],
   );
 
-  // Private-cost owner choices are the settlement participants
-  // (Settings list), so the owner shown always matches who appears
-  // in the settlement. Without a configured list, every member.
-  const ownerOptions = useMemo(() => {
-    if (!defaultParticipants?.length) return members;
-    const ids = new Set(defaultParticipants.map((p) => p.userId));
-    if (utilityLabels.partnerId != null) ids.add(utilityLabels.partnerId);
-    const options = members.filter((m) => ids.has(m.id));
-    return options.length > 0 ? options : members;
-  }, [defaultParticipants, members, utilityLabels.partnerId]);
-  const householdSideOwnerId =
-    ownerOptions.find(
-      (m) => m.id !== utilityLabels.partnerId && m.role !== 'partial',
-    )?.id ??
-    ownerOptions[0]?.id ??
-    null;
-  const resolveOwnerId = (ownerId: number | null): number | null =>
-    ownerId != null && ownerOptions.some((m) => m.id === ownerId)
-      ? ownerId
-      : householdSideOwnerId;
+  // Private-cost bearer choices are the settlement participants
+  // (Settings list: persons and groups), so the bearer shown always
+  // matches who appears in the settlement. Without a configured
+  // list, every member as a standalone person.
+  const bearerOptions = useMemo<SplitParticipant[]>(() => {
+    if (defaultParticipants?.length) return defaultParticipants;
+    return members.map((m) => ({ userId: m.id, percent: 0 }));
+  }, [defaultParticipants, members]);
+  const householdSideBearerKey =
+    bearerOptions.find(
+      (p) =>
+        !participantMemberIds(p).includes(utilityLabels.partnerId ?? -1) &&
+        participantMemberIds(p).every(
+          (id) => members.find((m) => m.id === id)?.role !== 'partial',
+        ),
+    ) ?? bearerOptions[0];
+  const resolveBearerKey = (key: ParticipantKey | null): ParticipantKey | null =>
+    key != null && bearerOptions.some((p) => participantKey(p) === key)
+      ? key
+      : householdSideBearerKey
+        ? participantKey(householdSideBearerKey)
+        : null;
+  // The participant a person settles as (their group, if any) — the
+  // bearer a private bill of that person falls on.
+  const bearerKeyForUser = (userId: number | null): ParticipantKey | null => {
+    if (userId == null) return resolveBearerKey(null);
+    const participant = participantForUser(bearerOptions, userId);
+    return resolveBearerKey(participant ? participantKey(participant) : null);
+  };
 
   const [mode, setMode] = useState<'shared' | 'private'>('shared');
   const [participants, setParticipants] = useState<SplitParticipant[]>([]);
-  const [privateOwnerId, setPrivateOwnerId] = useState<number | null>(null);
+  const [privateBearerKey, setPrivateBearerKey] = useState<ParticipantKey | null>(null);
+  // A group snapshot recorded on the edited bill that is not in the
+  // current default list stays selectable, so saving an unrelated
+  // edit never changes who bears the bill.
+  const [snapshotBearer, setSnapshotBearer] = useState<SplitParticipant | null>(null);
   // True only after "Vissza az alaparányra": the save then sends an
   // explicit null, resetting the bill to the household default.
   const [resetToDefault, setResetToDefault] = useState(false);
@@ -108,24 +127,33 @@ export function UtilitiesBillModal({ open, editingBill, onClose, onSaved }: Util
     setResetToDefault(false);
     if (editingBill && editingBill.splitRule !== 'shared') {
       setMode('private');
-      setPrivateOwnerId(
-        resolveOwnerId(
-          editingBill.privateOwnerUserId ??
-            (editingBill.splitRule === 'partner-private'
-              ? utilityLabels.partnerId
-              : user?.id != null
-                ? Number(user.id)
-                : null),
-        ),
-      );
+      if (editingBill.privateOwnerParticipant) {
+        const snapshot: SplitParticipant = {
+          ...editingBill.privateOwnerParticipant,
+          percent: 100,
+        };
+        setSnapshotBearer(snapshot);
+        setPrivateBearerKey(participantKey(snapshot));
+      } else {
+        setSnapshotBearer(null);
+        setPrivateBearerKey(
+          bearerKeyForUser(
+            editingBill.privateOwnerUserId ??
+              (editingBill.splitRule === 'partner-private'
+                ? utilityLabels.partnerId
+                : user?.id != null
+                  ? Number(user.id)
+                  : null),
+          ),
+        );
+      }
       setParticipants(
         defaultParticipants ?? equalSplit(members.slice(0, 2).map((m) => m.id)),
       );
     } else {
       setMode('shared');
-      setPrivateOwnerId(
-        resolveOwnerId(user?.id != null ? Number(user.id) : null),
-      );
+      setSnapshotBearer(null);
+      setPrivateBearerKey(bearerKeyForUser(user?.id != null ? Number(user.id) : null));
       if (editingBill?.splitParticipants?.length) {
         setParticipants(editingBill.splitParticipants);
       } else if (editingBill) {
@@ -148,14 +176,22 @@ export function UtilitiesBillModal({ open, editingBill, onClose, onSaved }: Util
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, editingBill]);
 
+  const bearerOptionsWithSnapshot =
+    snapshotBearer &&
+    !bearerOptions.some((p) => participantKey(p) === participantKey(snapshotBearer))
+      ? [...bearerOptions, snapshotBearer]
+      : bearerOptions;
+  const selectedBearer =
+    bearerOptionsWithSnapshot.find((p) => participantKey(p) === privateBearerKey) ?? null;
+
   const onSubmit = async (formData: BillFormValues) => {
     setSaving(true);
+    const bearerIsPartner =
+      selectedBearer != null &&
+      !isGroupParticipant(selectedBearer) &&
+      selectedBearer.userId === utilityLabels.partnerId;
     const splitRule: UtilitySplitRule =
-      mode === 'shared'
-        ? 'shared'
-        : privateOwnerId != null && privateOwnerId === utilityLabels.partnerId
-          ? 'partner-private'
-          : 'household-private';
+      mode === 'shared' ? 'shared' : bearerIsPartner ? 'partner-private' : 'household-private';
     const derived = deriveLegacyPartner(
       mode === 'shared' ? participants : (defaultParticipants ?? participants),
       members,
@@ -170,7 +206,18 @@ export function UtilitiesBillModal({ open, editingBill, onClose, onSaved }: Util
         partnerSharePercent: derived.partnerSharePercent,
         splitParticipants:
           mode === 'shared' ? (resetToDefault ? null : participants) : null,
-        privateOwnerUserId: mode === 'private' ? privateOwnerId : null,
+        privateOwnerUserId:
+          mode === 'private' && selectedBearer && !isGroupParticipant(selectedBearer)
+            ? selectedBearer.userId
+            : null,
+        privateOwnerParticipant:
+          mode === 'private' && selectedBearer && isGroupParticipant(selectedBearer)
+            ? {
+                id: selectedBearer.id,
+                name: selectedBearer.name,
+                memberUserIds: [...selectedBearer.memberUserIds],
+              }
+            : null,
       },
       utilitySplitEnabled,
       editingBill,
@@ -295,25 +342,35 @@ export function UtilitiesBillModal({ open, editingBill, onClose, onSaved }: Util
             ) : (
               <FormField
                 label="Ki viseli egyedül?"
-                info="A teljes összeg azt terheli, akit kiválasztasz. Ha más fizette ki, az elszámolásban tartozásként jelenik meg."
+                info="A teljes összeg azt a résztvevőt terheli, akit kiválasztasz. Ha más fizette ki, az elszámolásban tartozásként jelenik meg."
               >
                 <NativeSelect
                   className="min-h-11"
-                  aria-label="Magánköltség tulajdonosa"
-                  value={privateOwnerId ?? ''}
+                  aria-label="Magánköltség viselője"
+                  value={privateBearerKey ?? ''}
                   onChange={(e) =>
-                    setPrivateOwnerId(e.target.value ? Number(e.target.value) : null)
+                    setPrivateBearerKey(e.target.value ? e.target.value : null)
                   }
                 >
-                  {ownerOptions.map((member) => (
-                    <option key={member.id} value={member.id}>
-                      {member.name}
+                  {bearerOptionsWithSnapshot.map((participant) => (
+                    <option key={participantKey(participant)} value={participantKey(participant)}>
+                      {participantName(participant, members)}
+                      {isGroupParticipant(participant)
+                        ? ` (csoport: ${participant.memberUserIds
+                            .map(
+                              (id) =>
+                                members.find((m) => m.id === id)?.name ?? 'Családtag',
+                            )
+                            .join(' + ')})`
+                        : ' (személy)'}
                     </option>
                   ))}
                 </NativeSelect>
-                <p className="mt-1.5 inline-flex items-center gap-1.5 text-[13px] text-[#5A6B84]">
+                <p className="mt-1.5 inline-flex items-center gap-1.5 text-[13px] leading-relaxed text-[#5A6B84]">
                   <User size={13} aria-hidden className="shrink-0" />
-                  A teljes összeget ő viseli egyedül, a többieknek nem jut belőle rész.
+                  {selectedBearer && isGroupParticipant(selectedBearer)
+                    ? `A teljes összeget a ${selectedBearer.name} csoport viseli együtt, a többi résztvevőnek nem jut belőle rész. A csoport tagjai között nincs külön elszámolás.`
+                    : 'A teljes összeget ő viseli egyedül, a többieknek nem jut belőle rész. Csoport tagjának magánköltségét a csoportja viseli.'}
                 </p>
               </FormField>
             )}

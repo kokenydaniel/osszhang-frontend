@@ -72,9 +72,14 @@ export interface UtilitySplitPartner {
   name: string;
 }
 
-/** One participant of the household's default utility split. */
+/**
+ * One participant of the household's default utility split: a
+ * person (`user_id`) or a named group (`id` + `member_user_ids`).
+ */
 export interface UtilitySplitParticipantInfo {
-  user_id: number;
+  user_id: number | null;
+  id?: string | null;
+  member_user_ids?: number[];
   name: string;
   percent: number;
 }
@@ -85,7 +90,10 @@ export interface UtilitySplitParticipantInfo {
  * (paid - share; negative = still owes, positive = is owed).
  */
 export interface UtilitySplitParticipantBalance {
-  user_id: number;
+  /** Null for a group participant (see the name / member ids). */
+  user_id: number | null;
+  id?: string | null;
+  member_user_ids?: number[];
   name: string;
   share_total: number;
   paid_total: number;
@@ -100,7 +108,14 @@ export interface UtilitySplitBreakdownBill {
   paid_by_user_id: number | null;
   paid_by_name: string | null;
   split_rule: string;
-  shares: Array<{ user_id: number; name: string; percent: number; amount: number }>;
+  shares: Array<{
+    user_id: number | null;
+    id?: string | null;
+    member_user_ids?: number[];
+    name: string;
+    percent: number;
+    amount: number;
+  }>;
 }
 
 /**

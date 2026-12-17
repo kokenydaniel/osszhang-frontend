@@ -280,7 +280,7 @@ export function DashboardSettlementPanel() {
                         <ul className="mt-1.5 flex min-w-0 flex-col gap-1 pl-6">
                           {utilityTransfers.map((transfer) => (
                             <li
-                              key={`${transfer.fromUserId}-${transfer.toUserId}`}
+                              key={`${transfer.fromName}-${transfer.toName}`}
                               className="min-w-0 break-words text-sm leading-snug text-[#40596F]"
                             >
                               {utilityTransferLabel(transfer, formatHUF)}

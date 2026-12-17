@@ -13,6 +13,7 @@ import {
   isPartialHouseholdUser,
 } from '@/utils/household-role';
 import { utilitiesCalculations } from '@/calculations/utilities';
+import { participantName } from '@/calculations/utility-split';
 import { resolveUtilitiesSettings } from '@/settings/utilities';
 import type { UtilityBill } from '@/types';
 import type { UtilitiesIndex } from '@/types/utilities';
@@ -309,7 +310,7 @@ export function UtilitiesPageContent({
                     ? ` (alapmegosztás: ${splitCtx.defaultParticipants
                         .map(
                           (p) =>
-                            `${splitCtx.members.find((m) => Number(m.id) === p.userId)?.name ?? 'Családtag'} ${p.percent}%`,
+                            `${participantName(p, splitCtx.members)} ${p.percent}%`,
                         )
                         .join(' · ')})`
                     : ''}
