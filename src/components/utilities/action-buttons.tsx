@@ -7,6 +7,7 @@ import { useNotificationStore } from '@/stores/useNotificationStore';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { utilitiesClient } from '@/lib/api-client';
 import { utilitiesCalculations } from '@/calculations/utilities';
+import { resolveUtilitiesSettings } from '@/settings/utilities';
 import { StatusCodes } from '@/types/api';
 import type { UtilityBill } from '@/types';
 import type { UtilitiesIndex } from '@/types/utilities';
@@ -49,8 +50,14 @@ export function UtilitiesActionButtons({
 
 function NewBillButton({ onOpenNewBill }: { onOpenNewBill: () => void }) {
   return (
-    <Button size="sm" onClick={onOpenNewBill} className="min-h-11 flex-1 sm:flex-none" aria-label="Új rezsi tétel rögzítése">
-      <Plus size={13} aria-hidden /> Új rögzítés
+    <Button
+      size="sm"
+      onClick={onOpenNewBill}
+      className="h-11 w-11 shrink-0 rounded-[12px] p-0"
+      aria-label="Új számla"
+      title="Új számla"
+    >
+      <Plus size={20} aria-hidden />
     </Button>
   );
 }
@@ -87,7 +94,7 @@ function ClonePreviousMonthButton({
       size="sm"
       loading={cloning}
       onClick={() => void handleClone()}
-      className="min-h-11 flex-1 sm:flex-none"
+      className="min-h-11 shrink-0"
       aria-label="Előző hónap rezsi tételeinek másolása erre a hónapra"
     >
       {!cloning && <Copy size={13} aria-hidden />} {cloning ? 'Másolás…' : 'Múlt havi'}
@@ -120,7 +127,13 @@ function GenerateFromTemplatesButton({
     for (const template of templates) {
       if (utilitiesCalculations.templateExistsForMonth(bills, template.type, targetYearMonth)) continue;
       try {
-        const payload = utilitiesCalculations.buildTemplateBillPayload(template, selectedYear, selectedMonth);
+        const payload = utilitiesCalculations.buildTemplateBillPayload(
+          template,
+          selectedYear,
+          selectedMonth,
+          resolveUtilitiesSettings(useAuthStore.getState().user?.household)
+            .partner_share_percent,
+        );
         const res = await utilitiesClient.create(payload as Parameters<typeof utilitiesClient.create>[0]);
         if (!res || (res[0] !== StatusCodes.Http200 && res[0] !== StatusCodes.Http201)) throw new Error('API Error');
         created += 1;
@@ -143,7 +156,7 @@ function GenerateFromTemplatesButton({
       size="sm"
       loading={generating}
       onClick={() => void handleGenerate()}
-      className="min-h-11 flex-1 sm:flex-none"
+      className="min-h-11 shrink-0"
       aria-label="Hiányzó rezsi tételek létrehozása sablonból"
     >
       {!generating && <LayoutTemplate size={13} aria-hidden />} {generating ? 'Generálás…' : 'Sablonból'}

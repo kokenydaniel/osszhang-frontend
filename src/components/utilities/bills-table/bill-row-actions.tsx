@@ -3,6 +3,7 @@
 import { Edit3, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useNotificationStore } from '@/stores/useNotificationStore';
+import { formatHUF } from '@/utils';
 import { utilitiesClient } from '@/lib/api-client';
 import { useUtilitiesStore } from '@/stores/utilitiesStore';
 import { StatusCodes } from '@/types/api';
@@ -29,7 +30,7 @@ export function BillRowActions({
   const handleDelete = () =>
     requestDelete({
       title: 'Rezsi tétel törlése',
-      message: `Biztosan törlöd a „${bill.type}" számlát? Ez a művelet nem vonható vissza.`,
+      message: `Biztosan törlöd a „${bill.type}” számlát (${formatHUF(bill.total)})? Ez a művelet nem vonható vissza.`,
       onConfirm: async () => {
         try {
           const res = await utilitiesClient.delete(bill.id);
@@ -84,7 +85,7 @@ export function BillRowActions({
         title="Szerkesztés"
         aria-label={`${bill.type} szerkesztése`}
         onClick={() => onEdit(bill)}
-        className="text-muted-foreground hover:text-foreground"
+        className="h-11 w-11 shrink-0 rounded-[10px] border border-[#D9E2EF] bg-white text-[#40596F] hover:text-foreground"
       >
         <Edit3 size={13} aria-hidden />
       </Button>
@@ -95,7 +96,7 @@ export function BillRowActions({
         title="Törlés"
         aria-label={`${bill.type} törlése`}
         onClick={handleDelete}
-        className="text-muted-foreground hover:text-destructive"
+        className="h-11 w-11 shrink-0 rounded-[10px] border border-[#D9E2EF] bg-white text-[#40596F] hover:text-destructive"
       >
         <Trash2 size={13} aria-hidden />
       </Button>

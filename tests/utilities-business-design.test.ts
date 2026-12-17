@@ -21,7 +21,9 @@ function bill(partial: Partial<UtilityBill>): UtilityBill {
     dueDate: '2026-12-10',
     paidDate: null,
     paidBy: null,
+    paidByUserId: null,
     splitRule: 'shared',
+    partnerSharePercent: 50,
     ...partial,
   };
 }
@@ -243,18 +245,6 @@ describe('business order payment date payload', () => {
 });
 
 describe('generic utility payer/split values', () => {
-  it('maps legacy stored values onto the generic ones on read', () => {
-    // The old stored strings, exactly as older rows still carry them.
-    expect(normalizeUtilityPayer('Mi')).toBe('household');
-    expect(normalizeUtilityPayer('Ildi')).toBe('partner');
-    expect(normalizeUtilitySplitRule('dani-private')).toBe('household-private');
-    expect(normalizeUtilitySplitRule('ildi-private')).toBe('partner-private');
-    expect(normalizeUtilityBill({
-      id: 9, type: 'Gáz', total: 20000, dueDate: '2026-12-10',
-      paidDate: '2026-12-09', paidBy: 'Ildi', splitRule: 'ildi-private',
-    })).toMatchObject({ paidBy: 'partner', splitRule: 'partner-private' });
-  });
-
   it('passes generic values through and defaults unknown ones safely', () => {
     expect(normalizeUtilityPayer('household')).toBe('household');
     expect(normalizeUtilityPayer('partner')).toBe('partner');
@@ -268,25 +258,21 @@ describe('generic utility payer/split values', () => {
     expect(utilitiesCalculations.partnerPrivateRule()).toBe('partner-private');
   });
 
-  it('ledger math is identical for legacy and generic bills', () => {
+  it('ledger math splits shared and private bills by side', () => {
     const generic = [
       bill({ id: 1, total: 10000, paidBy: 'household', splitRule: 'shared' }),
       bill({ id: 2, total: 6000, paidBy: 'partner', splitRule: 'household-private' }),
       bill({ id: 3, total: 4000, paidBy: 'household', splitRule: 'partner-private' }),
     ];
-    const legacy = [
-      { ...generic[0], paidBy: 'Mi' },
-      { ...generic[1], paidBy: 'Ildi', splitRule: 'dani-private' },
-      { ...generic[2], paidBy: 'Mi', splitRule: 'ildi-private' },
-    ] as unknown as UtilityBill[];
-    expect(utilitiesCalculations.computeAbsoluteLedger(legacy)).toEqual(
-      utilitiesCalculations.computeAbsoluteLedger(generic),
-    );
     expect(utilitiesCalculations.computeAbsoluteLedger(generic)).toEqual({
       householdReceivable: 9000,
       householdPayable: 6000,
       householdPaidTotal: 14000,
       partnerPaidTotal: 6000,
+      sharedPartnerShare: 5000,
+      sharedHouseholdShare: 0,
+      privateNet: -2000,
+      futurePartnerShare: 0,
     });
   });
 
@@ -303,10 +289,10 @@ describe('generic utility payer/split values', () => {
     expect(utilitiesCalculations.budgetBillPortion(paid, false, true)).toBe(10000);
   });
 
-  it('templates normalize a legacy split rule and build generic payloads', () => {
+  it('templates keep their split rule and build generic payloads', () => {
     const templates = resolveUtilityTemplates({
       utility_templates: [
-        { type: 'Víz', total: 5000, due_day: 12, split_rule: 'ildi-private' as never },
+        { type: 'Víz', total: 5000, due_day: 12, split_rule: 'partner-private' },
         { type: 'Gáz', total: 20000, due_day: 15, split_rule: 'shared' },
       ],
     });

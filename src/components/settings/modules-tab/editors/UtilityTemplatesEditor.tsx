@@ -21,10 +21,13 @@ export function UtilityTemplatesEditor({
   value,
   onChange,
   isAdmin,
+  partnerSharePercent = 50,
 }: {
   value: UtilityTemplate[];
   onChange: (next: UtilityTemplate[]) => void;
   isAdmin: boolean;
+  /** Household default partner share, shown in the shared-rule label. */
+  partnerSharePercent?: number;
 }) {
   const updateRow = (index: number, patch: Partial<UtilityTemplate>) => {
     onChange(value.map((row, i) => (i === index ? { ...row, ...patch } : row)));
@@ -85,7 +88,7 @@ export function UtilityTemplatesEditor({
                 >
                   {SPLIT_RULES.map((rule) => (
                     <option key={rule} value={rule}>
-                      {utilitiesCalculations.splitRuleLabel(rule, true)}
+                      {utilitiesCalculations.splitRuleLabel(rule, true, row.partner_share_percent ?? partnerSharePercent)}
                     </option>
                   ))}
                 </NativeSelect>

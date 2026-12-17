@@ -72,7 +72,11 @@ import { RentalSettingsEditor } from '@/components/settings/modules-tab/editors/
 import { NativeSelect } from '@/components/ui/native-select';
 import { InsuranceSettingsEditor } from '@/components/settings/modules-tab/editors/InsuranceSettingsEditor';
 import { metersSettingsForApi, resolveMetersSettings } from '@/settings/meters';
-import { resolveUtilitiesSettings } from '@/settings/utilities';
+import {
+  resolveUtilitiesSettings,
+  utilitiesSettingsForApi,
+  validateUtilitySplitSettings,
+} from '@/settings/utilities';
 import { featureEnableAllowed, moduleEnableAllowed } from '@/helpers/module-tier-gate';
 import { canUseFeature } from '@/helpers/check-access';
 import {
@@ -547,6 +551,17 @@ export function SettingsModulesTab() {
       addNotification('A rezsi megosztás nem érhető el.', 'error');
       return;
     }
+    if (utilitiesEnabled) {
+      const splitError = validateUtilitySplitSettings({
+        splitEnabled: utilitySplitEnabled,
+        partnerId: utilitySplitPartnerId,
+        partnerSharePercent: utilitiesSettings.partner_share_percent,
+      });
+      if (splitError) {
+        addNotification(splitError, 'error');
+        return;
+      }
+    }
     setIsUtilitiesSaving(true);
     try {
       await applySavedHousehold(
@@ -554,7 +569,7 @@ export function SettingsModulesTab() {
           utilities_enabled: utilitiesEnabled,
           utility_split_enabled: utilitiesEnabled ? utilitySplitEnabled : false,
           utility_split_partner_id: utilitiesEnabled && utilitySplitEnabled ? utilitySplitPartnerId : null,
-          utilities_settings: utilitiesSettings,
+          utilities_settings: utilitiesSettingsForApi(utilitiesSettings),
           utility_templates: utilityTemplates.filter((t) => t.type.trim()),
         }),
       );
@@ -819,25 +834,65 @@ export function SettingsModulesTab() {
                   disabled={!utilitiesEnabled}
                 />
                 {utilitySplitEnabled && utilitiesEnabled ? (
-                  <FormField label="Elszámolási partner" info={HELP.settings.splitPartner}>
-                    {utilityPartners.length === 0 ? (
-                      <p className="rounded-[10px] border border-[#F0D9AE] bg-[#FDF0DC] px-3 py-2.5 text-xs text-[#9A5F04]">
-                        Nincs más tag. Először hozz létre egy családtagot a Háztartás fülön.
+                  <>
+                    <FormField label="Elszámolási partner" info={HELP.settings.splitPartner}>
+                      {utilityPartners.length === 0 ? (
+                        <p className="rounded-[10px] border border-[#F0D9AE] bg-[#FDF0DC] px-3 py-2.5 text-xs text-[#9A5F04]">
+                          Nincs más tag. Először hozz létre egy családtagot a Háztartás fülön.
+                        </p>
+                      ) : (
+                        <NativeSelect
+                          value={utilitySplitPartnerId || ''}
+                          aria-label="Elszámolási partner"
+                          onChange={(e) => setUtilitySplitPartnerId(e.target.value ? Number(e.target.value) : null)}
+                        >
+                          <option value="">Válassz partnert…</option>
+                          {utilityPartners.map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {formatDisplayName(p.first_name, p.last_name)}
+                            </option>
+                          ))}
+                        </NativeSelect>
+                      )}
+                    </FormField>
+                    <FormField
+                      label="Partner része a közös számlákból (%)"
+                      info="Új közös számlánál ez az alapértelmezett arány; számlánként felülírható. A háztartás része a maradék."
+                    >
+                      <Input
+                        type="number"
+                        inputMode="numeric"
+                        min={0}
+                        max={100}
+                        step={1}
+                        aria-label="Partner része százalékban"
+                        className="min-h-11"
+                        value={
+                          Number.isFinite(utilitiesSettings.partner_share_percent)
+                            ? utilitiesSettings.partner_share_percent
+                            : ''
+                        }
+                        onChange={(e) =>
+                          setUtilitiesSettings({
+                            ...utilitiesSettings,
+                            partner_share_percent: Number(e.target.value),
+                          })
+                        }
+                      />
+                      <p className="mt-1.5 text-[13px] text-[#5A6B84]">
+                        Háztartás része:{' '}
+                        {100 -
+                          (Number.isFinite(utilitiesSettings.partner_share_percent)
+                            ? Math.min(100, Math.max(0, utilitiesSettings.partner_share_percent))
+                            : 50)}
+                        % · Partner része:{' '}
+                        {Number.isFinite(utilitiesSettings.partner_share_percent)
+                          ? Math.min(100, Math.max(0, utilitiesSettings.partner_share_percent))
+                          : 50}
+                        %
                       </p>
-                    ) : (
-                      <NativeSelect
-                        value={utilitySplitPartnerId || ''}
-                        onChange={(e) => setUtilitySplitPartnerId(e.target.value ? Number(e.target.value) : null)}
-                      >
-                        <option value="">Válassz partnert…</option>
-                        {utilityPartners.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {formatDisplayName(p.first_name, p.last_name)}
-                          </option>
-                        ))}
-                      </NativeSelect>
-                    )}
-                  </FormField>
+                    </FormField>
+                  </>
                 ) : null}
               </div>
             </SettingsCollapsibleSection>
@@ -858,6 +913,7 @@ export function SettingsModulesTab() {
                 value={utilityTemplates}
                 onChange={setUtilityTemplates}
                 isAdmin={isAdmin}
+                partnerSharePercent={utilitiesSettings.partner_share_percent}
               />
             </SettingsCollapsibleSection>
           </ModuleFeatureCard>

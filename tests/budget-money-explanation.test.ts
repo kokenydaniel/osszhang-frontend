@@ -23,7 +23,9 @@ function bill(partial: Partial<UtilityBill>): UtilityBill {
     dueDate: '2026-12-10',
     paidDate: null,
     paidBy: null,
+    paidByUserId: null,
     splitRule: 'shared',
+    partnerSharePercent: 50,
     ...partial,
   };
 }

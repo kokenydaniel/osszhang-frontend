@@ -229,7 +229,7 @@ export function transactionSharingFields(input: {
 
 /** No utility split (old backend, or split not configured). */
 export function emptyUtilitySplit(): UtilitySplitSettlement {
-  return { enabled: false, partner: null, open_months: [], total_net_amount: 0 };
+  return { enabled: false, partner: null, partner_share_percent: 50, open_months: [], total_net_amount: 0 };
 }
 
 /**
@@ -255,11 +255,13 @@ export function utilitySplitBalanceLabel(
 ): string | null {
   if (!hasOpenUtilitySplit(utilitySplit) || !utilitySplit?.partner) return null;
   const total = utilitySplit.total_net_amount;
+  const partnerPct = Math.min(100, Math.max(0, utilitySplit.partner_share_percent ?? 50));
+  const ratio = ` · közös számlák ${100 - partnerPct}/${partnerPct} arányban`;
   if (total > 0) {
-    return `${utilitySplit.partner.name} tartozik a háztartásnak (rezsi): ${formatAmount(total)}`;
+    return `${utilitySplit.partner.name} tartozik a háztartásnak (rezsi): ${formatAmount(total)}${ratio}`;
   }
   if (total < 0) {
-    return `A háztartás tartozik ${utilitySplit.partner.name} felé (rezsi): ${formatAmount(-total)}`;
+    return `A háztartás tartozik ${utilitySplit.partner.name} felé (rezsi): ${formatAmount(-total)}${ratio}`;
   }
   return 'Rezsi: nyitott hónapok vannak, összesen nincs tartozás.';
 }

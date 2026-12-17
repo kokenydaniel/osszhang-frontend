@@ -8,9 +8,8 @@
 export type UtilityPayer = 'household' | 'partner';
 
 /**
- * How a utility bill is borne: split 50/50, or privately by one side.
- * Older stored values are mapped onto these on read — see
- * `normalizeUtilitySplitRule` in calculations/utilities.
+ * How a utility bill is borne: shared at the bill's own ratio
+ * (`partnerSharePercent`), or privately by one side.
  */
 export type UtilitySplitRule = 'shared' | 'household-private' | 'partner-private';
 
@@ -21,7 +20,14 @@ export interface UtilityBill {
   dueDate: string;
   paidDate: string | null;
   paidBy: UtilityPayer | null;
+  /** The household member who actually paid, when recorded. */
+  paidByUserId: number | null;
   splitRule: UtilitySplitRule;
+  /**
+   * The split partner's share of a shared bill, in percent (0-100).
+   * Snapshotted per bill; legacy bills without it read as 50.
+   */
+  partnerSharePercent: number;
 }
 
 export type UtilitySettlementDirection = 'partner_pays_household' | 'household_pays_partner';
@@ -51,13 +57,20 @@ export interface CreateUtilityBillPayload {
   dueDate?: string;
   paidDate?: string | null;
   paidBy?: UtilityPayer | null;
+  paidByUserId?: number | null;
   splitRule?: UtilitySplitRule;
+  partnerSharePercent?: number;
 }
 
 export type UpdateUtilityBillPayload = Partial<CreateUtilityBillPayload>;
 
-/** A bill as it may arrive from the API, before legacy values are normalized. */
-export type RawUtilityBill = Omit<UtilityBill, 'paidBy' | 'splitRule'> & {
+/** A bill as it may arrive from the API, before values are normalized. */
+export type RawUtilityBill = Omit<
+  UtilityBill,
+  'paidBy' | 'splitRule' | 'paidByUserId' | 'partnerSharePercent'
+> & {
   paidBy?: string | null;
   splitRule?: string | null;
+  paidByUserId?: number | string | null;
+  partnerSharePercent?: number | string | null;
 };

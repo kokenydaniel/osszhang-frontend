@@ -36,6 +36,7 @@ import { useRentalStore } from '@/stores/rentalStore';
 import { budgetStore } from '@/stores/budgetStore';
 import { StatusCodes } from '@/types/api';
 import { canEditHousehold } from '@/utils/household-role';
+import { formatDisplayName } from '@/utils/person-name';
 import { isImpersonating } from '@/helpers/impersonation-session';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useExchangeRatesStore } from '@/stores/useExchangeRatesStore';
@@ -58,7 +59,6 @@ import type { CashTransaction, UtilityBill } from '@/types';
 import { useUtilitiesStore } from '@/stores/utilitiesStore';
 import { UtilitiesBillModal } from '@/components/utilities/bill-modal/bill-modal';
 import { utilitiesCalculations } from '@/calculations/utilities';
-import { canUseFeature } from '@/helpers/check-access';
 import { BudgetBalancePanel } from './budget-balance-panel';
 import { resolveEffectiveBalance } from '@/calculations/bank-sync';
 import type { BankSyncStatus } from '@/types/bank';
@@ -316,30 +316,22 @@ export function BudgetPage() {
   }, [data, exchangeRates, effectiveBalanceNum, previousMonths]);
 
   // Rezsi rows in the feed edit through the same utilities modal/client as
-  // the Rezsi page; split mode also asks who paid (dynamic labels only).
-  const utilitySplitEnabled =
-    (data.user?.household?.utility_split_enabled ?? false) &&
-    canUseFeature(data.user, 'utility_split');
+  // the Rezsi page; the payment modal asks who paid, by member name.
   const utilityLabels = utilitiesCalculations.resolveSplitLabels(data.user);
 
   async function updateBillPayment(
     bill: UtilityBill,
-    patch: { paidDate: string | null; paidBy: UtilityBill['paidBy'] },
+    patch: {
+      paidDate: string | null;
+      paidBy: UtilityBill['paidBy'];
+      paidByUserId: number | null;
+    },
   ) {
     if (!canEditHousehold(data.user)) return;
     const previous = bill;
-    useUtilitiesStore.getState().patchBill(bill.id, {
-      ...bill,
-      paidDate: patch.paidDate,
-      ...(utilitySplitEnabled ? { paidBy: patch.paidBy } : {}),
-    });
+    useUtilitiesStore.getState().patchBill(bill.id, { ...bill, ...patch });
     try {
-      const res = await utilitiesClient.update(
-        bill.id,
-        utilitySplitEnabled
-          ? { paidDate: patch.paidDate, paidBy: patch.paidBy }
-          : { paidDate: patch.paidDate },
-      );
+      const res = await utilitiesClient.update(bill.id, patch);
       if (!res || res[0] !== StatusCodes.Http200) throw new Error();
       useUtilitiesStore.getState().patchBill(bill.id, res[1]);
       if (patch.paidDate) addNotification('Rezsi tétel kifizetve.', 'success');
@@ -418,12 +410,16 @@ export function BudgetPage() {
     },
     onUpdateBill: updateBillPayment,
     onDeleteBill: deleteBill,
-    billPayerOptions: utilitySplitEnabled
-      ? [
-          { value: 'household' as const, label: utilityLabels.householdPayerLabel },
-          { value: 'partner' as const, label: utilityLabels.partnerPayerLabel },
-        ]
-      : null,
+    billPayerOptions: (data.user?.household?.users ?? []).map((member) => ({
+      value: Number(member.id),
+      label:
+        formatDisplayName(member.first_name, member.last_name) || 'Családtag',
+      side:
+        utilityLabels.partnerId != null &&
+        Number(member.id) === Number(utilityLabels.partnerId)
+          ? ('partner' as const)
+          : ('household' as const),
+    })),
     requestDelete,
     wrapTxPending,
     isTxPending,

@@ -49,7 +49,7 @@ export const help = {
     manualBalance:
       'A háztartás jelenlegi pénze (bankszámla + készpénz). A rezsi elszámolás automatikusan módosítja, ha a partner kifizet téged.',
     payable:
-      'Ebben a hónapban esedékes, de még nem kifizetett kiadások és rezsi együtt. Rezsinél megosztás esetén a te részed (pl. közös 50%, saját szabály) számít — nem a teljes számla.',
+      'Ebben a hónapban esedékes, de még nem kifizetett kiadások és rezsi együtt. Rezsinél megosztás esetén a te részed (a közös számla rád eső százaléka, saját szabálynál a teljes összeg) számít — nem a teljes számla.',
     remaining: 'Becsült szabad keret: jelenlegi egyenleg mínusz a még fizetendő összeg.',
     overdue: 'Lejárt határidőjű, még nyitott tételek — sürgősségi lista.',
     missedIncome:
@@ -204,7 +204,7 @@ export const help = {
     settlementIntro:
       'Rezsi megosztás be van kapcsolva — válaszd ki, ki fizeti ezt a konkrét számlát. A magyarázat mindig látható.',
     settlementShared:
-      'Közös költség: a teljes összeg fele-fele számít. Mindketten „fizettetek” a saját felezett részt, a havi rezsi-mérlegben is ez jelenik meg.',
+      'Közös költség: a számlát a beállított arányban viselitek (pl. 70–30%). Aki kifizette, annak a másik része tartozásként jelenik meg a havi rezsi-elszámolásban.',
     settlementMine:
       'Te fizeted a teljes számlát egyedül — a teljes összeg a te oldaladon költésként, a partner felé tartozás jelezhető a mérlegben.',
     settlementPartner:

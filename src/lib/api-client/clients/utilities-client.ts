@@ -4,6 +4,7 @@ import type { RequestOptions } from '../response';
 import type { UtilitiesIndexResponse, UtilityBill, UtilitySettlement } from '@/types';
 import type { RawUtilityBill } from '@/types/utilities';
 import {
+  normalizePartnerSharePercent,
   normalizeUtilityBill,
   normalizeUtilityPayer,
   normalizeUtilitySplitRule,
@@ -23,6 +24,14 @@ function normalizeBillPayload<T extends Partial<Omit<UtilityBill, 'id'>>>(data: 
   const payload: Record<string, unknown> = { ...data };
   if ('paidBy' in payload) payload.paidBy = normalizeUtilityPayer(payload.paidBy);
   if ('splitRule' in payload) payload.splitRule = normalizeUtilitySplitRule(payload.splitRule);
+  if ('partnerSharePercent' in payload) {
+    payload.partnerSharePercent = normalizePartnerSharePercent(payload.partnerSharePercent);
+  }
+  if ('paidByUserId' in payload) {
+    const payerId = payload.paidByUserId == null ? null : Number(payload.paidByUserId);
+    payload.paidByUserId =
+      payerId !== null && Number.isFinite(payerId) && payerId > 0 ? payerId : null;
+  }
   return payload as T;
 }
 

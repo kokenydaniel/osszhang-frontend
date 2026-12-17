@@ -87,6 +87,7 @@ export const moduleDefaults = {
     clone_from_previous_month: true,
     settlement_auto_suggest: true,
     default_payer_user_id: null as number | null,
+    partner_share_percent: 50,
   },
   savings: {
     owners: [] as string[],
