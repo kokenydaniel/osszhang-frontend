@@ -88,7 +88,10 @@ export const moduleDefaults = {
     settlement_auto_suggest: true,
     default_payer_user_id: null as number | null,
     partner_share_percent: 50,
-    split_participants: [] as Array<{ user_id: number; percent: number }>,
+    split_participants: [] as Array<
+      | { user_id: number; percent: number }
+      | { id: string; name: string; member_user_ids: number[]; percent: number }
+    >,
   },
   savings: {
     owners: [] as string[],

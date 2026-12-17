@@ -509,7 +509,9 @@ export function computeDashboardSnapshot(input: DashboardSnapshotInput) {
           const partialIds = new Set(
             ctx.members.filter((m) => m.role === 'partial').map((m) => m.id),
           );
-          const outside = multi.participantBalances.filter((b) => partialIds.has(b.userId));
+          const outside = multi.participantBalances.filter(
+            (b) => b.userId != null && partialIds.has(b.userId),
+          );
           return outside.length > 0
             ? -outside.reduce((sum, b) => sum + b.balance, 0)
             : 0;

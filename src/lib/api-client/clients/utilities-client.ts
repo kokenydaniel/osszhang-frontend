@@ -9,7 +9,10 @@ import {
   normalizeUtilityPayer,
   normalizeUtilitySplitRule,
 } from '@/calculations/utilities';
-import { normalizeSplitParticipants } from '@/calculations/utility-split';
+import {
+  normalizePrivateOwnerParticipant,
+  normalizeSplitParticipants,
+} from '@/calculations/utility-split';
 
 /**
  * Bills cross the API boundary here, so this is where stored legacy
@@ -44,6 +47,13 @@ function normalizeBillPayload<T extends Partial<Omit<UtilityBill, 'id'>>>(data: 
     const ownerId = payload.privateOwnerUserId == null ? null : Number(payload.privateOwnerUserId);
     payload.privateOwnerUserId =
       ownerId !== null && Number.isFinite(ownerId) && ownerId > 0 ? ownerId : null;
+  }
+  if ('privateOwnerParticipant' in payload) {
+    payload.privateOwnerParticipant = normalizePrivateOwnerParticipant(
+      payload.privateOwnerParticipant,
+    );
+    // Person and group bearer are mutually exclusive.
+    if (payload.privateOwnerParticipant) payload.privateOwnerUserId = null;
   }
   return payload as T;
 }

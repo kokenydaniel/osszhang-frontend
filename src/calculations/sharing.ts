@@ -241,9 +241,10 @@ export function emptyUtilitySplit(): UtilitySplitSettlement {
 
 /** One aggregated utility transfer across the open months. */
 export interface UtilityTransferLine {
-  fromUserId: number;
+  /** Null when that side is a group participant (see the name). */
+  fromUserId: number | null;
   fromName: string;
-  toUserId: number;
+  toUserId: number | null;
   toName: string;
   amount: number;
 }
@@ -269,7 +270,7 @@ export function utilitySplitTransfers(
       ) {
         continue;
       }
-      const key = `${transfer.from_user_id}-${transfer.to_user_id}`;
+      const key = `${transfer.from_user_id ?? transfer.from_name}->${transfer.to_user_id ?? transfer.to_name}`;
       const existing = byPair.get(key);
       if (existing) existing.amount += transfer.amount;
       else {
@@ -327,7 +328,7 @@ export function utilitySplitBalanceLabel(
   const partnerPct = Math.min(100, Math.max(0, utilitySplit.partner_share_percent ?? 50));
   const participants = utilitySplit.participants ?? [];
   const ratio =
-    participants.length > 2
+    participants.length > 2 || participants.some((p) => p.user_id == null)
       ? ` · alapmegosztás: ${participants.map((p) => `${p.name} ${p.percent}%`).join(' · ')}`
       : ` · közös számlák ${100 - partnerPct}/${partnerPct} arányban`;
   if (total > 0) {
@@ -344,9 +345,9 @@ export function utilitySplitMonthLabel(
   month: {
     net_amount: number;
     transfers?: Array<{
-      from_user_id: number;
+      from_user_id: number | null;
       from_name: string;
-      to_user_id: number;
+      to_user_id: number | null;
       to_name: string;
       amount: number;
     }>;

@@ -37,6 +37,7 @@ import { utilitiesCalculations } from '@/calculations/utilities';
 import {
   deriveLegacyPartner,
   equalSplit,
+  participantToSetting,
   type SplitParticipant,
 } from '@/calculations/utility-split';
 import { Button } from '@/components/ui/button';
@@ -574,6 +575,11 @@ export function SettingsModulesTab() {
         partnerId: derivedPartner.partnerId,
         partnerSharePercent: derivedPartner.partnerSharePercent,
         participantCount: utilitySplitEnabled ? splitParticipants.length : undefined,
+        participants: utilitySplitEnabled ? splitParticipants : undefined,
+        members: (user?.household?.users ?? []).map((u) => ({
+          id: Number(u.id),
+          role: u.role,
+        })),
       });
       if (splitError) {
         addNotification(splitError, 'error');
@@ -596,7 +602,7 @@ export function SettingsModulesTab() {
               ? derivedPartner.partnerSharePercent
               : utilitiesSettings.partner_share_percent,
             split_participants: utilitySplitEnabled
-              ? splitParticipants.map((p) => ({ user_id: p.userId, percent: p.percent }))
+              ? splitParticipants.map(participantToSetting)
               : utilitiesSettings.split_participants,
           }),
           utility_templates: utilityTemplates.filter((t) => t.type.trim()),
@@ -877,7 +883,11 @@ export function SettingsModulesTab() {
                       {HELP.settings.splitPartner} Új közös számlánál ez az alaparány jön
                       be, számlánként felülírható. Egy csúszka mozgatásakor a többiek aránya
                       magától igazodik, az összesen mindig 100%, így a mentést sosem akadályozza
-                      az összeg.
+                      az összeg. Résztvevő lehet egy személy, vagy egy csoport is (például a
+                      közös kasszán lévők együtt): a csoport egy résztvevőként szerepel, a
+                      tagjai között nincs külön elszámolás. Az alaparány módosítása csak az
+                      ezután felvett számlákra vonatkozik, a régi számlák változatlanul
+                      számolnak.
                     </p>
                     {utilityMembers.length < 2 ? (
                       <p className="rounded-[10px] border border-[#F0D9AE] bg-[#FDF0DC] px-3 py-2.5 text-xs text-[#9A5F04]">

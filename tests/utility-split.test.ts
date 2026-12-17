@@ -8,14 +8,23 @@ import {
   equalSplit,
   equalizePercents,
   greedyTransfers,
+  normalizePrivateOwnerParticipant,
   normalizeSplitParticipants,
+  participantKey,
   participantsEqual,
   redistributePercents,
   removeParticipant,
+  splitGroupParticipant,
+  upsertGroupParticipant,
   type SplitContext,
+  type SplitParticipant,
 } from '@/calculations/utility-split';
 import { utilitiesCalculations, type UtilityViewerContext } from '@/calculations/utilities';
-import { resolveUtilitiesSettings, utilitiesSettingsForApi } from '@/settings/utilities';
+import {
+  resolveUtilitiesSettings,
+  utilitiesSettingsForApi,
+  validateUtilitySplitSettings,
+} from '@/settings/utilities';
 import type { UtilityBill } from '@/types/utilities';
 import { utilitySplitTransfers } from '@/calculations/sharing';
 import type { UtilitySplitSettlement } from '@/types/sharing';
@@ -289,20 +298,35 @@ describe('multi settlement', () => {
     ];
     const result = computeMultiSettlement(bills, ctx);
     expect(result.participantBalances).toEqual([
-      { userId: 1, name: 'Anna', shareTotal: 31380, paidTotal: 18400, balance: -12980 },
-      { userId: 2, name: 'Bence', shareTotal: 19980, paidTotal: 38600, balance: 18620 },
-      { userId: 3, name: 'Csilla', shareTotal: 12840, paidTotal: 7200, balance: -5640 },
+      {
+        key: 'user:1', userId: 1, groupId: null, isGroup: false, name: 'Anna',
+        memberUserIds: [1], shareTotal: 31380, paidTotal: 18400, balance: -12980,
+      },
+      {
+        key: 'user:2', userId: 2, groupId: null, isGroup: false, name: 'Bence',
+        memberUserIds: [2], shareTotal: 19980, paidTotal: 38600, balance: 18620,
+      },
+      {
+        key: 'user:3', userId: 3, groupId: null, isGroup: false, name: 'Csilla',
+        memberUserIds: [3], shareTotal: 12840, paidTotal: 7200, balance: -5640,
+      },
     ]);
     expect(result.transfers).toEqual([
-      { fromUserId: 1, fromName: 'Anna', toUserId: 2, toName: 'Bence', amount: 12980 },
-      { fromUserId: 3, fromName: 'Csilla', toUserId: 2, toName: 'Bence', amount: 5640 },
+      {
+        fromKey: 'user:1', fromUserId: 1, fromName: 'Anna', fromMemberUserIds: [1],
+        toKey: 'user:2', toUserId: 2, toName: 'Bence', toMemberUserIds: [2], amount: 12980,
+      },
+      {
+        fromKey: 'user:3', fromUserId: 3, fromName: 'Csilla', fromMemberUserIds: [3],
+        toKey: 'user:2', toUserId: 2, toName: 'Bence', toMemberUserIds: [2], amount: 5640,
+      },
     ]);
     expect(result.breakdown.map((b) => b.name)).toEqual(['Villany', 'Gáz', 'Internet']);
     expect(result.breakdown[2].shares.map((s) => s.amount)).toEqual([2880, 2880, 1440]);
     expect(result.unpaidShares).toEqual([
-      { userId: 1, name: 'Anna', amount: 2700 },
-      { userId: 2, name: 'Bence', amount: 1620 },
-      { userId: 3, name: 'Csilla', amount: 1080 },
+      { key: 'user:1', userId: 1, isGroup: false, name: 'Anna', memberUserIds: [1], amount: 2700 },
+      { key: 'user:2', userId: 2, isGroup: false, name: 'Bence', memberUserIds: [2], amount: 1620 },
+      { key: 'user:3', userId: 3, isGroup: false, name: 'Csilla', memberUserIds: [3], amount: 1080 },
     ]);
   });
 
@@ -383,13 +407,22 @@ describe('multi settlement', () => {
     const result = computeMultiSettlement(bills, twoCtx);
     expect(result.participantBalances.map((b) => b.userId)).toEqual([1, 3]);
     expect(result.participantBalances).toEqual([
-      { userId: 1, name: 'Anna', shareTotal: 5000 + 3267 + 5000, paidTotal: 13267, balance: 0 },
-      { userId: 3, name: 'Csilla', shareTotal: 10000, paidTotal: 10000, balance: 0 },
+      {
+        key: 'user:1', userId: 1, groupId: null, isGroup: false, name: 'Anna',
+        memberUserIds: [1], shareTotal: 5000 + 3267 + 5000, paidTotal: 13267, balance: 0,
+      },
+      {
+        key: 'user:3', userId: 3, groupId: null, isGroup: false, name: 'Csilla',
+        memberUserIds: [3], shareTotal: 10000, paidTotal: 10000, balance: 0,
+      },
     ]);
     expect(result.breakdown[0].paidByUserId).toBe(2);
     expect(result.breakdown[0].creditedToUserIds).toEqual([1]);
     expect(result.breakdown[1].shares).toEqual([
-      { userId: 1, name: 'Anna', percent: 100, amount: 3267 },
+      {
+        key: 'user:1', userId: 1, groupId: null, isGroup: false, name: 'Anna',
+        memberUserIds: [1], percent: 100, amount: 3267,
+      },
     ]);
     expect(result.transfers).toEqual([]);
   });
@@ -438,8 +471,8 @@ describe('multi settlement', () => {
     const transfers = greedyTransfers(balances);
     const net = new Map(balances.map((b) => [b.userId, b.balance]));
     for (const t of transfers) {
-      net.set(t.fromUserId, (net.get(t.fromUserId) ?? 0) + t.amount);
-      net.set(t.toUserId, (net.get(t.toUserId) ?? 0) - t.amount);
+      net.set(t.fromUserId as number, (net.get(t.fromUserId as number) ?? 0) + t.amount);
+      net.set(t.toUserId as number, (net.get(t.toUserId as number) ?? 0) - t.amount);
     }
     expect([...net.values()]).toEqual([0, 0, 0, 0]);
   });
@@ -654,5 +687,367 @@ describe('equalize and dashboard transfers', () => {
     ).toEqual([
       { fromUserId: 3, fromName: 'Csilla', toUserId: 2, toName: 'Bence', amount: 500 },
     ]);
+  });
+});
+
+describe('group participants', () => {
+  const group: SplitParticipant = {
+    id: 'kk-1',
+    name: 'Közös kassza',
+    memberUserIds: [1, 2],
+    percent: 50,
+  };
+  const ctx: SplitContext = {
+    defaultParticipants: [group, { userId: 3, percent: 50 }],
+    partnerId: 3,
+    members: [
+      { id: 1, name: 'Anna', role: 'admin' },
+      { id: 2, name: 'Bence', role: 'editor' },
+      { id: 3, name: 'Csilla', role: 'partial' },
+    ],
+    householdSideName: 'Otthon',
+  };
+  const paid = (partial: Partial<UtilityBill>): UtilityBill =>
+    bill({ paidDate: '2026-12-03', ...partial });
+
+  it('preview example: Csilla owes the group 4800 Ft', () => {
+    const bills = [
+      paid({ id: 1, type: 'Gáz', total: 24000, paidBy: 'household', paidByUserId: 1 }),
+      paid({ id: 2, type: 'Villany', total: 16000, paidBy: 'partner', paidByUserId: 3 }),
+      paid({ id: 3, type: 'Víz', total: 10000, paidBy: 'household', paidByUserId: 2 }),
+      paid({
+        id: 4,
+        type: 'Internet',
+        total: 6000,
+        paidBy: 'household',
+        paidByUserId: 1,
+        splitParticipants: [
+          { ...group, percent: 70 },
+          { userId: 3, percent: 30 },
+        ],
+      }),
+      paid({
+        id: 5,
+        type: 'Parkolóbérlet',
+        total: 9000,
+        paidBy: 'partner',
+        paidByUserId: 3,
+        splitRule: 'household-private',
+        privateOwnerParticipant: { id: 'kk-1', name: 'Közös kassza', memberUserIds: [1, 2] },
+      }),
+      paid({
+        id: 6,
+        type: 'Kuka',
+        total: 3000,
+        paidBy: 'household',
+        paidByUserId: 2,
+        splitRule: 'partner-private',
+        privateOwnerUserId: 3,
+      }),
+      bill({ id: 7, type: 'Távhő', total: 20000 }),
+    ];
+    const result = computeMultiSettlement(bills, ctx);
+    expect(result.participantBalances).toEqual([
+      {
+        key: 'group:kk-1', userId: null, groupId: 'kk-1', isGroup: true,
+        name: 'Közös kassza', memberUserIds: [1, 2],
+        shareTotal: 38200, paidTotal: 43000, balance: 4800,
+      },
+      {
+        key: 'user:3', userId: 3, groupId: null, isGroup: false, name: 'Csilla',
+        memberUserIds: [3], shareTotal: 29800, paidTotal: 25000, balance: -4800,
+      },
+    ]);
+    expect(result.transfers).toEqual([
+      {
+        fromKey: 'user:3', fromUserId: 3, fromName: 'Csilla', fromMemberUserIds: [3],
+        toKey: 'group:kk-1', toUserId: null, toName: 'Közös kassza',
+        toMemberUserIds: [1, 2], amount: 4800,
+      },
+    ]);
+    // Payer mapping: Anna paid, the group is credited; names are exact.
+    expect(result.breakdown[0].paidByName).toBe('Anna');
+    expect(result.breakdown[0].creditedToKeys).toEqual(['group:kk-1']);
+    expect(result.breakdown[0].creditedToNames).toEqual(['Közös kassza']);
+    expect(result.breakdown[2].paidByName).toBe('Bence');
+    expect(result.breakdown[2].creditedToNames).toEqual(['Közös kassza']);
+    expect(result.breakdown[3].shares.map((s) => [s.name, s.amount])).toEqual([
+      ['Közös kassza', 4200],
+      ['Csilla', 1800],
+    ]);
+    expect(result.unpaidShares).toEqual([
+      {
+        key: 'group:kk-1', userId: null, isGroup: true, name: 'Közös kassza',
+        memberUserIds: [1, 2], amount: 10000,
+      },
+      {
+        key: 'user:3', userId: 3, isGroup: false, name: 'Csilla',
+        memberUserIds: [3], amount: 10000,
+      },
+    ]);
+  });
+
+  it('private person who is a group member is borne by the group', () => {
+    expect(
+      billSharePercents(
+        bill({ splitRule: 'household-private', privateOwnerUserId: 1 }),
+        ctx,
+      ),
+    ).toEqual([{ ...group, percent: 100 }]);
+    // A standalone partial owner still bears their own private cost.
+    expect(
+      billSharePercents(
+        bill({ splitRule: 'partner-private', privateOwnerUserId: 3 }),
+        ctx,
+      ),
+    ).toEqual([{ userId: 3, percent: 100 }]);
+  });
+
+  it('private group snapshot bears 100% even after the group changed', () => {
+    const oldCtx: SplitContext = {
+      ...ctx,
+      defaultParticipants: [
+        { userId: 1, percent: 25 },
+        { userId: 2, percent: 25 },
+        { userId: 3, percent: 50 },
+      ],
+    };
+    const shares = billSharePercents(
+      bill({
+        splitRule: 'household-private',
+        privateOwnerParticipant: { id: 'kk-1', name: 'Közös kassza', memberUserIds: [1, 2] },
+      }),
+      oldCtx,
+    );
+    expect(shares).toEqual([
+      { id: 'kk-1', name: 'Közös kassza', memberUserIds: [1, 2], percent: 100 },
+    ]);
+    expect(normalizePrivateOwnerParticipant(null)).toBeNull();
+    expect(
+      normalizePrivateOwnerParticipant({ id: 'x', name: ' Csoport ', member_user_ids: ['1', 2, 2] }),
+    ).toEqual({ id: 'x', name: 'Csoport', memberUserIds: [1, 2] });
+  });
+
+  it('legacy bills calculate exactly as before with a group default', () => {
+    // Legacy shared bill, partner snapshot 50%: group 50 / Csilla 50.
+    expect(billSharePercents(bill({ total: 10000, partnerSharePercent: 50 }), ctx)).toEqual([
+      { userId: 3, percent: 50 },
+      { ...group, percent: 50 },
+    ]);
+    // Legacy partner ratio 30%: Csilla 30, household remainder to the group.
+    expect(billSharePercents(bill({ total: 10000, partnerSharePercent: 30 }), ctx)).toEqual([
+      { userId: 3, percent: 30 },
+      { ...group, percent: 70 },
+    ]);
+    // Household-private without an owner: the household side (group) bears.
+    expect(billSharePercents(bill({ splitRule: 'household-private' }), ctx)).toEqual([
+      { ...group, percent: 100 },
+    ]);
+    // Person-only legacy month is untouched by group support.
+    const legacyCtx: SplitContext = { ...ctx, defaultParticipants: null };
+    const result = computeMultiSettlement(
+      [
+        paid({ id: 1, total: 10000, paidBy: 'household', partnerSharePercent: 30 }),
+        paid({ id: 2, total: 20000, paidBy: 'partner', paidByUserId: 3, partnerSharePercent: 30 }),
+      ],
+      legacyCtx,
+    );
+    expect(result.participantBalances.find((b) => b.userId === 3)?.balance).toBe(11000);
+    expect(result.participantBalances.every((b) => !b.isGroup)).toBe(true);
+  });
+
+  it('slider redistribution, lock, equalize, add, remove and split with a group', () => {
+    const three: SplitParticipant[] = [
+      { ...group, percent: 50 },
+      { userId: 3, percent: 30 },
+      { userId: 4, percent: 20 },
+    ];
+    expect(percents(redistributePercents(three, participantKey(group), 60))).toEqual([60, 24, 16]);
+    // Group locked at 50: the moved slider caps at 50, the rest absorbs.
+    expect(percents(redistributePercents(three, 3, 60, [participantKey(group)]))).toEqual([50, 50, 0]);
+    expect(percents(redistributePercents(three, 3, 10, [participantKey(group)]))).toEqual([50, 10, 40]);
+    expect(percents(equalizePercents(three, [participantKey(group)]))).toEqual([50, 25, 25]);
+    expect(percents(equalizePercents(three))).toEqual([34, 33, 33]);
+
+    const withGroup = addParticipant(
+      [
+        { userId: 3, percent: 50 },
+        { userId: 4, percent: 50 },
+      ],
+      { id: 'g2', name: 'Közös', memberUserIds: [1, 2], percent: 0 },
+    );
+    expect(sum(withGroup)).toBe(100);
+    expect(withGroup[2]).toEqual({ id: 'g2', name: 'Közös', memberUserIds: [1, 2], percent: 33 });
+    // A member already claimed is never added again.
+    expect(addParticipant(three, 1)).toEqual(three);
+    expect(percents(removeParticipant(three, participantKey(group)))).toEqual([60, 40]);
+
+    // Converting standalone persons into a group absorbs their percents.
+    const converted = upsertGroupParticipant(
+      [
+        { userId: 1, percent: 25 },
+        { userId: 2, percent: 25 },
+        { userId: 3, percent: 50 },
+      ],
+      { id: 'kk-9', name: 'Közös kassza', memberUserIds: [1, 2] },
+    );
+    expect(converted).toEqual([
+      { userId: 3, percent: 50 },
+      { id: 'kk-9', name: 'Közös kassza', memberUserIds: [1, 2], percent: 50 },
+    ]);
+    const split = splitGroupParticipant(three, 'kk-1');
+    expect(split).toEqual([
+      { userId: 1, percent: 25 },
+      { userId: 2, percent: 25 },
+      { userId: 3, percent: 30 },
+      { userId: 4, percent: 20 },
+    ]);
+    expect(sum(split)).toBe(100);
+  });
+
+  it('normalization: both forms, one member one participant, settings round-trip', () => {
+    expect(
+      normalizeSplitParticipants([
+        { id: 'kk-1', name: 'Közös kassza', member_user_ids: [1, 2], percent: 50 },
+        { user_id: 3, percent: 50 },
+      ]),
+    ).toEqual([group, { userId: 3, percent: 50 }]);
+    // Anna claimed by the group first: her person row drops out.
+    expect(
+      normalizeSplitParticipants([
+        { id: 'kk-1', name: 'Közös kassza', memberUserIds: [1, 2], percent: 50 },
+        { userId: 1, percent: 25 },
+        { userId: 3, percent: 25 },
+      ]),
+    ).toEqual([
+      { ...group, percent: 67 },
+      { userId: 3, percent: 33 },
+    ]);
+    const settings = resolveUtilitiesSettings({
+      utilities_settings: {
+        split_participants: [
+          { id: 'kk-1', name: 'Közös kassza', member_user_ids: [1, 2], percent: 50 },
+          { user_id: 3, percent: 50 },
+        ],
+      },
+    });
+    expect(settings.split_participants).toEqual([
+      { id: 'kk-1', name: 'Közös kassza', member_user_ids: [1, 2], percent: 50 },
+      { user_id: 3, percent: 50 },
+    ]);
+    expect(utilitiesSettingsForApi(settings).split_participants).toEqual(
+      settings.split_participants,
+    );
+    expect(participantsEqual([group, { userId: 3, percent: 50 }], [{ userId: 3, percent: 50 }, group])).toBe(true);
+    expect(
+      participantsEqual([group], [{ ...group, name: 'Más név' }]),
+    ).toBe(false);
+  });
+
+  it('partial member cannot join a group (settings validation)', () => {
+    const members = ctx.members;
+    expect(
+      validateUtilitySplitSettings({
+        splitEnabled: true,
+        partnerId: 3,
+        partnerSharePercent: 50,
+        participantCount: 2,
+        participants: [
+          { id: 'g', name: 'Csoport', memberUserIds: [1, 3], percent: 50 },
+          { userId: 2, percent: 50 },
+        ],
+        members,
+      }),
+    ).toMatch(/Részleges/);
+    expect(
+      validateUtilitySplitSettings({
+        splitEnabled: true,
+        partnerId: 3,
+        partnerSharePercent: 50,
+        participantCount: 2,
+        participants: [group, { userId: 3, percent: 50 }],
+        members,
+      }),
+    ).toBeNull();
+    expect(deriveLegacyPartner([group, { userId: 3, percent: 50 }], members, 3)).toEqual({
+      partnerId: 3,
+      partnerSharePercent: 50,
+    });
+  });
+
+  it('budget portions: partial sees own share, household bears the rest', () => {
+    const viewerCtx: UtilityViewerContext = {
+      viewerId: 1,
+      isPartial: false,
+      partnerId: 3,
+      splitEnabled: true,
+      defaultParticipants: ctx.defaultParticipants,
+      hasConfiguredParticipants: true,
+      members: ctx.members,
+    };
+    const shared = bill({ total: 10000 });
+    expect(utilitiesCalculations.viewerUtilityPortion(shared, viewerCtx)).toBe(5000);
+    expect(
+      utilitiesCalculations.viewerUtilityPortion(shared, {
+        ...viewerCtx,
+        viewerId: 3,
+        isPartial: true,
+      }),
+    ).toBe(5000);
+    const groupPrivate = bill({
+      total: 9000,
+      splitRule: 'household-private',
+      privateOwnerParticipant: { id: 'kk-1', name: 'Közös kassza', memberUserIds: [1, 2] },
+    });
+    expect(utilitiesCalculations.viewerUtilityPortion(groupPrivate, viewerCtx)).toBe(9000);
+    expect(
+      utilitiesCalculations.viewerUtilityPortion(groupPrivate, {
+        ...viewerCtx,
+        viewerId: 3,
+        isPartial: true,
+      }),
+    ).toBe(0);
+  });
+
+  it('bill form payload carries the group bearer snapshot only', () => {
+    const payload = utilitiesCalculations.buildBillFormPayload(
+      {
+        type: 'Parkolóbérlet',
+        total: '9000',
+        dueDate: '2026-12-10',
+        splitRule: 'household-private',
+        privateOwnerUserId: null,
+        privateOwnerParticipant: { id: 'kk-1', name: 'Közös kassza', memberUserIds: [1, 2] },
+      },
+      true,
+      null,
+    );
+    expect(payload.privateOwnerParticipant).toEqual({
+      id: 'kk-1',
+      name: 'Közös kassza',
+      memberUserIds: [1, 2],
+    });
+    expect(payload.privateOwnerUserId).toBeNull();
+    expect(payload.splitParticipants).toBeNull();
+
+    const shared = utilitiesCalculations.buildBillFormPayload(
+      {
+        type: 'Internet',
+        total: '6000',
+        dueDate: '2026-12-10',
+        splitRule: 'shared',
+        splitParticipants: [
+          { ...group, percent: 70 },
+          { userId: 3, percent: 30 },
+        ],
+      },
+      true,
+      null,
+    );
+    expect(shared.splitParticipants).toEqual([
+      { ...group, percent: 70 },
+      { userId: 3, percent: 30 },
+    ]);
+    expect(shared.privateOwnerParticipant).toBeNull();
   });
 });

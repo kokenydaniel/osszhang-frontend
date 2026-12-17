@@ -14,26 +14,51 @@ export type UtilityPayer = 'household' | 'partner';
 export type UtilitySplitRule = 'shared' | 'household-private' | 'partner-private';
 
 /**
- * One participant of a multi-person utility split: a household member
- * and the percent of a shared bill they bear. A participant list
- * always sums to exactly 100 (integer percents).
+ * One participant of a multi-person utility split. A participant is
+ * either a single household member, or a named group of members who
+ * share one pot and take part as one participant (no settlement
+ * inside the group). A member belongs to at most one participant,
+ * and a partial-role member can only be a standalone person. A
+ * participant list always sums to exactly 100 (integer percents).
  */
-export interface UtilitySplitParticipant {
+export interface UtilitySplitPersonParticipant {
   userId: number;
   percent: number;
 }
 
-/** The same participant as stored in household settings (snake_case). */
-export interface UtilitySplitParticipantSetting {
-  user_id: number;
+export interface UtilitySplitGroupParticipant {
+  /** Stable, client-generated id (kept across renames/member edits). */
+  id: string;
+  name: string;
+  memberUserIds: number[];
   percent: number;
+}
+
+export type UtilitySplitParticipant =
+  | UtilitySplitPersonParticipant
+  | UtilitySplitGroupParticipant;
+
+/** The same participants as stored in household settings (snake_case). */
+export type UtilitySplitParticipantSetting =
+  | { user_id: number; percent: number }
+  | { id: string; name: string; member_user_ids: number[]; percent: number };
+
+/**
+ * Snapshot of the group bearing a private bill alone. Stored on the
+ * bill, so later group edits never rewrite old months.
+ */
+export interface UtilityPrivateOwnerParticipant {
+  id: string;
+  name: string;
+  memberUserIds: number[];
 }
 
 /** One money transfer that settles (part of) a utility month. */
 export interface UtilitySettlementTransfer {
-  from_user_id: number;
+  /** Null when that side is a group participant (see the name). */
+  from_user_id: number | null;
   from_name: string;
-  to_user_id: number;
+  to_user_id: number | null;
   to_name: string;
   amount: number;
 }
@@ -62,8 +87,14 @@ export interface UtilityBill {
   /**
    * For a private bill, the member who bears it alone, when recorded.
    * Null/absent on a private bill = the legacy side rule decides.
+   * When the member belongs to a group participant, the group bears.
    */
   privateOwnerUserId?: number | null;
+  /**
+   * For a private bill borne by a group participant: the group
+   * snapshot. Mutually exclusive with `privateOwnerUserId`.
+   */
+  privateOwnerParticipant?: UtilityPrivateOwnerParticipant | null;
 }
 
 export type UtilitySettlementDirection = 'partner_pays_household' | 'household_pays_partner';
@@ -104,6 +135,7 @@ export interface CreateUtilityBillPayload {
    */
   splitParticipants?: UtilitySplitParticipant[] | null;
   privateOwnerUserId?: number | null;
+  privateOwnerParticipant?: UtilityPrivateOwnerParticipant | null;
 }
 
 export type UpdateUtilityBillPayload = Partial<CreateUtilityBillPayload>;
@@ -117,6 +149,7 @@ export type RawUtilityBill = Omit<
   | 'partnerSharePercent'
   | 'splitParticipants'
   | 'privateOwnerUserId'
+  | 'privateOwnerParticipant'
 > & {
   paidBy?: string | null;
   splitRule?: string | null;
@@ -126,8 +159,18 @@ export type RawUtilityBill = Omit<
     | Array<{
         userId?: number | string | null;
         user_id?: number | string | null;
+        id?: string | null;
+        name?: string | null;
+        memberUserIds?: Array<number | string> | null;
+        member_user_ids?: Array<number | string> | null;
         percent?: number | string | null;
       }>
     | null;
   privateOwnerUserId?: number | string | null;
+  privateOwnerParticipant?: {
+    id?: string | null;
+    name?: string | null;
+    memberUserIds?: Array<number | string> | null;
+    member_user_ids?: Array<number | string> | null;
+  } | null;
 };

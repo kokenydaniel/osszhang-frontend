@@ -16,6 +16,7 @@ import type { UtilityBill, UtilitySettlement } from '@/types';
 import type { UtilitySplitLabels } from '@/calculations/utilities';
 import {
   computeMultiSettlement,
+  participantName,
   type SplitContext,
 } from '@/calculations/utility-split';
 import { hungarianDative } from '@/calculations/sharing';
@@ -99,6 +100,8 @@ export function UtilitiesSettlementPanel({
   }
 
   const ownOnly = isPartial && viewerId != null;
+  // A partial participant is always standalone, so their own row is
+  // the person balance naming them; group rows stay hidden.
   const balances = ownOnly
     ? settlement.participantBalances.filter((b) => b.userId === viewerId)
     : settlement.participantBalances;
@@ -122,17 +125,15 @@ export function UtilitiesSettlementPanel({
       : recordedTransfers
     : computedTransfers;
   const unpaidShares = ownOnly
-    ? settlement.unpaidShares.filter((s) => s.userId === viewerId)
+    ? settlement.unpaidShares.filter((share) => share.userId === viewerId)
     : settlement.unpaidShares;
   const unpaidTotal = settlement.unpaidBreakdown.reduce((s, b) => s + b.total, 0);
 
   const defaultLabel = (splitCtx.defaultParticipants ?? [])
-    .map((p) => {
-      const name =
-        splitCtx.members.find((m) => Number(m.id) === p.userId)?.name || 'Családtag';
-      return `${name} ${p.percent}%`;
-    })
+    .map((p) => `${participantName(p, splitCtx.members)} ${p.percent}%`)
     .join(' · ');
+  const memberName = (userId: number) =>
+    splitCtx.members.find((m) => Number(m.id) === userId)?.name || 'Családtag';
 
   const handleUnsettle = () => {
     if (!isAdmin || !monthSettlement) return;
@@ -198,17 +199,18 @@ export function UtilitiesSettlementPanel({
               {balances.map((balance) => {
                 const shareLines = settlement.breakdown.flatMap((entry) =>
                   entry.shares
-                    .filter((share) => share.userId === balance.userId)
+                    .filter((share) => share.key === balance.key)
                     .map((share) => ({ entry, share })),
                 );
                 // Credited to this participant — the actual payer can
-                // be a household member outside the participant list,
-                // whose payment counts for the household side.
+                // be a group member or a household member outside the
+                // participant list, whose payment counts for the
+                // participant / household side.
                 const paidLines = settlement.breakdown.filter((entry) =>
-                  entry.creditedToUserIds.includes(balance.userId),
+                  entry.creditedToKeys.includes(balance.key),
                 );
                 return (
-                  <li key={balance.userId}>
+                  <li key={balance.key}>
                     <details className="group">
                       <summary className="grid min-h-11 cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-3 py-2.5 hover:bg-[#EEF4FB] sm:grid-cols-[minmax(0,1fr)_auto_auto_auto]">
                         <span className="flex min-w-0 items-center gap-1.5">
@@ -220,6 +222,12 @@ export function UtilitiesSettlementPanel({
                           <span className="min-w-0">
                             <span className="block truncate text-sm font-bold text-[#13233B]">
                               {balance.name}
+                              {balance.isGroup ? (
+                                <span className="ml-1.5 text-xs font-semibold text-[#5A6B84]">
+                                  csoport ·{' '}
+                                  {balance.memberUserIds.map(memberName).join(' + ')}
+                                </span>
+                              ) : null}
                             </span>
                             <span className="block text-xs tabular-nums text-[#5A6B84] sm:hidden">
                               Kifizetett {formatHUF(balance.paidTotal)} − rá eső{' '}
@@ -295,10 +303,9 @@ export function UtilitiesSettlementPanel({
                                 >
                                   <span className="min-w-0">
                                     {entry.name}
-                                    {entry.paidByUserId != null &&
-                                    entry.paidByUserId !== balance.userId &&
-                                    entry.paidByName
-                                      ? ` · ${entry.paidByName} fizette`
+                                    {entry.paidByName &&
+                                    entry.paidByName !== balance.name
+                                      ? ` · ${entry.paidByName} fizette → ${balance.name}`
                                       : ''}
                                   </span>
                                   <b className="shrink-0 whitespace-nowrap tabular-nums text-[#13233B]">
@@ -331,7 +338,7 @@ export function UtilitiesSettlementPanel({
           <ul className="mt-1.5 flex flex-col gap-1.5">
             {transfers.map((transfer, index) => (
               <li
-                key={`${transfer.fromUserId}-${transfer.toUserId}-${index}`}
+                key={`${transfer.fromName}-${transfer.toName}-${index}`}
                 className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 rounded-[10px] border border-[#D9E2EF] bg-[#F7F9FC] px-3 py-2.5 text-sm text-[#13233B]"
               >
                 <span className="min-w-0 font-bold">{transfer.fromName}</span>
@@ -358,6 +365,67 @@ export function UtilitiesSettlementPanel({
         </p>
       ) : null}
 
+      {settlement.breakdown.length > 0 ? (
+        <details className="group mt-3 rounded-[10px] border border-[#D9E2EF] bg-[#F7F9FC]">
+          <summary className="flex min-h-11 cursor-pointer flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2.5 text-sm font-bold text-[#13233B]">
+            <ChevronDown
+              size={14}
+              aria-hidden
+              className="shrink-0 text-[#5A6B84] transition-transform group-open:rotate-180"
+            />
+            <span className="min-w-0 flex-1">Pontos bontás számlánként</span>
+          </summary>
+          <div className="border-t border-[#D9E2EF] px-3 py-2.5 text-[13px] leading-relaxed text-[#40596F]">
+            <ul className="flex flex-col gap-2">
+              {settlement.breakdown.map((entry) => (
+                <li key={entry.billId} className="min-w-0">
+                  <span className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3">
+                    <span className="min-w-0">
+                      <b className="text-[#13233B]">{entry.name}</b>
+                      {entry.paidByName ? (
+                        <>
+                          {' · '}
+                          {entry.paidByName} fizette
+                          {entry.creditedToNames.length > 0 &&
+                          !entry.creditedToNames.includes(entry.paidByName)
+                            ? ` → ${entry.creditedToNames.join(' + ')}`
+                            : ''}
+                        </>
+                      ) : null}
+                      {entry.splitRule !== 'shared' ? ' · magánköltség' : ''}
+                    </span>
+                    <b className="shrink-0 whitespace-nowrap tabular-nums text-[#13233B]">
+                      {formatHUF(entry.total)}
+                    </b>
+                  </span>
+                  <span className="mt-1 flex min-w-0 flex-wrap gap-1.5">
+                    {entry.shares
+                      .filter((share) => !ownOnly || share.userId === viewerId)
+                      .map((share) => (
+                        <span
+                          key={share.key}
+                          className="inline-flex min-w-0 items-center gap-1.5 rounded-full border border-[#D9E2EF] bg-white px-2.5 py-1 text-xs text-[#40596F]"
+                        >
+                          <span className="min-w-0 truncate font-bold text-[#13233B]">
+                            {share.name}
+                            {share.isGroup
+                              ? ` (${share.memberUserIds.map(memberName).join(' + ')})`
+                              : ''}
+                          </span>
+                          <span className="shrink-0 tabular-nums">{share.percent}%</span>
+                          <span className="shrink-0 font-bold tabular-nums text-[#13233B]">
+                            {formatHUF(share.amount)}
+                          </span>
+                        </span>
+                      ))}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </details>
+      ) : null}
+
       {!monthSettlement && unpaidShares.length > 0 ? (
         <details className="group mt-3 rounded-[10px] border border-[#D9E2EF] bg-[#F7F9FC]">
           <summary className="flex min-h-11 cursor-pointer flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2.5 text-sm font-bold text-[#13233B]">
@@ -377,7 +445,7 @@ export function UtilitiesSettlementPanel({
             <ul className="flex flex-col gap-1">
               {unpaidShares.map((share) => (
                 <li
-                  key={share.userId}
+                  key={share.key}
                   className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3"
                 >
                   <span className="min-w-0">{share.name} része lesz</span>

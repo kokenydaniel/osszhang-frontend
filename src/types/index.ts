@@ -47,6 +47,9 @@ export type {
   UtilitySettlement,
   UtilitiesIndexResponse,
   UtilitySplitParticipant,
+  UtilitySplitPersonParticipant,
+  UtilitySplitGroupParticipant,
+  UtilityPrivateOwnerParticipant,
   UtilitySplitParticipantSetting,
   UtilitySettlementTransfer,
 } from './utilities';
