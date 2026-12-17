@@ -29,6 +29,9 @@ export type {
   UtilitySplitPartner,
   UtilitySplitOpenMonth,
   UtilitySplitSettlement,
+  UtilitySplitParticipantInfo,
+  UtilitySplitParticipantBalance,
+  UtilitySplitBreakdownBill,
   SettlementsResponse,
   SettlementCreate,
 } from './sharing';
@@ -43,6 +46,9 @@ export type {
   UtilitySettlementDirection,
   UtilitySettlement,
   UtilitiesIndexResponse,
+  UtilitySplitParticipant,
+  UtilitySplitParticipantSetting,
+  UtilitySettlementTransfer,
 } from './utilities';
 export type { MeterReading, Meter } from './meters';
 export type { BusinessOrder } from './business';

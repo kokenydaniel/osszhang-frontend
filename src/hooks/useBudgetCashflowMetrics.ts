@@ -2,7 +2,10 @@
 
 import { useMemo } from 'react';
 import { budgetCalculations, type BudgetCashflowMetrics } from '@/calculations/budget';
-import { utilitiesCalculations } from '@/calculations/utilities';
+import {
+  utilitiesCalculations,
+  type UtilityViewerContext,
+} from '@/calculations/utilities';
 import { useExchangeRatesStore } from '@/stores/useExchangeRatesStore';
 import type { CashTransaction, UtilityBill } from '@/types';
 
@@ -16,6 +19,8 @@ export function useBudgetCashflowMetrics(params: {
   selectedYear: number;
   onHouseholdSide: boolean;
   utilitySplitEnabled: boolean;
+  /** Multi-participant budget portions; legacy side math without it. */
+  utilityViewerContext?: UtilityViewerContext;
   includeBudgetExpenses?: boolean;
   includeUtilityBills?: boolean;
   includeGoalRows?: boolean;
@@ -32,6 +37,7 @@ export function useBudgetCashflowMetrics(params: {
     selectedYear,
     onHouseholdSide,
     utilitySplitEnabled,
+    utilityViewerContext,
     includeBudgetExpenses = true,
     includeUtilityBills = true,
     includeGoalRows = goalsReady,
@@ -60,9 +66,13 @@ export function useBudgetCashflowMetrics(params: {
       ...extraMonthExpenses,
     ];
     const getBillObligationPortion = (bill: UtilityBill) =>
-      utilitiesCalculations.ourUtilityPortion(bill, onHouseholdSide, utilitySplitEnabled);
+      utilityViewerContext
+        ? utilitiesCalculations.viewerUtilityPortion(bill, utilityViewerContext)
+        : utilitiesCalculations.ourUtilityPortion(bill, onHouseholdSide, utilitySplitEnabled);
     const getBillPaidPortion = (bill: UtilityBill) =>
-      utilitiesCalculations.budgetBillPortion(bill, onHouseholdSide, utilitySplitEnabled);
+      utilityViewerContext
+        ? utilitiesCalculations.viewerBudgetBillPortion(bill, utilityViewerContext)
+        : utilitiesCalculations.budgetBillPortion(bill, onHouseholdSide, utilitySplitEnabled);
 
     return budgetCalculations.computeBudgetCashflowMetrics({
       manualBalance,

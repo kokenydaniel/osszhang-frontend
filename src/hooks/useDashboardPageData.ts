@@ -155,6 +155,10 @@ export function useDashboardPageData() {
     canUse('utilities') && utilitySplitConfigured && canUseFeature(user, 'utility_split');
   const utilityLabels = useMemo(() => utilitiesCalculations.resolveSplitLabels(user), [user]);
   const { onHouseholdSide, partnerId, counterpartyLabel } = utilityLabels;
+  const utilityViewerContext = useMemo(
+    () => utilitiesCalculations.viewerContextFor(user, utilitySplitEnabled),
+    [user, utilitySplitEnabled],
+  );
   const businessName = user?.household?.business_name ?? user?.household?.business_name ?? 'Vállalkozás';
   const householdName = user?.household?.name || 'Otthon';
   const householdMembers = user?.household?.users || [];
@@ -271,6 +275,7 @@ export function useDashboardPageData() {
     selectedYear,
     onHouseholdSide,
     utilitySplitEnabled,
+    utilityViewerContext,
     includeBudgetExpenses: canUse('budget'),
     includeUtilityBills: canUse('utilities'),
     includeGoalRows: canUse('budget') && goalsReadyForMetrics,
@@ -369,6 +374,7 @@ export function useDashboardPageData() {
       exchangeRates,
       onHouseholdSide,
       partnerId,
+      utilityViewerContext,
       todayStr,
     });
 

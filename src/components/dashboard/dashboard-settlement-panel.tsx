@@ -26,6 +26,8 @@ import {
   totalSettlementAmount,
   utilitySplitBalanceLabel,
   utilitySplitMonthLabel,
+  utilitySplitTransfers,
+  utilityTransferLabel,
 } from '@/calculations/sharing';
 import { formatHUF } from '@/utils';
 import { formatDate } from '@/utils/dates';
@@ -113,8 +115,19 @@ export function DashboardSettlementPanel() {
   if (loading) return null;
 
   const totalDebt = totalSettlementAmount(balances);
-  const utilityOpen = hasOpenUtilitySplit(utilitySplit);
+  // Multi-participant transfers replace the single partner line;
+  // a partial viewer only sees transfers they take part in.
+  const utilityTransfers = utilitySplitTransfers(utilitySplit, {
+    viewerId: user?.id != null ? Number(user.id) : null,
+    isPartial,
+  });
+  const utilityOpen =
+    hasOpenUtilitySplit(utilitySplit) &&
+    (!isPartial ||
+      utilityTransfers.length > 0 ||
+      utilitySplitTransfers(utilitySplit).length === 0);
   const utilityLabel = utilitySplitBalanceLabel(utilitySplit, formatHUF);
+  const utilityTransferTotal = utilityTransfers.reduce((sum, t) => sum + t.amount, 0);
   // The kassza part only exists for full members with something to
   // show; a fully shared household with just a rezsi debt (and a
   // partial participant) sees the rezsi part alone.
@@ -162,9 +175,11 @@ export function DashboardSettlementPanel() {
   }
   if (utilityOpen) {
     summaryParts.push(
-      utilitySplit.total_net_amount !== 0
-        ? `Rezsi: ${formatHUF(Math.abs(utilitySplit.total_net_amount))}`
-        : 'Rezsi: nyitott hónap',
+      utilityTransfers.length > 0
+        ? `Rezsi: ${formatHUF(utilityTransferTotal)}`
+        : utilitySplit.total_net_amount !== 0
+          ? `Rezsi: ${formatHUF(Math.abs(utilitySplit.total_net_amount))}`
+          : 'Rezsi: nyitott hónap',
     );
   }
 
@@ -251,13 +266,34 @@ export function DashboardSettlementPanel() {
                 )
               ) : null}
 
-              {utilityOpen && utilityLabel ? (
+              {utilityOpen && (utilityTransfers.length > 0 || utilityLabel) ? (
                 <div className="flex min-w-0 flex-col gap-2 rounded-[10px] border border-[#D9E2EF] bg-[#F7F9FC] px-3 py-2.5">
                   <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-                    <p className="flex min-w-0 flex-1 items-start gap-2 break-words text-sm font-bold leading-snug text-[#13233B]">
-                      <Receipt size={16} className="mt-0.5 shrink-0 text-[#125E9F]" aria-hidden />
-                      <span className="min-w-0">{utilityLabel}</span>
-                    </p>
+                    {utilityTransfers.length > 0 ? (
+                      <div className="min-w-0 flex-1">
+                        <p className="flex min-w-0 items-start gap-2 text-sm font-bold leading-snug text-[#13233B]">
+                          <Receipt size={16} className="mt-0.5 shrink-0 text-[#125E9F]" aria-hidden />
+                          <span className="min-w-0">
+                            Rezsi rendezendő: {formatHUF(utilityTransferTotal)}
+                          </span>
+                        </p>
+                        <ul className="mt-1.5 flex min-w-0 flex-col gap-1 pl-6">
+                          {utilityTransfers.map((transfer) => (
+                            <li
+                              key={`${transfer.fromUserId}-${transfer.toUserId}`}
+                              className="min-w-0 break-words text-sm leading-snug text-[#40596F]"
+                            >
+                              {utilityTransferLabel(transfer, formatHUF)}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : (
+                      <p className="flex min-w-0 flex-1 items-start gap-2 break-words text-sm font-bold leading-snug text-[#13233B]">
+                        <Receipt size={16} className="mt-0.5 shrink-0 text-[#125E9F]" aria-hidden />
+                        <span className="min-w-0">{utilityLabel}</span>
+                      </p>
+                    )}
                     <Link
                       href="/utilities"
                       className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-[8px] bg-[#E3EEF9] px-3 text-sm font-bold text-[#125E9F] hover:bg-[#C9DDF2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"

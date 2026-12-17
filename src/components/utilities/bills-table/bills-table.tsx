@@ -11,6 +11,12 @@ import {
   type UtilitySplitLabels,
 } from '@/calculations/utilities';
 import { paymentTimingBadge } from '@/calculations/budget-insights';
+import {
+  billShares,
+  participantsEqual,
+  splitPercentsLabel,
+  type SplitContext,
+} from '@/calculations/utility-split';
 import { utilitiesClient } from '@/lib/api-client';
 import { useUtilitiesStore } from '@/stores/utilitiesStore';
 import { StatusCodes } from '@/types/api';
@@ -32,6 +38,8 @@ interface BillsTableProps {
   selectedYear: number;
   utilitySplitEnabled: boolean;
   utilityLabels: UtilitySplitLabels;
+  /** Default participants and member names for the share chips. */
+  splitCtx: SplitContext;
   /** All household members, for the "Ki fizette?" person picker. */
   members: UserProfile[];
   currentUserId: number | null;
@@ -76,6 +84,7 @@ export function UtilitiesBillsTable({
   selectedYear,
   utilitySplitEnabled,
   utilityLabels,
+  splitCtx,
   members,
   currentUserId,
   defaultPayerUserId,
@@ -198,9 +207,6 @@ export function UtilitiesBillsTable({
   const billsTotal = sortedBills.reduce((sum, bill) => sum + bill.total, 0);
   const allOpen = sortedBills.length > 0 && sortedBills.every((bill) => openIds.has(bill.id));
   const DraftIcon = paymentDraft ? utilityVisual(paymentDraft.bill.type).icon : Receipt;
-  const partnerName = utilityLabels.splitPartnerUser
-    ? utilityLabels.partnerSideLabel
-    : null;
 
   return (
     <section
@@ -254,6 +260,20 @@ export function UtilitiesBillsTable({
               const overdue = billOverdue(bill);
               const paidByName = payerName(bill);
               const partnerPct = billPartnerSharePercent(bill);
+              const shares = utilitySplitEnabled ? billShares(bill, splitCtx) : [];
+              const isOverrideSplit =
+                bill.splitRule === 'shared' &&
+                !!bill.splitParticipants?.length &&
+                !participantsEqual(bill.splitParticipants, splitCtx.defaultParticipants);
+              const privateOwnerName =
+                bill.splitRule !== 'shared'
+                  ? (shares[0]?.name ??
+                    (bill.privateOwnerUserId != null
+                      ? splitCtx.members.find(
+                          (m) => Number(m.id) === bill.privateOwnerUserId,
+                        )?.name
+                      : undefined))
+                  : undefined;
               return (
                 <li
                   key={bill.id}
@@ -318,30 +338,64 @@ export function UtilitiesBillsTable({
                       <p>
                         Ki fizette:{' '}
                         <b className="text-[#13233B]">{paidByName ?? 'még nincs rögzítve'}</b>
-                        {utilitySplitEnabled && bill.splitRule === 'shared' && partnerName ? (
+                        {utilitySplitEnabled && bill.splitRule !== 'shared' ? (
                           <>
-                            {' · '}
-                            {partnerName} része ({partnerPct}%):{' '}
-                            <b className="text-[#13233B]">
-                              {formatHUF((bill.total * partnerPct) / 100)}
-                            </b>
-                            {' · '}
-                            {utilityLabels.householdSideLabel} része ({100 - partnerPct}%):{' '}
-                            <b className="text-[#13233B]">
-                              {formatHUF((bill.total * (100 - partnerPct)) / 100)}
-                            </b>
-                          </>
-                        ) : utilitySplitEnabled ? (
-                          <>
-                            {' · '}
-                            {utilitiesCalculations.splitRuleLabel(
-                              bill.splitRule,
-                              utilityLabels.onHouseholdSide,
-                              partnerPct,
+                            {' · Magánköltség'}
+                            {privateOwnerName ? (
+                              <>
+                                {': '}
+                                <b className="text-[#13233B]">{privateOwnerName}</b>
+                                {' viseli egyedül'}
+                              </>
+                            ) : (
+                              <>
+                                {' · '}
+                                {utilitiesCalculations.splitRuleLabel(
+                                  bill.splitRule,
+                                  utilityLabels.onHouseholdSide,
+                                  partnerPct,
+                                )}
+                              </>
                             )}
                           </>
                         ) : null}
                       </p>
+                      {utilitySplitEnabled && bill.splitRule === 'shared' && shares.length > 0 ? (
+                        <div className="mt-2">
+                          <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                            <span className="text-[13px] font-bold text-[#13233B]">
+                              Kinek mekkora rész jut ·{' '}
+                              {splitPercentsLabel(
+                                shares.map((share) => ({
+                                  userId: share.userId,
+                                  percent: share.percent,
+                                })),
+                              )}
+                            </span>
+                            {isOverrideSplit ? (
+                              <StatusPill status="warning">Eltérő arány</StatusPill>
+                            ) : (
+                              <StatusPill status="info">Alapmegosztás</StatusPill>
+                            )}
+                          </p>
+                          <ul className="mt-1.5 flex min-w-0 flex-wrap gap-1.5">
+                            {shares.map((share) => (
+                              <li
+                                key={share.userId}
+                                className="inline-flex min-w-0 items-center gap-1.5 rounded-full border border-[#D9E2EF] bg-white px-2.5 py-1 text-xs text-[#40596F]"
+                              >
+                                <span className="min-w-0 truncate font-bold text-[#13233B]">
+                                  {share.name}
+                                </span>
+                                <span className="shrink-0 tabular-nums">{share.percent}%</span>
+                                <span className="shrink-0 font-bold tabular-nums text-[#13233B]">
+                                  {formatHUF(share.amount)}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ) : null}
                       {!isReader ? (
                         <div className="mt-2.5 flex items-center gap-2">
                           <Button

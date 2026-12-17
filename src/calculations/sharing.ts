@@ -229,7 +229,71 @@ export function transactionSharingFields(input: {
 
 /** No utility split (old backend, or split not configured). */
 export function emptyUtilitySplit(): UtilitySplitSettlement {
-  return { enabled: false, partner: null, partner_share_percent: 50, open_months: [], total_net_amount: 0 };
+  return {
+    enabled: false,
+    partner: null,
+    partner_share_percent: 50,
+    participants: [],
+    open_months: [],
+    total_net_amount: 0,
+  };
+}
+
+/** One aggregated utility transfer across the open months. */
+export interface UtilityTransferLine {
+  fromUserId: number;
+  fromName: string;
+  toUserId: number;
+  toName: string;
+  amount: number;
+}
+
+/**
+ * The open months' utility transfers merged by payer/payee pair,
+ * biggest first. A partial viewer only ever sees transfers they
+ * take part in.
+ */
+export function utilitySplitTransfers(
+  utilitySplit: UtilitySplitSettlement | null | undefined,
+  viewer?: { viewerId: number | null; isPartial: boolean },
+): UtilityTransferLine[] {
+  if (!utilitySplit?.enabled) return [];
+  const byPair = new Map<string, UtilityTransferLine>();
+  for (const month of utilitySplit.open_months) {
+    for (const transfer of month.transfers ?? []) {
+      if (
+        viewer?.isPartial &&
+        viewer.viewerId != null &&
+        transfer.from_user_id !== viewer.viewerId &&
+        transfer.to_user_id !== viewer.viewerId
+      ) {
+        continue;
+      }
+      const key = `${transfer.from_user_id}-${transfer.to_user_id}`;
+      const existing = byPair.get(key);
+      if (existing) existing.amount += transfer.amount;
+      else {
+        byPair.set(key, {
+          fromUserId: transfer.from_user_id,
+          fromName: transfer.from_name,
+          toUserId: transfer.to_user_id,
+          toName: transfer.to_name,
+          amount: transfer.amount,
+        });
+      }
+    }
+  }
+  return [...byPair.values()]
+    .filter((t) => t.amount > 0)
+    .sort((a, b) => b.amount - a.amount || a.fromName.localeCompare(b.fromName, 'hu'));
+}
+
+/** "Anna ad Bencének: 12 980 Ft" — formatter supplied by the caller. */
+export function utilityTransferLabel(
+  transfer: UtilityTransferLine,
+  formatAmount: (amount: number) => string,
+): string {
+  return `${transfer.fromName} ad ${hungarianDative(transfer.toName)}: ${formatAmount(transfer.amount)}`;
 }
 
 /**
@@ -240,8 +304,13 @@ export function emptyUtilitySplit(): UtilitySplitSettlement {
 export function hasOpenUtilitySplit(
   utilitySplit: UtilitySplitSettlement | null | undefined,
 ): boolean {
-  if (!utilitySplit?.enabled || !utilitySplit.partner) return false;
-  return utilitySplit.total_net_amount !== 0 || utilitySplit.open_months.length > 0;
+  if (!utilitySplit?.enabled) return false;
+  if (!utilitySplit.partner && !(utilitySplit.participants?.length)) return false;
+  return (
+    utilitySplit.total_net_amount !== 0 ||
+    utilitySplit.open_months.length > 0 ||
+    utilitySplitTransfers(utilitySplit).length > 0
+  );
 }
 
 /**
@@ -256,7 +325,11 @@ export function utilitySplitBalanceLabel(
   if (!hasOpenUtilitySplit(utilitySplit) || !utilitySplit?.partner) return null;
   const total = utilitySplit.total_net_amount;
   const partnerPct = Math.min(100, Math.max(0, utilitySplit.partner_share_percent ?? 50));
-  const ratio = ` · közös számlák ${100 - partnerPct}/${partnerPct} arányban`;
+  const participants = utilitySplit.participants ?? [];
+  const ratio =
+    participants.length > 2
+      ? ` · alapmegosztás: ${participants.map((p) => `${p.name} ${p.percent}%`).join(' · ')}`
+      : ` · közös számlák ${100 - partnerPct}/${partnerPct} arányban`;
   if (total > 0) {
     return `${utilitySplit.partner.name} tartozik a háztartásnak (rezsi): ${formatAmount(total)}${ratio}`;
   }
@@ -268,10 +341,35 @@ export function utilitySplitBalanceLabel(
 
 /** One open month's direction, same sign rule as the total. */
 export function utilitySplitMonthLabel(
-  month: { net_amount: number },
+  month: {
+    net_amount: number;
+    transfers?: Array<{
+      from_user_id: number;
+      from_name: string;
+      to_user_id: number;
+      to_name: string;
+      amount: number;
+    }>;
+  },
   partnerName: string,
   formatAmount: (amount: number) => string,
 ): string {
+  if (month.transfers && month.transfers.length > 0) {
+    return month.transfers
+      .map((t) =>
+        utilityTransferLabel(
+          {
+            fromUserId: t.from_user_id,
+            fromName: t.from_name,
+            toUserId: t.to_user_id,
+            toName: t.to_name,
+            amount: t.amount,
+          },
+          formatAmount,
+        ),
+      )
+      .join(' · ');
+  }
   if (month.net_amount > 0) {
     return `${partnerName} tartozik a háztartásnak: ${formatAmount(month.net_amount)}`;
   }

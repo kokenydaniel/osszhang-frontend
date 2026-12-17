@@ -201,9 +201,9 @@ export function useSavingsPageData() {
     canUse('utilities') &&
     (user?.household?.utility_split_enabled ?? false) &&
     canUseFeature(user, 'utility_split');
-  const { onHouseholdSide } = useMemo(
-    () => utilitiesCalculations.resolveSplitLabels(user),
-    [user],
+  const utilityViewerContext = useMemo(
+    () => utilitiesCalculations.viewerContextFor(user, utilitySplitEnabled),
+    [user, utilitySplitEnabled],
   );
 
   const monthlyFixedCosts = useMemo(() => {
@@ -229,9 +229,9 @@ export function useSavingsPageData() {
       expenses: expenses.filter((tx) => !isSavingsGoalTransaction(tx)),
       bills: monthBills,
       getBillObligationPortion: (bill: UtilityBill) =>
-        utilitiesCalculations.ourUtilityPortion(bill, onHouseholdSide, utilitySplitEnabled),
+        utilitiesCalculations.viewerUtilityPortion(bill, utilityViewerContext),
       getBillPaidPortion: (bill: UtilityBill) =>
-        utilitiesCalculations.budgetBillPortion(bill, onHouseholdSide, utilitySplitEnabled),
+        utilitiesCalculations.viewerBudgetBillPortion(bill, utilityViewerContext),
       exchangeRates,
     });
     return split.fixed.planned;
@@ -242,7 +242,7 @@ export function useSavingsPageData() {
     exchangeRates,
     goalRows,
     insurancePremiums,
-    onHouseholdSide,
+    utilityViewerContext,
     selectedMonth,
     selectedYear,
     transactions,

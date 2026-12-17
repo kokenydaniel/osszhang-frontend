@@ -113,17 +113,21 @@ export function useBudgetPageData(manualBalance: number) {
   const partnerId =
     user?.household?.utility_split_partner_id ?? user?.household?.utility_split_partner_id;
   const onHouseholdSide = utilitiesCalculations.isHouseholdSide(user?.id, partnerId);
+  const utilityViewerContext = useMemo(
+    () => utilitiesCalculations.viewerContextFor(user, utilitySplitEnabled),
+    [user, utilitySplitEnabled],
+  );
 
   const getUtilityObligationPortion = useCallback(
     (b: UtilityBill) =>
-      utilitiesCalculations.ourUtilityPortion(b, onHouseholdSide, utilitySplitEnabled),
-    [onHouseholdSide, utilitySplitEnabled],
+      utilitiesCalculations.viewerUtilityPortion(b, utilityViewerContext),
+    [utilityViewerContext],
   );
 
   const getUtilityPaidPortion = useCallback(
     (b: UtilityBill) =>
-      utilitiesCalculations.budgetBillPortion(b, onHouseholdSide, utilitySplitEnabled),
-    [onHouseholdSide, utilitySplitEnabled],
+      utilitiesCalculations.viewerBudgetBillPortion(b, utilityViewerContext),
+    [utilityViewerContext],
   );
 
   const selectedYearMonth = `${selectedYear}-${selectedMonth.toString().padStart(2, '0')}`;
@@ -175,6 +179,7 @@ export function useBudgetPageData(manualBalance: number) {
     selectedYear,
     onHouseholdSide,
     utilitySplitEnabled,
+    utilityViewerContext,
     extraMonthExpenses: syncedInsuranceExpenses,
     extraMonthIncomes: rentalBudgetIncomes,
   });

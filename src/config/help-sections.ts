@@ -48,7 +48,7 @@ export const HELP_SECTIONS: HelpSectionConfig[] = [
     id: 'household',
     slug: 'haztartas',
     title: 'Háztartás',
-    description: 'Rezsi számlák, partnerrel való elszámolás és közműóra követés.',
+    description: 'Rezsi számlák, elszámolás a résztvevők között és közműóra követés.',
     cardTeaser: 'Rezsi rögzítés, megosztás, sablonok, mérőóra leolvasások és AI figyelmeztetések.',
     icon: Home,
     tone: 'success',
