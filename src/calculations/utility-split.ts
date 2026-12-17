@@ -22,6 +22,16 @@ import type {
  * bill falls on its owner (`privateOwnerUserId`, else the legacy
  * side). Only paid bills enter the balances; unpaid shares are
  * reported separately and are not yet a debt.
+ *
+ * The configured default participant list (Settings → Modules →
+ * Rezsi) is the single source of who takes part: nobody outside it
+ * appears as a settlement participant just for paying a bill, for
+ * owning a private cost, or for being a household member. A full
+ * member outside the list who paid is credited to the
+ * household-side participants (the breakdown still names the actual
+ * payer), and their private cost is borne by the household-side
+ * participants; only an explicit per-bill snapshot can bring
+ * another person into the balances.
  */
 
 export type SplitParticipant = UtilitySplitParticipant;
@@ -45,6 +55,12 @@ export interface SettlementBreakdownBill {
   total: number;
   paidByUserId: number | null;
   paidByName: string | null;
+  /**
+   * Participants the payment is credited to in the balances. The
+   * payer themselves when they take part; otherwise the
+   * household-side participants (see module doc).
+   */
+  creditedToUserIds: number[];
   splitRule: UtilitySplitRule;
   shares: BillShare[];
 }
@@ -328,14 +344,18 @@ export function deriveLegacyPartner(
 }
 
 /**
- * The participant list a legacy partner + percent setting means:
- * the partner bears their percent, the household-side members share
- * the remainder equally. Null when no partner is configured.
+ * The participant list a legacy partner + percent setting means,
+ * mirroring the backend derivation exactly: two people — the
+ * household side represented by the default payer (or the first
+ * non-partner, non-partial member) with the remainder percent, and
+ * the partner with their percent. Other household members do not
+ * silently become participants. Null when no partner is configured.
  */
 export function defaultParticipantsFromLegacy(input: {
   partnerId: number | null;
   partnerSharePercent: number;
   members: Array<{ id: number; role?: string }>;
+  defaultPayerId?: number | null;
 }): SplitParticipant[] | null {
   const { partnerId, members } = input;
   if (partnerId == null) return null;
@@ -343,20 +363,17 @@ export function defaultParticipantsFromLegacy(input: {
   const householdSide = members.filter(
     (m) => Number(m.id) !== Number(partnerId) && m.role !== 'partial',
   );
-  if (householdSide.length === 0) {
+  const representative =
+    householdSide.find((m) => Number(m.id) === Number(input.defaultPayerId)) ??
+    householdSide[0] ??
+    members.find((m) => Number(m.id) !== Number(partnerId));
+  if (!representative) {
     return [{ userId: Number(partnerId), percent: 100 }];
   }
-  const remainder = largestRemainderRound(
-    householdSide.map(() => (100 - partnerPercent) / householdSide.length),
-    100 - partnerPercent,
-  );
-  const byId = new Map<number, number>(
-    householdSide.map((m, i) => [Number(m.id), remainder[i] ?? 0]),
-  );
-  byId.set(Number(partnerId), partnerPercent);
-  return members
-    .filter((m) => byId.has(Number(m.id)))
-    .map((m) => ({ userId: Number(m.id), percent: byId.get(Number(m.id)) ?? 0 }));
+  return [
+    { userId: Number(representative.id), percent: 100 - partnerPercent },
+    { userId: Number(partnerId), percent: partnerPercent },
+  ];
 }
 
 function memberName(ctx: SplitContext, userId: number): string {
@@ -368,6 +385,60 @@ function householdSideIds(ctx: SplitContext): number[] {
   return ctx.members
     .filter((m) => Number(m.id) !== ctx.partnerId && m.role !== 'partial')
     .map((m) => Number(m.id));
+}
+
+/**
+ * The household-side participants from the configured default list:
+ * everyone in it who is neither the legacy partner nor a partial
+ * participant. This — not the member list — decides who bears the
+ * household side, so Settings and the Rezsi page always agree.
+ */
+function householdSideParticipants(ctx: SplitContext): SplitParticipant[] {
+  const partialIds = new Set(
+    ctx.members.filter((m) => m.role === 'partial').map((m) => Number(m.id)),
+  );
+  return (ctx.defaultParticipants ?? []).filter(
+    (p) => p.userId !== ctx.partnerId && !partialIds.has(p.userId),
+  );
+}
+
+/**
+ * Percents for an amount borne by the household side: the
+ * household-side participants in proportion to their default
+ * percents. Without a configured list, the first household-side
+ * member represents the side alone (the legacy two-side meaning),
+ * never every member at once.
+ */
+function householdSidePercents(ctx: SplitContext, percentTotal: number): SplitParticipant[] {
+  const pool = householdSideParticipants(ctx);
+  if (pool.length > 0) {
+    const weightSum = pool.reduce((s, p) => s + p.percent, 0);
+    const percents = largestRemainderRound(
+      pool.map((p) =>
+        weightSum > 0 ? (p.percent / weightSum) * percentTotal : percentTotal / pool.length,
+      ),
+      percentTotal,
+    );
+    return pool.map((p, i) => ({ userId: p.userId, percent: percents[i] ?? 0 }));
+  }
+  const representative = householdSideIds(ctx)[0];
+  return representative != null
+    ? [{ userId: representative, percent: percentTotal }]
+    : [];
+}
+
+/**
+ * Does this person take part in the settlement personally? In the
+ * configured participant list, the legacy partner, or a partial
+ * participant. A full member outside the list does not — their
+ * payments and private costs count for the household side instead.
+ */
+function takesPart(ctx: SplitContext, userId: number): boolean {
+  return (
+    (ctx.defaultParticipants ?? []).some((p) => p.userId === userId) ||
+    userId === ctx.partnerId ||
+    ctx.members.find((m) => Number(m.id) === userId)?.role === 'partial'
+  );
 }
 
 /**
@@ -386,11 +457,14 @@ export function billSharePercents(
     const owner =
       bill.privateOwnerUserId ??
       (bill.splitRule === 'partner-private' ? ctx.partnerId : null);
-    if (owner != null) return [{ userId: Number(owner), percent: 100 }];
-    // Legacy household-private without a recorded owner: the
-    // household-side members bear it, equally.
-    const side = householdSideIds(ctx);
-    return equalSplit(side);
+    if (owner != null && takesPart(ctx, Number(owner))) {
+      return [{ userId: Number(owner), percent: 100 }];
+    }
+    // No recorded owner, or an owner who is a full member outside
+    // the participant list: the household-side participants bear it
+    // (mirrors the backend), so the owner name shown and the
+    // settlement participants always agree.
+    return householdSidePercents(ctx, 100);
   }
 
   const own = normalizeSplitParticipants(bill.splitParticipants);
@@ -402,39 +476,14 @@ export function billSharePercents(
   }
 
   // Legacy shared bill: the partner's snapshotted percent, and the
-  // remainder over the default participants excluding the partner,
-  // in proportion to their default percents (equally over the
-  // household side when no default is configured).
+  // remainder over the household-side participants in proportion to
+  // their default percents (the side's representative alone when no
+  // default list is configured).
   const partnerPercent = clampPercent(bill.partnerSharePercent ?? 50);
-  const remainderPool = (ctx.defaultParticipants ?? []).filter(
-    (p) => p.userId !== ctx.partnerId,
-  );
-  const remainder =
-    remainderPool.length > 0
-      ? largestRemainderRound(
-          (() => {
-            const weightSum = remainderPool.reduce((s, p) => s + p.percent, 0);
-            return remainderPool.map((p) =>
-              weightSum > 0
-                ? (p.percent / weightSum) * (100 - partnerPercent)
-                : (100 - partnerPercent) / remainderPool.length,
-            );
-          })(),
-          100 - partnerPercent,
-        )
-      : null;
-  const shares: SplitParticipant[] = [{ userId: ctx.partnerId, percent: partnerPercent }];
-  if (remainder) {
-    remainderPool.forEach((p, i) => shares.push({ userId: p.userId, percent: remainder[i] ?? 0 }));
-  } else {
-    const side = householdSideIds(ctx);
-    const sidePercents = largestRemainderRound(
-      side.map(() => (100 - partnerPercent) / Math.max(1, side.length)),
-      100 - partnerPercent,
-    );
-    side.forEach((id, i) => shares.push({ userId: id, percent: sidePercents[i] ?? 0 }));
-  }
-  return shares;
+  return [
+    { userId: ctx.partnerId, percent: partnerPercent },
+    ...householdSidePercents(ctx, 100 - partnerPercent),
+  ];
 }
 
 /** One bill's shares with whole-Ft amounts summing to the bill total. */
@@ -456,25 +505,22 @@ export function billShares(
 }
 
 /**
- * Who a paid bill's money is credited to, by person and amount. A
- * recorded payer person wins; a legacy partner-side payment credits
- * the partner; a legacy household-side payment without a person is
- * credited over the household-side default participants in
- * proportion to their percents (equally without a default), so old
- * months still balance to zero instead of inventing a debt.
+ * Who a paid bill's money is credited to, by person and amount.
+ * The configured participant list is the single source of who takes
+ * part: a payer who is in it (or is the legacy partner / a partial
+ * participant) is credited personally; a full member outside the
+ * list who paid — like a legacy household-side payment without a
+ * person — is credited over the household-side participants in
+ * proportion to their percents, so paying a bill never silently
+ * adds a settlement participant who is not in Settings. The
+ * breakdown still names the actual payer.
  */
 function paidCredits(
   bill: UtilityBill,
   ctx: SplitContext,
 ): Array<{ userId: number; amount: number }> {
-  if (bill.paidByUserId != null) {
-    return [{ userId: Number(bill.paidByUserId), amount: bill.total }];
-  }
-  if (bill.paidBy === 'partner' && ctx.partnerId != null) {
-    return [{ userId: ctx.partnerId, amount: bill.total }];
-  }
-  if (bill.paidBy === 'household' || bill.paidBy === 'partner') {
-    const pool = (ctx.defaultParticipants ?? []).filter((p) => p.userId !== ctx.partnerId);
+  const householdSideCredits = (): Array<{ userId: number; amount: number }> => {
+    const pool = householdSideParticipants(ctx);
     if (pool.length > 0) {
       const weightSum = pool.reduce((s, p) => s + p.percent, 0);
       return pool.map((p) => ({
@@ -483,10 +529,23 @@ function paidCredits(
           weightSum > 0 ? (bill.total * p.percent) / weightSum : bill.total / pool.length,
       }));
     }
-    const side = householdSideIds(ctx);
-    if (side.length > 0) {
-      return side.map((id) => ({ userId: id, amount: bill.total / side.length }));
-    }
+    const representative = householdSideIds(ctx)[0];
+    return representative != null
+      ? [{ userId: representative, amount: bill.total }]
+      : [];
+  };
+
+  if (bill.paidByUserId != null) {
+    const payerId = Number(bill.paidByUserId);
+    if (takesPart(ctx, payerId)) return [{ userId: payerId, amount: bill.total }];
+    const credits = householdSideCredits();
+    return credits.length > 0 ? credits : [{ userId: payerId, amount: bill.total }];
+  }
+  if (bill.paidBy === 'partner' && ctx.partnerId != null) {
+    return [{ userId: ctx.partnerId, amount: bill.total }];
+  }
+  if (bill.paidBy === 'household' || bill.paidBy === 'partner') {
+    return householdSideCredits();
   }
   return [];
 }
@@ -510,6 +569,7 @@ function breakdownBill(bill: UtilityBill, ctx: SplitContext): SettlementBreakdow
           : bill.paidBy === 'household'
             ? (ctx.householdSideName ?? 'Háztartás')
             : null,
+    creditedToUserIds: paidCredits(bill, ctx).map((credit) => credit.userId),
     splitRule: bill.splitRule,
     shares: billShares(bill, ctx),
   };

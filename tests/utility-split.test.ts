@@ -190,15 +190,28 @@ describe('legacy derivation', () => {
     { id: 3, role: 'partial' },
   ];
 
-  it('legacy partner + percent becomes a participant list', () => {
+  it('legacy partner + percent becomes a two-person participant list', () => {
+    // Mirrors the backend derivation: the household side is one
+    // representative person, other members do not silently join.
     const list = defaultParticipantsFromLegacy({
       partnerId: 3,
       partnerSharePercent: 30,
       members,
     });
     expect(list).toEqual([
-      { userId: 1, percent: 35 },
-      { userId: 2, percent: 35 },
+      { userId: 1, percent: 70 },
+      { userId: 3, percent: 30 },
+    ]);
+    // A configured default payer represents the household side.
+    expect(
+      defaultParticipantsFromLegacy({
+        partnerId: 3,
+        partnerSharePercent: 30,
+        members,
+        defaultPayerId: 2,
+      }),
+    ).toEqual([
+      { userId: 2, percent: 70 },
       { userId: 3, percent: 30 },
     ]);
     expect(
@@ -313,11 +326,72 @@ describe('multi settlement', () => {
         ctx,
       ),
     ).toEqual([{ userId: 2, percent: 100 }]);
-    // No owner recorded: household side equally.
+    // No owner recorded: the household-side participants bear it in
+    // proportion to their default percents (Anna:Bence = 50:30).
     expect(billSharePercents(bill({ splitRule: 'household-private' }), ctx)).toEqual([
-      { userId: 1, percent: 50 },
-      { userId: 2, percent: 50 },
+      { userId: 1, percent: 63 },
+      { userId: 2, percent: 37 },
     ]);
+  });
+
+  it('member outside the participant list never appears in balances', () => {
+    // Settings participants: Anna + Csilla (partial partner) 50/50.
+    // Bence is a full household member but not a participant: paying
+    // a bill or owning a household-private bill must not add him to
+    // the settlement — his payment and private cost count for Anna,
+    // the household-side participant, and the breakdown names him
+    // as the actual payer.
+    const twoCtx: SplitContext = {
+      defaultParticipants: [
+        { userId: 1, percent: 50 },
+        { userId: 3, percent: 50 },
+      ],
+      partnerId: 3,
+      members: ctx.members,
+      householdSideName: 'Otthon',
+    };
+    const bills = [
+      bill({
+        id: 1,
+        type: 'Gáz',
+        total: 10000,
+        paidDate: '2026-12-03',
+        paidBy: 'household',
+        paidByUserId: 2,
+        partnerSharePercent: 50,
+      }),
+      bill({
+        id: 2,
+        type: 'Saját kuka',
+        total: 3267,
+        paidDate: '2026-12-04',
+        paidBy: 'household',
+        paidByUserId: 1,
+        splitRule: 'household-private',
+        privateOwnerUserId: 2,
+      }),
+      bill({
+        id: 3,
+        type: 'Lakásbiztosítás',
+        total: 10000,
+        paidDate: '2026-12-05',
+        paidBy: 'partner',
+        paidByUserId: 3,
+        partnerSharePercent: 50,
+      }),
+    ];
+    const result = computeMultiSettlement(bills, twoCtx);
+    expect(result.participantBalances.map((b) => b.userId)).toEqual([1, 3]);
+    expect(result.participantBalances).toEqual([
+      { userId: 1, name: 'Anna', shareTotal: 5000 + 3267 + 5000, paidTotal: 13267, balance: 0 },
+      { userId: 3, name: 'Csilla', shareTotal: 10000, paidTotal: 10000, balance: 0 },
+    ]);
+    expect(result.breakdown[0].paidByUserId).toBe(2);
+    expect(result.breakdown[0].creditedToUserIds).toEqual([1]);
+    expect(result.breakdown[1].shares).toEqual([
+      { userId: 1, name: 'Anna', percent: 100, amount: 3267 },
+    ]);
+    expect(result.transfers).toEqual([]);
   });
 
   it('legacy two-person month still balances to the old net', () => {

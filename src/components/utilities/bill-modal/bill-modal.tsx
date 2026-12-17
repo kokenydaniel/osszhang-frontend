@@ -60,6 +60,27 @@ export function UtilitiesBillModal({ open, editingBill, onClose, onSaved }: Util
     [user?.household?.users],
   );
 
+  // Private-cost owner choices are the settlement participants
+  // (Settings list), so the owner shown always matches who appears
+  // in the settlement. Without a configured list, every member.
+  const ownerOptions = useMemo(() => {
+    if (!defaultParticipants?.length) return members;
+    const ids = new Set(defaultParticipants.map((p) => p.userId));
+    if (utilityLabels.partnerId != null) ids.add(utilityLabels.partnerId);
+    const options = members.filter((m) => ids.has(m.id));
+    return options.length > 0 ? options : members;
+  }, [defaultParticipants, members, utilityLabels.partnerId]);
+  const householdSideOwnerId =
+    ownerOptions.find(
+      (m) => m.id !== utilityLabels.partnerId && m.role !== 'partial',
+    )?.id ??
+    ownerOptions[0]?.id ??
+    null;
+  const resolveOwnerId = (ownerId: number | null): number | null =>
+    ownerId != null && ownerOptions.some((m) => m.id === ownerId)
+      ? ownerId
+      : householdSideOwnerId;
+
   const [mode, setMode] = useState<'shared' | 'private'>('shared');
   const [participants, setParticipants] = useState<SplitParticipant[]>([]);
   const [privateOwnerId, setPrivateOwnerId] = useState<number | null>(null);
@@ -88,19 +109,23 @@ export function UtilitiesBillModal({ open, editingBill, onClose, onSaved }: Util
     if (editingBill && editingBill.splitRule !== 'shared') {
       setMode('private');
       setPrivateOwnerId(
-        editingBill.privateOwnerUserId ??
-          (editingBill.splitRule === 'partner-private'
-            ? utilityLabels.partnerId
-            : user?.id != null
-              ? Number(user.id)
-              : (members[0]?.id ?? null)),
+        resolveOwnerId(
+          editingBill.privateOwnerUserId ??
+            (editingBill.splitRule === 'partner-private'
+              ? utilityLabels.partnerId
+              : user?.id != null
+                ? Number(user.id)
+                : null),
+        ),
       );
       setParticipants(
         defaultParticipants ?? equalSplit(members.slice(0, 2).map((m) => m.id)),
       );
     } else {
       setMode('shared');
-      setPrivateOwnerId(user?.id != null ? Number(user.id) : (members[0]?.id ?? null));
+      setPrivateOwnerId(
+        resolveOwnerId(user?.id != null ? Number(user.id) : null),
+      );
       if (editingBill?.splitParticipants?.length) {
         setParticipants(editingBill.splitParticipants);
       } else if (editingBill) {
@@ -280,7 +305,7 @@ export function UtilitiesBillModal({ open, editingBill, onClose, onSaved }: Util
                     setPrivateOwnerId(e.target.value ? Number(e.target.value) : null)
                   }
                 >
-                  {members.map((member) => (
+                  {ownerOptions.map((member) => (
                     <option key={member.id} value={member.id}>
                       {member.name}
                     </option>

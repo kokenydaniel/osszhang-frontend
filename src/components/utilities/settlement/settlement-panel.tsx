@@ -201,8 +201,11 @@ export function UtilitiesSettlementPanel({
                     .filter((share) => share.userId === balance.userId)
                     .map((share) => ({ entry, share })),
                 );
-                const paidLines = settlement.breakdown.filter(
-                  (entry) => entry.paidByUserId === balance.userId,
+                // Credited to this participant — the actual payer can
+                // be a household member outside the participant list,
+                // whose payment counts for the household side.
+                const paidLines = settlement.breakdown.filter((entry) =>
+                  entry.creditedToUserIds.includes(balance.userId),
                 );
                 return (
                   <li key={balance.userId}>
@@ -290,7 +293,14 @@ export function UtilitiesSettlementPanel({
                                   key={entry.billId}
                                   className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3"
                                 >
-                                  <span className="min-w-0">{entry.name}</span>
+                                  <span className="min-w-0">
+                                    {entry.name}
+                                    {entry.paidByUserId != null &&
+                                    entry.paidByUserId !== balance.userId &&
+                                    entry.paidByName
+                                      ? ` · ${entry.paidByName} fizette`
+                                      : ''}
+                                  </span>
                                   <b className="shrink-0 whitespace-nowrap tabular-nums text-[#13233B]">
                                     {formatHUF(entry.total)}
                                   </b>
