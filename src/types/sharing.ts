@@ -1,4 +1,5 @@
 import type { HouseholdUserRole } from './auth';
+import type { UtilitySettlementTransfer } from './utilities';
 
 /**
  * Household pot ("kassza") sharing.
@@ -71,10 +72,43 @@ export interface UtilitySplitPartner {
   name: string;
 }
 
+/** One participant of the household's default utility split. */
+export interface UtilitySplitParticipantInfo {
+  user_id: number;
+  name: string;
+  percent: number;
+}
+
+/**
+ * One participant's position in an open month: the share that falls
+ * on them, what they actually paid, and the balance
+ * (paid - share; negative = still owes, positive = is owed).
+ */
+export interface UtilitySplitParticipantBalance {
+  user_id: number;
+  name: string;
+  share_total: number;
+  paid_total: number;
+  balance: number;
+}
+
+/** One bill inside an open month's expandable breakdown. */
+export interface UtilitySplitBreakdownBill {
+  bill_id: number;
+  name: string;
+  total: number;
+  paid_by_user_id: number | null;
+  paid_by_name: string | null;
+  split_rule: string;
+  shares: Array<{ user_id: number; name: string; percent: number; amount: number }>;
+}
+
 /**
  * One month whose utility split is not settled yet. `net_amount > 0`
  * means the partner owes the household; `< 0` the household owes the
  * partner. `partner_owes` / `household_owes` are the gross sides.
+ * The multi-participant fields ride along when the backend sends
+ * them; older payloads simply lack them.
  */
 export interface UtilitySplitOpenMonth {
   year: number;
@@ -82,6 +116,9 @@ export interface UtilitySplitOpenMonth {
   net_amount: number;
   partner_owes: number;
   household_owes: number;
+  participant_balances?: UtilitySplitParticipantBalance[];
+  transfers?: UtilitySettlementTransfer[];
+  breakdown?: UtilitySplitBreakdownBill[];
 }
 
 /**
@@ -96,6 +133,8 @@ export interface UtilitySplitSettlement {
   partner: UtilitySplitPartner | null;
   /** The partner's default share of shared bills, in percent (0-100). */
   partner_share_percent: number;
+  /** Default split participants (multi-person), when configured. */
+  participants?: UtilitySplitParticipantInfo[];
   open_months: UtilitySplitOpenMonth[];
   total_net_amount: number;
 }

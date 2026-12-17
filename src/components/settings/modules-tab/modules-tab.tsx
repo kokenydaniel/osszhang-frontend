@@ -32,6 +32,13 @@ import { MetersSettingsEditor } from '@/components/settings/modules-tab/editors/
 import { SavingsSettingsEditor } from '@/components/settings/modules-tab/editors/SavingsSettingsEditor';
 import { UtilitiesSettingsEditor } from '@/components/settings/modules-tab/editors/UtilitiesSettingsEditor';
 import { UtilityTemplatesEditor } from '@/components/settings/modules-tab/editors/UtilityTemplatesEditor';
+import { SplitParticipantsEditor } from '@/components/utilities/split-participants-editor';
+import { utilitiesCalculations } from '@/calculations/utilities';
+import {
+  deriveLegacyPartner,
+  equalSplit,
+  type SplitParticipant,
+} from '@/calculations/utility-split';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
@@ -144,6 +151,7 @@ export function SettingsModulesTab() {
   const [sumupApiKey, setSumupApiKey] = useState('');
   const [utilitySplitEnabled, setUtilitySplitEnabled] = useState(false);
   const [utilitySplitPartnerId, setUtilitySplitPartnerId] = useState<number | null>(null);
+  const [splitParticipants, setSplitParticipants] = useState<SplitParticipant[]>([]);
 
   const [businessSettings, setBusinessSettings] = useState(() => resolveBusinessSettings(null));
   const [utilityTemplates, setUtilityTemplates] = useState(() => resolveUtilityTemplates(null));
@@ -207,6 +215,10 @@ export function SettingsModulesTab() {
       const rawUtility = h.utility_split_enabled ?? h.utility_split_enabled ?? false;
       setUtilitySplitEnabled(rawUtility && canUseFeature(user, 'utility_split'));
       setUtilitySplitPartnerId(h.utility_split_partner_id ?? h.utility_split_partner_id ?? null);
+      setSplitParticipants(
+        utilitiesCalculations.resolveDefaultParticipants(h) ??
+          equalSplit((h.users ?? []).slice(0, 2).map((u) => Number(u.id))),
+      );
 
       setBusinessSettings(resolveBusinessSettings(h));
       setUtilityTemplates(resolveUtilityTemplates(h));
@@ -551,11 +563,17 @@ export function SettingsModulesTab() {
       addNotification('A rezsi megosztás nem érhető el.', 'error');
       return;
     }
+    const derivedPartner = deriveLegacyPartner(
+      splitParticipants,
+      user?.household?.users ?? [],
+      utilitySplitPartnerId,
+    );
     if (utilitiesEnabled) {
       const splitError = validateUtilitySplitSettings({
         splitEnabled: utilitySplitEnabled,
-        partnerId: utilitySplitPartnerId,
-        partnerSharePercent: utilitiesSettings.partner_share_percent,
+        partnerId: derivedPartner.partnerId,
+        partnerSharePercent: derivedPartner.partnerSharePercent,
+        participantCount: utilitySplitEnabled ? splitParticipants.length : undefined,
       });
       if (splitError) {
         addNotification(splitError, 'error');
@@ -568,8 +586,19 @@ export function SettingsModulesTab() {
         await householdClient.update({
           utilities_enabled: utilitiesEnabled,
           utility_split_enabled: utilitiesEnabled ? utilitySplitEnabled : false,
-          utility_split_partner_id: utilitiesEnabled && utilitySplitEnabled ? utilitySplitPartnerId : null,
-          utilities_settings: utilitiesSettingsForApi(utilitiesSettings),
+          // Legacy single-partner fields stay in sync, derived from
+          // the participant list (the partial participant, if any).
+          utility_split_partner_id:
+            utilitiesEnabled && utilitySplitEnabled ? derivedPartner.partnerId : null,
+          utilities_settings: utilitiesSettingsForApi({
+            ...utilitiesSettings,
+            partner_share_percent: utilitySplitEnabled
+              ? derivedPartner.partnerSharePercent
+              : utilitiesSettings.partner_share_percent,
+            split_participants: utilitySplitEnabled
+              ? splitParticipants.map((p) => ({ user_id: p.userId, percent: p.percent }))
+              : utilitiesSettings.split_participants,
+          }),
           utility_templates: utilityTemplates.filter((t) => t.type.trim()),
         }),
       );
@@ -581,7 +610,16 @@ export function SettingsModulesTab() {
     }
   };
 
-  const utilityPartners = user?.household?.users?.filter((u) => u.id !== user?.id) || [];
+  const utilityMembers = (user?.household?.users ?? []).map((u) => ({
+    id: Number(u.id),
+    name: formatDisplayName(u.first_name, u.last_name) || 'Családtag',
+    role: u.role,
+  }));
+  const derivedPartnerSharePercent = deriveLegacyPartner(
+    splitParticipants,
+    user?.household?.users ?? [],
+    utilitySplitPartnerId,
+  ).partnerSharePercent;
 
   const moduleCardProps = (moduleId: ModuleId, enabled: boolean, setter: (value: boolean) => void) => {
     const allowed = canAccessModuleByTier(user, moduleId);
@@ -822,76 +860,38 @@ export function SettingsModulesTab() {
               </InsightBanner>
             ) : null}
 
-            <SettingsCollapsibleSection title="Rezsi megosztás" description="Partnerrel közös számlák elszámolása.">
+            <SettingsCollapsibleSection title="Rezsi megosztás" description="Közös számlák elszámolása a résztvevők között.">
               <div className="space-y-4">
                 <TierFeatureSwitchRow
                   feature="utility_split"
                   featureLabel="Rezsi megosztás"
                   title="Rezsi megosztás"
-                  description="Közös számlák elszámolása partnerekkel."
+                  description="Közös számlák elszámolása a résztvevők között, saját százalékkal."
                   checked={utilitySplitEnabled}
                   onCheckedChange={setUtilitySplitEnabled}
                   disabled={!utilitiesEnabled}
                 />
                 {utilitySplitEnabled && utilitiesEnabled ? (
                   <>
-                    <FormField label="Elszámolási partner" info={HELP.settings.splitPartner}>
-                      {utilityPartners.length === 0 ? (
-                        <p className="rounded-[10px] border border-[#F0D9AE] bg-[#FDF0DC] px-3 py-2.5 text-xs text-[#9A5F04]">
-                          Nincs más tag. Először hozz létre egy családtagot a Háztartás fülön.
-                        </p>
-                      ) : (
-                        <NativeSelect
-                          value={utilitySplitPartnerId || ''}
-                          aria-label="Elszámolási partner"
-                          onChange={(e) => setUtilitySplitPartnerId(e.target.value ? Number(e.target.value) : null)}
-                        >
-                          <option value="">Válassz partnert…</option>
-                          {utilityPartners.map((p) => (
-                            <option key={p.id} value={p.id}>
-                              {formatDisplayName(p.first_name, p.last_name)}
-                            </option>
-                          ))}
-                        </NativeSelect>
-                      )}
-                    </FormField>
-                    <FormField
-                      label="Partner része a közös számlákból (%)"
-                      info="Új közös számlánál ez az alapértelmezett arány; számlánként felülírható. A háztartás része a maradék."
-                    >
-                      <Input
-                        type="number"
-                        inputMode="numeric"
-                        min={0}
-                        max={100}
-                        step={1}
-                        aria-label="Partner része százalékban"
-                        className="min-h-11"
-                        value={
-                          Number.isFinite(utilitiesSettings.partner_share_percent)
-                            ? utilitiesSettings.partner_share_percent
-                            : ''
-                        }
-                        onChange={(e) =>
-                          setUtilitiesSettings({
-                            ...utilitiesSettings,
-                            partner_share_percent: Number(e.target.value),
-                          })
-                        }
-                      />
-                      <p className="mt-1.5 text-[13px] text-[#5A6B84]">
-                        Háztartás része:{' '}
-                        {100 -
-                          (Number.isFinite(utilitiesSettings.partner_share_percent)
-                            ? Math.min(100, Math.max(0, utilitiesSettings.partner_share_percent))
-                            : 50)}
-                        % · Partner része:{' '}
-                        {Number.isFinite(utilitiesSettings.partner_share_percent)
-                          ? Math.min(100, Math.max(0, utilitiesSettings.partner_share_percent))
-                          : 50}
-                        %
+                    <p className="text-[13px] leading-relaxed text-[#5A6B84]">
+                      {HELP.settings.splitPartner} Új közös számlánál ez az alaparány jön
+                      be, számlánként felülírható. Egy csúszka mozgatásakor a többiek aránya
+                      magától igazodik, az összesen mindig 100%, így a mentést sosem akadályozza
+                      az összeg.
+                    </p>
+                    {utilityMembers.length < 2 ? (
+                      <p className="rounded-[10px] border border-[#F0D9AE] bg-[#FDF0DC] px-3 py-2.5 text-xs text-[#9A5F04]">
+                        Nincs elég tag a megosztáshoz. Először hozz létre egy családtagot a
+                        Háztartás fülön.
                       </p>
-                    </FormField>
+                    ) : (
+                      <SplitParticipantsEditor
+                        participants={splitParticipants}
+                        members={utilityMembers}
+                        onChange={setSplitParticipants}
+                        minParticipants={2}
+                      />
+                    )}
                   </>
                 ) : null}
               </div>
@@ -913,7 +913,7 @@ export function SettingsModulesTab() {
                 value={utilityTemplates}
                 onChange={setUtilityTemplates}
                 isAdmin={isAdmin}
-                partnerSharePercent={utilitiesSettings.partner_share_percent}
+                partnerSharePercent={derivedPartnerSharePercent}
               />
             </SettingsCollapsibleSection>
           </ModuleFeatureCard>

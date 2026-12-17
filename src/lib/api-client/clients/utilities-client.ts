@@ -9,6 +9,7 @@ import {
   normalizeUtilityPayer,
   normalizeUtilitySplitRule,
 } from '@/calculations/utilities';
+import { normalizeSplitParticipants } from '@/calculations/utility-split';
 
 /**
  * Bills cross the API boundary here, so this is where stored legacy
@@ -31,6 +32,18 @@ function normalizeBillPayload<T extends Partial<Omit<UtilityBill, 'id'>>>(data: 
     const payerId = payload.paidByUserId == null ? null : Number(payload.paidByUserId);
     payload.paidByUserId =
       payerId !== null && Number.isFinite(payerId) && payerId > 0 ? payerId : null;
+  }
+  if ('splitParticipants' in payload) {
+    // Explicit null resets the bill to the household default split.
+    payload.splitParticipants =
+      payload.splitParticipants == null
+        ? null
+        : normalizeSplitParticipants(payload.splitParticipants);
+  }
+  if ('privateOwnerUserId' in payload) {
+    const ownerId = payload.privateOwnerUserId == null ? null : Number(payload.privateOwnerUserId);
+    payload.privateOwnerUserId =
+      ownerId !== null && Number.isFinite(ownerId) && ownerId > 0 ? ownerId : null;
   }
   return payload as T;
 }

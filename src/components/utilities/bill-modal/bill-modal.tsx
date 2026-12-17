@@ -1,28 +1,37 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { Modal } from '@/components/ui/Modal';
 import { DatePicker } from '@/components/ui/DatePicker';
 import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/ui/FormField';
+import { Button } from '@/components/ui/button';
+import { StatusPill } from '@/components/design';
 import { useNotificationStore } from '@/stores/useNotificationStore';
 import { utilitiesClient } from '@/lib/api-client';
 import { utilitiesCalculations } from '@/calculations/utilities';
-import { resolveUtilitiesSettings } from '@/settings/utilities';
+import {
+  billSharePercents,
+  deriveLegacyPartner,
+  equalSplit,
+  participantsEqual,
+  type SplitParticipant,
+} from '@/calculations/utility-split';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { today } from '@/utils/dates';
+import { formatDisplayName } from '@/utils/person-name';
 import { StatusCodes } from '@/types/api';
 import type { UtilityBill, UtilitySplitRule } from '@/types';
 import { NativeSelect } from '@/components/ui/native-select';
 import { ModalFormFooter } from '@/components/design/ModalFormFooter';
+import { SplitParticipantsEditor } from '../split-participants-editor';
+import { RotateCcw, Users, User } from 'lucide-react';
 
 interface BillFormValues {
   type: string;
   total: number;
   dueDate: string;
-  splitRule: UtilitySplitRule;
-  partnerSharePercent: number;
 }
 
 type UtilitiesBillModalProps = {
@@ -39,31 +48,34 @@ export function UtilitiesBillModal({ open, editingBill, onClose, onSaved }: Util
 
   const utilitySplitEnabled = user?.household?.utility_split_enabled ?? false;
   const utilityLabels = utilitiesCalculations.resolveSplitLabels(user);
-  const defaultPartnerSharePercent = resolveUtilitiesSettings(
-    user?.household,
-  ).partner_share_percent;
+  const splitCtx = useMemo(() => utilitiesCalculations.splitContextFor(user), [user]);
+  const defaultParticipants = splitCtx.defaultParticipants;
+  const members = useMemo(
+    () =>
+      (user?.household?.users ?? []).map((m) => ({
+        id: Number(m.id),
+        name: formatDisplayName(m.first_name, m.last_name) || 'Családtag',
+        role: m.role,
+      })),
+    [user?.household?.users],
+  );
+
+  const [mode, setMode] = useState<'shared' | 'private'>('shared');
+  const [participants, setParticipants] = useState<SplitParticipant[]>([]);
+  const [privateOwnerId, setPrivateOwnerId] = useState<number | null>(null);
+  // True only after "Vissza az alaparányra": the save then sends an
+  // explicit null, resetting the bill to the household default.
+  const [resetToDefault, setResetToDefault] = useState(false);
 
   const form = useForm<BillFormValues>({
-    defaultValues: {
-      type: '',
-      total: 0,
-      dueDate: today(),
-      splitRule: 'shared',
-      partnerSharePercent: 50,
-    },
+    defaultValues: { type: '', total: 0, dueDate: today() },
   });
-
-  const watchedSplitRule = form.watch('splitRule');
-  const watchedPartnerSharePercent = form.watch('partnerSharePercent');
-  const partnerPct = Number.isFinite(watchedPartnerSharePercent)
-    ? Math.min(100, Math.max(0, watchedPartnerSharePercent))
-    : defaultPartnerSharePercent;
-  const settlementOptions = utilitiesCalculations.buildSettlementOptions(
-    utilityLabels.onHouseholdSide,
-    utilityLabels.splitPartnerUser ? utilityLabels.partnerSideLabel : 'Partner',
-    utilityLabels.householdSideLabel,
-    partnerPct,
-  );
+  const watchedTotal = form.watch('total');
+  const totalAmount = Number.isFinite(watchedTotal) ? watchedTotal : 0;
+  const isOverride =
+    mode === 'shared' &&
+    defaultParticipants != null &&
+    !participantsEqual(participants, defaultParticipants);
 
   useEffect(() => {
     if (!open) return;
@@ -71,20 +83,69 @@ export function UtilitiesBillModal({ open, editingBill, onClose, onSaved }: Util
       type: editingBill?.type ?? '',
       total: editingBill?.total ?? 0,
       dueDate: editingBill?.dueDate ?? today(),
-      splitRule: editingBill?.splitRule ?? 'shared',
-      partnerSharePercent: editingBill?.partnerSharePercent ?? defaultPartnerSharePercent,
     });
-  }, [open, editingBill, form, defaultPartnerSharePercent]);
+    setResetToDefault(false);
+    if (editingBill && editingBill.splitRule !== 'shared') {
+      setMode('private');
+      setPrivateOwnerId(
+        editingBill.privateOwnerUserId ??
+          (editingBill.splitRule === 'partner-private'
+            ? utilityLabels.partnerId
+            : user?.id != null
+              ? Number(user.id)
+              : (members[0]?.id ?? null)),
+      );
+      setParticipants(
+        defaultParticipants ?? equalSplit(members.slice(0, 2).map((m) => m.id)),
+      );
+    } else {
+      setMode('shared');
+      setPrivateOwnerId(user?.id != null ? Number(user.id) : (members[0]?.id ?? null));
+      if (editingBill?.splitParticipants?.length) {
+        setParticipants(editingBill.splitParticipants);
+      } else if (editingBill) {
+        // Legacy bill: its exact recorded ratio as participants, so
+        // saving an unrelated edit never changes the split.
+        const legacyShares = billSharePercents(editingBill, splitCtx);
+        setParticipants(
+          legacyShares.length > 0
+            ? legacyShares
+            : (defaultParticipants ?? equalSplit(members.slice(0, 2).map((m) => m.id))),
+        );
+      } else {
+        setParticipants(
+          defaultParticipants ?? equalSplit(members.slice(0, 2).map((m) => m.id)),
+        );
+      }
+    }
+    // Re-initialize only when the modal opens for a bill; the split
+    // context is read as it stands at that moment.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, editingBill]);
 
   const onSubmit = async (formData: BillFormValues) => {
     setSaving(true);
+    const splitRule: UtilitySplitRule =
+      mode === 'shared'
+        ? 'shared'
+        : privateOwnerId != null && privateOwnerId === utilityLabels.partnerId
+          ? 'partner-private'
+          : 'household-private';
+    const derived = deriveLegacyPartner(
+      mode === 'shared' ? participants : (defaultParticipants ?? participants),
+      members,
+      utilityLabels.partnerId,
+    );
     const payload = utilitiesCalculations.buildBillFormPayload(
       {
         type: formData.type,
         total: String(formData.total),
         dueDate: formData.dueDate,
-        splitRule: formData.splitRule,
-        partnerSharePercent: formData.partnerSharePercent,
+        splitRule,
+        partnerSharePercent: derived.partnerSharePercent,
+        splitParticipants:
+          mode === 'shared' ? (resetToDefault ? null : participants) : null,
+        privateOwnerUserId: mode === 'private' ? privateOwnerId : null,
       },
       utilitySplitEnabled,
       editingBill,
@@ -155,48 +216,82 @@ export function UtilitiesBillModal({ open, editingBill, onClose, onSaved }: Util
               <NativeSelect
                 className="min-h-11"
                 aria-label="Megosztás módja"
-                {...form.register('splitRule')}
+                value={mode}
+                onChange={(e) => setMode(e.target.value as 'shared' | 'private')}
               >
-                {settlementOptions.map((opt) => (
-                  <option key={opt.id} value={opt.id}>
-                    {opt.title}
-                  </option>
-                ))}
+                <option value="shared">Közös költség, résztvevők arányában</option>
+                <option value="private">Magánköltség, egyvalaki viseli</option>
               </NativeSelect>
             </FormField>
-            {watchedSplitRule === 'shared' ? (
-              <FormField
-                label={`${
-                  utilityLabels.splitPartnerUser
-                    ? utilityLabels.partnerSideLabel
-                    : 'Partner'
-                } része (%)`}
-                info="A közös számlából a partnerre eső százalék. A háztartás része a maradék."
-              >
-                <Input
-                  type="number"
-                  inputMode="numeric"
-                  min={0}
-                  max={100}
-                  step={1}
-                  aria-label="Partner része százalékban"
-                  className="min-h-11"
-                  {...form.register('partnerSharePercent', {
-                    required: true,
-                    valueAsNumber: true,
-                    min: 0,
-                    max: 100,
-                  })}
+
+            {mode === 'shared' ? (
+              <div className="flex min-w-0 flex-col gap-2">
+                <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="inline-flex min-w-0 flex-1 items-center gap-1.5 text-sm font-semibold text-[#13233B]">
+                    <Users size={15} aria-hidden className="shrink-0 text-[#125E9F]" />
+                    Kinek mekkora rész jut?
+                  </span>
+                  {isOverride ? (
+                    <StatusPill status="warning">Eltérő arány ennél a számlánál</StatusPill>
+                  ) : (
+                    <StatusPill status="info">Alapmegosztás</StatusPill>
+                  )}
+                </div>
+                <SplitParticipantsEditor
+                  participants={participants}
+                  members={members}
+                  totalAmount={totalAmount > 0 ? totalAmount : undefined}
+                  minParticipants={1}
+                  onChange={(next) => {
+                    setResetToDefault(false);
+                    setParticipants(next);
+                  }}
                 />
-                <p className="mt-1.5 text-[13px] text-[#5A6B84]">
-                  {utilityLabels.householdSideLabel} része: {100 - partnerPct}% ·{' '}
-                  {utilityLabels.splitPartnerUser
-                    ? utilityLabels.partnerSideLabel
-                    : 'Partner'}{' '}
-                  része: {partnerPct}%
+                {isOverride && defaultParticipants ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="min-h-11 self-start"
+                    onClick={() => {
+                      setParticipants(defaultParticipants);
+                      setResetToDefault(true);
+                    }}
+                  >
+                    <RotateCcw size={14} aria-hidden /> Vissza az alaparányra
+                  </Button>
+                ) : null}
+                <p className="text-[13px] leading-relaxed text-[#5A6B84]">
+                  {isOverride
+                    ? 'Az eltérő arány csak erre a számlára vonatkozik, és a számlával együtt tárolódik. Később az alaparány módosítása nem írja át ezt a számlát.'
+                    : 'Az alapmegosztás a Beállítások → Modulok → Rezsi alatt állítható. Itt csak erre a számlára térhetsz el tőle.'}
+                </p>
+              </div>
+            ) : (
+              <FormField
+                label="Ki viseli egyedül?"
+                info="A teljes összeg azt terheli, akit kiválasztasz. Ha más fizette ki, az elszámolásban tartozásként jelenik meg."
+              >
+                <NativeSelect
+                  className="min-h-11"
+                  aria-label="Magánköltség tulajdonosa"
+                  value={privateOwnerId ?? ''}
+                  onChange={(e) =>
+                    setPrivateOwnerId(e.target.value ? Number(e.target.value) : null)
+                  }
+                >
+                  {members.map((member) => (
+                    <option key={member.id} value={member.id}>
+                      {member.name}
+                    </option>
+                  ))}
+                </NativeSelect>
+                <p className="mt-1.5 inline-flex items-center gap-1.5 text-[13px] text-[#5A6B84]">
+                  <User size={13} aria-hidden className="shrink-0" />
+                  A teljes összeget ő viseli egyedül, a többieknek nem jut belőle rész.
                 </p>
               </FormField>
-            ) : null}
+            )}
           </>
         ) : null}
 

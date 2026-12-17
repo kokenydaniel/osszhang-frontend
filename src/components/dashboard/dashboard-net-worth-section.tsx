@@ -167,9 +167,9 @@ export function DashboardNetWorthSection({
     canUse('utilities') &&
     (user?.household?.utility_split_enabled ?? false) &&
     canUseFeature(user, 'utility_split');
-  const { onHouseholdSide } = useMemo(
-    () => utilitiesCalculations.resolveSplitLabels(user),
-    [user],
+  const utilityViewerContext = useMemo(
+    () => utilitiesCalculations.viewerContextFor(user, utilitySplitEnabled),
+    [user, utilitySplitEnabled],
   );
 
   const monthLabel = formatMonthYear(selectedMonth, selectedYear);
@@ -203,9 +203,9 @@ export function DashboardNetWorthSection({
         )
       : [];
     const getBillObligationPortion = (bill: UtilityBill) =>
-      utilitiesCalculations.ourUtilityPortion(bill, onHouseholdSide, utilitySplitEnabled);
+      utilitiesCalculations.viewerUtilityPortion(bill, utilityViewerContext);
     const getBillPaidPortion = (bill: UtilityBill) =>
-      utilitiesCalculations.budgetBillPortion(bill, onHouseholdSide, utilitySplitEnabled);
+      utilitiesCalculations.viewerBudgetBillPortion(bill, utilityViewerContext);
 
     // Essential fixed costs for the reserve/stress figures: savings-goal
     // set-asides are saving, not a cost that keeps running without
@@ -433,7 +433,7 @@ export function DashboardNetWorthSection({
     investments,
     balance,
     monthLabel,
-    onHouseholdSide,
+    utilityViewerContext,
     receivableContacts,
     rentalIncomes,
     savings,

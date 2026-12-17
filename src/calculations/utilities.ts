@@ -11,7 +11,15 @@ import { formatDisplayName } from '@/utils/person-name';
 import { formatHUF, formatDate } from '@/utils';
 import { HELP } from '@/config/help';
 import { resolveUtilityTemplates, type UtilityTemplate } from '@/config/utility-templates';
-import { normalizePartnerSharePercent } from '@/settings/utilities';
+import { normalizePartnerSharePercent, resolveUtilitiesSettings } from '@/settings/utilities';
+import {
+  billSharePercents,
+  defaultParticipantsFromLegacy,
+  normalizeSplitParticipants,
+  type SplitContext,
+  type SplitParticipant,
+} from '@/calculations/utility-split';
+import { formatDisplayName as formatMemberName } from '@/utils/person-name';
 
 export { normalizePartnerSharePercent };
 import type { MetricItem } from '@/components/design';
@@ -71,6 +79,30 @@ export interface UtilityBillFormFields {
   dueDate: string;
   splitRule: UtilitySplitRule;
   partnerSharePercent?: number;
+  /**
+   * Per-bill participant override for a shared bill. Null = reset to
+   * the household default; undefined = leave as recorded.
+   */
+  splitParticipants?: SplitParticipant[] | null;
+  /** Owner of a private bill; null clears it back to the side rule. */
+  privateOwnerUserId?: number | null;
+}
+
+/**
+ * Who is looking at the utilities, for budget portions: a partial
+ * participant bears only their own share; a full member's budget
+ * bears the household side (the total minus the partial
+ * participants' shares), exactly as the old two-party rule did.
+ */
+export interface UtilityViewerContext {
+  viewerId: number | null;
+  isPartial: boolean;
+  partnerId: number | null;
+  splitEnabled: boolean;
+  defaultParticipants: SplitParticipant[] | null;
+  /** True when split_participants is stored, not legacy-derived. */
+  hasConfiguredParticipants: boolean;
+  members: Array<{ id: number; name?: string; role?: string }>;
 }
 
 export interface UtilityMonthSummary {
@@ -133,6 +165,10 @@ export function normalizeUtilityBill(bill: RawUtilityBill): UtilityBill {
     bill.paidByUserId === null || bill.paidByUserId === undefined
       ? null
       : Number(bill.paidByUserId);
+  const ownerId =
+    bill.privateOwnerUserId === null || bill.privateOwnerUserId === undefined
+      ? null
+      : Number(bill.privateOwnerUserId);
   return {
     ...bill,
     paidBy: normalizeUtilityPayer(bill.paidBy),
@@ -142,6 +178,9 @@ export function normalizeUtilityBill(bill: RawUtilityBill): UtilityBill {
         : null,
     splitRule: normalizeUtilitySplitRule(bill.splitRule),
     partnerSharePercent: billPartnerSharePercent(bill),
+    splitParticipants: normalizeSplitParticipants(bill.splitParticipants),
+    privateOwnerUserId:
+      ownerId !== null && Number.isFinite(ownerId) && ownerId > 0 ? ownerId : null,
   };
 }
 
@@ -430,6 +469,150 @@ export const utilitiesCalculations = {
     return utilitiesCalculations.ourUtilityPortion(bill, onHouseholdSide, utilitySplitEnabled);
   },
 
+  /**
+   * The stored default participants, or null when the household has
+   * not configured a multi-participant split yet.
+   */
+  configuredSplitParticipants(
+    household: UserProfile['household'] | null | undefined,
+  ): SplitParticipant[] | null {
+    const settings = resolveUtilitiesSettings(household);
+    return normalizeSplitParticipants(settings.split_participants);
+  },
+
+  /**
+   * The default participant list in effect: the stored list when
+   * configured, otherwise the list the legacy partner + percent
+   * setting means (partner's percent, remainder over the household
+   * side), otherwise null.
+   */
+  resolveDefaultParticipants(
+    household: UserProfile['household'] | null | undefined,
+  ): SplitParticipant[] | null {
+    const configured = utilitiesCalculations.configuredSplitParticipants(household);
+    if (configured) return configured;
+    const settings = resolveUtilitiesSettings(household);
+    return defaultParticipantsFromLegacy({
+      partnerId: household?.utility_split_partner_id ?? null,
+      partnerSharePercent: settings.partner_share_percent,
+      members: household?.users ?? [],
+    });
+  },
+
+  /** Split context (names, partner, default list) for a viewer. */
+  splitContextFor(
+    viewer: Pick<UserProfile, 'id' | 'household'> | null | undefined,
+  ): SplitContext {
+    const labels = utilitiesCalculations.resolveSplitLabels(viewer);
+    return {
+      defaultParticipants: utilitiesCalculations.resolveDefaultParticipants(viewer?.household),
+      partnerId: labels.partnerId,
+      members: (viewer?.household?.users ?? []).map((m) => ({
+        id: Number(m.id),
+        name: formatMemberName(m.first_name, m.last_name) || 'Családtag',
+        role: m.role,
+      })),
+      householdSideName: labels.householdSideLabel,
+    };
+  },
+
+  /** Budget-portion context for a viewer. */
+  viewerContextFor(
+    viewer: Pick<UserProfile, 'id' | 'role' | 'household'> | null | undefined,
+    splitEnabled: boolean,
+  ): UtilityViewerContext {
+    const labels = utilitiesCalculations.resolveSplitLabels(viewer);
+    return {
+      viewerId: viewer?.id != null ? Number(viewer.id) : null,
+      isPartial: viewer?.role === 'partial',
+      partnerId: labels.partnerId,
+      splitEnabled,
+      defaultParticipants: utilitiesCalculations.resolveDefaultParticipants(viewer?.household),
+      hasConfiguredParticipants:
+        utilitiesCalculations.configuredSplitParticipants(viewer?.household) !== null,
+      members: (viewer?.household?.users ?? []).map((m) => ({
+        id: Number(m.id),
+        name: formatMemberName(m.first_name, m.last_name) || 'Családtag',
+        role: m.role,
+      })),
+    };
+  },
+
+  /**
+   * The part of a bill the viewer's budget bears. A partial
+   * participant bears only their own share. A full member's budget
+   * bears the household side: the total minus the partial
+   * participants' shares — with a pure legacy setup that is exactly
+   * the old household share, and with only full members splitting,
+   * the common pot still bears the whole bill.
+   */
+  viewerUtilityPortion(
+    bill: Pick<UtilityBill, 'total' | 'splitRule' | 'partnerSharePercent'> & {
+      splitParticipants?: SplitParticipant[] | null;
+      privateOwnerUserId?: number | null;
+    },
+    ctx: UtilityViewerContext,
+  ): number {
+    if (!ctx.splitEnabled) return bill.total;
+    const shares = billSharePercents(bill, {
+      defaultParticipants: ctx.defaultParticipants,
+      partnerId: ctx.partnerId,
+      members: ctx.members.map((m) => ({ id: m.id, name: '', role: m.role })),
+    });
+    if (ctx.isPartial) {
+      const own = shares.find((share) => share.userId === ctx.viewerId);
+      return own ? (bill.total * own.percent) / 100 : 0;
+    }
+    const pureLegacy = !bill.splitParticipants?.length && !ctx.hasConfiguredParticipants;
+    const partialIds = new Set(
+      ctx.members.filter((m) => m.role === 'partial').map((m) => Number(m.id)),
+    );
+    const outsidePercent = shares
+      .filter(
+        (share) =>
+          partialIds.has(share.userId) ||
+          (pureLegacy && ctx.partnerId != null && share.userId === ctx.partnerId),
+      )
+      .reduce((sum, share) => sum + share.percent, 0);
+    return (bill.total * Math.max(0, 100 - outsidePercent)) / 100;
+  },
+
+  /**
+   * The paid part of a bill in the viewer's budget: the whole bill
+   * when the viewer's side paid it, nothing when the other side
+   * did, and the borne portion when no payer is recorded.
+   */
+  viewerBudgetBillPortion(
+    bill: Pick<UtilityBill, 'total' | 'splitRule' | 'partnerSharePercent' | 'paidBy' | 'paidDate'> & {
+      paidByUserId?: number | null;
+      splitParticipants?: SplitParticipant[] | null;
+      privateOwnerUserId?: number | null;
+    },
+    ctx: UtilityViewerContext,
+  ): number {
+    if (!hasSettlementDate(bill.paidDate)) return 0;
+    if (!ctx.splitEnabled) return bill.total;
+    const payerId = bill.paidByUserId != null ? Number(bill.paidByUserId) : null;
+    const pureLegacy = !bill.splitParticipants?.length && !ctx.hasConfiguredParticipants;
+    const isOutsidePayer = (id: number): boolean => {
+      const member = ctx.members.find((m) => Number(m.id) === id);
+      if (member?.role === 'partial') return true;
+      return pureLegacy && ctx.partnerId != null && id === ctx.partnerId;
+    };
+    if (ctx.isPartial) {
+      if (payerId != null) return payerId === ctx.viewerId ? bill.total : 0;
+      if (bill.paidBy === 'partner') {
+        return ctx.viewerId != null && ctx.viewerId === ctx.partnerId ? bill.total : 0;
+      }
+      if (bill.paidBy === 'household') return 0;
+      return utilitiesCalculations.viewerUtilityPortion(bill, ctx);
+    }
+    if (payerId != null) return isOutsidePayer(payerId) ? 0 : bill.total;
+    if (bill.paidBy === 'household') return bill.total;
+    if (bill.paidBy === 'partner') return 0;
+    return utilitiesCalculations.viewerUtilityPortion(bill, ctx);
+  },
+
   splitRuleLabel(
     rule: UtilitySplitRule,
     onHouseholdSide: boolean,
@@ -611,18 +794,35 @@ export const utilitiesCalculations = {
     existingBill?: UtilityBill | null,
   ): CreateUtilityBillPayload {
     const keepExistingRule = !splitEnabled && !!existingBill;
+    const splitRule = keepExistingRule
+      ? normalizeUtilitySplitRule(existingBill.splitRule)
+      : normalizeUtilitySplitRule(fields.splitRule);
     return {
       type: fields.type,
       total: Number(fields.total),
       dueDate: fields.dueDate,
-      splitRule: keepExistingRule
-        ? normalizeUtilitySplitRule(existingBill.splitRule)
-        : normalizeUtilitySplitRule(fields.splitRule),
+      splitRule,
       partnerSharePercent: normalizePartnerSharePercent(
         keepExistingRule
           ? existingBill.partnerSharePercent
           : (fields.partnerSharePercent ?? existingBill?.partnerSharePercent),
       ),
+      // Shared: the participant list (null resets to the household
+      // default). Private: no participants, the owner instead.
+      splitParticipants: keepExistingRule
+        ? (existingBill.splitParticipants ?? null)
+        : splitRule === 'shared'
+          ? fields.splitParticipants === undefined
+            ? (existingBill?.splitParticipants ?? null)
+            : normalizeSplitParticipants(fields.splitParticipants)
+          : null,
+      privateOwnerUserId: keepExistingRule
+        ? (existingBill.privateOwnerUserId ?? null)
+        : splitRule === 'shared'
+          ? null
+          : fields.privateOwnerUserId === undefined
+            ? (existingBill?.privateOwnerUserId ?? null)
+            : fields.privateOwnerUserId,
       paidBy: existingBill ? existingBill.paidBy : null,
       paidByUserId: existingBill ? existingBill.paidByUserId : null,
       paidDate: existingBill ? existingBill.paidDate : null,
@@ -634,18 +834,27 @@ export const utilitiesCalculations = {
     year: number,
     month: number,
     defaultPartnerSharePercent = 50,
+    defaultParticipants?: SplitParticipant[] | null,
   ): CreateUtilityBillPayload {
     const targetMonth = month.toString().padStart(2, '0');
     const targetYearMonth = `${year}-${targetMonth}`;
+    const splitRule = normalizeUtilitySplitRule(template.split_rule);
     return {
       type: template.type,
       total: template.total,
       dueDate: `${targetYearMonth}-${String(template.due_day).padStart(2, '0')}`,
-      splitRule: normalizeUtilitySplitRule(template.split_rule),
+      splitRule,
       partnerSharePercent: normalizePartnerSharePercent(
         template.partner_share_percent,
         normalizePartnerSharePercent(defaultPartnerSharePercent),
       ),
+      // A shared template bill snapshots the current default split;
+      // a template with its own legacy ratio keeps that ratio.
+      splitParticipants:
+        splitRule === 'shared' && template.partner_share_percent == null
+          ? normalizeSplitParticipants(defaultParticipants)
+          : null,
+      privateOwnerUserId: null,
       paidBy: null,
       paidByUserId: null,
       paidDate: null,

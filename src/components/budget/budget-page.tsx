@@ -415,8 +415,9 @@ export function BudgetPage() {
       label:
         formatDisplayName(member.first_name, member.last_name) || 'Családtag',
       side:
-        utilityLabels.partnerId != null &&
-        Number(member.id) === Number(utilityLabels.partnerId)
+        member.role === 'partial' ||
+        (utilityLabels.partnerId != null &&
+          Number(member.id) === Number(utilityLabels.partnerId))
           ? ('partner' as const)
           : ('household' as const),
     })),

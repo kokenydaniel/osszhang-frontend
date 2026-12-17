@@ -23,7 +23,7 @@ export const help = {
     business:
       'A vállalkozás (Little Loom) tárgyhavi árbevétele a rögzített rendelésekből.',
     utilities:
-      'Rezsi mérleg: ki mennyit fizetett és ki mennyivel tartozik a partnernek. Megosztás nélkül csak a havi számlák összege.',
+      'Rezsi elszámolás: minden résztvevőnél látszik, mekkora rész esik rá, mennyit fizetett ki, és ki kinek mennyivel tartozik. Megosztás nélkül csak a havi számlák összege.',
     debts:
       'Összes aktív hitel és kölcsön hátraléka (eredeti összeg mínusz eddig törlesztve).',
     aiBriefing:
@@ -47,7 +47,7 @@ export const help = {
 
   budget: {
     manualBalance:
-      'A háztartás jelenlegi pénze (bankszámla + készpénz). A rezsi elszámolás automatikusan módosítja, ha a partner kifizet téged.',
+      'A háztartás jelenlegi pénze (bankszámla + készpénz). A rezsi elszámolás automatikusan módosítja, amikor egy résztvevő rendez a háztartás felé.',
     payable:
       'Ebben a hónapban esedékes, de még nem kifizetett kiadások és rezsi együtt. Rezsinél megosztás esetén a te részed (a közös számla rád eső százaléka, saját szabálynál a teljes összeg) számít — nem a teljes számla.',
     remaining: 'Becsült szabad keret: jelenlegi egyenleg mínusz a még fizetendő összeg.',
@@ -177,11 +177,11 @@ export const help = {
 
   utilities: {
     balance:
-      'Ki mennyivel tartozik a másiknak ebben a hónapban. A „Tartozás rendezése” rögzíti az elszámolást (nem új rezsi sor), és a költségvetésben bevételként vagy kiadásként jelenik meg.',
+      'Ki kinek mennyivel tartozik ebben a hónapban, a kifizetett számlákból. Minden résztvevőnél lenyitható, számlánként miből jön ki a rá eső rész és a kifizetett összeg. Az elszámolás rögzítése nem új rezsi sor, a költségvetésben bevételként vagy kiadásként jelenik meg.',
     settlementRecord:
-      'A hónap rezsi-tartozása rendezve. A költségvetésben külön „Rezsi elszámolás” tételként látszik — bevétel, ha a partner fizetett neked; kiadás, ha te fizettél neki.',
+      'A hónap rezsi-tartozása rendezve. A költségvetésben külön „Rezsi elszámolás” tételként látszik — bevétel, ha egy résztvevő fizetett a háztartásnak; kiadás, ha a háztartás fizetett neki.',
     wePaid: 'Ti általatok befizetett közüzemi és egyéb rezsi összege.',
-    partnerPaid: 'A partner által befizetett összeg ebben a hónapban.',
+    partnerPaid: 'A többi résztvevő által befizetett összeg ebben a hónapban.',
     totalBills: 'Összes rögzített rezsi tétel a kiválasztott hónapban.',
     paid: 'Már kifizetett (paidDate) rezsi tételek összege ebben a hónapban.',
     waiting: 'Még nyitott, fizetendő rezsik összege ebben a hónapban.',
@@ -204,11 +204,11 @@ export const help = {
     settlementIntro:
       'Rezsi megosztás be van kapcsolva — válaszd ki, ki fizeti ezt a konkrét számlát. A magyarázat mindig látható.',
     settlementShared:
-      'Közös költség: a számlát a beállított arányban viselitek (pl. 70–30%). Aki kifizette, annak a másik része tartozásként jelenik meg a havi rezsi-elszámolásban.',
+      'Közös költség: a számlát a résztvevők a saját százalékuk arányában viselik (az összesen mindig 100%). Aki kifizette, annak a többiek része tartozásként jelenik meg a havi rezsi-elszámolásban. Egy csúszka mozgatásakor a többiek aránya magától igazodik; a lakat rögzíti egy résztvevő arányát.',
     settlementMine:
-      'Te fizeted a teljes számlát egyedül — a teljes összeg a te oldaladon költésként, a partner felé tartozás jelezhető a mérlegben.',
+      'Egyvalaki viseli a teljes számlát egyedül — a teljes összeg az ő részét terheli, és ha más fizette ki, az elszámolásban tartozásként jelenik meg.',
     settlementPartner:
-      'A partner fizeti a teljes számlát — nálad ez nem számít közvetlen költésnek, csak nyilvántartás és a mérleg számára.',
+      'Magánköltségnél a kiválasztott résztvevő viseli a teljes összeget, a többieknek nem jut belőle rész.',
   },
 
   meters: {
@@ -264,7 +264,7 @@ export const help = {
       'SumUp Merchant kód (pl. MH4H92C7) — a SumUp Dashboard → Fiók / Bolt adatai alatt, vagy a tranzakciók URL-jében.',
     sumupApiKey:
       'SumUp API kulcs (sup_sk_…). SumUp Developer / Dashboard → API kulcsok. Szükséges jogosultság: tranzakció előzmények (transactions.history) és profil / kifizetések (user.profile vagy user.profile_readonly). Titkosítva tároljuk.',
-    splitPartner: 'Rezsi megosztásnál a másik fél háztartási tagja.',
+    splitPartner: 'A résztvevők a háztartás tagjai közül választhatók, mindenkinek saját százaléka van, az összesen mindig 100%. Egy csúszka mozgatásakor a többiek aránya magától igazodik, a lakat pedig rögzíti egy résztvevő arányát.',
     inviteUsername: 'Az új tag ezzel a felhasználónévvel lép be (kisbetű, pl. anna).',
     invitePassword: 'Ideiglenes jelszó — első belépés után érdemes cserélni.',
     inviteRole: 'Tulajdonos: mindent lát és szerkeszt, meghívhat másokat. Szerkesztő: látja és szerkeszti a közös pénzügyeket. Csak néző: mindent lát, semmit nem módosít. Részleges résztvevő: csak a rezsit és a saját részét látja.',

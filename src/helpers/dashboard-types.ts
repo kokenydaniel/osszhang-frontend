@@ -67,5 +67,7 @@ export type DashboardSnapshotInput = {
   exchangeRates: Record<string, number>;
   onHouseholdSide: boolean;
   partnerId: number | null | undefined;
+  /** Multi-participant budget portions; legacy side math without it. */
+  utilityViewerContext?: import('@/calculations/utilities').UtilityViewerContext;
   todayStr: string;
 };

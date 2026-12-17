@@ -56,14 +56,15 @@ export function useBudgetYearData(params: {
   const utilitySplitConfigured =
     user?.household?.utility_split_enabled ?? user?.household?.utility_split_enabled ?? false;
   const utilitySplitEnabled = utilitySplitConfigured && canUseFeature(user, 'utility_split');
-  const partnerId =
-    user?.household?.utility_split_partner_id ?? user?.household?.utility_split_partner_id;
-  const onHouseholdSide = utilitiesCalculations.isHouseholdSide(user?.id, partnerId);
+  const utilityViewerContext = useMemo(
+    () => utilitiesCalculations.viewerContextFor(user, utilitySplitEnabled),
+    [user, utilitySplitEnabled],
+  );
 
   const getBillPortion = useCallback(
     (bill: import('@/types').UtilityBill) =>
-      utilitiesCalculations.budgetBillPortion(bill, onHouseholdSide, utilitySplitEnabled),
-    [onHouseholdSide, utilitySplitEnabled],
+      utilitiesCalculations.viewerBudgetBillPortion(bill, utilityViewerContext),
+    [utilityViewerContext],
   );
 
   const walletDebts = useMemo(() => {

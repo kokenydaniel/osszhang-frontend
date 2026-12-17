@@ -12,7 +12,7 @@ import {
   canEditHousehold,
   isPartialHouseholdUser,
 } from '@/utils/household-role';
-import { splitRatioLabel, utilitiesCalculations } from '@/calculations/utilities';
+import { utilitiesCalculations } from '@/calculations/utilities';
 import { resolveUtilitiesSettings } from '@/settings/utilities';
 import type { UtilityBill } from '@/types';
 import type { UtilitiesIndex } from '@/types/utilities';
@@ -89,25 +89,11 @@ export function UtilitiesPageContent({
     [data.settlements, selectedYear, selectedMonth],
   );
 
-  const balance = useMemo(
-    () =>
-      utilitiesCalculations.computeNetBalance(
-        filteredBills,
-        user?.id,
-        utilityLabels.partnerId,
-        utilitySplitEnabled,
-      ),
-    [filteredBills, user?.id, utilityLabels.partnerId, utilitySplitEnabled],
+  const splitCtx = useMemo(
+    () => utilitiesCalculations.splitContextFor(user),
+    [user],
   );
-
-  const ratio = useMemo(
-    () =>
-      utilitiesCalculations.summarizeSplitRatio(
-        filteredBills,
-        utilitiesSettings.partner_share_percent,
-      ),
-    [filteredBills, utilitiesSettings.partner_share_percent],
-  );
+  const isPartial = isPartialHouseholdUser(user);
 
   const monthSummary = useMemo(
     () => utilitiesCalculations.summarizeMonth(filteredBills, utilitySplitEnabled, today()),
@@ -115,16 +101,28 @@ export function UtilitiesPageContent({
   );
 
   const handleSettle = useCallback(async () => {
-    if (!isAdmin || balance.netBalance === 0 || monthSettlement) return;
+    if (!isAdmin || monthSettlement) return;
     setSettling(true);
     try {
       const res = await utilitiesClient.settleMonth(selectedMonth, selectedYear);
       if (!res || res[0] !== StatusCodes.Http200) throw new Error('API Error');
-      const settlement = (res[1] as { settlement: { direction: string; amount: number } }).settlement;
+      const settlement = (
+        res[1] as {
+          settlement: {
+            direction: string;
+            amount: number;
+            transfers?: Array<{ from_name: string; to_name: string; amount: number }>;
+          };
+        }
+      ).settlement;
       const msg =
-        settlement.direction === 'partner_pays_household'
-          ? `Elszámolás rögzítve — bevétel és egyenleg +${formatHUF(settlement.amount)}`
-          : `Elszámolás rögzítve — kiadás és egyenleg −${formatHUF(settlement.amount)}`;
+        settlement.transfers && settlement.transfers.length > 0
+          ? `Elszámolás rögzítve — ${settlement.transfers
+              .map((t) => `${t.from_name} ad ${t.to_name} részére ${formatHUF(t.amount)}`)
+              .join(', ')}`
+          : settlement.direction === 'partner_pays_household'
+            ? `Elszámolás rögzítve — bevétel és egyenleg +${formatHUF(settlement.amount)}`
+            : `Elszámolás rögzítve — kiadás és egyenleg −${formatHUF(settlement.amount)}`;
       addNotification(msg, 'success');
       syncAfterUtilitiesSettlementMutation(res[1], { selectedYear, selectedMonth });
       if (!res[1].bills || !res[1].settlements) {
@@ -137,7 +135,6 @@ export function UtilitiesPageContent({
     }
   }, [
     addNotification,
-    balance.netBalance,
     isAdmin,
     monthSettlement,
     activeWalletId,
@@ -223,10 +220,12 @@ export function UtilitiesPageContent({
             utilitySplitEnabled={utilitySplitEnabled}
             isAdmin={isAdmin}
             utilityLabels={utilityLabels}
+            splitCtx={splitCtx}
+            bills={sortedBills}
+            viewerId={user?.id != null ? Number(user.id) : null}
+            isPartial={isPartial}
             selectedMonth={selectedMonth}
             selectedYear={selectedYear}
-            balance={balance}
-            ratio={ratio}
             onSettle={() => void handleSettle()}
             settling={settling}
           />
@@ -241,6 +240,7 @@ export function UtilitiesPageContent({
             selectedYear={selectedYear}
             utilitySplitEnabled={utilitySplitEnabled}
             utilityLabels={utilityLabels}
+            splitCtx={splitCtx}
             members={user?.household?.users ?? []}
             currentUserId={user?.id != null ? Number(user.id) : null}
             defaultPayerUserId={utilitiesSettings.default_payer_user_id}
@@ -302,18 +302,23 @@ export function UtilitiesPageContent({
               ))}
             </dl>
             <p className="mt-3 text-[13px] leading-relaxed text-[#5A6B84]">
-              {utilitySplitEnabled && utilityLabels.splitPartnerUser ? (
+              {utilitySplitEnabled && (splitCtx.defaultParticipants?.length ?? 0) > 0 ? (
                 <>
-                  A közös számlákat{' '}
-                  {ratio.mixed
-                    ? 'számlánként eltérő arányban'
-                    : `${splitRatioLabel(ratio.partnerSharePercent)} arányban`}{' '}
-                  viselitek ({utilityLabels.householdSideLabel} /{' '}
-                  {utilityLabels.partnerSideLabel}). Aki kifizette a számlát, annak a másik része
-                  tartozás: az elszámolás kártya soronként mutatja, miből jön ki a rendezendő
-                  összeg. Magánköltségnél a teljes összeg azt terheli, akié a költség, ha a másik
-                  fizette ki. A még fizetendő közös számlák része csak kifizetés után kerül az
-                  elszámolásba.
+                  A közös számlákat a résztvevők a saját százalékuk arányában viselik
+                  {splitCtx.defaultParticipants
+                    ? ` (alapmegosztás: ${splitCtx.defaultParticipants
+                        .map(
+                          (p) =>
+                            `${splitCtx.members.find((m) => Number(m.id) === p.userId)?.name ?? 'Családtag'} ${p.percent}%`,
+                        )
+                        .join(' · ')})`
+                    : ''}
+                  , számlánként eltérő arány is megadható. Aki kifizette a számlát, annak a
+                  többiek része tartozás: az elszámolás kártyán minden résztvevőnél lenyitható,
+                  számlánként miből jön ki a rá eső rész és a kifizetett összeg, a rendezendő
+                  átutalások pedig összevonva látszanak. Magánköltségnél a teljes összeg azt
+                  terheli, akié a költség. A még fizetendő számlák része csak kifizetés után
+                  kerül az elszámolásba.
                 </>
               ) : (
                 <>

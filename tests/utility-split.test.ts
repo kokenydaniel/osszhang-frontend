@@ -1,0 +1,584 @@
+import { describe, expect, it } from 'vitest';
+import {
+  addParticipant,
+  billSharePercents,
+  computeMultiSettlement,
+  defaultParticipantsFromLegacy,
+  deriveLegacyPartner,
+  equalSplit,
+  equalizePercents,
+  greedyTransfers,
+  normalizeSplitParticipants,
+  participantsEqual,
+  redistributePercents,
+  removeParticipant,
+  type SplitContext,
+} from '@/calculations/utility-split';
+import { utilitiesCalculations, type UtilityViewerContext } from '@/calculations/utilities';
+import { resolveUtilitiesSettings, utilitiesSettingsForApi } from '@/settings/utilities';
+import type { UtilityBill } from '@/types/utilities';
+import { utilitySplitTransfers } from '@/calculations/sharing';
+import type { UtilitySplitSettlement } from '@/types/sharing';
+
+const sum = (list: Array<{ percent: number }>) => list.reduce((s, p) => s + p.percent, 0);
+const percents = (list: Array<{ percent: number }>) => list.map((p) => p.percent);
+
+function bill(partial: Partial<UtilityBill>): UtilityBill {
+  return {
+    id: 1,
+    type: 'Villany',
+    total: 10000,
+    dueDate: '2026-12-10',
+    paidDate: null,
+    paidBy: null,
+    paidByUserId: null,
+    splitRule: 'shared',
+    partnerSharePercent: 50,
+    splitParticipants: null,
+    privateOwnerUserId: null,
+    ...partial,
+  };
+}
+
+describe('redistributePercents (slider)', () => {
+  const start = [
+    { userId: 1, percent: 50 },
+    { userId: 2, percent: 30 },
+    { userId: 3, percent: 20 },
+  ];
+
+  it('50/30/20 -> first to 60 gives 60/24/16, total stays 100', () => {
+    const next = redistributePercents(start, 1, 60);
+    expect(percents(next)).toEqual([60, 24, 16]);
+    expect(sum(next)).toBe(100);
+  });
+
+  it('moving down spreads the freed percent proportionally', () => {
+    // 50 -> 20 frees 30; 30:20 ratio gains 18 and 12.
+    expect(percents(redistributePercents(start, 1, 20))).toEqual([20, 48, 32]);
+  });
+
+  it('two participants always mirror each other', () => {
+    const two = [
+      { userId: 1, percent: 70 },
+      { userId: 2, percent: 30 },
+    ];
+    expect(percents(redistributePercents(two, 2, 45))).toEqual([55, 45]);
+    expect(percents(redistributePercents(two, 1, 100))).toEqual([100, 0]);
+    expect(percents(redistributePercents(two, 1, 0))).toEqual([0, 100]);
+  });
+
+  it('edge 100/0/0: pulling the 100 down splits equally over the zeros', () => {
+    const edge = [
+      { userId: 1, percent: 100 },
+      { userId: 2, percent: 0 },
+      { userId: 3, percent: 0 },
+    ];
+    expect(percents(redistributePercents(edge, 1, 40))).toEqual([40, 30, 30]);
+    expect(percents(redistributePercents(edge, 2, 25))).toEqual([75, 25, 0]);
+  });
+
+  it('rounding: largest remainder keeps the total at exactly 100', () => {
+    const thirds = equalSplit([1, 2, 3]);
+    expect(percents(thirds)).toEqual([34, 33, 33]);
+    const next = redistributePercents(thirds, 1, 50);
+    expect(sum(next)).toBe(100);
+    expect(percents(next)).toEqual([50, 25, 25]);
+    const awkward = [
+      { userId: 1, percent: 33 },
+      { userId: 2, percent: 33 },
+      { userId: 3, percent: 34 },
+    ];
+    for (const target of [1, 7, 17, 41, 66, 99]) {
+      expect(sum(redistributePercents(awkward, 2, target))).toBe(100);
+    }
+  });
+
+  it('locked participants never move; the rest absorbs the change', () => {
+    const next = redistributePercents(start, 1, 60, [3]);
+    expect(percents(next)).toEqual([60, 20, 20]);
+  });
+
+  it('all others locked: the slider is capped at 100 - locked sum', () => {
+    const next = redistributePercents(start, 1, 90, [2, 3]);
+    expect(percents(next)).toEqual([50, 30, 20]);
+    const down = redistributePercents(start, 1, 10, [2, 3]);
+    // Capped both ways: nowhere for the freed percent to go.
+    expect(sum(down)).toBe(100);
+    expect(percents(down)).toEqual([50, 30, 20]);
+  });
+
+  it('a locked participant cannot be moved directly', () => {
+    expect(percents(redistributePercents(start, 2, 80, [2]))).toEqual([50, 30, 20]);
+  });
+
+  it('clamps out-of-range input', () => {
+    expect(percents(redistributePercents(start, 1, 140))).toEqual([100, 0, 0]);
+    expect(percents(redistributePercents(start, 1, -5))).toEqual([0, 60, 40]);
+  });
+});
+
+describe('add / remove / equal participants', () => {
+  it('equalSplit sums to 100 for any count', () => {
+    for (const n of [1, 2, 3, 4, 6, 7]) {
+      const ids = Array.from({ length: n }, (_, i) => i + 1);
+      expect(sum(equalSplit(ids))).toBe(100);
+    }
+    expect(percents(equalSplit([1, 2, 3, 4]))).toEqual([25, 25, 25, 25]);
+  });
+
+  it('adding takes an equal-ish share proportionally from the rest', () => {
+    const two = [
+      { userId: 1, percent: 70 },
+      { userId: 2, percent: 30 },
+    ];
+    const three = addParticipant(two, 3);
+    expect(sum(three)).toBe(100);
+    expect(three[2]).toEqual({ userId: 3, percent: 33 });
+    expect(percents(three)).toEqual([47, 20, 33]);
+    expect(addParticipant([], 5)).toEqual([{ userId: 5, percent: 100 }]);
+    expect(addParticipant(two, 1)).toEqual(two);
+  });
+
+  it('removing spreads the percent proportionally', () => {
+    const three = [
+      { userId: 1, percent: 50 },
+      { userId: 2, percent: 30 },
+      { userId: 3, percent: 20 },
+    ];
+    expect(percents(removeParticipant(three, 3))).toEqual([63, 37]);
+    expect(percents(removeParticipant(three, 1))).toEqual([60, 40]);
+    expect(removeParticipant([{ userId: 1, percent: 100 }], 1)).toEqual([]);
+  });
+
+  it('normalize accepts snake_case and rescales to 100', () => {
+    expect(
+      normalizeSplitParticipants([
+        { user_id: 1, percent: 50 },
+        { user_id: 2, percent: 30 },
+      ]),
+    ).toEqual([
+      { userId: 1, percent: 63 },
+      { userId: 2, percent: 37 },
+    ]);
+    expect(normalizeSplitParticipants(null)).toBeNull();
+    expect(normalizeSplitParticipants([])).toBeNull();
+    expect(normalizeSplitParticipants([{ userId: 'x', percent: 50 }])).toBeNull();
+  });
+
+  it('participantsEqual ignores order', () => {
+    expect(
+      participantsEqual(
+        [
+          { userId: 1, percent: 60 },
+          { userId: 2, percent: 40 },
+        ],
+        [
+          { userId: 2, percent: 40 },
+          { userId: 1, percent: 60 },
+        ],
+      ),
+    ).toBe(true);
+    expect(participantsEqual([{ userId: 1, percent: 60 }], null)).toBe(false);
+  });
+});
+
+describe('legacy derivation', () => {
+  const members = [
+    { id: 1, role: 'admin' },
+    { id: 2, role: 'editor' },
+    { id: 3, role: 'partial' },
+  ];
+
+  it('legacy partner + percent becomes a participant list', () => {
+    const list = defaultParticipantsFromLegacy({
+      partnerId: 3,
+      partnerSharePercent: 30,
+      members,
+    });
+    expect(list).toEqual([
+      { userId: 1, percent: 35 },
+      { userId: 2, percent: 35 },
+      { userId: 3, percent: 30 },
+    ]);
+    expect(
+      defaultParticipantsFromLegacy({ partnerId: null, partnerSharePercent: 30, members }),
+    ).toBeNull();
+  });
+
+  it('derived legacy partner prefers the partial participant', () => {
+    const list = [
+      { userId: 1, percent: 40 },
+      { userId: 2, percent: 30 },
+      { userId: 3, percent: 30 },
+    ];
+    expect(deriveLegacyPartner(list, members, null)).toEqual({
+      partnerId: 3,
+      partnerSharePercent: 30,
+    });
+    // No partial participant: keep the configured partner, else second.
+    const fullMembers = members.map((m) => ({ ...m, role: 'editor' }));
+    expect(deriveLegacyPartner(list, fullMembers, 2).partnerId).toBe(2);
+    expect(deriveLegacyPartner(list, fullMembers, null).partnerId).toBe(2);
+  });
+});
+
+describe('multi settlement', () => {
+  const ctx: SplitContext = {
+    defaultParticipants: [
+      { userId: 1, percent: 50 },
+      { userId: 2, percent: 30 },
+      { userId: 3, percent: 20 },
+    ],
+    partnerId: 3,
+    members: [
+      { id: 1, name: 'Anna', role: 'admin' },
+      { id: 2, name: 'Bence', role: 'editor' },
+      { id: 3, name: 'Csilla', role: 'partial' },
+    ],
+    householdSideName: 'Otthon',
+  };
+
+  it('preview example: balances and greedy transfers', () => {
+    const bills = [
+      bill({
+        id: 1,
+        type: 'Villany',
+        total: 18400,
+        paidDate: '2026-12-03',
+        paidBy: 'household',
+        paidByUserId: 1,
+        splitParticipants: ctx.defaultParticipants,
+      }),
+      bill({
+        id: 2,
+        type: 'Gáz',
+        total: 38600,
+        paidDate: '2026-12-10',
+        paidBy: 'household',
+        paidByUserId: 2,
+        splitParticipants: ctx.defaultParticipants,
+      }),
+      bill({
+        id: 3,
+        type: 'Internet',
+        total: 7200,
+        paidDate: '2026-12-08',
+        paidBy: 'partner',
+        paidByUserId: 3,
+        splitParticipants: [
+          { userId: 1, percent: 40 },
+          { userId: 2, percent: 40 },
+          { userId: 3, percent: 20 },
+        ],
+      }),
+      bill({ id: 4, type: 'Víz', total: 5400, splitParticipants: ctx.defaultParticipants }),
+    ];
+    const result = computeMultiSettlement(bills, ctx);
+    expect(result.participantBalances).toEqual([
+      { userId: 1, name: 'Anna', shareTotal: 31380, paidTotal: 18400, balance: -12980 },
+      { userId: 2, name: 'Bence', shareTotal: 19980, paidTotal: 38600, balance: 18620 },
+      { userId: 3, name: 'Csilla', shareTotal: 12840, paidTotal: 7200, balance: -5640 },
+    ]);
+    expect(result.transfers).toEqual([
+      { fromUserId: 1, fromName: 'Anna', toUserId: 2, toName: 'Bence', amount: 12980 },
+      { fromUserId: 3, fromName: 'Csilla', toUserId: 2, toName: 'Bence', amount: 5640 },
+    ]);
+    expect(result.breakdown.map((b) => b.name)).toEqual(['Villany', 'Gáz', 'Internet']);
+    expect(result.breakdown[2].shares.map((s) => s.amount)).toEqual([2880, 2880, 1440]);
+    expect(result.unpaidShares).toEqual([
+      { userId: 1, name: 'Anna', amount: 2700 },
+      { userId: 2, name: 'Bence', amount: 1620 },
+      { userId: 3, name: 'Csilla', amount: 1080 },
+    ]);
+  });
+
+  it('legacy shared bill: partner percent, remainder over default excl. partner', () => {
+    const legacy = bill({ total: 10000, partnerSharePercent: 30 });
+    // Csilla 30%; remainder 70 over Anna:Bence = 50:30 -> 44/26.
+    expect(billSharePercents(legacy, ctx)).toEqual([
+      { userId: 3, percent: 30 },
+      { userId: 1, percent: 44 },
+      { userId: 2, percent: 26 },
+    ]);
+  });
+
+  it('legacy private bills fall on their side owner', () => {
+    expect(
+      billSharePercents(bill({ splitRule: 'partner-private' }), ctx),
+    ).toEqual([{ userId: 3, percent: 100 }]);
+    expect(
+      billSharePercents(
+        bill({ splitRule: 'household-private', privateOwnerUserId: 2 }),
+        ctx,
+      ),
+    ).toEqual([{ userId: 2, percent: 100 }]);
+    // No owner recorded: household side equally.
+    expect(billSharePercents(bill({ splitRule: 'household-private' }), ctx)).toEqual([
+      { userId: 1, percent: 50 },
+      { userId: 2, percent: 50 },
+    ]);
+  });
+
+  it('legacy two-person month still balances to the old net', () => {
+    const twoCtx: SplitContext = {
+      defaultParticipants: null,
+      partnerId: 3,
+      members: ctx.members,
+      householdSideName: 'Otthon',
+    };
+    const bills = [
+      bill({
+        id: 1,
+        total: 10000,
+        paidDate: '2026-12-03',
+        paidBy: 'household',
+        partnerSharePercent: 30,
+      }),
+      bill({
+        id: 2,
+        total: 20000,
+        paidDate: '2026-12-04',
+        paidBy: 'partner',
+        paidByUserId: 3,
+        partnerSharePercent: 30,
+      }),
+    ];
+    const result = computeMultiSettlement(bills, twoCtx);
+    const csilla = result.participantBalances.find((b) => b.userId === 3);
+    // Old formula: partner owes 3000, household owes 14000 -> net -11000
+    // from the household side, i.e. Csilla is owed 11000.
+    expect(csilla?.balance).toBe(11000);
+    expect(result.participantBalances.reduce((s, b) => s + b.balance, 0)).toBe(0);
+    expect(result.transfers.reduce((s, t) => s + t.amount, 0)).toBe(11000);
+    expect(result.transfers.every((t) => t.toUserId === 3)).toBe(true);
+  });
+
+  it('greedy transfers settle every balance', () => {
+    const balances = [
+      { userId: 1, name: 'A', balance: -5000 },
+      { userId: 2, name: 'B', balance: 3000 },
+      { userId: 3, name: 'C', balance: -1000 },
+      { userId: 4, name: 'D', balance: 3000 },
+    ];
+    const transfers = greedyTransfers(balances);
+    const net = new Map(balances.map((b) => [b.userId, b.balance]));
+    for (const t of transfers) {
+      net.set(t.fromUserId, (net.get(t.fromUserId) ?? 0) + t.amount);
+      net.set(t.toUserId, (net.get(t.toUserId) ?? 0) - t.amount);
+    }
+    expect([...net.values()]).toEqual([0, 0, 0, 0]);
+  });
+});
+
+describe('budget portions with participants', () => {
+  const members = [
+    { id: 1, role: 'admin' },
+    { id: 2, role: 'editor' },
+    { id: 3, role: 'partial' },
+  ];
+  const participants = [
+    { userId: 1, percent: 40 },
+    { userId: 2, percent: 30 },
+    { userId: 3, percent: 30 },
+  ];
+  const fullCtx: UtilityViewerContext = {
+    viewerId: 1,
+    isPartial: false,
+    partnerId: 3,
+    splitEnabled: true,
+    defaultParticipants: participants,
+    hasConfiguredParticipants: true,
+    members,
+  };
+  const partialCtx: UtilityViewerContext = { ...fullCtx, viewerId: 3, isPartial: true };
+
+  it('full member budget bears total minus the partial share', () => {
+    const shared = bill({ total: 10000, splitParticipants: participants });
+    expect(utilitiesCalculations.viewerUtilityPortion(shared, fullCtx)).toBe(7000);
+    expect(utilitiesCalculations.viewerUtilityPortion(shared, partialCtx)).toBe(3000);
+  });
+
+  it('only full members splitting: the common pot bears the whole bill', () => {
+    const fullOnly = [
+      { userId: 1, percent: 60 },
+      { userId: 2, percent: 40 },
+    ];
+    const shared = bill({ total: 10000, splitParticipants: fullOnly });
+    expect(utilitiesCalculations.viewerUtilityPortion(shared, fullCtx)).toBe(10000);
+  });
+
+  it('pure legacy setup keeps the old household share', () => {
+    const legacyCtx: UtilityViewerContext = {
+      ...fullCtx,
+      defaultParticipants: null,
+      hasConfiguredParticipants: false,
+    };
+    const shared = bill({ total: 10000, partnerSharePercent: 30 });
+    expect(utilitiesCalculations.viewerUtilityPortion(shared, legacyCtx)).toBe(7000);
+    expect(
+      utilitiesCalculations.viewerUtilityPortion(shared, { ...legacyCtx, viewerId: 3, isPartial: true }),
+    ).toBe(3000);
+  });
+
+  it('paid portion follows who paid', () => {
+    const paidByPartial = bill({
+      total: 10000,
+      paidDate: '2026-12-03',
+      paidBy: 'partner',
+      paidByUserId: 3,
+      splitParticipants: participants,
+    });
+    expect(utilitiesCalculations.viewerBudgetBillPortion(paidByPartial, fullCtx)).toBe(0);
+    expect(utilitiesCalculations.viewerBudgetBillPortion(paidByPartial, partialCtx)).toBe(10000);
+    const paidByFull = { ...paidByPartial, paidBy: 'household' as const, paidByUserId: 2 };
+    expect(utilitiesCalculations.viewerBudgetBillPortion(paidByFull, fullCtx)).toBe(10000);
+    expect(utilitiesCalculations.viewerBudgetBillPortion(paidByFull, partialCtx)).toBe(0);
+  });
+
+  it('private bill of the partial participant is outside the household budget', () => {
+    const priv = bill({
+      total: 4000,
+      splitRule: 'partner-private',
+      privateOwnerUserId: 3,
+    });
+    expect(utilitiesCalculations.viewerUtilityPortion(priv, fullCtx)).toBe(0);
+    expect(utilitiesCalculations.viewerUtilityPortion(priv, partialCtx)).toBe(4000);
+  });
+});
+
+describe('settings split_participants', () => {
+  it('resolves and round-trips through the API payload', () => {
+    const settings = resolveUtilitiesSettings({
+      utilities_settings: {
+        split_participants: [
+          { user_id: 1, percent: 50 },
+          { user_id: 2, percent: 30 },
+          { user_id: 3, percent: 20 },
+        ],
+      },
+    });
+    expect(settings.split_participants).toEqual([
+      { user_id: 1, percent: 50 },
+      { user_id: 2, percent: 30 },
+      { user_id: 3, percent: 20 },
+    ]);
+    expect(utilitiesSettingsForApi(settings).split_participants).toEqual(
+      settings.split_participants,
+    );
+    expect(resolveUtilitiesSettings(null).split_participants).toEqual([]);
+  });
+});
+
+describe('bill form payload participants', () => {
+  it('shared override, reset to default, and private owner', () => {
+    const override = utilitiesCalculations.buildBillFormPayload(
+      {
+        type: 'Internet',
+        total: '7200',
+        dueDate: '2026-12-10',
+        splitRule: 'shared',
+        partnerSharePercent: 20,
+        splitParticipants: [
+          { userId: 1, percent: 40 },
+          { userId: 2, percent: 40 },
+          { userId: 3, percent: 20 },
+        ],
+        privateOwnerUserId: null,
+      },
+      true,
+      null,
+    );
+    expect(override.splitParticipants).toHaveLength(3);
+    expect(override.privateOwnerUserId).toBeNull();
+
+    const existing = bill({
+      splitParticipants: [{ userId: 1, percent: 100 }],
+    });
+    const reset = utilitiesCalculations.buildBillFormPayload(
+      {
+        type: 'Internet',
+        total: '7200',
+        dueDate: '2026-12-10',
+        splitRule: 'shared',
+        splitParticipants: null,
+      },
+      true,
+      existing,
+    );
+    expect(reset.splitParticipants).toBeNull();
+
+    const priv = utilitiesCalculations.buildBillFormPayload(
+      {
+        type: 'Előfizetés',
+        total: '3000',
+        dueDate: '2026-12-10',
+        splitRule: 'household-private',
+        privateOwnerUserId: 2,
+      },
+      true,
+      null,
+    );
+    expect(priv.splitParticipants).toBeNull();
+    expect(priv.privateOwnerUserId).toBe(2);
+  });
+});
+
+
+describe('equalize and dashboard transfers', () => {
+  it('equalize respects locked percents', () => {
+    const list = [
+      { userId: 1, percent: 50 },
+      { userId: 2, percent: 30 },
+      { userId: 3, percent: 20 },
+    ];
+    expect(percents(equalizePercents(list))).toEqual([34, 33, 33]);
+    expect(percents(equalizePercents(list, [3]))).toEqual([40, 40, 20]);
+  });
+
+  it('dashboard transfers merge months and filter for partial viewers', () => {
+    const split: UtilitySplitSettlement = {
+      enabled: true,
+      partner: { id: 3, name: 'Csilla' },
+      partner_share_percent: 20,
+      participants: [
+        { user_id: 1, name: 'Anna', percent: 50 },
+        { user_id: 2, name: 'Bence', percent: 30 },
+        { user_id: 3, name: 'Csilla', percent: 20 },
+      ],
+      total_net_amount: 0,
+      open_months: [
+        {
+          year: 2026,
+          month: 11,
+          net_amount: 0,
+          partner_owes: 0,
+          household_owes: 0,
+          transfers: [
+            { from_user_id: 1, from_name: 'Anna', to_user_id: 2, to_name: 'Bence', amount: 1000 },
+            { from_user_id: 3, from_name: 'Csilla', to_user_id: 2, to_name: 'Bence', amount: 500 },
+          ],
+        },
+        {
+          year: 2026,
+          month: 12,
+          net_amount: 0,
+          partner_owes: 0,
+          household_owes: 0,
+          transfers: [
+            { from_user_id: 1, from_name: 'Anna', to_user_id: 2, to_name: 'Bence', amount: 250 },
+          ],
+        },
+      ],
+    };
+    expect(utilitySplitTransfers(split)).toEqual([
+      { fromUserId: 1, fromName: 'Anna', toUserId: 2, toName: 'Bence', amount: 1250 },
+      { fromUserId: 3, fromName: 'Csilla', toUserId: 2, toName: 'Bence', amount: 500 },
+    ]);
+    expect(
+      utilitySplitTransfers(split, { viewerId: 3, isPartial: true }),
+    ).toEqual([
+      { fromUserId: 3, fromName: 'Csilla', toUserId: 2, toName: 'Bence', amount: 500 },
+    ]);
+  });
+});

@@ -646,7 +646,7 @@ export function HouseholdOnboardingWizard() {
                             <TierBadge tier={tierForOnboardingFeature('utility_split')} />
                           </div>
                           <p className="text-xs text-muted-foreground mt-0.5">
-                            Közös számlák elszámolása partnerekkel (partnert később állíthatod be).
+                            Közös számlák elszámolása több résztvevő között (a résztvevőket később állíthatod be).
                           </p>
                         </div>
                         <Switch checked={utilitySplit} onCheckedChange={setUtilitySplit} aria-label="Rezsi megosztás" />

@@ -133,6 +133,9 @@ function GenerateFromTemplatesButton({
           selectedMonth,
           resolveUtilitiesSettings(useAuthStore.getState().user?.household)
             .partner_share_percent,
+          utilitiesCalculations.configuredSplitParticipants(
+            useAuthStore.getState().user?.household,
+          ),
         );
         const res = await utilitiesClient.create(payload as Parameters<typeof utilitiesClient.create>[0]);
         if (!res || (res[0] !== StatusCodes.Http200 && res[0] !== StatusCodes.Http201)) throw new Error('API Error');

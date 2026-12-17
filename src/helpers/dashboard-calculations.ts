@@ -2,7 +2,11 @@ import { formatDate, formatHUF, compareDates, hasSettlementDate, isDueOverdue } 
 import { resolveEffectiveBalance } from '@/calculations/bank-sync';
 import type { BankSyncStatus } from '@/types/bank';
 import { dayjs, formatTodayLong } from '@/utils/dates';
-import { utilitiesCalculations } from '@/calculations/utilities';
+import {
+  utilitiesCalculations,
+  type UtilityViewerContext,
+} from '@/calculations/utilities';
+import { computeMultiSettlement } from '@/calculations/utility-split';
 import { metersCalculations } from '@/calculations/meters';
 import { savingsCalculations } from '@/calculations/savings';
 import { toHuf } from '@/utils/money';
@@ -51,6 +55,7 @@ function buildSparkline(
   onHouseholdSide: boolean,
   utilitySplitEnabled: boolean,
   exchangeRates: Record<string, number>,
+  utilityViewerContext?: UtilityViewerContext,
 ): { spending: number[]; income: number[]; business: number[] } {
   const spending: number[] = [];
   const income: number[] = [];
@@ -67,7 +72,14 @@ function buildSparkline(
         .reduce((s, t) => s + toHuf(t.amount, t.currency, exchangeRates), 0) +
         bills
           .filter((b) => b.dueDate.startsWith(prefix) && b.paidDate)
-          .reduce((s, b) => s + utilitiesCalculations.ourUtilityPortion(b, onHouseholdSide, utilitySplitEnabled), 0),
+          .reduce(
+            (s, b) =>
+              s +
+              (utilityViewerContext
+                ? utilitiesCalculations.viewerUtilityPortion(b, utilityViewerContext)
+                : utilitiesCalculations.ourUtilityPortion(b, onHouseholdSide, utilitySplitEnabled)),
+            0,
+          ),
     );
     income.push(
       transactions
@@ -476,12 +488,38 @@ export function computeDashboardSnapshot(input: DashboardSnapshotInput) {
     spentThisMonth,
   } = input.cashflow;
 
-  const { netBalance: rawRezsiBalance } = utilitiesCalculations.computeNetBalance(
-    monthBills,
-    input.user?.id,
-    input.partnerId,
-    input.utilitySplitEnabled,
-  );
+  // With a configured multi-participant split, the rezsi balance is
+  // what the partial participants together owe the household side
+  // (positive) or the household owes them (negative), from the same
+  // settlement math as the utilities page. Legacy setups keep the
+  // two-party net.
+  const rawRezsiBalance =
+    input.utilityViewerContext?.hasConfiguredParticipants && input.utilitySplitEnabled
+      ? (() => {
+          const ctx = input.utilityViewerContext;
+          const multi = computeMultiSettlement(monthBills, {
+            defaultParticipants: ctx.defaultParticipants,
+            partnerId: ctx.partnerId,
+            members: ctx.members.map((m) => ({
+              id: m.id,
+              name: m.name ?? 'Családtag',
+              role: m.role,
+            })),
+          });
+          const partialIds = new Set(
+            ctx.members.filter((m) => m.role === 'partial').map((m) => m.id),
+          );
+          const outside = multi.participantBalances.filter((b) => partialIds.has(b.userId));
+          return outside.length > 0
+            ? -outside.reduce((sum, b) => sum + b.balance, 0)
+            : 0;
+        })()
+      : utilitiesCalculations.computeNetBalance(
+          monthBills,
+          input.user?.id,
+          input.partnerId,
+          input.utilitySplitEnabled,
+        ).netBalance;
   const rezsiBalance = monthSettlement ? 0 : rawRezsiBalance;
   const totalBillsThisMonth = monthBills.reduce((s, b) => s + b.total, 0);
   const externalDebts = input.debts.reduce((s, debt) => s + (debt.targetAmount - debt.paidAmount), 0);
@@ -524,7 +562,9 @@ export function computeDashboardSnapshot(input: DashboardSnapshotInput) {
           id: b.id as number,
           type: 'bill' as const,
           description: `${b.type} számla`,
-          amount: utilitiesCalculations.ourUtilityPortion(b, input.onHouseholdSide, input.utilitySplitEnabled),
+          amount: input.utilityViewerContext
+            ? utilitiesCalculations.viewerUtilityPortion(b, input.utilityViewerContext)
+            : utilitiesCalculations.ourUtilityPortion(b, input.onHouseholdSide, input.utilitySplitEnabled),
           dueDate: b.dueDate,
           category: 'Rezsi',
         }))
@@ -576,6 +616,7 @@ export function computeDashboardSnapshot(input: DashboardSnapshotInput) {
     input.onHouseholdSide,
     input.utilitySplitEnabled,
     input.exchangeRates,
+    input.utilityViewerContext,
   );
 
   // No primary metric strip: aktuális egyenleg, fizetendő, még

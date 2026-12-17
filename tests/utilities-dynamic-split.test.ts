@@ -231,12 +231,20 @@ describe('utilities settings payload', () => {
         settlement_auto_suggest: true,
         default_payer_user_id: 2,
         partner_share_percent: 30,
+        split_participants: [
+          { user_id: 1, percent: 70 },
+          { user_id: 3, percent: 30 },
+        ],
       }),
     ).toEqual({
       clone_from_previous_month: false,
       settlement_auto_suggest: true,
       default_payer_user_id: 2,
       partner_share_percent: 30,
+      split_participants: [
+        { user_id: 1, percent: 70 },
+        { user_id: 3, percent: 30 },
+      ],
     });
   });
 

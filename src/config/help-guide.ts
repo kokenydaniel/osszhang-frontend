@@ -172,23 +172,23 @@ export const HELP_GUIDE_TOPICS: HelpGuideTopic[] = [
     moduleId: 'utilities',
     path: MODULE_PATHS.utilities,
     keywords: ['rezsi', 'utilities', 'számla', 'villany', 'gáz', 'víz', 'internet', 'közös költség', 'megosztás'],
-    summary: 'Közüzemi számlák, határidők és partnerrel való elszámolás.',
+    summary: 'Közüzemi számlák, határidők és elszámolás a résztvevők között.',
     overview:
-      'A Rezsi modulban rögzíted a havi számlákat, követed mi van kifizetve, és opcionálisan megoszthatod a költséget a partnereddel. Pro csomag.',
+      'A Rezsi modulban rögzíted a havi számlákat, követed mi van kifizetve, és opcionálisan több résztvevő között is megoszthatod a költséget, mindenkinek saját százalékkal. Pro csomag.',
     howToStart: [
       'Rezsi menüpont → új számla vagy sablon alapján.',
       'Add meg az összeget, határidőt és kifizetőt.',
-      'Megosztáshoz: Beállítások → Rezsi partner beállítása.',
+      'Megosztáshoz: Beállítások → Modulok → Rezsi megosztás, ott választhatók ki a résztvevők és az arányuk.',
     ],
     features: [
       { title: 'Sablonok', description: 'Ismétlődő számlák gyors rögzítése.' },
-      { title: 'Rezsi megosztás', description: 'Pro funkció: ki fizette, ki mennyivel tartozik.' },
+      { title: 'Rezsi megosztás', description: 'Pro funkció: több résztvevő, saját százalékkal; ki fizette, ki kinek mennyivel tartozik, számlánként lenyitható bontással.' },
       { title: 'Költségvetés szinkron', description: 'Kifizetéskor megjelenik a költségvetésben is.' },
     ],
     tips: [
       'Hónap elején másold az előző hónap rezsijét — gyorsabb, mint mindent újra begépelni.',
-      'Megosztásnál minden számlánál jelöld, ki fizette — ettől lesz pontos a mérleg.',
-      'A „Tartozás rendezése” nem új számla, hanem elszámolás a partnerrel.',
+      'Megosztásnál minden számlánál jelöld, ki fizette — ettől lesz pontos az elszámolás. Egy csúszka mozgatásakor a többiek aránya magától igazodik, az összesen mindig 100%.',
+      'Az elszámolás rögzítése nem új számla, hanem a résztvevők közötti tartozás rendezése.',
     ],
   },
   {
