@@ -21,7 +21,12 @@ import { Modal } from '@/components/ui/Modal';
 import { DatePicker } from '@/components/ui/DatePicker';
 import { EmptyState, ProgressBar, StatusBadge, StatusPill, SubEnvelopeAccordion, SummaryHeader } from '@/components/design';
 
-export type BillPayerOption = { value: NonNullable<UtilityBill['paidBy']>; label: string };
+/** A household member who can be recorded as a utility bill's payer. */
+export type BillPayerOption = {
+  value: number;
+  label: string;
+  side: NonNullable<UtilityBill['paidBy']>;
+};
 
 export type BudgetTransactionFeedProps = {
   items: CashTransaction[];
@@ -46,13 +51,17 @@ export type BudgetTransactionFeedProps = {
   onDeleteTransaction: (id: number | string) => Promise<void>;
   /** Utility (rezsi) bill rows: edit in the utilities bill modal. */
   onEditBill?: (bill: UtilityBill) => void;
-  /** Utility bill paid state: paidDate + payer (payer only in split mode). */
+  /** Utility bill paid state: paidDate + payer person and derived side. */
   onUpdateBill?: (
     bill: UtilityBill,
-    patch: { paidDate: string | null; paidBy: UtilityBill['paidBy'] },
+    patch: {
+      paidDate: string | null;
+      paidBy: UtilityBill['paidBy'];
+      paidByUserId: number | null;
+    },
   ) => Promise<void>;
   onDeleteBill?: (bill: UtilityBill) => Promise<void>;
-  /** Payer choices when utility split is on; null/undefined = no split. */
+  /** Payer choices (household members by name); null/undefined = none. */
   billPayerOptions?: BillPayerOption[] | null;
   requestDelete: (options: { title: string; message: string; onConfirm: () => void | Promise<void> }) => void;
   wrapTxPending: (id: number | string, fn: () => Promise<void>) => Promise<void>;
@@ -204,7 +213,7 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
   } = props;
   const [dateModal, setDateModal] = useState<DateModalTarget | null>(null);
   const [selectedDate, setSelectedDate] = useState<string>(todayDate());
-  const [selectedPayer, setSelectedPayer] = useState<UtilityBill['paidBy']>(null);
+  const [selectedPayer, setSelectedPayer] = useState<number | null>(null);
   const [openEnvelopeIds, setOpenEnvelopeIds] = useState<ReadonlySet<string>>(new Set());
   // Categories/sections start COLLAPSED (mobile + desktop): the summary
   // shows title + total + status only, details open on tap. An explicit
@@ -247,7 +256,12 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
   const openBillDateModal = (bill: UtilityBill) => {
     setDateModal({ kind: 'bill', bill });
     setSelectedDate(hasSettlementDate(bill.paidDate) ? (bill.paidDate as string).slice(0, 10) : todayDate());
-    setSelectedPayer(bill.paidBy ?? billPayerOptions?.[0]?.value ?? null);
+    setSelectedPayer(
+      bill.paidByUserId ??
+        billPayerOptions?.find((o) => o.side === bill.paidBy)?.value ??
+        billPayerOptions?.[0]?.value ??
+        null,
+    );
   };
   const grouped = mapTransactionsToGroupedFeed(items, type, includeBills, categories, monthlyBills, getBillPortion);
   const flat = Object.values(grouped).flat();
@@ -693,7 +707,11 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
                   className="min-h-11 w-full text-xs"
                   onClick={() => {
                     if (dateModal.kind === 'bill') {
-                      void onUpdateBill?.(dateModal.bill, { paidDate: null, paidBy: null });
+                      void onUpdateBill?.(dateModal.bill, {
+                        paidDate: null,
+                        paidBy: null,
+                        paidByUserId: null,
+                      });
                     } else {
                       void onUpdateTransaction(dateModal.tx.id, { paidDate: null });
                     }
@@ -711,7 +729,11 @@ export function BudgetTransactionFeed(props: BudgetTransactionFeedProps) {
                   if (dateModal.kind === 'bill') {
                     void onUpdateBill?.(dateModal.bill, {
                       paidDate: selectedDate,
-                      paidBy: billSplit ? selectedPayer : dateModal.bill.paidBy,
+                      paidBy: billSplit
+                        ? (billPayerOptions.find((o) => o.value === selectedPayer)?.side ??
+                          'household')
+                        : dateModal.bill.paidBy,
+                      paidByUserId: billSplit ? selectedPayer : dateModal.bill.paidByUserId,
                     });
                   } else {
                     void onUpdateTransaction(dateModal.tx.id, { paidDate: selectedDate });

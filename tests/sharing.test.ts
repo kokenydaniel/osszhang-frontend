@@ -250,6 +250,7 @@ describe('sharing API normalization', () => {
     expect(parsed?.utility_split).toEqual({
       enabled: true,
       partner: { id: 3, name: 'Anna' },
+      partner_share_percent: 50,
       open_months: [
         { year: 2026, month: 11, net_amount: 5000, partner_owes: 5000, household_owes: 0 },
         { year: 2026, month: 12, net_amount: -2000, partner_owes: 0, household_owes: 2000 },
@@ -275,6 +276,7 @@ describe('utility split in the settlement panel', () => {
   const split = (patch: Partial<UtilitySplitSettlement>): UtilitySplitSettlement => ({
     enabled: true,
     partner: { id: 3, name: 'Anna' },
+    partner_share_percent: 50,
     open_months: [],
     total_net_amount: 0,
     ...patch,
@@ -304,10 +306,10 @@ describe('utility split in the settlement panel', () => {
 
   it('labels the direction from the net total sign', () => {
     expect(utilitySplitBalanceLabel(split({ total_net_amount: 12500 }), format)).toBe(
-      'Anna tartozik a háztartásnak (rezsi): 12500 Ft',
+      'Anna tartozik a háztartásnak (rezsi): 12500 Ft · közös számlák 50/50 arányban',
     );
     expect(utilitySplitBalanceLabel(split({ total_net_amount: -3000 }), format)).toBe(
-      'A háztartás tartozik Anna felé (rezsi): 3000 Ft',
+      'A háztartás tartozik Anna felé (rezsi): 3000 Ft · közös számlák 50/50 arányban',
     );
     expect(utilitySplitBalanceLabel(split({}), format)).toBeNull();
     expect(utilitySplitMonthLabel({ net_amount: 5000 }, 'Anna', format)).toBe(

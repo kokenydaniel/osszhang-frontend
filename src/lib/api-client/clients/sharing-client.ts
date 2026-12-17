@@ -164,9 +164,14 @@ export function normalizeUtilitySplit(value: unknown): UtilitySplitSettlement {
       }
     : null;
   const total = Number(value.total_net_amount);
+  const partnerPct = Number(value.partner_share_percent);
   return {
     enabled: value.enabled === true,
     partner,
+    partner_share_percent:
+      Number.isFinite(partnerPct) && value.partner_share_percent != null
+        ? Math.min(100, Math.max(0, partnerPct))
+        : 50,
     open_months: openMonths,
     total_net_amount: Number.isFinite(total)
       ? total

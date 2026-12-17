@@ -11,6 +11,9 @@ import { formatDisplayName } from '@/utils/person-name';
 import { formatHUF, formatDate } from '@/utils';
 import { HELP } from '@/config/help';
 import { resolveUtilityTemplates, type UtilityTemplate } from '@/config/utility-templates';
+import { normalizePartnerSharePercent } from '@/settings/utilities';
+
+export { normalizePartnerSharePercent };
 import type { MetricItem } from '@/components/design';
 import {
   ArrowLeftRight,
@@ -28,6 +31,19 @@ export interface UtilityBalanceResult {
   wePaidGrandTotal: number;
   partnerPaidGrandTotal: number;
   netBalance: number;
+  /**
+   * Formula parts, always in absolute household-vs-partner terms
+   * (positive net = the partner owes the household side), regardless
+   * of who is looking. The settlement card prints these with names.
+   */
+  /** Partner's share of shared bills the household side paid. */
+  sharedPartnerShare: number;
+  /** Household side's share of shared bills the partner paid. */
+  sharedHouseholdShare: number;
+  /** Private-bill correction: positive = partner owes the household. */
+  privateNet: number;
+  /** Partner's share of shared bills not paid yet (future note). */
+  futurePartnerShare: number;
 }
 
 export interface UtilitySplitLabels {
@@ -54,6 +70,7 @@ export interface UtilityBillFormFields {
   total: string;
   dueDate: string;
   splitRule: UtilitySplitRule;
+  partnerSharePercent?: number;
 }
 
 export interface UtilityMonthSummary {
@@ -73,6 +90,10 @@ export interface UtilityMonthSummary {
 
 export interface UtilityMetricContext {
   utilitySplitEnabled: boolean;
+  /** Default partner share percent, for the dynamic ratio label. */
+  partnerSharePercent?: number;
+  /** True when the month's shared bills use differing ratios. */
+  mixedRatio?: boolean;
   monthSettlement: UtilitySettlement | undefined;
   counterpartyLabel: string;
   rawNetBalance: number;
@@ -85,42 +106,49 @@ export interface UtilityMetricContext {
   totalCount: number;
 }
 
-/**
- * Stored values from before the generic payer/split values. These are
- * the only place the old strings may appear: everything read from the
- * API (bills, templates) is mapped onto the generic values below, and
- * only generic values are ever written back.
- */
-const LEGACY_HOUSEHOLD_PAYER = 'Mi';
-const LEGACY_PARTNER_PAYER = 'Ildi';
-const LEGACY_HOUSEHOLD_PRIVATE_RULE = 'dani-private';
-const LEGACY_PARTNER_PRIVATE_RULE = 'ildi-private';
-
-/** Generic payer for a stored/API value; unknown or empty = no payer. */
+/** Generic payer side for a stored/API value; unknown or empty = no payer. */
 export function normalizeUtilityPayer(value: unknown): UtilityPayer | null {
-  if (value === 'household' || value === LEGACY_HOUSEHOLD_PAYER) return 'household';
-  if (value === 'partner' || value === LEGACY_PARTNER_PAYER) return 'partner';
+  if (value === 'household') return 'household';
+  if (value === 'partner') return 'partner';
   return null;
 }
 
-/** Generic split rule for a stored/API value; unknown = shared 50/50. */
+/** Generic split rule for a stored/API value; unknown = shared. */
 export function normalizeUtilitySplitRule(value: unknown): UtilitySplitRule {
-  if (value === 'household-private' || value === LEGACY_HOUSEHOLD_PRIVATE_RULE) {
-    return 'household-private';
-  }
-  if (value === 'partner-private' || value === LEGACY_PARTNER_PRIVATE_RULE) {
-    return 'partner-private';
-  }
+  if (value === 'household-private') return 'household-private';
+  if (value === 'partner-private') return 'partner-private';
   return 'shared';
+}
+
+/** The partner's share percent of one bill; legacy bills read as 50. */
+export function billPartnerSharePercent(
+  bill: { partnerSharePercent?: number | string | null },
+): number {
+  return normalizePartnerSharePercent(bill.partnerSharePercent, 50);
 }
 
 /** A bill read from the API with generic payer/split values. */
 export function normalizeUtilityBill(bill: RawUtilityBill): UtilityBill {
+  const payerUserId =
+    bill.paidByUserId === null || bill.paidByUserId === undefined
+      ? null
+      : Number(bill.paidByUserId);
   return {
     ...bill,
     paidBy: normalizeUtilityPayer(bill.paidBy),
+    paidByUserId:
+      payerUserId !== null && Number.isFinite(payerUserId) && payerUserId > 0
+        ? payerUserId
+        : null,
     splitRule: normalizeUtilitySplitRule(bill.splitRule),
+    partnerSharePercent: billPartnerSharePercent(bill),
   };
+}
+
+/** "70/30" for a partner share percent (household share first). */
+export function splitRatioLabel(partnerSharePercent: number): string {
+  const partnerPct = normalizePartnerSharePercent(partnerSharePercent, 50);
+  return `${100 - partnerPct}/${partnerPct}`;
 }
 
 const emptyBalance: UtilityBalanceResult = {
@@ -129,6 +157,10 @@ const emptyBalance: UtilityBalanceResult = {
   wePaidGrandTotal: 0,
   partnerPaidGrandTotal: 0,
   netBalance: 0,
+  sharedPartnerShare: 0,
+  sharedHouseholdShare: 0,
+  privateNet: 0,
+  futurePartnerShare: 0,
 };
 
 export const utilitiesCalculations = {
@@ -141,15 +173,17 @@ export const utilitiesCalculations = {
   },
 
   isBillUnsettled(
-    bill: Pick<UtilityBill, 'paidDate' | 'paidBy'>,
+    bill: Pick<UtilityBill, 'paidDate' | 'paidBy'> & { paidByUserId?: number | null },
     splitEnabled: boolean,
   ): boolean {
-    if (splitEnabled) return !normalizeUtilityPayer(bill.paidBy);
+    // With the split on, a recorded payer (person or side) settles the
+    // bill; without it, the paid date does.
+    if (splitEnabled) return !normalizeUtilityPayer(bill.paidBy) && !bill.paidByUserId;
     return !hasSettlementDate(bill.paidDate);
   },
 
   isBillOverdue(
-    bill: Pick<UtilityBill, 'dueDate' | 'paidDate' | 'paidBy'>,
+    bill: Pick<UtilityBill, 'dueDate' | 'paidDate' | 'paidBy'> & { paidByUserId?: number | null },
     options: { splitEnabled: boolean; today?: string },
   ): boolean {
     if (!utilitiesCalculations.isBillUnsettled(bill, options.splitEnabled)) return false;
@@ -173,16 +207,31 @@ export const utilitiesCalculations = {
     householdPayable: number;
     householdPaidTotal: number;
     partnerPaidTotal: number;
+    sharedPartnerShare: number;
+    sharedHouseholdShare: number;
+    privateNet: number;
+    futurePartnerShare: number;
   } {
     let householdReceivable = 0;
     let householdPayable = 0;
     let householdPaidTotal = 0;
     let partnerPaidTotal = 0;
+    let sharedPartnerShare = 0;
+    let sharedHouseholdShare = 0;
+    let privateNet = 0;
+    let futurePartnerShare = 0;
 
     for (const rawBill of bills) {
-      // Tolerate a legacy value that slipped past the API normalize.
       const b = normalizeUtilityBill(rawBill);
-      if (!b.paidBy) continue;
+      const partnerPct = b.partnerSharePercent;
+
+      if (!b.paidBy && b.paidByUserId) b.paidBy = 'household';
+      if (!b.paidBy) {
+        // Not paid yet: the partner's share of a shared bill is the
+        // future note on the settlement card, never part of the net.
+        if (b.splitRule === 'shared') futurePartnerShare += (b.total * partnerPct) / 100;
+        continue;
+      }
 
       const householdPaid = b.paidBy === 'household';
       const partnerPaid = b.paidBy === 'partner';
@@ -191,16 +240,39 @@ export const utilitiesCalculations = {
       if (partnerPaid) partnerPaidTotal += b.total;
 
       if (b.splitRule === 'shared') {
-        if (householdPaid) householdReceivable += b.total / 2;
-        if (partnerPaid) householdPayable += b.total / 2;
+        if (householdPaid) {
+          const share = (b.total * partnerPct) / 100;
+          householdReceivable += share;
+          sharedPartnerShare += share;
+        }
+        if (partnerPaid) {
+          const share = (b.total * (100 - partnerPct)) / 100;
+          householdPayable += share;
+          sharedHouseholdShare += share;
+        }
       } else if (utilitiesCalculations.isHouseholdPrivateRule(b.splitRule)) {
-        if (partnerPaid) householdPayable += b.total;
+        if (partnerPaid) {
+          householdPayable += b.total;
+          privateNet -= b.total;
+        }
       } else if (utilitiesCalculations.isPartnerPrivateRule(b.splitRule)) {
-        if (householdPaid) householdReceivable += b.total;
+        if (householdPaid) {
+          householdReceivable += b.total;
+          privateNet += b.total;
+        }
       }
     }
 
-    return { householdReceivable, householdPayable, householdPaidTotal, partnerPaidTotal };
+    return {
+      householdReceivable,
+      householdPayable,
+      householdPaidTotal,
+      partnerPaidTotal,
+      sharedPartnerShare,
+      sharedHouseholdShare,
+      privateNet,
+      futurePartnerShare,
+    };
   },
 
   computeNetBalance(
@@ -211,8 +283,14 @@ export const utilitiesCalculations = {
   ): UtilityBalanceResult {
     if (!splitEnabled) return emptyBalance;
 
-    const { householdReceivable, householdPayable, householdPaidTotal, partnerPaidTotal } =
-      utilitiesCalculations.computeAbsoluteLedger(bills);
+    const ledger = utilitiesCalculations.computeAbsoluteLedger(bills);
+    const { householdReceivable, householdPayable, householdPaidTotal, partnerPaidTotal } = ledger;
+    const formula = {
+      sharedPartnerShare: ledger.sharedPartnerShare,
+      sharedHouseholdShare: ledger.sharedHouseholdShare,
+      privateNet: ledger.privateNet,
+      futurePartnerShare: ledger.futurePartnerShare,
+    };
 
     const onHouseholdSide = utilitiesCalculations.isHouseholdSide(viewerId, partnerId);
 
@@ -223,6 +301,7 @@ export const utilitiesCalculations = {
         wePaidGrandTotal: householdPaidTotal,
         partnerPaidGrandTotal: partnerPaidTotal,
         netBalance: householdReceivable - householdPayable,
+        ...formula,
       };
     }
 
@@ -232,6 +311,7 @@ export const utilitiesCalculations = {
       wePaidGrandTotal: partnerPaidTotal,
       partnerPaidGrandTotal: householdPaidTotal,
       netBalance: householdPayable - householdReceivable,
+      ...formula,
     };
   },
 
@@ -314,25 +394,34 @@ export const utilitiesCalculations = {
   },
 
   ourUtilityPortion(
-    bill: Pick<UtilityBill, 'total' | 'splitRule'>,
+    bill: Pick<UtilityBill, 'total' | 'splitRule'> & {
+      partnerSharePercent?: number | string | null;
+    },
     onHouseholdSide: boolean,
     splitEnabled: boolean,
   ): number {
     if (!splitEnabled) return bill.total;
-    if (normalizeUtilitySplitRule(bill.splitRule) === 'shared') return bill.total / 2;
+    if (normalizeUtilitySplitRule(bill.splitRule) === 'shared') {
+      const partnerPct = billPartnerSharePercent(bill);
+      return (bill.total * (onHouseholdSide ? 100 - partnerPct : partnerPct)) / 100;
+    }
     if (utilitiesCalculations.isHouseholdPrivateRule(bill.splitRule)) return onHouseholdSide ? bill.total : 0;
     if (utilitiesCalculations.isPartnerPrivateRule(bill.splitRule)) return onHouseholdSide ? 0 : bill.total;
     return 0;
   },
 
   budgetBillPortion(
-    bill: Pick<UtilityBill, 'total' | 'splitRule' | 'paidBy' | 'paidDate'>,
+    bill: Pick<UtilityBill, 'total' | 'splitRule' | 'paidBy' | 'paidDate'> & {
+      partnerSharePercent?: number | string | null;
+      paidByUserId?: number | null;
+    },
     onHouseholdSide: boolean,
     utilitySplitEnabled: boolean,
   ): number {
     if (!hasSettlementDate(bill.paidDate)) return 0;
     if (!utilitySplitEnabled) return bill.total;
-    const paidBy = normalizeUtilityPayer(bill.paidBy);
+    const paidBy =
+      normalizeUtilityPayer(bill.paidBy) ?? (bill.paidByUserId ? 'household' : null);
     if (paidBy) {
       if (onHouseholdSide && paidBy === 'household') return bill.total;
       if (!onHouseholdSide && paidBy === 'partner') return bill.total;
@@ -341,8 +430,14 @@ export const utilitiesCalculations = {
     return utilitiesCalculations.ourUtilityPortion(bill, onHouseholdSide, utilitySplitEnabled);
   },
 
-  splitRuleLabel(rule: UtilitySplitRule, onHouseholdSide: boolean): string {
-    if (normalizeUtilitySplitRule(rule) === 'shared') return 'Közös 50/50';
+  splitRuleLabel(
+    rule: UtilitySplitRule,
+    onHouseholdSide: boolean,
+    partnerSharePercent = 50,
+  ): string {
+    if (normalizeUtilitySplitRule(rule) === 'shared') {
+      return `Közös ${splitRatioLabel(partnerSharePercent)}`;
+    }
     if (utilitiesCalculations.isHouseholdPrivateRule(rule)) return onHouseholdSide ? 'Saját (te)' : 'Partner magán';
     return onHouseholdSide ? 'Partner magán' : 'Saját (te)';
   },
@@ -358,6 +453,95 @@ export const utilitiesCalculations = {
       return householdPaid ? labels.householdPayerLabel : labels.partnerPayerLabel;
     }
     return householdPaid ? labels.householdPayerLabel : labels.partnerPayerLabel;
+  },
+
+  /**
+   * Who paid, as a person name: the recorded member when there is
+   * one, otherwise the side's dynamic label (household / partner
+   * name). Null when nobody is recorded as payer.
+   */
+  resolvePayerName(
+    bill: Pick<UtilityBill, 'paidBy'> & { paidByUserId?: number | null },
+    members: Array<Pick<UserProfile, 'id' | 'first_name' | 'last_name'>>,
+    labels: Pick<UtilitySplitLabels, 'householdSideLabel' | 'partnerSideLabel'>,
+  ): string | null {
+    if (bill.paidByUserId) {
+      const member = members.find((m) => Number(m.id) === Number(bill.paidByUserId));
+      if (member) {
+        return formatDisplayName(member.first_name, member.last_name) || labels.householdSideLabel;
+      }
+    }
+    const payer = normalizeUtilityPayer(bill.paidBy);
+    if (!payer) return null;
+    return payer === 'household' ? labels.householdSideLabel : labels.partnerSideLabel;
+  },
+
+  /**
+   * Preselected payer in the payment modal: the bill's recorded
+   * payer, else the configured default payer, else the current user.
+   * Only household members can be preselected.
+   */
+  defaultPayerUserId(input: {
+    bill: Pick<UtilityBill, 'paidBy'> & { paidByUserId?: number | null };
+    memberIds: number[];
+    partnerId: number | null;
+    configuredDefaultUserId: number | null;
+    currentUserId: number | null;
+  }): number | null {
+    const isMember = (id: number | null | undefined): id is number =>
+      id != null && input.memberIds.some((m) => Number(m) === Number(id));
+    if (isMember(input.bill.paidByUserId)) return Number(input.bill.paidByUserId);
+    if (normalizeUtilityPayer(input.bill.paidBy) === 'partner' && isMember(input.partnerId)) {
+      return Number(input.partnerId);
+    }
+    if (isMember(input.configuredDefaultUserId)) return Number(input.configuredDefaultUserId);
+    if (isMember(input.currentUserId)) return Number(input.currentUserId);
+    return input.memberIds[0] ?? null;
+  },
+
+  /**
+   * Payment save payload: the person, the date, and the derived side
+   * for compatibility (the partner member is the partner side,
+   * everyone else the household side).
+   */
+  buildPaymentPayload(
+    payerUserId: number | null,
+    paidDate: string,
+    partnerId: number | null,
+  ): { paidDate: string; paidByUserId: number | null; paidBy: UtilityPayer } {
+    return {
+      paidDate,
+      paidByUserId: payerUserId,
+      paidBy:
+        payerUserId != null && partnerId != null && Number(payerUserId) === Number(partnerId)
+          ? 'partner'
+          : 'household',
+    };
+  },
+
+  /** Unpay payload: date and payer (person and side) all clear. */
+  buildUnpayPayload(): { paidDate: null; paidByUserId: null; paidBy: null } {
+    return { paidDate: null, paidByUserId: null, paidBy: null };
+  },
+
+  /**
+   * The ratio a month's shared bills use: the single per-bill ratio,
+   * the household default when there are no shared bills, or mixed.
+   */
+  summarizeSplitRatio(
+    bills: UtilityBill[],
+    defaultPartnerSharePercent: number,
+  ): { partnerSharePercent: number; mixed: boolean } {
+    const ratios = new Set(
+      bills
+        .filter((b) => normalizeUtilitySplitRule(b.splitRule) === 'shared')
+        .map((b) => billPartnerSharePercent(b)),
+    );
+    if (ratios.size === 1) return { partnerSharePercent: [...ratios][0], mixed: false };
+    if (ratios.size > 1) {
+      return { partnerSharePercent: normalizePartnerSharePercent(defaultPartnerSharePercent), mixed: true };
+    }
+    return { partnerSharePercent: normalizePartnerSharePercent(defaultPartnerSharePercent), mixed: false };
   },
 
   privateRuleOwnerLabel(
@@ -387,53 +571,70 @@ export const utilitiesCalculations = {
     onHouseholdSide: boolean,
     partnerSideLabel: string,
     householdSideLabel: string,
+    partnerSharePercent = 50,
   ): UtilitySettlementOption[] {
-    const ourSplitRule = utilitiesCalculations.viewerPrivateRule(onHouseholdSide);
-    const partnerSplitRule = utilitiesCalculations.otherPrivateRule(onHouseholdSide);
-
+    const partnerPct = normalizePartnerSharePercent(partnerSharePercent);
+    void onHouseholdSide;
     return [
       {
         id: 'shared',
-        title: 'Közös költség (50–50%)',
+        title: `Közös költség (${100 - partnerPct}–${partnerPct}%)`,
         description: HELP.utilities.settlementShared,
         example: 'Villany, gáz, víz a közös háztartásban',
         icon: Users,
       },
       {
-        id: ourSplitRule,
-        title: `${onHouseholdSide ? 'Te (háztartás)' : 'Te'} fizeti egyedül`,
+        id: 'household-private',
+        title: `${householdSideLabel} fizeti egyedül`,
         description: HELP.utilities.settlementMine,
-        example: 'Pl. saját előfizetés, csak te használod',
+        example: 'Pl. saját előfizetés, csak a háztartás használja',
         icon: User,
       },
       {
-        id: partnerSplitRule,
-        title: `${onHouseholdSide ? partnerSideLabel : householdSideLabel} fizeti egyedül`,
+        id: 'partner-private',
+        title: `${partnerSideLabel} fizeti egyedül`,
         description: HELP.utilities.settlementPartner,
-        example: 'Pl. a partner saját költsége — nálad csak nyilvántartás',
+        example: 'Pl. a partner saját költsége — a háztartásnál csak nyilvántartás',
         icon: User,
       },
     ];
   },
 
+  /**
+   * Bill create/edit payload. Editing never clears the recorded
+   * payment, and with the split disabled a new bill is shared while
+   * an edited bill keeps its existing rule and ratio.
+   */
   buildBillFormPayload(
     fields: UtilityBillFormFields,
     splitEnabled: boolean,
+    existingBill?: UtilityBill | null,
   ): CreateUtilityBillPayload {
-    const targetSplitRule = splitEnabled
-      ? normalizeUtilitySplitRule(fields.splitRule)
-      : utilitiesCalculations.householdPrivateRule();
+    const keepExistingRule = !splitEnabled && !!existingBill;
     return {
       type: fields.type,
       total: Number(fields.total),
       dueDate: fields.dueDate,
-      splitRule: targetSplitRule,
-      paidBy: null,
-      paidDate: null,
+      splitRule: keepExistingRule
+        ? normalizeUtilitySplitRule(existingBill.splitRule)
+        : normalizeUtilitySplitRule(fields.splitRule),
+      partnerSharePercent: normalizePartnerSharePercent(
+        keepExistingRule
+          ? existingBill.partnerSharePercent
+          : (fields.partnerSharePercent ?? existingBill?.partnerSharePercent),
+      ),
+      paidBy: existingBill ? existingBill.paidBy : null,
+      paidByUserId: existingBill ? existingBill.paidByUserId : null,
+      paidDate: existingBill ? existingBill.paidDate : null,
     };
   },
 
-  buildTemplateBillPayload(template: UtilityTemplate, year: number, month: number): CreateUtilityBillPayload {
+  buildTemplateBillPayload(
+    template: UtilityTemplate,
+    year: number,
+    month: number,
+    defaultPartnerSharePercent = 50,
+  ): CreateUtilityBillPayload {
     const targetMonth = month.toString().padStart(2, '0');
     const targetYearMonth = `${year}-${targetMonth}`;
     return {
@@ -441,7 +642,12 @@ export const utilitiesCalculations = {
       total: template.total,
       dueDate: `${targetYearMonth}-${String(template.due_day).padStart(2, '0')}`,
       splitRule: normalizeUtilitySplitRule(template.split_rule),
+      partnerSharePercent: normalizePartnerSharePercent(
+        template.partner_share_percent,
+        normalizePartnerSharePercent(defaultPartnerSharePercent),
+      ),
       paidBy: null,
+      paidByUserId: null,
       paidDate: null,
     };
   },
@@ -528,9 +734,9 @@ export const utilitiesCalculations = {
           info: HELP.utilities.balance,
           hint: ctx.monthSettlement
             ? formatDate(ctx.monthSettlement.settledAt)
-            : ctx.rawNetBalance === 0
-              ? 'Nincs kifizetendő különbség'
-              : 'Ebben a hónapban',
+            : ctx.mixedRatio
+              ? 'Közös számlák számlánként eltérő arányban'
+              : `Közös számlák ${splitRatioLabel(ctx.partnerSharePercent ?? 50)} arányban`, 
           icon: ArrowLeftRight,
           tone:
             ctx.monthSettlement || ctx.rawNetBalance === 0

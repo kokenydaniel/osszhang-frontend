@@ -94,6 +94,8 @@ export interface UtilitySplitOpenMonth {
 export interface UtilitySplitSettlement {
   enabled: boolean;
   partner: UtilitySplitPartner | null;
+  /** The partner's default share of shared bills, in percent (0-100). */
+  partner_share_percent: number;
   open_months: UtilitySplitOpenMonth[];
   total_net_amount: number;
 }

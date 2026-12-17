@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { formatHUF, hasSettlementDate } from '@/utils';
+import { formatHUF } from '@/utils';
 import { utilitiesCalculations } from '@/calculations/utilities';
 import { EmptyState, IconPod, StatusPill, type IconPodTone } from '@/components/design';
 import { DashboardCollapsiblePanel } from './dashboard-collapsible-panel';
@@ -54,7 +54,7 @@ export function DashboardUtilitiesSnapshot({ monthBills, todayStr, utilitySplitE
       ) : (
         <ul className="flex flex-col divide-y divide-[#D9E2EF]">
           {items.map((b) => {
-            const settled = utilitySplitEnabled ? !!b.paidBy : hasSettlementDate(b.paidDate);
+            const settled = !utilitiesCalculations.isBillUnsettled(b, utilitySplitEnabled);
             const overdue = utilitiesCalculations.isBillOverdue(b, { splitEnabled: utilitySplitEnabled, today: todayStr });
             const tone: IconPodTone = settled ? 'success' : overdue ? 'danger' : 'info';
             return (

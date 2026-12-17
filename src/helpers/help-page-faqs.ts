@@ -125,7 +125,7 @@ const FIELD_QUESTIONS: Record<string, string> = {
   billDue: 'Mi a rezsi fizetési határidő?',
   settlement: 'Mi a rezsi megosztás / elszámolás típus?',
   settlementIntro: 'Hogyan működik a rezsi megosztás?',
-  settlementShared: 'Mit jelent a közös (50-50) megosztás?',
+  settlementShared: 'Mit jelent a közös megosztás és az arány?',
   settlementMine: 'Mit jelent, ha én fizetem a teljes számlát?',
   settlementPartner: 'Mit jelent, ha a partner fizeti a teljes számlát?',
   chart: 'Mit mutat a fogyasztás grafikon?',

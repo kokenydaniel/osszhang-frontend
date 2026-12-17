@@ -9,6 +9,7 @@ import { FormField } from '@/components/ui/FormField';
 import { useNotificationStore } from '@/stores/useNotificationStore';
 import { utilitiesClient } from '@/lib/api-client';
 import { utilitiesCalculations } from '@/calculations/utilities';
+import { resolveUtilitiesSettings } from '@/settings/utilities';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { today } from '@/utils/dates';
 import { StatusCodes } from '@/types/api';
@@ -21,6 +22,7 @@ interface BillFormValues {
   total: number;
   dueDate: string;
   splitRule: UtilitySplitRule;
+  partnerSharePercent: number;
 }
 
 type UtilitiesBillModalProps = {
@@ -37,11 +39,9 @@ export function UtilitiesBillModal({ open, editingBill, onClose, onSaved }: Util
 
   const utilitySplitEnabled = user?.household?.utility_split_enabled ?? false;
   const utilityLabels = utilitiesCalculations.resolveSplitLabels(user);
-  const settlementOptions = utilitiesCalculations.buildSettlementOptions(
-    utilityLabels.onHouseholdSide,
-    utilityLabels.partnerSideLabel,
-    utilityLabels.householdSideLabel,
-  );
+  const defaultPartnerSharePercent = resolveUtilitiesSettings(
+    user?.household,
+  ).partner_share_percent;
 
   const form = useForm<BillFormValues>({
     defaultValues: {
@@ -49,8 +49,21 @@ export function UtilitiesBillModal({ open, editingBill, onClose, onSaved }: Util
       total: 0,
       dueDate: today(),
       splitRule: 'shared',
+      partnerSharePercent: 50,
     },
   });
+
+  const watchedSplitRule = form.watch('splitRule');
+  const watchedPartnerSharePercent = form.watch('partnerSharePercent');
+  const partnerPct = Number.isFinite(watchedPartnerSharePercent)
+    ? Math.min(100, Math.max(0, watchedPartnerSharePercent))
+    : defaultPartnerSharePercent;
+  const settlementOptions = utilitiesCalculations.buildSettlementOptions(
+    utilityLabels.onHouseholdSide,
+    utilityLabels.splitPartnerUser ? utilityLabels.partnerSideLabel : 'Partner',
+    utilityLabels.householdSideLabel,
+    partnerPct,
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -59,8 +72,9 @@ export function UtilitiesBillModal({ open, editingBill, onClose, onSaved }: Util
       total: editingBill?.total ?? 0,
       dueDate: editingBill?.dueDate ?? today(),
       splitRule: editingBill?.splitRule ?? 'shared',
+      partnerSharePercent: editingBill?.partnerSharePercent ?? defaultPartnerSharePercent,
     });
-  }, [open, editingBill, form]);
+  }, [open, editingBill, form, defaultPartnerSharePercent]);
 
   const onSubmit = async (formData: BillFormValues) => {
     setSaving(true);
@@ -70,8 +84,10 @@ export function UtilitiesBillModal({ open, editingBill, onClose, onSaved }: Util
         total: String(formData.total),
         dueDate: formData.dueDate,
         splitRule: formData.splitRule,
+        partnerSharePercent: formData.partnerSharePercent,
       },
       utilitySplitEnabled,
+      editingBill,
     );
 
     try {
@@ -134,19 +150,54 @@ export function UtilitiesBillModal({ open, editingBill, onClose, onSaved }: Util
         </FormField>
 
         {utilitySplitEnabled ? (
-          <FormField label="Megosztás módja">
-            <NativeSelect
-              className="min-h-11"
-              aria-label="Megosztás módja"
-              {...form.register('splitRule')}
-            >
-              {settlementOptions.map((opt) => (
-                <option key={opt.id} value={opt.id}>
-                  {opt.title}
-                </option>
-              ))}
-            </NativeSelect>
-          </FormField>
+          <>
+            <FormField label="Megosztás módja">
+              <NativeSelect
+                className="min-h-11"
+                aria-label="Megosztás módja"
+                {...form.register('splitRule')}
+              >
+                {settlementOptions.map((opt) => (
+                  <option key={opt.id} value={opt.id}>
+                    {opt.title}
+                  </option>
+                ))}
+              </NativeSelect>
+            </FormField>
+            {watchedSplitRule === 'shared' ? (
+              <FormField
+                label={`${
+                  utilityLabels.splitPartnerUser
+                    ? utilityLabels.partnerSideLabel
+                    : 'Partner'
+                } része (%)`}
+                info="A közös számlából a partnerre eső százalék. A háztartás része a maradék."
+              >
+                <Input
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  max={100}
+                  step={1}
+                  aria-label="Partner része százalékban"
+                  className="min-h-11"
+                  {...form.register('partnerSharePercent', {
+                    required: true,
+                    valueAsNumber: true,
+                    min: 0,
+                    max: 100,
+                  })}
+                />
+                <p className="mt-1.5 text-[13px] text-[#5A6B84]">
+                  {utilityLabels.householdSideLabel} része: {100 - partnerPct}% ·{' '}
+                  {utilityLabels.splitPartnerUser
+                    ? utilityLabels.partnerSideLabel
+                    : 'Partner'}{' '}
+                  része: {partnerPct}%
+                </p>
+              </FormField>
+            ) : null}
+          </>
         ) : null}
 
         <ModalFormFooter
