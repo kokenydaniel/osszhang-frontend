@@ -47,6 +47,10 @@ export function inferServiceType(text: string | null | undefined): UtilityServic
   return 'other';
 }
 
+export function isInternetUtilityName(text: string | null | undefined): boolean {
+  return /internet|wi-?fi|szélessáv|szelessav/i.test(text ?? '');
+}
+
 export function billServiceType(bill: UtilityBill, services: UtilityService[]): UtilityServiceType {
   const linked = services.find((service) => service.id === bill.serviceId);
   return linked?.serviceType ?? inferServiceType(bill.type);
@@ -61,10 +65,14 @@ export function meterServiceType(meter: Meter, services: UtilityService[]): Util
 }
 
 export interface UtilityServiceGroup {
-  /** Stable selection key: `service:<id>` or `legacy:<type>`. */
+  /** Stable selection key: service, pending meter, or pending bill identity. */
   key: string;
   service: UtilityService | null;
   serviceType: UtilityServiceType;
+  /** Stored property/place label; null means assignment is still needed. */
+  propertyLabel: string | null;
+  /** Contract/service label inside the property. */
+  contractLabel: string;
   label: string;
   meters: Meter[];
   bills: UtilityBill[];
@@ -72,54 +80,188 @@ export interface UtilityServiceGroup {
   unlinked: boolean;
 }
 
+export interface UtilityGroupingOptions {
+  locationGroups?: Array<{ name: string; locations: string[] }>;
+  members?: Array<{ id: number; name: string }>;
+}
+
+const normalizeIdentity = (value: string | null | undefined): string =>
+  (value ?? '').trim().toLocaleLowerCase('hu-HU').replace(/\s+/g, ' ');
+
+export function propertyLabelForMeter(
+  meter: Meter,
+  locationGroups: UtilityGroupingOptions['locationGroups'] = [],
+): string | null {
+  const location = (meter.location ?? '').trim();
+  if (!location) return null;
+  const key = normalizeIdentity(location);
+  const matched = locationGroups.find(
+    (group) =>
+      normalizeIdentity(group.name) === key
+      || group.locations.some((item) => normalizeIdentity(item) === key),
+  );
+  return matched?.name.trim() || location;
+}
+
+function billOwnerIdentity(bill: UtilityBill, members: UtilityGroupingOptions['members'] = []): {
+  key: string;
+  label: string | null;
+} {
+  if (bill.privateOwnerParticipant) {
+    return {
+      key: `group:${bill.privateOwnerParticipant.id}`,
+      label: bill.privateOwnerParticipant.name,
+    };
+  }
+  if (bill.privateOwnerUserId != null) {
+    return {
+      key: `user:${bill.privateOwnerUserId}`,
+      label: members.find((member) => member.id === bill.privateOwnerUserId)?.name ?? null,
+    };
+  }
+  if (bill.splitRule === 'partner-private') return { key: 'side:partner-private', label: null };
+  if (bill.splitRule === 'household-private') return { key: 'side:household-private', label: null };
+  const participants = (bill.splitParticipants ?? [])
+    .map((participant) => 'userId' in participant
+      ? `user:${participant.userId}:${participant.percent}`
+      : `group:${participant.id}:${participant.percent}`)
+    .sort()
+    .join(',');
+  return { key: participants ? `participants:${participants}` : 'shared-default', label: null };
+}
+
 /**
- * Group configured services plus legacy unlinked records. Every meter
- * and bill appears exactly once: linked records under their service,
- * the rest under an honest per-type legacy group that offers linking.
+ * Group by configured property + contract only. Legacy records are never
+ * merged merely because they share an inferred type: each unlinked meter
+ * is separate, and unlinked bills group only by their exact recorded
+ * name plus bearer/owner identity. That keeps different properties and
+ * a separate person's contract out of each other's consumption, cost,
+ * chart and forecast until the user explicitly assigns them.
  */
 export function groupUtilityServices(
   services: UtilityService[],
   meters: Meter[],
   bills: UtilityBill[],
+  options: UtilityGroupingOptions = {},
 ): UtilityServiceGroup[] {
-  const groups: UtilityServiceGroup[] = services.map((service) => ({
-    key: `service:${service.id}`,
-    service,
-    serviceType: service.serviceType,
-    label: service.propertyLabel
-      ? `${service.name} · ${service.propertyLabel}`
-      : service.name,
-    meters: meters.filter(
-      (meter) => meter.serviceId === service.id || service.meterIds.includes(meter.id),
-    ),
-    bills: bills.filter(
-      (bill) => bill.serviceId === service.id || service.billIds.includes(bill.id),
-    ),
-    unlinked: false,
-  }));
+  const groups: UtilityServiceGroup[] = services.filter((service) => !isInternetUtilityName(service.name)).map((service) => {
+    const propertyLabel = service.propertyLabel?.trim() || null;
+    return {
+      key: `service:${service.id}`,
+      service,
+      serviceType: service.serviceType,
+      propertyLabel,
+      contractLabel: service.name,
+      label: propertyLabel ? `${propertyLabel} · ${service.name}` : service.name,
+      meters: meters.filter(
+        (meter) => meter.serviceId === service.id || service.meterIds.includes(meter.id),
+      ),
+      bills: bills.filter(
+        (bill) => bill.serviceId === service.id || service.billIds.includes(bill.id),
+      ),
+      unlinked: false,
+    };
+  });
 
   const claimedMeterIds = new Set(groups.flatMap((group) => group.meters.map((m) => m.id)));
   const claimedBillIds = new Set(groups.flatMap((group) => group.bills.map((b) => b.id)));
 
-  for (const serviceType of UTILITY_SERVICE_TYPES) {
-    const legacyMeters = meters.filter(
-      (meter) => !claimedMeterIds.has(meter.id) && meterServiceType(meter, services) === serviceType,
-    );
-    const legacyBills = bills.filter(
-      (bill) => !claimedBillIds.has(bill.id) && billServiceType(bill, services) === serviceType,
-    );
-    if (legacyMeters.length === 0 && legacyBills.length === 0) continue;
+  for (const meter of meters.filter((item) => !claimedMeterIds.has(item.id))) {
+    const propertyLabel = propertyLabelForMeter(meter, options.locationGroups);
     groups.push({
-      key: `legacy:${serviceType}`,
+      key: `pending-meter:${meter.id}`,
       service: null,
-      serviceType,
-      label: UTILITY_SERVICE_LABELS[serviceType],
-      meters: legacyMeters,
-      bills: legacyBills,
+      serviceType: meterServiceType(meter, services),
+      propertyLabel,
+      contractLabel: meter.name,
+      label: propertyLabel ? `${propertyLabel} · ${meter.name}` : meter.name,
+      meters: [meter],
+      bills: [],
       unlinked: true,
     });
   }
+
+  const pendingBills = new Map<string, UtilityServiceGroup>();
+  for (const bill of bills.filter((item) => !claimedBillIds.has(item.id) && !isInternetUtilityName(item.type))) {
+    const serviceType = billServiceType(bill, services);
+    const owner = billOwnerIdentity(bill, options.members);
+    const exactName = bill.type.trim() || UTILITY_SERVICE_LABELS[serviceType];
+    const key = `pending-bill:${serviceType}:${normalizeIdentity(exactName)}:${owner.key}`;
+    const existing = pendingBills.get(key);
+    if (existing) {
+      existing.bills.push(bill);
+      continue;
+    }
+    const contractLabel = owner.label && !normalizeIdentity(exactName).includes(normalizeIdentity(owner.label))
+      ? `${exactName} · ${owner.label} külön`
+      : exactName;
+    const group: UtilityServiceGroup = {
+      key,
+      service: null,
+      serviceType,
+      propertyLabel: null,
+      contractLabel,
+      label: contractLabel,
+      meters: [],
+      bills: [bill],
+      unlinked: true,
+    };
+    pendingBills.set(key, group);
+    groups.push(group);
+  }
   return groups;
+}
+
+/** Properties/contracts actually present; absent types get no empty tab. */
+export function utilityPropertyLabels(groups: UtilityServiceGroup[]): string[] {
+  return [...new Set(groups.map((group) => group.propertyLabel ?? 'Hozzárendelésre vár'))];
+}
+
+export interface UtilityAssignmentSuggestion {
+  groupKey: string;
+  label: string;
+  meterIds: number[];
+  billIds: number[];
+  reason: string;
+}
+
+/**
+ * A suggestion is only a proposal for explicit approval. It requires the
+ * same type and an exact stored property/name token match; type alone is
+ * never enough.
+ */
+export function suggestUtilityAssignment(
+  group: UtilityServiceGroup,
+  groups: UtilityServiceGroup[],
+): UtilityAssignmentSuggestion | null {
+  if (!group.unlinked) return null;
+  const propertyMatches = groups.filter(
+    (candidate) => candidate.key !== group.key
+      && candidate.serviceType === group.serviceType
+      && normalizeIdentity(candidate.propertyLabel)
+      && normalizeIdentity(candidate.propertyLabel) === normalizeIdentity(group.propertyLabel),
+  );
+  const candidates = propertyMatches.length > 0 ? propertyMatches : groups.filter((candidate) => {
+    if (candidate.key === group.key || candidate.serviceType !== group.serviceType) return false;
+    const property = normalizeIdentity(candidate.propertyLabel);
+    const groupProperty = normalizeIdentity(group.propertyLabel);
+    if (property && groupProperty && property === groupProperty) return true;
+    const contract = normalizeIdentity(candidate.contractLabel);
+    const own = normalizeIdentity(group.contractLabel);
+    if (contract && own && (contract === own || own.includes(contract) || contract.includes(own))) {
+      return candidate.service != null || candidate.meters.length > 0;
+    }
+    return Boolean(property && own.includes(property));
+  });
+  if (candidates.length !== 1) return null;
+  const candidate = candidates[0];
+  return {
+    groupKey: candidate.key,
+    label: candidate.label,
+    meterIds: [...new Set([...candidate.meters.map((m) => m.id), ...group.meters.map((m) => m.id)])],
+    billIds: [...new Set([...candidate.bills.map((b) => b.id), ...group.bills.map((b) => b.id)])],
+    reason: 'Azonos típus és egyező ingatlan- vagy szerződésnév alapján javasoljuk.',
+  };
 }
 
 /** Split a reading for the instrument display: integer digits + decimals. */

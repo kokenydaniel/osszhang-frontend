@@ -92,16 +92,16 @@ describe('service grouping', () => {
     const groups = groupUtilityServices(
       [service],
       [meter({ id: 1 }), meter({ id: 2, name: 'Vízmérő', icon: 'droplets', unit: 'm³' })],
-      [bill({ id: 1, serviceId: 7 }), bill({ id: 2, type: 'Internet' })],
+      [bill({ id: 1, serviceId: 7 }), bill({ id: 2, type: 'Biztosítás' })],
     );
     const gas = groups.find((group) => group.key === 'service:7');
     expect(gas?.meters.map((item) => item.id)).toEqual([1]);
     expect(gas?.bills.map((item) => item.id)).toEqual([1]);
     expect(gas?.unlinked).toBe(false);
-    const water = groups.find((group) => group.key === 'legacy:water');
+    const water = groups.find((group) => group.key === 'pending-meter:2');
     expect(water?.meters.map((item) => item.id)).toEqual([2]);
     expect(water?.unlinked).toBe(true);
-    const other = groups.find((group) => group.key === 'legacy:other');
+    const other = groups.find((group) => group.contractLabel === 'Biztosítás');
     expect(other?.bills.map((item) => item.id)).toEqual([2]);
     // Every record appears exactly once.
     expect(groups.flatMap((group) => group.meters)).toHaveLength(2);
@@ -224,7 +224,7 @@ describe('partial and reader views', () => {
     expect(home).toContain('A saját részed a közös számlákból');
     expect(home).toContain('Csak nézés: módosításhoz szerkesztési jog kell.');
     const instrument = read('src/components/utilities/unified/service-instrument.tsx');
-    expect(instrument).toContain('Még nincs összekötve szolgáltatással');
+    expect(instrument).toContain('Hozzárendelésre vár — külön számoljuk');
     expect(instrument).toContain('Kifizettem');
     expect(instrument).toContain('Részleges hónap');
   });

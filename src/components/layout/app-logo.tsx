@@ -51,7 +51,7 @@ export function AppLogo({
             {APP_NAME}
           </span>
           {showTagline ? (
-            <span className="mt-1 block truncate text-[11px] font-medium leading-none text-[#5A6B84]">
+            <span className="mt-1 block text-[11px] font-medium leading-snug text-[#5A6B84]">
               {APP_TAGLINE}
             </span>
           ) : null}

@@ -38,10 +38,10 @@ export function DashboardUtilitiesSnapshot({ monthBills, todayStr, utilitySplitE
       title="Aktuális rezsi"
       summary={
         monthBills.length > 0
-          ? `${monthBills.length} számla · ${formatHUF(total)}`
+          ? `${monthBills.length} számla összes ingatlan/szerződés · ${formatHUF(total)}`
           : 'Nincs számla'
       }
-      description={`${monthBills.length} számla ebben a hónapban`}
+      description={`${monthBills.length} számla ebben a hónapban, összes ingatlan és szerződés bontás nélkül összesítve`}
       icon={ReceiptText}
       action={
         <Link href="/rezsi-es-kozmuvek?view=bills" className="-my-2 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-0.5 px-2 text-xs font-bold text-[#125E9F] hover:underline">

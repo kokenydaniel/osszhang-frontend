@@ -47,6 +47,8 @@ interface ServiceEditorModalProps {
   /** Existing service, or null to create/link a new one. */
   service: UtilityService | null;
   initialType: UtilityServiceType;
+  initialName?: string;
+  initialPropertyLabel?: string | null;
   meters: Meter[];
   bills: UtilityBill[];
   preselectedMeterIds: number[];
@@ -66,6 +68,8 @@ export function ServiceEditorModal({
   open,
   service,
   initialType,
+  initialName,
+  initialPropertyLabel,
   meters,
   bills,
   preselectedMeterIds,
@@ -81,9 +85,9 @@ export function ServiceEditorModal({
   const [billIds, setBillIds] = useState<number[]>(service?.billIds ?? preselectedBillIds);
   const form = useForm<ServiceFormValues>({
     defaultValues: {
-      name: service?.name ?? UTILITY_SERVICE_LABELS[initialType],
+      name: service?.name ?? initialName ?? UTILITY_SERVICE_LABELS[initialType],
       serviceType: service?.serviceType ?? initialType,
-      propertyLabel: service?.propertyLabel ?? '',
+      propertyLabel: service?.propertyLabel ?? initialPropertyLabel ?? '',
       providerName: service?.providerName ?? '',
       contractType: service?.contractType ?? '',
       settlementMode: service?.settlementMode ?? '',
@@ -250,7 +254,7 @@ export function ServiceEditorModal({
                       checked={meterIds.includes(meter.id)}
                       onChange={() => toggle(meterIds, meter.id, setMeterIds)}
                     />
-                    <span className="min-w-0 flex-1 truncate">
+                    <span className="min-w-0 flex-1 break-words">
                       {meter.name}
                       <span className="text-[#5A6B84]"> · {meter.location || 'nincs helyszín'} · {meter.unit}</span>
                     </span>
@@ -278,7 +282,7 @@ export function ServiceEditorModal({
                       checked={billIds.includes(bill.id)}
                       onChange={() => toggle(billIds, bill.id, setBillIds)}
                     />
-                    <span className="min-w-0 flex-1 truncate">
+                    <span className="min-w-0 flex-1 break-words">
                       {bill.type}
                       <span className="text-[#5A6B84]"> · {formatDate(bill.dueDate)}</span>
                     </span>

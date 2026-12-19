@@ -228,7 +228,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
       >
         <div
           className={classNames(
-            'flex h-14 shrink-0 items-center border-b border-border px-4',
+            'flex min-h-14 shrink-0 items-center border-b border-border px-4 py-2',
             !showLabels && 'justify-center px-0',
           )}
         >

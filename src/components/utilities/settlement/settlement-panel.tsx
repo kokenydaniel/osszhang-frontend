@@ -226,7 +226,7 @@ export function UtilitiesSettlementPanel({
                             className="shrink-0 text-[#5A6B84] transition-transform group-open:rotate-180"
                           />
                           <span className="min-w-0">
-                            <span className="block truncate text-sm font-bold text-[#13233B]">
+                            <span className="block break-words text-sm font-bold leading-snug text-[#13233B]">
                               {balance.name}
                               {balance.isGroup ? (
                                 <span className="ml-1.5 text-xs font-semibold text-[#5A6B84]">
@@ -412,7 +412,7 @@ export function UtilitiesSettlementPanel({
                           key={share.key}
                           className="inline-flex min-w-0 items-center gap-1.5 rounded-full border border-[#D9E2EF] bg-white px-2.5 py-1 text-xs text-[#40596F]"
                         >
-                          <span className="min-w-0 truncate font-bold text-[#13233B]">
+                          <span className="min-w-0 break-words font-bold leading-snug text-[#13233B]">
                             {share.name}
                             {share.isGroup
                               ? ` (${share.memberUserIds.map(memberName).join(' + ')})`

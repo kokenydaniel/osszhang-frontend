@@ -273,6 +273,19 @@ export class UtilitiesClient {
   }
 
   async extractDocument(file: File): SingleEntityResponse<UtilityDocumentExtraction> {
+    const detailed = await this.extractDocumentDetailed(file);
+    return detailed.extraction
+      ? this.apiClient.response(detailed.status as unknown as StatusCodes.Http200, detailed.extraction)
+      : null;
+  }
+
+  async extractDocumentDetailed(file: File): Promise<{
+    status: number;
+    extraction?: UtilityDocumentExtraction;
+    message?: string;
+    code?: string;
+    usage?: UtilityDocumentUsage;
+  }> {
     try {
       const formData = new FormData();
       formData.append('file', file);
@@ -280,17 +293,28 @@ export class UtilitiesClient {
         `${this.baseEndpoint}/documents/extract`,
         formData,
       );
+      const body = (response ?? {}) as {
+        message?: string;
+        code?: string;
+        usage?: UtilityDocumentUsage;
+        errors?: Record<string, string[]>;
+      };
       const extraction = unwrap<UtilityDocumentExtraction>(response);
       if ((status === StatusCodes.Http200 || status === StatusCodes.Http201) && extraction?.extractionId) {
-        return this.apiClient.response(
-          status as StatusCodes.Http200 | StatusCodes.Http201,
-          extraction,
-        );
+        return { status: Number(status), extraction };
       }
-    } catch (err) {
-      console.log('err', err);
+      const validationMessage = body.errors
+        ? Object.values(body.errors).flat().find(Boolean)
+        : undefined;
+      return {
+        status: Number(status),
+        message: validationMessage ?? body.message,
+        code: body.code,
+        usage: body.usage,
+      };
+    } catch {
+      return { status: 0, message: 'Nem sikerült elérni a szervert. Ellenőrizd a kapcsolatot, majd próbáld újra.' };
     }
-    return null;
   }
 
   async attachDocument(extractionId: number, utilityId: number): SingleEntityResponse<{ attached: boolean }> {
@@ -306,6 +330,20 @@ export class UtilitiesClient {
       console.log('err', err);
     }
     return null;
+  }
+
+  async attachDocumentDetailed(extractionId: number, utilityId: number): Promise<{ ok: boolean; message?: string }> {
+    try {
+      const [status, response] = await this.apiClient.postJson(
+        `${this.baseEndpoint}/documents/${extractionId}/attach`,
+        { utilityId },
+      );
+      if (status === StatusCodes.Http200 || status === StatusCodes.Http201) return { ok: true };
+      const body = (response ?? {}) as { message?: string };
+      return { ok: false, message: body.message };
+    } catch {
+      return { ok: false, message: 'Nem sikerült elérni a szervert a csatoláshoz.' };
+    }
   }
 
   async getAgentOverview(month: string, options?: RequestOptions): SingleEntityResponse<UtilityAgentOverview> {

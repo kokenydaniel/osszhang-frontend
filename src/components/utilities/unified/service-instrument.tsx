@@ -19,7 +19,7 @@ import { Button } from '@/components/ui/button';
 import { StatusPill } from '@/components/design';
 import { metersCalculations } from '@/calculations/meters';
 import { utilitiesCalculations } from '@/calculations/utilities';
-import { billSharePercents, participantName, type SplitContext } from '@/calculations/utility-split';
+import { billShares, type SplitContext } from '@/calculations/utility-split';
 import {
   buildAnnualUtilitySeries,
   latestBill,
@@ -28,13 +28,16 @@ import {
   splitReadingDigits,
   UTILITY_SERVICE_DEFAULT_UNITS,
   UTILITY_SERVICE_LABELS,
+  type UtilityAssignmentSuggestion,
   type UtilityServiceGroup,
 } from '@/calculations/utility-services';
 import { compactUtilityPaidLabel, shortUtilityDate } from '@/components/utilities/bill-payment-label';
 import { formatHUF } from '@/utils';
 import { formatDate } from '@/utils/dates';
 import type { Meter } from '@/types/meters';
-import type { UtilityAgentServiceOverview, UtilityBill, UtilityServiceType } from '@/types/utilities';
+import type { UtilityAgentServiceOverview, UtilityBill, UtilityService, UtilityServiceType } from '@/types/utilities';
+import { NativeSelect } from '@/components/ui/native-select';
+import { utilityVisual } from '@/components/utilities/utility-visual';
 
 const SERVICE_ICONS: Record<UtilityServiceType, LucideIcon> = {
   gas: Flame,
@@ -60,6 +63,10 @@ interface ServiceInstrumentProps {
   splitCtx: SplitContext;
   members: Array<{ id: number; first_name: string; last_name: string; role?: string }>;
   splitLabels: { householdSideLabel: string; partnerSideLabel: string };
+  services: UtilityService[];
+  assignmentSuggestion: UtilityAssignmentSuggestion | null;
+  onAssignExisting: (serviceId: number) => Promise<boolean>;
+  onAcceptSuggestion: () => void;
   onPhoto: () => void;
   onManualReading: (meter: Meter) => void;
   onEditService: () => void;
@@ -77,14 +84,22 @@ export function ServiceInstrument({
   splitCtx,
   members,
   splitLabels,
+  services,
+  assignmentSuggestion,
+  onAssignExisting,
+  onAcceptSuggestion,
   onPhoto,
   onManualReading,
   onEditService,
   onPayBill,
   onEditBill,
 }: ServiceInstrumentProps) {
-  const [chartMode, setChartMode] = useState<'consumption' | 'cost'>('consumption');
-  const Icon = SERVICE_ICONS[group.serviceType];
+  const Icon = group.serviceType === 'other'
+    ? utilityVisual(group.contractLabel).icon
+    : SERVICE_ICONS[group.serviceType];
+  const [assignServiceId, setAssignServiceId] = useState('');
+  const [assigning, setAssigning] = useState(false);
+  const assignableServices = services.filter((service) => !/internet|wifi|szélessáv/i.test(service.name));
   const primaryMeter =
     group.meters.find((meter) => meter.meterRole === 'main') ?? group.meters[0] ?? null;
   const unit =
@@ -106,19 +121,6 @@ export function ServiceInstrument({
   const forecast = agentService?.forecast ?? null;
   const quota = agentService?.quota ?? null;
   const anomalies = agentService?.anomalies ?? [];
-  const annual = useMemo(
-    () => buildAnnualUtilitySeries(group.meters, group.bills, selectedYear),
-    [group.bills, group.meters, selectedYear],
-  );
-  const chartMax = Math.max(
-    1,
-    ...annual.map((point) => (chartMode === 'consumption' ? point.consumption ?? 0 : point.cost ?? 0)),
-  );
-  const annualTotal = annual.reduce(
-    (sum, point) => sum + ((chartMode === 'consumption' ? point.consumption : point.cost) ?? 0),
-    0,
-  );
-  const partialMonths = annual.filter((point) => point.partial).map((point) => point.label);
 
   const hasCurrentReading = sortedReadings.some(
     (reading) => reading.year === selectedYear && reading.month === selectedMonth && !reading.is_estimated,
@@ -130,7 +132,7 @@ export function ServiceInstrument({
       : { label: 'Rendben', tone: 'bg-[#55D69A]' };
 
   const consumptionValue = monthly?.consumption ?? bill?.consumptionQuantity ?? null;
-  const shares = bill && splitEnabled ? billSharePercents(bill, splitCtx) : [];
+  const shares = bill && splitEnabled ? billShares(bill, splitCtx) : [];
   const payerLabel = bill
 ? utilitiesCalculations.resolvePayerName(bill, members, splitLabels)
     : null;
@@ -158,8 +160,8 @@ export function ServiceInstrument({
             <Icon size={22} />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 className="truncate text-[17px] font-extrabold leading-tight">
-              {primaryMeter?.name ?? group.label}
+            <h2 className="break-words text-[17px] font-extrabold leading-tight">
+              {group.label}
             </h2>
             <p className="mt-0.5 text-[12.5px] leading-snug text-[#C8DCF1]">
               {[
@@ -188,23 +190,67 @@ export function ServiceInstrument({
         {group.unlinked ? (
           <div className="mt-4 rounded-[13px] border border-white/20 bg-white/10 p-3.5">
             <p className="inline-flex items-center gap-2 text-sm font-bold">
-              <Link2 size={16} aria-hidden /> Még nincs összekötve szolgáltatással
+              <Link2 size={16} aria-hidden /> Hozzárendelésre vár — külön számoljuk
             </p>
             <p className="mt-1 text-[13px] leading-relaxed text-[#C8DCF1]">
-              A meglévő {group.meters.length > 0 ? 'óra' : 'számla'} és minden adata megmarad.
-              Kösd össze egy szolgáltatással, hogy a számla, a fogyasztás és a tarifa egy helyen
-              számolódjon — addig csak a rögzített adatokat mutatjuk, becslést nem találunk ki.
+              Ez a {group.meters.length > 0 ? 'óra' : 'számlacsoport'} még nincs ingatlanhoz és
+              szerződéshez rendelve, ezért nem keverjük más ingatlan, szerződés vagy személy
+              fogyasztásával és költségével. Előrejelzést sem számolunk rá, amíg jóvá nem hagyod
+              a hozzárendelést.
             </p>
+            {assignmentSuggestion ? (
+              <p className="mt-2 text-[13px] leading-relaxed text-[#E3EEF9]">
+                Javasolt összekötés: <b>{assignmentSuggestion.label}</b>.{' '}
+                {assignmentSuggestion.reason} Csak a jóváhagyásod után mentjük.
+              </p>
+            ) : null}
             {canEdit ? (
-              <Button type="button" size="sm" className="mt-3 min-h-11 bg-white text-[#0B3D6E] hover:bg-[#E3EEF9]" onClick={onEditService}>
-                <Link2 size={15} aria-hidden /> Összekötés
-              </Button>
+              <div className="mt-3 flex flex-col gap-2.5">
+                {assignmentSuggestion ? (
+                  <Button type="button" size="sm" variant="inverse" className="min-h-11" onClick={onAcceptSuggestion}>
+                    <Link2 size={15} aria-hidden /> Javaslat ellenőrzése és jóváhagyása
+                  </Button>
+                ) : null}
+                {assignableServices.length > 0 ? (
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[minmax(0,1fr)_auto]">
+                    <NativeSelect
+                      aria-label="Meglévő szerződés kiválasztása"
+                      className="min-h-11 bg-white text-[#13233B]"
+                      value={assignServiceId}
+                      onChange={(event) => setAssignServiceId(event.target.value)}
+                    >
+                      <option value="">Meglévő szerződés kiválasztása…</option>
+                      {assignableServices.map((service) => (
+                        <option key={service.id} value={service.id}>
+                          {service.propertyLabel ? `${service.propertyLabel} · ` : ''}{service.name}
+                        </option>
+                      ))}
+                    </NativeSelect>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="inverse"
+                      className="min-h-11"
+                      disabled={!assignServiceId || assigning}
+                      onClick={() => {
+                        setAssigning(true);
+                        void onAssignExisting(Number(assignServiceId)).finally(() => setAssigning(false));
+                      }}
+                    >
+                      Hozzárendelés jóváhagyása
+                    </Button>
+                  </div>
+                ) : null}
+                <Button type="button" size="sm" variant="inverse-outline" className="min-h-11" onClick={onEditService}>
+                  <Link2 size={15} aria-hidden /> Új ingatlan / szerződés létrehozása ehhez
+                </Button>
+              </div>
             ) : null}
           </div>
         ) : null}
 
         <p className="mb-2 mt-5 text-[11px] font-extrabold uppercase tracking-[0.07em] text-[#B9D2EC]">
-          {group.serviceType === 'solar' ? 'Vételezési óraállás' : 'Aktuális óraállás'}
+          {primaryMeter ? (group.serviceType === 'solar' ? 'Vételezési óraállás' : 'Aktuális óraállás') : 'Számla alapján'}
         </p>
         {latestReading ? (
           <>
@@ -233,7 +279,7 @@ export function ServiceInstrument({
           <p className="rounded-[13px] border border-white/20 bg-white/10 p-3.5 text-sm leading-relaxed text-[#E3EEF9]">
             {primaryMeter
               ? 'Ehhez az órához még nincs leolvasás. Rögzíts egyet kézzel, vagy tölts fel egy számlát.'
-              : 'Ehhez a szolgáltatáshoz még nincs óra kötve. A számlák ettől még rögzíthetők és kifizethetők.'}
+              : 'Ehhez a szerződéshez nincs óra kötve, és nem is kötelező. Számla alapján számolunk el; fogyasztást nem becsülünk másik szerződés órájából, hiányzó leolvasásért nem figyelmeztetünk.'}
           </p>
         )}
 
@@ -343,18 +389,19 @@ export function ServiceInstrument({
 
         {canEdit ? (
           <div className="mt-4 grid grid-cols-2 gap-2.5">
-            <Button type="button" className="min-h-11 bg-white font-bold text-[#0B3D6E] hover:bg-[#E3EEF9]" onClick={onPhoto}>
+            <Button type="button" variant="inverse" className="min-h-11 font-bold" onClick={onPhoto}>
               <Camera size={16} aria-hidden /> Számla fotózása
             </Button>
-            <Button
-              type="button"
-              variant="outline"
-              className="min-h-11 border-white/30 bg-white/10 font-bold text-white hover:bg-white/20 hover:text-white"
-              disabled={!primaryMeter}
-              onClick={() => primaryMeter && onManualReading(primaryMeter)}
-            >
-              <Gauge size={16} aria-hidden /> Kézi rögzítés
-            </Button>
+            {primaryMeter ? (
+              <Button
+                type="button"
+                variant="inverse-outline"
+                className="min-h-11 font-bold"
+                onClick={() => onManualReading(primaryMeter)}
+              >
+                <Gauge size={16} aria-hidden /> Kézi rögzítés
+              </Button>
+            ) : null}
           </div>
         ) : null}
       </article>
@@ -365,7 +412,7 @@ export function ServiceInstrument({
             <ReceiptText size={19} />
           </span>
           <div className="min-w-0 flex-1">
-            <h3 className="truncate text-[15px] font-bold text-[#13233B]">
+            <h3 className="break-words text-[15px] font-bold text-[#13233B]">
               {bill ? bill.type : 'Számla és kifizetés'}
             </h3>
             <p className="mt-0.5 text-[12.5px] leading-snug text-[#5A6B84]">
@@ -414,18 +461,31 @@ export function ServiceInstrument({
               </div>
             </div>
             {shares.length > 0 ? (
-              <ul className="mt-3 flex flex-col divide-y divide-[#E8EEF6]" aria-label="Megosztási részek">
-                {shares.map((share, index) => (
-                  <li key={index} className="flex min-w-0 items-baseline justify-between gap-3 py-2 text-[13px]">
-                    <span className="min-w-0 truncate text-[#40596F]">
-                      {participantName(share, splitCtx.members)} · {share.percent}%
-                    </span>
-                    <b className="shrink-0 whitespace-nowrap tabular-nums text-[#13233B]">
-                      {formatHUF(Math.round((bill.total * share.percent) / 100))}
-                    </b>
-                  </li>
-                ))}
-              </ul>
+              <div className="mt-3">
+                <h4 className="text-[12px] font-extrabold uppercase tracking-wide text-[#5A6B84]">
+                  Díj elosztása · {group.label}
+                </h4>
+                <p className="mt-1 text-xs leading-relaxed text-[#5A6B84]">
+                  {bill.splitRule === 'shared'
+                    ? bill.splitParticipants
+                      ? 'Erre a számlára külön rögzített arány érvényes.'
+                      : 'A tárolt alapértelmezett megosztási szabály érvényes.'
+                    : 'Magánköltség: a teljes összeget a megnevezett résztvevő viseli.'}
+                  {' '}A részek összege pontosan a számla végösszege.
+                </p>
+                <ul className="flex flex-col divide-y divide-[#E8EEF6]" aria-label="Megosztási részek">
+                  {shares.map((share) => (
+                    <li key={share.key} className="flex min-w-0 items-baseline justify-between gap-3 py-2 text-[13px]">
+                      <span className="min-w-0 break-words leading-snug text-[#40596F]">
+                        {share.name} · {share.percent}%
+                      </span>
+                      <b className="shrink-0 whitespace-nowrap tabular-nums text-[#13233B]">
+                        {formatHUF(share.amount)}
+                      </b>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ) : null}
             <p className="mt-2 text-xs leading-relaxed text-[#5A6B84]">
               Ugyanez a számlarekord jelenik meg a költségvetésben is — kifizetéskor nem készül
@@ -445,6 +505,46 @@ export function ServiceInstrument({
         ) : null}
       </section>
 
+    </div>
+  );
+}
+
+interface ServiceAnnualChartProps {
+  group: UtilityServiceGroup;
+  selectedYear: number;
+  selectedMonth: number;
+}
+
+/** Full-width annual consumption/cost chart with bill history below it. */
+export function ServiceAnnualChart({ group, selectedYear, selectedMonth }: ServiceAnnualChartProps) {
+  const primaryMeter =
+    group.meters.find((meter) => meter.meterRole === 'main') ?? group.meters[0] ?? null;
+  const unit =
+    group.service?.unit || primaryMeter?.unit || UTILITY_SERVICE_DEFAULT_UNITS[group.serviceType];
+  const annual = useMemo(
+    () => buildAnnualUtilitySeries(group.meters, group.bills, selectedYear),
+    [group.bills, group.meters, selectedYear],
+  );
+  // Meterless services (e.g. other utilities) usually only have bill costs:
+  // start on the mode that actually has data.
+  const hasConsumption = annual.some((point) => point.consumption != null);
+  const [chartMode, setChartMode] = useState<'consumption' | 'cost'>(() =>
+    hasConsumption ? 'consumption' : 'cost',
+  );
+  const chartMax = Math.max(
+    1,
+    ...annual.map((point) => (chartMode === 'consumption' ? point.consumption ?? 0 : point.cost ?? 0)),
+  );
+  const annualTotal = annual.reduce(
+    (sum, point) => sum + ((chartMode === 'consumption' ? point.consumption : point.cost) ?? 0),
+    0,
+  );
+  const partialMonths = annual.filter((point) => point.partial).map((point) => point.label);
+  const hasData = annual.some(
+    (point) => (chartMode === 'consumption' ? point.consumption : point.cost) != null,
+  );
+
+  return (
       <section aria-label="Éves fogyasztás és költség" className="min-w-0 rounded-[16px] border border-[#D9E2EF] bg-white p-4 sm:p-5">
         <div className="flex min-w-0 flex-wrap items-start gap-3">
           <div className="min-w-0 flex-1">
@@ -456,7 +556,7 @@ export function ServiceInstrument({
             </p>
           </div>
           <div className="grid shrink-0 grid-cols-2 rounded-full border border-[#D9E2EF] bg-[#EEF4FB] p-1" role="group" aria-label="Grafikon váltó">
-            {(['consumption', 'cost'] as const).map((mode) => (
+            {(hasConsumption ? (['consumption', 'cost'] as const) : (['cost'] as const)).map((mode) => (
               <button
                 key={mode}
                 type="button"
@@ -472,7 +572,9 @@ export function ServiceInstrument({
           </div>
         </div>
 
-        <div className="mt-4 grid h-[118px] grid-cols-12 items-end gap-1 border-b border-[#D9E2EF]" role="img" aria-label={`${selectedYear} havi ${chartMode === 'consumption' ? 'fogyasztás' : 'költség'} oszlopdiagram`}>
+        {hasData ? (
+      <>
+      <div className="mt-4 grid h-[118px] grid-cols-12 items-end gap-1 border-b border-[#D9E2EF]" role="img" aria-label={`${selectedYear} havi ${chartMode === 'consumption' ? 'fogyasztás' : 'költség'} oszlopdiagram`}>
           {annual.map((point) => {
             const value = chartMode === 'consumption' ? point.consumption : point.cost;
             const height = value == null ? 0 : Math.max(4, Math.round((value / chartMax) * 88));
@@ -499,6 +601,14 @@ export function ServiceInstrument({
             ? `Csíkozott oszlop = részleges hónap (${partialMonths.join(', ')}): a leolvasás nem fedte le a teljes naptári hónapot, ezért nem hasonlítható közvetlenül a teljes hónapokhoz.`
             : 'Minden hónap naptári hónapra számolva; részleges hónap csíkozva jelenne meg.'}
         </p>
+      </>
+      ) : (
+        <p className="mt-4 rounded-[12px] bg-[#F7F9FC] p-3.5 text-[13px] leading-relaxed text-[#5A6B84]">
+          Még nincs {chartMode === 'consumption' ? 'fogyasztási' : 'számla'}adat {selectedYear}-ben
+          ehhez a szolgáltatáshoz. Amint rögzítesz leolvasást vagy számlát, itt jelenik meg a
+          havi bontás — addig nem mutatunk kitalált értékeket.
+        </p>
+      )}
 
         <details className="mt-2 border-t border-[#E8EEF6]">
           <summary className="flex min-h-11 cursor-pointer items-center text-[13px] font-bold text-[#125E9F]">
@@ -527,6 +637,5 @@ export function ServiceInstrument({
           )}
         </details>
       </section>
-    </div>
   );
 }
