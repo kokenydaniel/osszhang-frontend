@@ -58,8 +58,11 @@ export interface UtilitySettlementTransfer {
   /** Null when that side is a group participant (see the name). */
   from_user_id: number | null;
   from_name: string;
+  /** Participant identity when recorded; legacy rows may lack it. */
+  from_participant_id?: string | null;
   to_user_id: number | null;
   to_name: string;
+  to_participant_id?: string | null;
   amount: number;
 }
 
@@ -95,6 +98,27 @@ export interface UtilityBill {
    * snapshot. Mutually exclusive with `privateOwnerUserId`.
    */
   privateOwnerParticipant?: UtilityPrivateOwnerParticipant | null;
+  /** Linked utility service (gas/water/electricity/solar/other), if any. */
+  serviceId?: number | null;
+  /** Linked meter this bill was settled against, if any. */
+  meterId?: number | null;
+  periodStart?: string | null;
+  periodEnd?: string | null;
+  consumptionQuantity?: number | null;
+  consumptionUnit?: string | null;
+  importQuantity?: number | null;
+  exportQuantity?: number | null;
+  productionQuantity?: number | null;
+  selfConsumptionQuantity?: number | null;
+  tariffName?: string | null;
+  settlementMode?: string | null;
+  advanceAmount?: number | null;
+  baseFee?: number | null;
+  discountedQuantity?: number | null;
+  discountedUnitPrice?: number | null;
+  overLimitQuantity?: number | null;
+  overLimitUnitPrice?: number | null;
+  documentExtractionId?: number | null;
 }
 
 export type UtilitySettlementDirection = 'partner_pays_household' | 'household_pays_partner';
@@ -136,6 +160,25 @@ export interface CreateUtilityBillPayload {
   splitParticipants?: UtilitySplitParticipant[] | null;
   privateOwnerUserId?: number | null;
   privateOwnerParticipant?: UtilityPrivateOwnerParticipant | null;
+  serviceId?: number | null;
+  meterId?: number | null;
+  periodStart?: string | null;
+  periodEnd?: string | null;
+  consumptionQuantity?: number | null;
+  consumptionUnit?: string | null;
+  importQuantity?: number | null;
+  exportQuantity?: number | null;
+  productionQuantity?: number | null;
+  selfConsumptionQuantity?: number | null;
+  tariffName?: string | null;
+  settlementMode?: string | null;
+  advanceAmount?: number | null;
+  baseFee?: number | null;
+  discountedQuantity?: number | null;
+  discountedUnitPrice?: number | null;
+  overLimitQuantity?: number | null;
+  overLimitUnitPrice?: number | null;
+  documentExtractionId?: number | null;
 }
 
 export type UpdateUtilityBillPayload = Partial<CreateUtilityBillPayload>;
@@ -174,3 +217,170 @@ export type RawUtilityBill = Omit<
     member_user_ids?: Array<number | string> | null;
   } | null;
 };
+
+export type UtilityServiceType = 'gas' | 'water' | 'electricity' | 'solar' | 'other';
+
+export interface UtilityService {
+  id: number;
+  name: string;
+  serviceType: UtilityServiceType;
+  propertyLabel?: string | null;
+  providerName?: string | null;
+  contractType?: string | null;
+  settlementMode?: string | null;
+  tariffName?: string | null;
+  unit?: string | null;
+  currency?: string | null;
+  advanceAmount?: number | null;
+  baseFee?: number | null;
+  discountedLimit?: number | null;
+  discountedUnitPrice?: number | null;
+  overLimitUnitPrice?: number | null;
+  weatherLocationLabel?: string | null;
+  weatherLatitude?: number | null;
+  weatherLongitude?: number | null;
+  occupants?: number | null;
+  meterIds: number[];
+  billIds: number[];
+  createdAt?: string | null;
+  updatedAt?: string | null;
+}
+
+export type UtilityServicePayload = Partial<Omit<UtilityService, 'id' | 'createdAt' | 'updatedAt'>> & {
+  name: string;
+  serviceType: UtilityServiceType;
+};
+
+export interface UtilityDocumentUsage {
+  used: number;
+  limit: number;
+  remaining: number;
+  model?: string | null;
+  configured: boolean;
+}
+
+export interface UtilityDocumentFields {
+  serviceType?: UtilityServiceType | null;
+  providerName?: string | null;
+  periodStart?: string | null;
+  periodEnd?: string | null;
+  total?: number | null;
+  dueDate?: string | null;
+  consumptionQuantity?: number | null;
+  consumptionUnit?: string | null;
+  meterReading?: number | null;
+  importQuantity?: number | null;
+  exportQuantity?: number | null;
+  productionQuantity?: number | null;
+  tariffName?: string | null;
+  settlementMode?: string | null;
+  advanceAmount?: number | null;
+  baseFee?: number | null;
+  discountedLimit?: number | null;
+  discountedUnitPrice?: number | null;
+  overLimitUnitPrice?: number | null;
+}
+
+export interface UtilityDocumentExtraction {
+  extractionId: number;
+  fields: UtilityDocumentFields;
+  confidence: Partial<Record<keyof UtilityDocumentFields, number>>;
+  uncertainFields: string[];
+  usage: UtilityDocumentUsage;
+}
+
+export interface UtilityAgentForecast {
+  status: string;
+  expectedAmount?: number | null;
+  lowAmount?: number | null;
+  highAmount?: number | null;
+  expectedConsumption?: number | null;
+  unit?: string | null;
+  formula?: string | null;
+  confidence?: number | null;
+  inputs?: Record<string, unknown> | unknown[] | null;
+}
+
+export interface UtilityAgentWeather {
+  status: string;
+  source?: string | null;
+  checkedAt?: string | null;
+  locationLabel?: string | null;
+  heatingDegreeDays?: number | null;
+  previousHeatingDegreeDays?: number | null;
+  weatherAdjustedChangePercent?: number | null;
+  note?: string | null;
+}
+
+export interface UtilityAgentQuota {
+  limit?: number | null;
+  used?: number | null;
+  remaining?: number | null;
+  unit?: string | null;
+  exhaustionDate?: string | null;
+  status?: string | null;
+}
+
+export interface UtilityAgentAnomaly {
+  id?: string | number;
+  title?: string;
+  summary?: string;
+  severity?: string;
+  [key: string]: unknown;
+}
+
+export interface UtilityAgentServiceOverview {
+  serviceId: number | null;
+  serviceType?: UtilityServiceType | null;
+  linkedBillCount: number;
+  forecast: UtilityAgentForecast | null;
+  weather: UtilityAgentWeather | null;
+  quota: UtilityAgentQuota | null;
+  anomalies: UtilityAgentAnomaly[];
+}
+
+export interface UtilityTariffReference {
+  id: number | string;
+  country?: string | null;
+  serviceType?: UtilityServiceType | null;
+  providerName?: string | null;
+  contractType?: string | null;
+  tariffName?: string | null;
+  effectiveFrom?: string | null;
+  effectiveTo?: string | null;
+  status?: string | null;
+  sourceName?: string | null;
+  sourceUrl?: string | null;
+  lastCheckedAt?: string | null;
+  values?: Record<string, unknown> | null;
+}
+
+export type UtilityAgentTaskStatus = 'pending' | 'approved' | 'dismissed' | 'snoozed' | string;
+
+export interface UtilityAgentTask {
+  id: number | string;
+  type: string;
+  serviceId?: number | null;
+  title: string;
+  summary?: string | null;
+  financialImpact?: number | null;
+  confidence?: number | null;
+  source?: string | null;
+  sourceDate?: string | null;
+  status: UtilityAgentTaskStatus;
+  preparedAction?: {
+    kind?: string | null;
+    label?: string | null;
+    payload?: Record<string, unknown> | null;
+  } | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+}
+
+export interface UtilityAgentOverview {
+  generatedAt?: string | null;
+  services: UtilityAgentServiceOverview[];
+  tariffs: UtilityTariffReference[];
+  tasks: UtilityAgentTask[];
+  usage: UtilityDocumentUsage;
+}

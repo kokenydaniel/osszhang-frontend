@@ -364,11 +364,11 @@ describe('sharing wiring', () => {
     expect(shouldShowSettlementPanel('separate', 0, 0)).toBe(true);
     expect(shouldShowSettlementPanel('partial', 0, 0)).toBe(true);
     // Open rezsi split shows it even when the kassza is fully shared,
-    // with separate kassza/rezsi subtotals and settling on /utilities.
+    // with separate kassza/rezsi subtotals and settling on the unified Rezsi és közművek page.
     expect(settlementPanel).toContain('hasOpenUtilitySplit');
     expect(settlementPanel).toContain('utilitySplitBalanceLabel');
     expect(settlementPanel).toContain('Rezsi elszámolás');
-    expect(settlementPanel).toContain('href="/utilities"');
+    expect(settlementPanel).toContain('href="/rezsi-es-kozmuvek?view=bills"');
     expect(settlementPanel).toContain('Kassza:');
     expect(settlementPanel).toContain('Rezsi:');
     expect(settlementPanel).toContain('Nyitott hónapok');

@@ -33,6 +33,7 @@ import { SavingsSettingsEditor } from '@/components/settings/modules-tab/editors
 import { UtilitiesSettingsEditor } from '@/components/settings/modules-tab/editors/UtilitiesSettingsEditor';
 import { UtilityTemplatesEditor } from '@/components/settings/modules-tab/editors/UtilityTemplatesEditor';
 import { SplitParticipantsEditor } from '@/components/utilities/split-participants-editor';
+import { UtilityServicesSettings } from '@/components/settings/modules-tab/utility-services-settings';
 import { utilitiesCalculations } from '@/calculations/utilities';
 import {
   deriveLegacyPartner,
@@ -551,7 +552,7 @@ export function SettingsModulesTab() {
           meters_settings: metersSettingsForApi(metersSettings),
         }),
       );
-      addNotification('Közműórák modul mentve.', 'success');
+      addNotification('Óra beállítások mentve.', 'success');
     } catch {
       addNotification('A mentés nem sikerült.', 'error');
     } finally {
@@ -608,7 +609,7 @@ export function SettingsModulesTab() {
           utility_templates: utilityTemplates.filter((t) => t.type.trim()),
         }),
       );
-      addNotification('Rezsi modul mentve.', 'success');
+      addNotification('Számla beállítások mentve.', 'success');
     } catch {
       addNotification('A mentés nem sikerült.', 'error');
     } finally {
@@ -844,8 +845,8 @@ export function SettingsModulesTab() {
           </ModuleFeatureCard>
 
           <ModuleFeatureCard
-            title="Rezsi"
-            description="Közüzemi számlák, megosztás és havi sablon tételek."
+            title="Rezsi és közművek — számlák"
+            description="Számlák, megosztás, sablonok, szolgáltatások és AI ügynök egy oldalon."
             enabled={utilitiesEnabled}
             tierBadge={utilitiesProps.tierBadge}
             comingSoon={utilitiesProps.comingSoon}
@@ -856,7 +857,7 @@ export function SettingsModulesTab() {
             footer={
               <Button type="button" onClick={() => void handleUtilitiesSave()} loading={isUtilitiesSaving} disabled={isUtilitiesSaving}>
                 <Save size={13} />
-                {isUtilitiesSaving ? 'Mentés…' : 'Rezsi mentése'}
+                {isUtilitiesSaving ? 'Mentés…' : 'Számlák mentése'}
               </Button>
             }
           >
@@ -865,6 +866,13 @@ export function SettingsModulesTab() {
                 Ez a modul a Pro csomag része. Kapcsold ki, vagy válts magasabb csomagra a mentéshez.
               </InsightBanner>
             ) : null}
+
+            <SettingsCollapsibleSection
+              title="Szolgáltatások, tarifa és AI"
+              description="Összekötés órákkal és számlákkal, időjárási hely, AI-keret."
+            >
+              <UtilityServicesSettings />
+            </SettingsCollapsibleSection>
 
             <SettingsCollapsibleSection title="Rezsi megosztás" description="Közös számlák elszámolása a résztvevők között.">
               <div className="space-y-4">
@@ -907,7 +915,7 @@ export function SettingsModulesTab() {
               </div>
             </SettingsCollapsibleSection>
 
-            <SettingsCollapsibleSection title="Rezsi modul beállítások" description="Másolás, elszámolás javaslat.">
+            <SettingsCollapsibleSection title="Számla beállítások" description="Másolás, elszámolás javaslat.">
               <UtilitiesSettingsEditor
                 value={utilitiesSettings}
                 onChange={setUtilitiesSettings}
@@ -916,8 +924,8 @@ export function SettingsModulesTab() {
             </SettingsCollapsibleSection>
 
             <SettingsCollapsibleSection
-              title="Rezsi sablon tételek"
-              description="Rendszeres rezsi sorok — a Rezsi oldalon egy kattintással betölthetők."
+              title="Számla sablon tételek"
+              description="Rendszeres sorok — a Rezsi és közművek oldalon egy kattintással betölthetők."
             >
               <UtilityTemplatesEditor
                 value={utilityTemplates}
@@ -929,8 +937,8 @@ export function SettingsModulesTab() {
           </ModuleFeatureCard>
 
           <ModuleFeatureCard
-            title="Közműórák"
-            description="Villany, gáz, víz fogyasztás és mérőállások."
+            title="Rezsi és közművek — órák"
+            description="Óraállások és fogyasztás ugyanazon az oldalon, mint a számlák."
             enabled={metersEnabled}
             tierBadge={metersProps.tierBadge}
             comingSoon={metersProps.comingSoon}
@@ -941,7 +949,7 @@ export function SettingsModulesTab() {
             footer={
               <Button type="button" onClick={() => void handleMetersSave()} loading={isMetersSaving} disabled={isMetersSaving}>
                 <Save size={13} />
-                {isMetersSaving ? 'Mentés…' : 'Közműórák mentése'}
+                {isMetersSaving ? 'Mentés…' : 'Órák mentése'}
               </Button>
             }
           >
@@ -953,12 +961,12 @@ export function SettingsModulesTab() {
             <SettingsCollapsibleSection title="Alapbeállítások" description="Alap helyszín és mértékegységek.">
               <MetersSettingsEditor value={metersSettings} onChange={setMetersSettings} section="general" />
             </SettingsCollapsibleSection>
-            <SettingsCollapsibleSection title="Óra sablonok" description="Gyors új mérőóra a Közműórák oldalon.">
+            <SettingsCollapsibleSection title="Óra sablonok" description="Gyors új mérőóra a Rezsi és közművek oldalon.">
               <MetersSettingsEditor value={metersSettings} onChange={setMetersSettings} section="templates" />
             </SettingsCollapsibleSection>
             <SettingsCollapsibleSection
               title="Helyszín csoportok"
-              description="Otthon, nyaraló — a Közműórák oldalon csoportos megjelenítés."
+              description="Otthon, nyaraló — csoportos megjelenítés az óráknál."
             >
               <MetersSettingsEditor value={metersSettings} onChange={setMetersSettings} section="locations" />
             </SettingsCollapsibleSection>

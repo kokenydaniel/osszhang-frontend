@@ -44,7 +44,7 @@ export function DashboardUtilitiesSnapshot({ monthBills, todayStr, utilitySplitE
       description={`${monthBills.length} számla ebben a hónapban`}
       icon={ReceiptText}
       action={
-        <Link href="/utilities" className="-my-2 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-0.5 px-2 text-xs font-bold text-[#125E9F] hover:underline">
+        <Link href="/rezsi-es-kozmuvek?view=bills" className="-my-2 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-0.5 px-2 text-xs font-bold text-[#125E9F] hover:underline">
           Részletek <ChevronRight size={11} />
         </Link>
       }

@@ -52,8 +52,15 @@ export type {
   UtilityPrivateOwnerParticipant,
   UtilitySplitParticipantSetting,
   UtilitySettlementTransfer,
+  UtilityService,
+  UtilityServiceType,
+  UtilityServicePayload,
+  UtilityDocumentUsage,
+  UtilityDocumentExtraction,
+  UtilityAgentOverview,
+  UtilityAgentTask,
 } from './utilities';
-export type { MeterReading, Meter } from './meters';
+export type { MeterReading, Meter, MeterServiceType, MeterRole } from './meters';
 export type { BusinessOrder } from './business';
 export type {
   Debt,

@@ -25,7 +25,7 @@ import { MetersAiModal } from './meters-ai-modal';
 import { MetersNewMeterModal } from './meters-new-meter-modal';
 import type { Meter, MeterReading } from '@/types';
 
-export function MetersPage() {
+export function MetersPage({ embedded = false }: { embedded?: boolean } = {}) {
   const data = useMetersPageData();
   const { ConfirmDeleteModal } = data;
 
@@ -51,8 +51,8 @@ export function MetersPage() {
   return (
     <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4 max-lg:px-0.5 sm:gap-7">
       <PageHeader
-        breadcrumbs={[{ label: 'Közmű' }, { label: 'Közműórák' }]}
-        title="Közműórák"
+        breadcrumbs={embedded ? undefined : [{ label: 'Rezsi és közművek' }, { label: 'Órák és leolvasások' }]}
+        title={embedded ? 'Órák és leolvasások' : 'Rezsi és közművek'}
         description="Óraállások, fogyasztás és AI-alapú becslések."
         actions={
           !data.isReader ? (

@@ -25,6 +25,7 @@ import {
   sortSettlementBalances,
   totalSettlementAmount,
   utilitySplitBalanceLabel,
+  utilityHouseholdSideName,
   utilitySplitMonthLabel,
   utilitySplitTransfers,
   utilityTransferLabel,
@@ -295,7 +296,7 @@ export function DashboardSettlementPanel() {
                       </p>
                     )}
                     <Link
-                      href="/utilities"
+                      href="/rezsi-es-kozmuvek?view=bills"
                       className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-[8px] bg-[#E3EEF9] px-3 text-sm font-bold text-[#125E9F] hover:bg-[#C9DDF2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
                     >
                       Rezsi elszámolás
@@ -332,6 +333,7 @@ export function DashboardSettlementPanel() {
                                   month,
                                   utilitySplit.partner?.name ?? 'Partner',
                                   formatHUF,
+                                  utilityHouseholdSideName(utilitySplit),
                                 )}
                               </span>
                             </li>

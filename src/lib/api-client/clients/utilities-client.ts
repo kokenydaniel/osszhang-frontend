@@ -2,6 +2,14 @@ import type { ApiClient } from '../api-client';
 import { StatusCodes, SingleEntityResponse, EmptyResponse, isSingleEntityApiResponse } from '../response';
 import type { RequestOptions } from '../response';
 import type { UtilitiesIndexResponse, UtilityBill, UtilitySettlement } from '@/types';
+import type {
+  UtilityAgentOverview,
+  UtilityAgentTask,
+  UtilityDocumentExtraction,
+  UtilityDocumentUsage,
+  UtilityService,
+  UtilityServicePayload,
+} from '@/types/utilities';
 import type { RawUtilityBill } from '@/types/utilities';
 import {
   normalizePartnerSharePercent,
@@ -55,7 +63,40 @@ function normalizeBillPayload<T extends Partial<Omit<UtilityBill, 'id'>>>(data: 
     // Person and group bearer are mutually exclusive.
     if (payload.privateOwnerParticipant) payload.privateOwnerUserId = null;
   }
+  for (const key of [
+    'serviceId', 'meterId', 'consumptionQuantity', 'importQuantity', 'exportQuantity',
+    'productionQuantity', 'selfConsumptionQuantity', 'advanceAmount', 'baseFee',
+    'discountedQuantity', 'discountedUnitPrice', 'overLimitQuantity',
+    'overLimitUnitPrice', 'documentExtractionId',
+  ]) {
+    if (key in payload) {
+      const value = payload[key] == null || payload[key] === '' ? null : Number(payload[key]);
+      payload[key] = value !== null && Number.isFinite(value) ? value : null;
+    }
+  }
   return payload as T;
+}
+
+function asArray<T>(response: object | null, key: string): T[] | null {
+  if (!response || typeof response !== 'object') return null;
+  const record = response as Record<string, unknown>;
+  if (Array.isArray(record[key])) return record[key] as T[];
+  if (Array.isArray(response)) return response as T[];
+  const data = record.data;
+  if (Array.isArray(data)) return data as T[];
+  if (data && typeof data === 'object' && Array.isArray((data as Record<string, unknown>)[key])) {
+    return (data as Record<string, unknown>)[key] as T[];
+  }
+  return null;
+}
+
+function unwrap<T>(response: object | null): T | null {
+  if (!response || typeof response !== 'object') return null;
+  const record = response as Record<string, unknown>;
+  if (record.data && typeof record.data === 'object' && !Array.isArray(record.data)) {
+    return record.data as T;
+  }
+  return response as T;
 }
 
 export class UtilitiesClient {
@@ -154,6 +195,155 @@ export class UtilitiesClient {
       );
       if (status === StatusCodes.Http200 && isSingleEntityApiResponse<{ message: string; manual_balance?: number } & UtilitiesIndexResponse>(response, ['message'])) {
         return this.apiClient.response(status, normalizeBills(response));
+      }
+    } catch (err) {
+      console.log('err', err);
+    }
+    return null;
+  }
+
+  async getServices(options?: RequestOptions): SingleEntityResponse<{ services: UtilityService[] }> {
+    try {
+      const [status, response] = await this.apiClient.getJson(`${this.baseEndpoint}/services`, options);
+      const services = asArray<UtilityService>(response, 'services');
+      if (status === StatusCodes.Http200 && services) {
+        return this.apiClient.response(status, {
+          services: services.map((service) => ({
+            ...service,
+            meterIds: service.meterIds ?? [],
+            billIds: service.billIds ?? [],
+          })),
+        });
+      }
+    } catch (err) {
+      console.log('err', err);
+    }
+    return null;
+  }
+
+  async createService(data: UtilityServicePayload): SingleEntityResponse<UtilityService> {
+    try {
+      const [status, response] = await this.apiClient.postJson(`${this.baseEndpoint}/services`, data);
+      const service = unwrap<UtilityService>(response);
+      if ((status === StatusCodes.Http200 || status === StatusCodes.Http201) && service?.id) {
+        return this.apiClient.response(status as StatusCodes.Http200 | StatusCodes.Http201, service);
+      }
+    } catch (err) {
+      console.log('err', err);
+    }
+    return null;
+  }
+
+  async updateService(id: number, data: Partial<UtilityServicePayload>): SingleEntityResponse<UtilityService> {
+    try {
+      const [status, response] = await this.apiClient.putJson(`${this.baseEndpoint}/services/${id}`, data);
+      const service = unwrap<UtilityService>(response);
+      if (status === StatusCodes.Http200 && service?.id) {
+        return this.apiClient.response(status, service);
+      }
+    } catch (err) {
+      console.log('err', err);
+    }
+    return null;
+  }
+
+  async deleteService(id: number): EmptyResponse {
+    try {
+      const [status] = await this.apiClient.deleteJson(`${this.baseEndpoint}/services/${id}`);
+      if (status === StatusCodes.Http200 || status === StatusCodes.Http204) {
+        return this.apiClient.response(status as StatusCodes.Http200 | StatusCodes.Http204, null);
+      }
+    } catch (err) {
+      console.log('err', err);
+    }
+    return null;
+  }
+
+  async getDocumentUsage(options?: RequestOptions): SingleEntityResponse<UtilityDocumentUsage> {
+    try {
+      const [status, response] = await this.apiClient.getJson(`${this.baseEndpoint}/documents/usage`, options);
+      const usage = unwrap<UtilityDocumentUsage>(response);
+      if (status === StatusCodes.Http200 && usage && typeof usage.limit === 'number') {
+        return this.apiClient.response(status, usage);
+      }
+    } catch (err) {
+      console.log('err', err);
+    }
+    return null;
+  }
+
+  async extractDocument(file: File): SingleEntityResponse<UtilityDocumentExtraction> {
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const [status, response] = await this.apiClient.postFormData(
+        `${this.baseEndpoint}/documents/extract`,
+        formData,
+      );
+      const extraction = unwrap<UtilityDocumentExtraction>(response);
+      if ((status === StatusCodes.Http200 || status === StatusCodes.Http201) && extraction?.extractionId) {
+        return this.apiClient.response(
+          status as StatusCodes.Http200 | StatusCodes.Http201,
+          extraction,
+        );
+      }
+    } catch (err) {
+      console.log('err', err);
+    }
+    return null;
+  }
+
+  async attachDocument(extractionId: number, utilityId: number): SingleEntityResponse<{ attached: boolean }> {
+    try {
+      const [status] = await this.apiClient.postJson(
+        `${this.baseEndpoint}/documents/${extractionId}/attach`,
+        { utilityId },
+      );
+      if (status === StatusCodes.Http200 || status === StatusCodes.Http201) {
+        return this.apiClient.response(status as StatusCodes.Http200 | StatusCodes.Http201, { attached: true });
+      }
+    } catch (err) {
+      console.log('err', err);
+    }
+    return null;
+  }
+
+  async getAgentOverview(month: string, options?: RequestOptions): SingleEntityResponse<UtilityAgentOverview> {
+    try {
+      const [status, response] = await this.apiClient.getJson(`${this.baseEndpoint}/agent/overview`, {
+        ...options,
+        params: { ...(options?.params ?? {}), month },
+      });
+      const overview = unwrap<UtilityAgentOverview>(response);
+      if (status === StatusCodes.Http200 && overview && Array.isArray(overview.tasks)) {
+        return this.apiClient.response(status, {
+          ...overview,
+          services: overview.services ?? [],
+          tariffs: overview.tariffs ?? [],
+        });
+      }
+    } catch (err) {
+      console.log('err', err);
+    }
+    return null;
+  }
+
+  async actOnAgentTask(
+    id: number | string,
+    action: 'approve' | 'dismiss' | 'undo' | 'snooze',
+    until?: string,
+  ): SingleEntityResponse<UtilityAgentTask> {
+    try {
+      const [status, response] = await this.apiClient.postJson(
+        `${this.baseEndpoint}/agent/tasks/${id}/${action}`,
+        action === 'snooze' ? { until } : {},
+      );
+      if (status === StatusCodes.Http200 || status === StatusCodes.Http201) {
+        const task = unwrap<UtilityAgentTask>(response);
+        return this.apiClient.response(
+          status as StatusCodes.Http200 | StatusCodes.Http201,
+          task && task.id != null ? task : ({ id, type: '', title: '', status: action } as UtilityAgentTask),
+        );
       }
     } catch (err) {
       console.log('err', err);

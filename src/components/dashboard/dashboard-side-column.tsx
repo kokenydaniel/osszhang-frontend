@@ -59,7 +59,7 @@ export function DashboardSideColumn({
           description="Naptári hónapra felosztott értékek"
           icon={Gauge}
           action={
-            <Link href="/meters" className="-my-2 inline-flex min-h-11 shrink-0 items-center gap-0.5 px-2 text-[13px] font-bold text-[#125E9F] hover:underline">
+            <Link href="/rezsi-es-kozmuvek?view=meters" className="-my-2 inline-flex min-h-11 shrink-0 items-center gap-0.5 px-2 text-[13px] font-bold text-[#125E9F] hover:underline">
               Mérőórák <ChevronRight size={13} aria-hidden />
             </Link>
           }

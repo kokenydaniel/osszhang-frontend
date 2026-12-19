@@ -43,16 +43,10 @@ export default function manifest(): MetadataRoute.Manifest {
         url: '/budget',
       },
       {
-        name: 'Rezsi',
+        name: 'Rezsi és közművek',
         short_name: 'Rezsi',
-        description: 'Háztartási számlák',
-        url: '/utilities',
-      },
-      {
-        name: 'Közműórák',
-        short_name: 'Közműórák',
-        description: 'Óraállások rögzítése',
-        url: '/meters',
+        description: 'Számlák, óraállások és elszámolás',
+        url: '/rezsi-es-kozmuvek',
       },
       {
         name: 'Megtakarítások',

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import classNames from 'classnames';
-import { Gauge, Home, LayoutDashboard, Menu, Wallet, type LucideIcon } from 'lucide-react';
+import { Gauge, LayoutDashboard, Menu, Wallet, type LucideIcon } from 'lucide-react';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { canAccessModule, type ModuleId } from '@/helpers/module-access';
 import { requiresUpgradeForModule } from '@/helpers/check-access';
@@ -26,8 +26,7 @@ interface BottomNavItem {
 const ITEMS: BottomNavItem[] = [
   { href: '/', label: 'Irányítópult', icon: LayoutDashboard, moduleId: null },
   { href: '/budget', label: 'Költségvetés', icon: Wallet, moduleId: 'budget' },
-  { href: '/utilities', label: 'Rezsi', icon: Home, moduleId: 'utilities' },
-  { href: '/meters', label: 'Közműórák', icon: Gauge, moduleId: 'meters' },
+  { href: '/rezsi-es-kozmuvek', label: 'Rezsi és közművek', icon: Gauge, moduleId: 'utilities' },
 ];
 
 function isItemActive(pathname: string, href: string): boolean {
@@ -50,6 +49,9 @@ export function MobileBottomNav({ drawerOpen, onMoreClick }: MobileBottomNavProp
     // Partial participant: only the utilities tab (plus "Több" for
     // settings/help in the drawer).
     if (partialUser) return item.moduleId === 'utilities';
+    if (item.moduleId === 'utilities') {
+      return user !== null && (canAccessModule(user, 'utilities') || canAccessModule(user, 'meters'));
+    }
     return item.moduleId === null || (user !== null && canAccessModule(user, item.moduleId));
   });
   const onBottomNavRoute = visibleItems.some((item) => isItemActive(pathname, item.href));

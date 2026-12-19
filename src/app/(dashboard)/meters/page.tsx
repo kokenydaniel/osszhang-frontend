@@ -1,10 +1,10 @@
-import { Metadata } from 'next';
-import { MetersPage } from '@/components/meters/meters-page';
+import { redirect } from 'next/navigation';
+import { legacyUtilitiesRedirect } from '@/config/utility-routes';
 
-export const metadata: Metadata = {
-  title: 'Közműórák | Háztartás Menedzser',
-};
-
-export default function Page() {
-  return <MetersPage />;
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  redirect(legacyUtilitiesRedirect('/meters', await searchParams));
 }

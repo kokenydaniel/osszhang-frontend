@@ -184,14 +184,14 @@ export function DashboardAlertBanners({
         </AlertRow>
       ) : null}
       {showUtilitiesOverdue ? (
-        <AlertRow severity="danger" href="/utilities" linkLabel="Rezsi">
+        <AlertRow severity="danger" href="/rezsi-es-kozmuvek?view=bills" linkLabel="Rezsi és közművek">
           <b>{overdueUnpaidBills.length} lejárt, kifizetetlen rezsi-tétel</b>
         </AlertRow>
       ) : null}
       {showMissingMeters ? (
         <AlertRow
           severity="danger"
-          href="/meters"
+          href="/rezsi-es-kozmuvek?view=meters"
           linkLabel="Mérőórák"
           detail={
             <ul className="list-disc space-y-1 pl-5">
@@ -296,7 +296,7 @@ export function DashboardAlertBanners({
       {showMetersAnomalies && aiUtilityAnomalies ? (
         <AlertRow
           severity="warning"
-          href="/meters"
+          href="/rezsi-es-kozmuvek?view=meters"
           linkLabel="Mérőórák"
           detail={
             <ul className="list-disc space-y-1 pl-5">

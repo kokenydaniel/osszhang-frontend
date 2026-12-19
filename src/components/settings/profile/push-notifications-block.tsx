@@ -55,14 +55,14 @@ const CATEGORIES: {
   },
   {
     key: 'utilities',
-    label: 'Rezsi',
+    label: 'Rezsi és közművek — számlák',
     description:
-      'Ki nem fizetett rezsiszámlák 3 nappal előtte, a határidő napján és lejárt esetben másnap',
+      'Ki nem fizetett számlák 3 nappal előtte, a határidő napján és lejárt esetben másnap, valamint döntésre váró AI teendők',
     icon: ReceiptText,
   },
   {
     key: 'meters',
-    label: 'Közműórák',
+    label: 'Rezsi és közművek — óraállások',
     description:
       'Hiányzó óraállások 3 nappal előtte, a leolvasás napján és lejárt esetben másnap',
     icon: Gauge,

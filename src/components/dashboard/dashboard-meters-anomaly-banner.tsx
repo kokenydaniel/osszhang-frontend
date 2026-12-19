@@ -23,7 +23,7 @@ export function DashboardMetersAnomalyBanner({ anomalies }: Props) {
       description={`${items.length} szokatlan fogyasztási érték`}
       action={
         <Link
-          href="/meters"
+          href="/rezsi-es-kozmuvek?view=meters"
           className="text-xs font-bold text-[#125E9F] hover:underline shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 px-2 -my-2"
         >
           Mérőórák <ChevronRight size={11} />

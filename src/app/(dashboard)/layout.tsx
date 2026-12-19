@@ -228,14 +228,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       ['/budget', 'budget'],
       ['/savings', 'savings'],
       ['/debts', 'debts'],
-      ['/utilities', 'utilities'],
-      ['/meters', 'meters'],
+      ['/rezsi-es-kozmuvek', 'utilities'],
       ['/business', 'business'],
       ['/pocket-money', 'pocket_money'],
       ['/insurance', 'insurance'],
       ['/rental', 'rental'],
       ['/receivables', 'receivables'],
     ];
+    if (pathname.startsWith('/rezsi-es-kozmuvek')) {
+      return canAccessModule(user, 'utilities') || canAccessModule(user, 'meters');
+    }
     for (const [prefix, moduleId] of routes) {
       if (pathname.startsWith(prefix)) {
         return canAccessModule(user, moduleId);
@@ -250,14 +252,20 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       ['/budget', 'budget'],
       ['/savings', 'savings'],
       ['/debts', 'debts'],
-      ['/utilities', 'utilities'],
-      ['/meters', 'meters'],
+      ['/rezsi-es-kozmuvek', 'utilities'],
       ['/business', 'business'],
       ['/pocket-money', 'pocket_money'],
       ['/insurance', 'insurance'],
       ['/rental', 'rental'],
       ['/receivables', 'receivables'],
     ];
+    if (
+      pathname.startsWith('/rezsi-es-kozmuvek') &&
+      !canAccessModule(user, 'utilities') &&
+      !canAccessModule(user, 'meters')
+    ) {
+      return 'utilities';
+    }
     for (const [prefix, moduleId] of routes) {
       if (pathname.startsWith(prefix) && !canAccessModule(user, moduleId)) {
         return moduleId;

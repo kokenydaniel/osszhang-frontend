@@ -19,8 +19,7 @@ export const tierGuardedModuleRoutes: TierGuardedModuleRoute[] = [
   { prefix: '/receivables', moduleId: 'receivables' },
   { prefix: '/savings', moduleId: 'savings' },
   { prefix: '/debts', moduleId: 'debts' },
-  { prefix: '/utilities', moduleId: 'utilities' },
-  { prefix: '/meters', moduleId: 'meters' },
+  { prefix: '/rezsi-es-kozmuvek', moduleId: 'utilities' },
   { prefix: '/business', moduleId: 'business' },
 ];
 
