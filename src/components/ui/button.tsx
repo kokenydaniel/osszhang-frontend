@@ -17,6 +17,13 @@ const buttonVariants = cva(
           "bg-[#E3EEF9] text-[#125E9F] hover:bg-[#C9DDF2] aria-expanded:bg-[#C9DDF2]",
         ghost:
           "text-[#13233B] hover:bg-[#EEF4FB] hover:text-[#13233B] aria-expanded:bg-[#EEF4FB]",
+        // Primary action on a deep-blue surface. Use this variant instead of
+        // overriding bg/text via className: classNames does not merge
+        // conflicting utilities, so an override can lose to the variant.
+        inverse:
+          "border-white bg-white text-[#0B3D6E] hover:bg-[#E3EEF9] hover:text-[#0B3D6E] focus-visible:ring-white/70",
+        "inverse-outline":
+          "border-white/35 bg-white/10 text-white hover:bg-white/20 hover:text-white focus-visible:ring-white/70",
         destructive:
           "bg-destructive text-primary-foreground hover:bg-destructive/90",
         link: "text-primary underline-offset-4 hover:underline",

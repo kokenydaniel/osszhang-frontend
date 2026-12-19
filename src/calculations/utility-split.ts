@@ -50,6 +50,10 @@ import type {
  * lists, partner ratio, side rules) calculate exactly as before.
  */
 
+export function isInternetUtilityBillName(text: string | null | undefined): boolean {
+  return /internet|wi-?fi|szélessáv|szelessav/i.test(text ?? '');
+}
+
 export type SplitParticipant = UtilitySplitParticipant;
 export type SplitPersonParticipant = UtilitySplitPersonParticipant;
 export type SplitGroupParticipant = UtilitySplitGroupParticipant;
@@ -1149,6 +1153,7 @@ export function computeMultiSettlement(
   const unpaidBreakdown: SettlementBreakdownBill[] = [];
 
   for (const bill of bills) {
+    if (isInternetUtilityBillName(bill.type)) continue;
     const entry = breakdownBill(bill, ctx);
     for (const share of entry.shares) {
       register(

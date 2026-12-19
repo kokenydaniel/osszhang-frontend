@@ -19,6 +19,7 @@ import type {
   UtilityAgentOverview,
   UtilityAgentServiceOverview,
   UtilityAgentTask,
+  UtilityServiceType,
 } from '@/types/utilities';
 
 export type AgentTaskAction = 'approve' | 'dismiss' | 'snooze' | 'undo';
@@ -27,6 +28,8 @@ interface AgentPanelProps {
   overview: UtilityAgentOverview | null;
   agentService: UtilityAgentServiceOverview | null;
   serviceLabel: string;
+  serviceType: UtilityServiceType;
+  serviceId: number | null;
   canEdit: boolean;
   onTaskAction: (task: UtilityAgentTask, action: AgentTaskAction) => Promise<boolean>;
 }
@@ -37,15 +40,30 @@ function confidenceLabel(confidence: number | null | undefined): string | null {
   return `Bizonyosság: ${percent}%`;
 }
 
-export function AgentPanel({ overview, agentService, serviceLabel, canEdit, onTaskAction }: AgentPanelProps) {
+export function AgentPanel({ overview, agentService, serviceLabel, serviceType, serviceId, canEdit, onTaskAction }: AgentPanelProps) {
   const [busyTaskId, setBusyTaskId] = useState<string | number | null>(null);
   const [lastApproved, setLastApproved] = useState<UtilityAgentTask | null>(null);
-  const tasks = (overview?.tasks ?? []).filter((task) => task.status === 'pending' || task.status === 'snoozed');
+  const tasks = (overview?.tasks ?? []).filter(
+    (task) =>
+      (task.status === 'pending' || task.status === 'snoozed')
+      && (serviceId != null && task.serviceId === serviceId),
+  );
   const forecast = agentService?.forecast ?? null;
   const weather = agentService?.weather ?? null;
-  const tariffs = (overview?.tariffs ?? []).filter(
-    (tariff) => !agentService?.serviceType || tariff.serviceType === agentService.serviceType,
-  );
+  // Filter by the selected service type (not the possibly unmatched agent
+  // overview entry) and drop records that would render identically.
+  const tariffs = (overview?.tariffs ?? [])
+    .filter((tariff) => tariff.serviceType === serviceType)
+    .filter((tariff, index, all) => {
+      const key = [
+        tariff.tariffName, tariff.contractType, tariff.providerName,
+        tariff.effectiveFrom, tariff.effectiveTo, tariff.sourceName, tariff.sourceUrl,
+      ].join('|');
+      return all.findIndex((other) => [
+        other.tariffName, other.contractType, other.providerName,
+        other.effectiveFrom, other.effectiveTo, other.sourceName, other.sourceUrl,
+      ].join('|') === key) === index;
+    });
   const usage = overview?.usage ?? null;
 
   const act = async (task: UtilityAgentTask, action: AgentTaskAction) => {
@@ -138,6 +156,12 @@ export function AgentPanel({ overview, agentService, serviceLabel, canEdit, onTa
             <RotateCcw size={14} aria-hidden /> Visszavonás
           </Button>
         </div>
+      ) : null}
+
+      {overview && !forecast && !weather && tariffs.length === 0 ? (
+        <p className="mt-3 rounded-[12px] bg-[#F7F9FC] p-3.5 text-[13px] leading-relaxed text-[#5A6B84]">
+          Ehhez a szerződéshez még nincs előrejelzés, időjárási értékelés vagy tarifa. Hozzárendelés nélkül az ügynök nem számol, és nem keveri más ingatlan vagy személy adataival.
+        </p>
       ) : null}
 
       {(forecast || weather || tariffs.length > 0) ? (

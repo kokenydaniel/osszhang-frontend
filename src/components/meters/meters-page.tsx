@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { HELP } from '@/config/help';
 import {
@@ -24,10 +24,38 @@ import {
 import { MetersAiModal } from './meters-ai-modal';
 import { MetersNewMeterModal } from './meters-new-meter-modal';
 import type { Meter, MeterReading } from '@/types';
+import { metersCalculations } from '@/calculations/meters';
 
-export function MetersPage({ embedded = false }: { embedded?: boolean } = {}) {
+interface MetersPageProps {
+  embedded?: boolean;
+  /** When set (embedded in the unified page), only these meters are shown
+   *  until the user asks for all meters. */
+  filterMeterIds?: number[];
+  filterLabel?: string;
+}
+
+export function MetersPage({ embedded = false, filterMeterIds, filterLabel }: MetersPageProps = {}) {
   const data = useMetersPageData();
   const { ConfirmDeleteModal } = data;
+
+  const [showAllMeters, setShowAllMeters] = useState(false);
+  const filtering = embedded && filterMeterIds != null && !showAllMeters;
+  const visibleMeters = useMemo(
+    () => (filtering ? data.meters.filter((meter) => filterMeterIds.includes(meter.id)) : data.meters),
+    [data.meters, filterMeterIds, filtering],
+  );
+  const visibleMissingMeters = useMemo(
+    () => data.missingMeters.filter((m) => visibleMeters.some((meter) => meter.id === m.id)),
+    [data.missingMeters, visibleMeters],
+  );
+  const visibleLocationGroups = useMemo(
+    () => metersCalculations.groupByLocationGroups(visibleMeters, data.metersSettings.location_groups),
+    [data.metersSettings.location_groups, visibleMeters],
+  );
+  const distinctLocations = useMemo(
+    () => new Set(visibleMeters.map((meter) => (meter.location ?? '').trim() || 'Nincs helyszín')).size,
+    [visibleMeters],
+  );
 
   const [newMeterOpen, setNewMeterOpen] = useState(false);
   const [readingModal, setReadingModal] = useState<MetersReadingModalTarget>(null);
@@ -36,12 +64,12 @@ export function MetersPage({ embedded = false }: { embedded?: boolean } = {}) {
   // Tárgyhavi rögzítettség a valódi leolvasásokból (a missingMeters csak az
   // emlékeztető nap után esedékes órákat tartalmazza, ezért nem ez az alap).
   const now = new Date();
-  const recordedThisMonth = data.meters.filter((meter) =>
+  const recordedThisMonth = visibleMeters.filter((meter) =>
     meter.readings.some(
       (reading) => reading.year === now.getFullYear() && reading.month === now.getMonth() + 1,
     ),
   ).length;
-  const awaitingReading = data.meters.length - recordedThisMonth;
+  const awaitingReading = visibleMeters.length - recordedThisMonth;
 
   const openNewMeter = () => {
     if (!canEditHousehold(data.user)) return;
@@ -50,25 +78,61 @@ export function MetersPage({ embedded = false }: { embedded?: boolean } = {}) {
 
   return (
     <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4 max-lg:px-0.5 sm:gap-7">
-      <PageHeader
-        breadcrumbs={embedded ? undefined : [{ label: 'Rezsi és közművek' }, { label: 'Órák és leolvasások' }]}
-        title={embedded ? 'Órák és leolvasások' : 'Rezsi és közművek'}
-        description="Óraállások, fogyasztás és AI-alapú becslések."
-        actions={
-          !data.isReader ? (
+      {embedded ? (
+        <div className="flex min-w-0 flex-wrap items-start gap-x-3 gap-y-2">
+          <div className="min-w-0 flex-1">
+            <h2 className="text-[19px] font-bold leading-tight text-[#0B3D6E]">Órák és leolvasások</h2>
+            <p className="mt-0.5 text-sm leading-snug text-[#5A7188]">
+              {filtering
+                ? `Csak a kiválasztott szolgáltatás (${filterLabel ?? 'szolgáltatás'}) órái látszanak.`
+                : 'Minden közműóra látszik, szolgáltatástól függetlenül.'}
+            </p>
+          </div>
+          {(filterMeterIds != null && data.meters.length > visibleMeters.length) || showAllMeters ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="min-h-11 shrink-0 font-bold"
+              onClick={() => setShowAllMeters((current) => !current)}
+            >
+              {showAllMeters ? 'Csak a kiválasztott szolgáltatás órái' : 'Összes óra mutatása'}
+            </Button>
+          ) : null}
+          {!data.isReader ? (
             <Button
               size="sm"
               onClick={openNewMeter}
               disabled={data.pageLoading}
               aria-busy={data.pageLoading || undefined}
               aria-label={data.pageLoading ? 'Új közműóra (betöltés után elérhető)' : 'Új közműóra hozzáadása'}
-              className="min-h-11 w-full disabled:opacity-70 sm:w-auto"
+              className="min-h-11 shrink-0 disabled:opacity-70"
             >
               <PlusCircle size={13} aria-hidden /> Új közműóra
             </Button>
-          ) : undefined
-        }
-      />
+          ) : null}
+        </div>
+      ) : (
+        <PageHeader
+          breadcrumbs={[{ label: 'Rezsi és közművek' }, { label: 'Órák és leolvasások' }]}
+          title="Rezsi és közművek"
+          description="Óraállások, fogyasztás és AI-alapú becslések."
+          actions={
+            !data.isReader ? (
+              <Button
+                size="sm"
+                onClick={openNewMeter}
+                disabled={data.pageLoading}
+                aria-busy={data.pageLoading || undefined}
+                aria-label={data.pageLoading ? 'Új közműóra (betöltés után elérhető)' : 'Új közműóra hozzáadása'}
+                className="min-h-11 w-full disabled:opacity-70 sm:w-auto"
+              >
+                <PlusCircle size={13} aria-hidden /> Új közműóra
+              </Button>
+            ) : undefined
+          }
+        />
+      )}
 
       {data.pageLoading ? (
         <div role="status" aria-label="Közműórák betöltése">
@@ -77,7 +141,7 @@ export function MetersPage({ embedded = false }: { embedded?: boolean } = {}) {
         </div>
       ) : (
         <>
-          {data.meters.length > 0 ? (
+          {visibleMeters.length > 0 ? (
             <HeroCard
               label="Tárgyhavi leolvasás hiányzik"
               value={`${awaitingReading} közműóra`}
@@ -95,30 +159,30 @@ export function MetersPage({ embedded = false }: { embedded?: boolean } = {}) {
                   : undefined
               }
               stats={[
-                { label: 'Összes közműóra', value: String(data.meters.length) },
+                { label: filtering ? 'Közműóra ennél a szolgáltatásnál' : 'Összes közműóra', value: String(visibleMeters.length) },
                 {
                   label: 'Tárgyhavi leolvasás megvan',
-                  value: `${recordedThisMonth} / ${data.meters.length}`,
+                  value: `${recordedThisMonth} / ${visibleMeters.length}`,
                   tone: awaitingReading === 0 ? 'success' : 'warning',
                 },
                 {
                   label: 'Helyszínek',
-                  value: String(Object.keys(data.locationGroups).length),
+                  value: String(distinctLocations),
                 },
               ]}
             />
           ) : null}
 
-          {data.missingMeters.length > 0 && (
+          {visibleMissingMeters.length > 0 && (
             <AccentPanel
               tone="danger"
               icon={Gauge}
               title="Aktuális leolvasások esedékesek"
               className="max-sm:order-2 max-sm:p-3.5"
-              description={`${data.missingMeters.length} közműórához hiányzik a tárgyhavi állás.`}
+              description={`${visibleMissingMeters.length} közműórához hiányzik a tárgyhavi állás.`}
             >
               <ul className="flex flex-col">
-                {data.missingMeters.map((m) => {
+                {visibleMissingMeters.map((m) => {
                   const meter = data.meters.find((item) => item.id === m.id);
                   return (
                     <li
@@ -198,12 +262,16 @@ export function MetersPage({ embedded = false }: { embedded?: boolean } = {}) {
             </div>
           ) : null}
 
-          {Object.keys(data.locationGroups).length === 0 ? (
+          {Object.keys(visibleLocationGroups).length === 0 ? (
             <EmptyState
               className="max-sm:order-3"
               icon={Gauge}
-              title="Még nincs közműóra"
-              description="Adj hozzá egy közműórát az óraállások és a fogyasztás követéséhez."
+              title={filtering ? 'Ehhez a szolgáltatáshoz nincs óra' : 'Még nincs közműóra'}
+              description={
+                filtering
+                  ? 'A kiválasztott szolgáltatáshoz még nincs óra kötve. Adj hozzá egyet, vagy nézd meg az összes órát.'
+                  : 'Adj hozzá egy közműórát az óraállások és a fogyasztás követéséhez.'
+              }
               action={
                 !data.isReader ? (
                   <Button size="sm" onClick={openNewMeter} className="min-h-11 w-full sm:w-auto" aria-label="Új közműóra hozzáadása">
@@ -213,7 +281,7 @@ export function MetersPage({ embedded = false }: { embedded?: boolean } = {}) {
               }
             />
           ) : (
-            Object.keys(data.locationGroups).map((loc) => (
+            Object.keys(visibleLocationGroups).map((loc) => (
               <Section
                 key={loc}
                 className="max-sm:order-3"
@@ -223,10 +291,10 @@ export function MetersPage({ embedded = false }: { embedded?: boolean } = {}) {
                     {loc}
                   </span>
                 }
-                description={`${data.locationGroups[loc].length} közműóra · hiányzó leolvasások elöl`}
+                description={`${visibleLocationGroups[loc].length} közműóra · ${[...new Set(visibleLocationGroups[loc].map((meter) => (meter.location ?? '').trim() || 'Nincs helyszín'))].join(', ')} · hiányzó leolvasások elöl`}
               >
                 <div className="grid grid-cols-1 items-start gap-4 max-sm:gap-3 xl:grid-cols-2">
-                  {data.locationGroups[loc].map((meter) => (
+                  {visibleLocationGroups[loc].map((meter) => (
                     <div
                       key={meter.id}
                       className={

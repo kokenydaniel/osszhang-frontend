@@ -47,6 +47,9 @@ interface UtilitiesPageContentProps {
   data: UtilitiesIndex;
   /** Inside the unified Rezsi és közművek page: no duplicate page title. */
   embedded?: boolean;
+  /** When set, summary/table show only this property+contract; settlement stays whole-month. */
+  scopeBillIds?: number[];
+  scopeLabel?: string;
   onOpenNewBill: () => void;
   onEditBill: (bill: UtilityBill) => void;
   onRefresh: () => void;
@@ -55,6 +58,8 @@ interface UtilitiesPageContentProps {
 export function UtilitiesPageContent({
   data,
   embedded = false,
+  scopeBillIds,
+  scopeLabel,
   onOpenNewBill,
   onEditBill,
   onRefresh,
@@ -78,9 +83,13 @@ export function UtilitiesPageContent({
 
   const utilityLabels = useMemo(() => utilitiesCalculations.resolveSplitLabels(user), [user]);
 
-  const filteredBills = useMemo(
+  const monthBills = useMemo(
     () => utilitiesCalculations.filterBillsByMonth(data.bills, selectedMonth, selectedYear),
     [data.bills, selectedMonth, selectedYear],
+  );
+  const filteredBills = useMemo(
+    () => scopeBillIds ? monthBills.filter((bill) => scopeBillIds.includes(bill.id)) : monthBills,
+    [monthBills, scopeBillIds],
   );
 
   const sortedBills = useMemo(
@@ -169,7 +178,7 @@ export function UtilitiesPageContent({
           ) : (
             <h1 className="text-[26px] font-bold leading-tight text-[#0B3D6E]">Rezsi és közművek</h1>
           )}
-          <p className="text-sm text-[#5A7188]">{monthLabel}</p>
+          <p className="text-sm text-[#5A7188]">{monthLabel}{scopeLabel ? ` · ${scopeLabel}` : ' · összes ingatlan és szerződés'}</p>
         </div>
         {canEdit ? (
           <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
@@ -186,7 +195,7 @@ export function UtilitiesPageContent({
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
         <section
-          aria-label={`Rezsi összesítő · ${monthLabel}`}
+          aria-label={`Rezsi összesítő · ${monthLabel}${scopeLabel ? ` · ${scopeLabel}` : ' · összes ingatlan és szerződés'}`}
           className="min-w-0 rounded-[10px] border border-[#D9E2EF] bg-white p-[22px] max-sm:p-3.5 lg:col-span-2"
         >
           <div className="grid grid-cols-3 gap-2 sm:gap-4">
@@ -232,13 +241,18 @@ export function UtilitiesPageContent({
 
         {utilitySplitEnabled ? (
         <div className="min-w-0 lg:col-start-2 lg:row-start-2">
+          <p className="mb-2 text-xs leading-relaxed text-[#5A6B84]">
+            Az elszámolás az egész hónap összes ingatlanát és szerződését nettósítja,
+            számlánkénti pontos bontással; a fenti összesítő és lista csak a kiválasztott
+            szerződést mutatja.
+          </p>
           <UtilitiesSettlementPanel
             monthSettlement={monthSettlement}
             utilitySplitEnabled={utilitySplitEnabled}
             isAdmin={isAdmin}
             utilityLabels={utilityLabels}
             splitCtx={splitCtx}
-            bills={sortedBills}
+            bills={utilitiesCalculations.sortBillsByDueDate(monthBills)}
             viewerId={user?.id != null ? Number(user.id) : null}
             isPartial={isPartial}
             selectedMonth={selectedMonth}

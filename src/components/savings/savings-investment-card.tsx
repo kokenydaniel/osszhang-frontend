@@ -5,6 +5,7 @@ import classNames from 'classnames';
 import { CalendarClock, ChevronDown, Info, Pencil, Settings2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { DatePicker } from '@/components/ui/DatePicker';
 import { IconPod, ObjectDetails, StatusPill, type DetailGroup } from '@/components/design';
 import { savingsItemIcon } from './savings-item-icon';
 import { SavingsRowActions, type SavingsRowAction } from './savings-row-actions';
@@ -298,12 +299,9 @@ export function SavingsInvestmentCard({
               </label>
               <label className="text-[13px] font-bold text-[#13233A]">
                 Következő kamat dátuma
-                <Input
-                  type="date"
-                  value={payoutDate}
-                  onChange={(e) => setPayoutDate(e.target.value)}
-                  className="mt-1 h-11 text-sm sm:h-9"
-                />
+                <span className="mt-1 block">
+                  <DatePicker value={payoutDate} onChange={setPayoutDate} />
+                </span>
               </label>
               <Button size="xs" onClick={savePayout} className="min-h-11 px-3 sm:min-h-9">
                 Mentés

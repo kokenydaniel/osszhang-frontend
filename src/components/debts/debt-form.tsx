@@ -5,6 +5,7 @@ import { ModalFormFooter } from '@/components/design';
 import { Input } from '@/components/ui/input';
 import { FieldLabel } from '@/components/ui/FieldLabel';
 import { FormField } from '@/components/ui/FormField';
+import { MonthPicker } from '@/components/ui/MonthPicker';
 import { MiniSwitch } from '@/components/design';
 import { HELP } from '@/config/help';
 
@@ -133,7 +134,10 @@ export function DebtForm({
         />
         {budgetSyncEnabled && minimumPayment ? (
           <FormField label="Szinkron indulása (hónap)" hint="Ettől a hónaptól jelenik meg a tervezett részletsor.">
-            <Input type="month" aria-label="Szinkron indulásának hónapja" className="max-md:h-11" {...register('budgetStartMonth', { required: 'Kötelező ha szinkron be van kapcsolva' })} />
+            <MonthPicker
+              value={watch('budgetStartMonth')}
+              onChange={(value) => setValue('budgetStartMonth', value, { shouldDirty: true, shouldValidate: true })}
+            />
           </FormField>
         ) : null}
       </div>

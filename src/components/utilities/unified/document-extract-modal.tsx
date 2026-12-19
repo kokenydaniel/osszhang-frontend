@@ -8,16 +8,18 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/ui/FormField';
 import { NativeSelect } from '@/components/ui/native-select';
+import { DatePicker } from '@/components/ui/DatePicker';
 import { ModalFormFooter } from '@/components/design/ModalFormFooter';
 import { utilitiesClient } from '@/lib/api-client';
 import { useNotificationStore } from '@/stores/useNotificationStore';
 import { StatusCodes } from '@/types/api';
-import { isUncertainDocumentField, UTILITY_SERVICE_LABELS } from '@/calculations/utility-services';
+import { isInternetUtilityName, isUncertainDocumentField, UTILITY_SERVICE_LABELS } from '@/calculations/utility-services';
 import type {
   UtilityBill,
   UtilitySplitParticipant,
   UtilityDocumentExtraction,
   UtilityDocumentUsage,
+  UtilityService,
   UtilityServiceType,
 } from '@/types/utilities';
 
@@ -53,6 +55,10 @@ interface DocumentExtractModalProps {
   serviceId: number | null;
   serviceType: UtilityServiceType;
   meterId: number | null;
+  groupLabel?: string;
+  contractLabel?: string;
+  services?: UtilityService[];
+  members?: Array<{ id: number; name: string }>;
   /** Household default split, snapshotted like a manually created bill. */
   splitParticipants?: UtilitySplitParticipant[] | null;
   onClose: () => void;
@@ -64,6 +70,10 @@ export function DocumentExtractModal({
   serviceId,
   serviceType,
   meterId,
+  groupLabel,
+  contractLabel,
+  services = [],
+  members = [],
   splitParticipants,
   onClose,
   onSaved,
@@ -73,9 +83,14 @@ export function DocumentExtractModal({
   const [usage, setUsage] = useState<UtilityDocumentUsage | null>(null);
   const [extraction, setExtraction] = useState<UtilityDocumentExtraction | null>(null);
   const [busy, setBusy] = useState<'extract' | 'save' | null>(null);
+  const [assignmentServiceId, setAssignmentServiceId] = useState(serviceId ? String(serviceId) : '');
+  const [assignmentWarning, setAssignmentWarning] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [distribution, setDistribution] = useState<'shared' | 'private'>('shared');
+  const [privateOwnerId, setPrivateOwnerId] = useState('');
   const form = useForm<DocumentFormValues>({
     defaultValues: {
-      type: UTILITY_SERVICE_LABELS[serviceType],
+      type: contractLabel ?? UTILITY_SERVICE_LABELS[serviceType],
       total: '',
       dueDate: '',
       periodStart: '',
@@ -100,20 +115,81 @@ export function DocumentExtractModal({
     };
   }, [open]);
 
+  const prepareFile = async (file: File): Promise<File> => {
+    const lower = file.name.toLowerCase();
+    const isPdf = file.type === 'application/pdf' || lower.endsWith('.pdf');
+    if (isPdf) {
+      if (file.size > 8 * 1024 * 1024) {
+        throw new Error('A PDF nagyobb 8 MB-nál. Tölts fel kisebb PDF-et vagy képernyőképet.');
+      }
+      return file;
+    }
+    const supported = ['image/jpeg', 'image/png', 'image/webp'].includes(file.type)
+      || /\.(jpe?g|png|webp)$/.test(lower);
+    // Phone photos are often HEIC or several MB. Convert/downscale in the
+    // browser to JPEG so mobile selection works and the upload stays small.
+    try {
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('canvas unavailable');
+      context.fillStyle = '#fff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close();
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.82));
+      if (!blob) throw new Error('conversion failed');
+      return new File([blob], 'szamla.jpg', { type: 'image/jpeg' });
+    } catch {
+      if (supported && file.size <= 8 * 1024 * 1024) return file;
+      throw new Error(
+        'Ezt a képformátumot nem tudtam átalakítani. Készíts képernyőképet, vagy tölts fel JPG/PNG képet vagy szöveges PDF-et.',
+      );
+    }
+  };
+
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
     setBusy('extract');
+    setErrorMessage(null);
     try {
-      const res = await utilitiesClient.extractDocument(file);
-      if (!res || (res[0] !== StatusCodes.Http200 && res[0] !== StatusCodes.Http201)) {
-        throw new Error('extract failed');
+      const prepared = await prepareFile(file);
+      const result = await utilitiesClient.extractDocumentDetailed(prepared);
+      if (!result.extraction) {
+        if (result.usage) setUsage(result.usage);
+        const message = result.message
+          ?? (result.status === 403
+            ? 'Nincs jogosultságod dokumentum-beolvasáshoz. A számlát kézzel rögzítheted.'
+            : result.status === 429
+              ? 'A havi AI-keret elfogyott. A számlát kézzel rögzítheted.'
+              : 'A dokumentum beolvasása nem sikerült. A havi kereted nem fogyott; rögzítheted kézzel is.');
+        setErrorMessage(message);
+        addNotification(message, 'error');
+        return;
       }
-      const result = res[1];
-      setExtraction(result);
-      setUsage(result.usage);
-      const fields = result.fields;
+      const extractionResult = result.extraction;
+      setExtraction(extractionResult);
+      setUsage(extractionResult.usage);
+      const fields = extractionResult.fields;
+      const extractedType = fields.serviceType ?? serviceType;
+      const selectedService = services.find((service) => String(service.id) === assignmentServiceId);
+      if (selectedService && selectedService.serviceType !== extractedType) {
+        setAssignmentServiceId('');
+        setAssignmentWarning(
+          `A dokumentum típusa (${UTILITY_SERVICE_LABELS[extractedType]}) nem egyezik a kiválasztott szerződéssel. Válaszd ki, melyik ingatlanhoz és szerződéshez tartozik — nem találgatunk.`,
+        );
+      } else if (!selectedService && services.some((service) => service.serviceType === extractedType)) {
+        setAssignmentWarning(
+          'Válaszd ki, melyik ingatlanhoz és szerződéshez tartozik ez a számla. Ha egyikhez sem, hagyd hozzárendelésre várva.',
+        );
+      } else {
+        setAssignmentWarning(null);
+      }
       form.reset({
-        type: fields.serviceType ? UTILITY_SERVICE_LABELS[fields.serviceType] : UTILITY_SERVICE_LABELS[serviceType],
+        type: contractLabel ?? UTILITY_SERVICE_LABELS[extractedType],
         total: fields.total != null ? String(fields.total) : '',
         dueDate: fields.dueDate ?? '',
         periodStart: fields.periodStart ?? '',
@@ -125,8 +201,12 @@ export function DocumentExtractModal({
         advanceAmount: fields.advanceAmount != null ? String(fields.advanceAmount) : '',
         baseFee: fields.baseFee != null ? String(fields.baseFee) : '',
       });
-    } catch {
-      addNotification('A dokumentum felismerése nem sikerült. Rögzítheted kézzel is.', 'error');
+    } catch (error) {
+      const message = error instanceof Error
+        ? error.message
+        : 'A dokumentum beolvasása nem sikerült. A havi kereted nem fogyott; rögzítheted kézzel is.';
+      setErrorMessage(message);
+      addNotification(message, 'error');
     } finally {
       setBusy(null);
       if (fileRef.current) fileRef.current.value = '';
@@ -139,6 +219,16 @@ export function DocumentExtractModal({
   };
 
   const onSubmit = async (values: DocumentFormValues) => {
+    if (isInternetUtilityName(values.type)) {
+      const message = 'Az internet nem a Rezsi és közművek oldalra tartozik. Rögzítsd a költségvetés Telekom részében, hogy ne duplikálódjon.';
+      setErrorMessage(message);
+      addNotification(message, 'error');
+      return;
+    }
+    if (distribution === 'private' && !privateOwnerId) {
+      addNotification('Magánköltségnél válaszd ki, ki viseli a teljes összeget.', 'error');
+      return;
+    }
     const total = numberOrNull(values.total);
     if (total == null || !values.dueDate) {
       addNotification('Az összeg és a határidő megadása kötelező a mentéshez.', 'error');
@@ -154,11 +244,12 @@ export function DocumentExtractModal({
         paidDate: null,
         paidBy: null,
         paidByUserId: null,
-        splitRule: 'shared',
+        splitRule: distribution === 'private' ? 'partner-private' : 'shared',
         partnerSharePercent: 50,
-        splitParticipants: splitParticipants ?? null,
-        serviceId,
-        meterId,
+        splitParticipants: distribution === 'private' ? null : splitParticipants ?? null,
+        privateOwnerUserId: distribution === 'private' ? Number(privateOwnerId) : null,
+        serviceId: assignmentServiceId ? Number(assignmentServiceId) : null,
+        meterId: assignmentServiceId && Number(assignmentServiceId) === serviceId ? meterId : null,
         periodStart: values.periodStart || null,
         periodEnd: values.periodEnd || null,
         consumptionQuantity: numberOrNull(values.consumptionQuantity),
@@ -177,14 +268,24 @@ export function DocumentExtractModal({
       if (!res || (res[0] !== StatusCodes.Http200 && res[0] !== StatusCodes.Http201)) {
         throw new Error('save failed');
       }
+      let attachMessage = '';
       if (extraction) {
-        await utilitiesClient.attachDocument(extraction.extractionId, res[1].id);
+        const attached = await utilitiesClient.attachDocumentDetailed(extraction.extractionId, res[1].id);
+        if (!attached.ok) {
+          attachMessage = ` A dokumentum csatolása nem sikerült${attached.message ? `: ${attached.message}` : ''}. A számla ettől még mentve van.`;
+        }
       }
-      addNotification('Számla rögzítve a jóváhagyott adatokkal.', 'success');
+      const assignedService = services.find((service) => String(service.id) === assignmentServiceId);
+      const place = assignedService
+        ? `${assignedService.propertyLabel ? `${assignedService.propertyLabel} · ` : ''}${assignedService.name}`
+        : groupLabel ?? 'Hozzárendelésre vár';
+      addNotification(`Számla rögzítve ide: ${place}. A Számlák és elszámolás nézetben találod.${attachMessage}`, attachMessage ? 'error' : 'success');
       onSaved(res[1]);
       onClose();
     } catch {
-      addNotification('A számla mentése nem sikerült.', 'error');
+      const message = 'A számla mentése nem sikerült. Ellenőrizd az összeget és a határidőt, majd próbáld újra.';
+      setErrorMessage(message);
+      addNotification(message, 'error');
     } finally {
       setBusy(null);
     }
@@ -204,13 +305,22 @@ export function DocumentExtractModal({
 
   const renderField = (key: keyof DocumentFormValues, inputType: string = 'text') => (
     <FormField key={key} label={FIELD_LABELS[key] ?? key}>
-      <Input
-        type={inputType}
-        inputMode={inputType === 'number' ? 'decimal' : undefined}
-        aria-label={FIELD_LABELS[key] ?? key}
-        className={`min-h-11 ${uncertain(key) ? 'border-[#E8890C] bg-[#FCF0DC]' : ''}`}
-        {...form.register(key)}
-      />
+      {inputType === 'date' ? (
+        <div className={uncertain(key) ? 'rounded-[10px] border border-[#E8890C] bg-[#FCF0DC] p-0.5' : ''}>
+          <DatePicker
+            value={form.watch(key)}
+            onChange={(value) => form.setValue(key, value, { shouldDirty: true })}
+          />
+        </div>
+      ) : (
+        <Input
+          type={inputType}
+          inputMode={inputType === 'number' ? 'decimal' : undefined}
+          aria-label={FIELD_LABELS[key] ?? key}
+          className={`min-h-11 ${uncertain(key) ? 'border-[#E8890C] bg-[#FCF0DC]' : ''}`}
+          {...form.register(key)}
+        />
+      )}
       {extraction && (uncertain(key) || confidenceText(key)) ? (
         <p className={`mt-1 inline-flex items-center gap-1.5 text-xs ${uncertain(key) ? 'font-bold text-[#9A5B06]' : 'text-[#5A6B84]'}`}>
           {uncertain(key) ? <AlertTriangle size={12} aria-hidden /> : null}
@@ -241,7 +351,7 @@ export function DocumentExtractModal({
         <input
           ref={fileRef}
           type="file"
-          accept="image/*,application/pdf"
+          accept="image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf,.heic,.heif"
           className="sr-only"
           aria-label="Számla képernyőkép vagy PDF kiválasztása"
           onChange={(event) => void handleFile(event.target.files?.[0])}
@@ -256,6 +366,11 @@ export function DocumentExtractModal({
           {busy === 'extract' ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <FileUp size={16} aria-hidden />}
           {busy === 'extract' ? 'Felismerés folyamatban…' : 'Képernyőkép / PDF feltöltése'}
         </Button>
+        {errorMessage ? (
+          <p className="inline-flex items-start gap-2 rounded-[12px] bg-[#FDECEC] p-3.5 text-[13px] font-semibold leading-relaxed text-[#7A1F2B]" role="alert">
+            <AlertTriangle size={15} aria-hidden className="mt-0.5 shrink-0" /> {errorMessage}
+          </p>
+        ) : null}
         {limitReached ? (
           <p className="inline-flex items-center gap-2 text-[13px] font-semibold text-[#9A5B06]">
             <AlertTriangle size={15} aria-hidden /> A havi AI-keret elfogyott — a kézi rögzítés továbbra is működik.
@@ -263,6 +378,61 @@ export function DocumentExtractModal({
         ) : null}
 
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <FormField label="Ingatlan és szerződés">
+              <NativeSelect
+                aria-label="Ingatlan és szerződés"
+                className="min-h-11"
+                value={assignmentServiceId}
+                onChange={(event) => {
+                  setAssignmentServiceId(event.target.value);
+                  setAssignmentWarning(null);
+                }}
+              >
+                <option value="">Hozzárendelésre vár (nem keverjük máshoz)</option>
+                {services
+                  .filter((service) => !isInternetUtilityName(service.name))
+                  .map((service) => (
+                    <option key={service.id} value={service.id}>
+                      {service.propertyLabel ? `${service.propertyLabel} · ` : ''}{service.name}
+                    </option>
+                  ))}
+              </NativeSelect>
+            </FormField>
+            <FormField label="Díj elosztása">
+              <NativeSelect
+                aria-label="Díj elosztása"
+                className="min-h-11"
+                value={distribution}
+                onChange={(event) => setDistribution(event.target.value as 'shared' | 'private')}
+              >
+                <option value="shared">
+                  Közös{ splitParticipants?.length ? ` (${splitParticipants.map((p) => `${p.percent}%`).join(' / ')})` : '' }
+                </option>
+                <option value="private">Magánköltség (egy személy viseli)</option>
+              </NativeSelect>
+            </FormField>
+            {distribution === 'private' ? (
+              <FormField label="Ki viseli a teljes összeget?">
+                <NativeSelect
+                  aria-label="Magánköltség tulajdonosa"
+                  className="min-h-11"
+                  value={privateOwnerId}
+                  onChange={(event) => setPrivateOwnerId(event.target.value)}
+                >
+                  <option value="">Válassz személyt…</option>
+                  {members.map((member) => (
+                    <option key={member.id} value={member.id}>{member.name}</option>
+                  ))}
+                </NativeSelect>
+              </FormField>
+            ) : null}
+          </div>
+          {assignmentWarning ? (
+            <p className="inline-flex items-start gap-2 rounded-[12px] bg-[#FCF0DC] p-3.5 text-[13px] font-semibold leading-relaxed text-[#9A5B06]" role="alert">
+              <AlertTriangle size={15} aria-hidden className="mt-0.5 shrink-0" /> {assignmentWarning}
+            </p>
+          ) : null}
           <FormField label="Számla neve">
             <Input aria-label="Számla neve" className="min-h-11" {...form.register('type', { required: true })} />
           </FormField>

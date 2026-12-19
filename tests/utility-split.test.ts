@@ -288,7 +288,7 @@ describe('multi settlement', () => {
       }),
       bill({
         id: 3,
-        type: 'Internet',
+        type: 'Csatorna',
         total: 7200,
         paidDate: '2026-12-08',
         paidBy: 'partner',
@@ -326,7 +326,7 @@ describe('multi settlement', () => {
         toKey: 'user:2', toUserId: 2, toName: 'Bence', toMemberUserIds: [2], amount: 5640,
       },
     ]);
-    expect(result.breakdown.map((b) => b.name)).toEqual(['Villany', 'Gáz', 'Internet']);
+    expect(result.breakdown.map((b) => b.name)).toEqual(['Villany', 'Gáz', 'Csatorna']);
     expect(result.breakdown[2].shares.map((s) => s.amount)).toEqual([2880, 2880, 1440]);
     expect(result.unpaidShares).toEqual([
       { key: 'user:1', userId: 1, isGroup: false, name: 'Anna', memberUserIds: [1], amount: 2700 },
@@ -586,7 +586,7 @@ describe('bill form payload participants', () => {
   it('shared override, reset to default, and private owner', () => {
     const override = utilitiesCalculations.buildBillFormPayload(
       {
-        type: 'Internet',
+        type: 'Csatorna',
         total: '7200',
         dueDate: '2026-12-10',
         splitRule: 'shared',
@@ -609,7 +609,7 @@ describe('bill form payload participants', () => {
     });
     const reset = utilitiesCalculations.buildBillFormPayload(
       {
-        type: 'Internet',
+        type: 'Csatorna',
         total: '7200',
         dueDate: '2026-12-10',
         splitRule: 'shared',
@@ -722,7 +722,7 @@ describe('group participants', () => {
       paid({ id: 3, type: 'Víz', total: 10000, paidBy: 'household', paidByUserId: 2 }),
       paid({
         id: 4,
-        type: 'Internet',
+        type: 'Csatorna',
         total: 6000,
         paidBy: 'household',
         paidByUserId: 1,
@@ -1037,7 +1037,7 @@ describe('group participants', () => {
 
     const shared = utilitiesCalculations.buildBillFormPayload(
       {
-        type: 'Internet',
+        type: 'Csatorna',
         total: '6000',
         dueDate: '2026-12-10',
         splitRule: 'shared',
@@ -1085,7 +1085,7 @@ describe('group settlement display regressions', () => {
       paid({ id: 1, type: 'Villany', total: 10001, paidBy: 'household', paidByUserId: 1 }),
       paid({ id: 2, type: 'Gáz', total: 10001, paidBy: 'household', paidByUserId: 2 }),
       paid({ id: 3, type: 'Víz', total: 10001, paidBy: 'household', paidByUserId: 1 }),
-      paid({ id: 4, type: 'Internet', total: 11845, paidBy: 'household', paidByUserId: 2 }),
+      paid({ id: 4, type: 'Csatorna', total: 11845, paidBy: 'household', paidByUserId: 2 }),
       paid({
         id: 5,
         type: 'Saját villany',

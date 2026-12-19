@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/Modal';
-import { Input } from '@/components/ui/input';
+import { DatePicker } from '@/components/ui/DatePicker';
 import { FormField } from '@/components/ui/FormField';
 import { NativeSelect } from '@/components/ui/native-select';
 import { EmptyState, ModulePageSkeleton } from '@/components/design';
@@ -39,12 +39,15 @@ import { metersCalculations } from '@/calculations/meters';
 import {
   agentTaskStatusAfter,
   groupUtilityServices,
+  suggestUtilityAssignment,
+  utilityPropertyLabels,
   UTILITY_SERVICE_LABELS,
   UTILITY_SERVICE_TYPES,
   type UtilityServiceGroup,
 } from '@/calculations/utility-services';
 import { UTILITIES_HOME_PATH, type UtilitiesView } from '@/config/utility-routes';
 import { resolveUtilitiesSettings } from '@/settings/utilities';
+import { resolveMetersSettings } from '@/settings/meters';
 import { formatDisplayName } from '@/utils/person-name';
 import { today } from '@/utils/dates';
 import type { Meter } from '@/types/meters';
@@ -59,7 +62,7 @@ import { UtilitiesPageContent } from '@/components/utilities/utilities-page-cont
 import { UtilitiesBillModal } from '@/components/utilities/bill-modal/bill-modal';
 import { MetersPage } from '@/components/meters/meters-page';
 import { MetersReadingModal } from '@/components/meters/meters-reading-modal';
-import { ServiceInstrument } from './service-instrument';
+import { ServiceAnnualChart, ServiceInstrument } from './service-instrument';
 import { AgentPanel, type AgentTaskAction } from './agent-panel';
 import { DocumentExtractModal } from './document-extract-modal';
 import { ServiceEditorModal } from './service-editor-modal';
@@ -117,6 +120,8 @@ export function UtilitiesHomePage() {
   const [serviceEditor, setServiceEditor] = useState<{
     service: UtilityService | null;
     initialType: UtilityServiceType;
+    initialName?: string;
+    initialPropertyLabel?: string | null;
     meterIds: number[];
     billIds: number[];
   } | null>(null);
@@ -174,24 +179,37 @@ export function UtilitiesHomePage() {
     };
   }, [isPartial, monthKey]);
 
-  const groups = useMemo(
-    () => groupUtilityServices(services, isPartial ? [] : meters, bills),
-    [bills, isPartial, meters, services],
+  const metersSettings = useMemo(
+    () => resolveMetersSettings(user?.household),
+    [user?.household],
   );
+  const groups = useMemo(
+    () => groupUtilityServices(services, isPartial ? [] : meters, bills, {
+      locationGroups: metersSettings.location_groups,
+      members,
+    }),
+    [bills, isPartial, members, meters, metersSettings.location_groups, services],
+  );
+  const propertyLabels = useMemo(() => utilityPropertyLabels(groups), [groups]);
+  const validTypeParam =
+    typeParam && UTILITY_SERVICE_TYPES.includes(typeParam) ? typeParam : null;
   const selectedGroup: UtilityServiceGroup | null =
     groups.find((group) => group.key === serviceParam || String(group.service?.id) === serviceParam)
-    ?? groups.find((group) => typeParam != null && group.serviceType === typeParam)
-    ?? groups[0]
-    ?? null;
+    ?? (validTypeParam
+      ? groups.find((group) => group.serviceType === validTypeParam) ?? null
+      : groups[0] ?? null);
   const selectedType: UtilityServiceType =
-    selectedGroup?.serviceType
-    ?? (typeParam && UTILITY_SERVICE_TYPES.includes(typeParam) ? typeParam : 'gas');
+    selectedGroup?.serviceType ?? validTypeParam ?? 'gas';
+  // The agent calculates only for an explicitly configured contract.
+  // Pending legacy records never borrow another contract's forecast.
   const agentService =
-    agentOverview?.services.find(
-      (entry) =>
-        (selectedGroup?.service != null && entry.serviceId === selectedGroup.service.id)
-        || (selectedGroup?.service == null && entry.serviceId == null && entry.serviceType === selectedType),
-    ) ?? null;
+    selectedGroup?.service == null
+      ? null
+      : agentOverview?.services.find((entry) => entry.serviceId === selectedGroup.service?.id) ?? null;
+  const selectedProperty = selectedGroup?.propertyLabel ?? 'Hozzárendelésre vár';
+  const assignmentSuggestion = selectedGroup
+    ? suggestUtilityAssignment(selectedGroup, groups)
+    : null;
 
   const navigate = (nextView: UtilitiesView, group: UtilityServiceGroup | null, type?: UtilityServiceType) => {
     const params = new URLSearchParams();
@@ -206,9 +224,74 @@ export function UtilitiesHomePage() {
     setServiceEditor({
       service: group?.service ?? null,
       initialType: group?.serviceType ?? selectedType,
+      initialName: group?.contractLabel,
+      initialPropertyLabel: group?.propertyLabel ?? null,
       meterIds: group?.meters.map((meter) => meter.id) ?? [],
       billIds: group?.bills.map((bill) => bill.id) ?? [],
     });
+  };
+
+  const openSuggestedAssignment = () => {
+    if (!selectedGroup || !assignmentSuggestion) return;
+    const candidate = groups.find((group) => group.key === assignmentSuggestion.groupKey);
+    if (candidate?.service) {
+      setServiceEditor({
+        service: candidate.service,
+        initialType: candidate.serviceType,
+        initialName: candidate.contractLabel,
+        initialPropertyLabel: candidate.propertyLabel,
+        meterIds: assignmentSuggestion.meterIds,
+        billIds: assignmentSuggestion.billIds,
+      });
+      return;
+    }
+    setServiceEditor({
+      service: null,
+      initialType: selectedGroup.serviceType,
+      initialName: candidate?.contractLabel ?? selectedGroup.contractLabel,
+      initialPropertyLabel: candidate?.propertyLabel ?? selectedGroup.propertyLabel,
+      meterIds: assignmentSuggestion.meterIds,
+      billIds: assignmentSuggestion.billIds,
+    });
+  };
+
+  const assignToExistingService = async (serviceId: number): Promise<boolean> => {
+    if (!selectedGroup) return false;
+    const service = services.find((item) => item.id === serviceId);
+    if (!service) return false;
+    const res = await utilitiesClient.updateService(service.id, {
+      name: service.name,
+      serviceType: service.serviceType,
+      propertyLabel: service.propertyLabel ?? null,
+      providerName: service.providerName ?? null,
+      contractType: service.contractType ?? null,
+      settlementMode: service.settlementMode ?? null,
+      tariffName: service.tariffName ?? null,
+      unit: service.unit ?? null,
+      currency: service.currency ?? 'HUF',
+      advanceAmount: service.advanceAmount ?? null,
+      baseFee: service.baseFee ?? null,
+      discountedLimit: service.discountedLimit ?? null,
+      discountedUnitPrice: service.discountedUnitPrice ?? null,
+      overLimitUnitPrice: service.overLimitUnitPrice ?? null,
+      weatherLocationLabel: service.weatherLocationLabel ?? null,
+      weatherLatitude: service.weatherLatitude ?? null,
+      weatherLongitude: service.weatherLongitude ?? null,
+      occupants: service.occupants ?? null,
+      meterIds: [...new Set([...service.meterIds, ...selectedGroup.meters.map((m) => m.id)])],
+      billIds: [...new Set([...service.billIds, ...selectedGroup.bills.map((b) => b.id)])],
+    });
+    if (!res || res[0] !== StatusCodes.Http200) {
+      addNotification('A hozzárendelés nem sikerült.', 'error');
+      return false;
+    }
+    addNotification('Hozzárendelve. Az összekötés a szolgáltatásnál visszavonható.', 'success');
+    setServices((current) => current.map((item) => (item.id === service.id ? res[1] : item)));
+    void useUtilitiesStore.getState().fetch(true);
+    if (user?.household?.id) void useMetersStore.getState().fetch(user.household.id, true);
+    void refreshAgent();
+    navigate(view, { ...selectedGroup, key: `service:${service.id}`, service: res[1] });
+    return true;
   };
 
   const handleBillSaved = (bill: UtilityBill) => {
@@ -332,7 +415,7 @@ export function UtilitiesHomePage() {
           <p className="text-sm leading-snug text-[#5A7188]">
             {isPartial
               ? 'A saját részed a közös számlákból és az elszámolás.'
-              : 'Óra, fogyasztás, számla és elszámolás szolgáltatásonként egy helyen.'}
+              : 'Ingatlanonként és szerződésenként külön: óra, fogyasztás, számla és elszámolás.'}
           </p>
         </div>
         {canEdit && !isPartial ? (
@@ -349,33 +432,40 @@ export function UtilitiesHomePage() {
 
       {!isPartial ? (
         <>
-          <nav aria-label="Szolgáltatás választó" className="flex min-w-0 flex-wrap gap-2">
-            {UTILITY_SERVICE_TYPES.map((type) => {
-              const typeGroups = groups.filter((group) => group.serviceType === type);
-              const Icon = TYPE_ICONS[type];
-              if (typeGroups.length <= 1) {
-                const group = typeGroups[0] ?? null;
-                const active = selectedGroup != null && group != null
-                  ? selectedGroup.key === group.key
-                  : selectedType === type && selectedGroup == null;
+          {propertyLabels.length > 1 ? (
+            <nav aria-label="Ingatlan választó" className="flex min-w-0 flex-wrap gap-2">
+              {propertyLabels.map((property) => {
+                const active = selectedProperty === property;
+                const firstGroup = groups.find(
+                  (group) => (group.propertyLabel ?? 'Hozzárendelésre vár') === property,
+                );
                 return (
                   <button
-                    key={type}
+                    key={property}
                     type="button"
                     aria-pressed={active}
-                    onClick={() => navigate(view, group, type)}
-                    className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#125E9F]/50 ${
+                    onClick={() => firstGroup && navigate(view, firstGroup)}
+                    className={`inline-flex min-h-11 max-w-full items-center rounded-full border px-3.5 text-[13px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#125E9F]/50 ${
                       active
                         ? 'border-[#0B3D6E] bg-[#0B3D6E] text-white'
                         : 'border-[#D9E2EF] bg-white text-[#43546E]'
                     }`}
                   >
-                    <Icon size={15} aria-hidden /> {UTILITY_SERVICE_LABELS[type]}
-                    {group?.unlinked ? <span className="text-[11px] font-semibold opacity-80">összekötés nélkül</span> : null}
+                    <span className="break-words">{property}</span>
                   </button>
                 );
-              }
-              return typeGroups.map((group) => {
+              })}
+            </nav>
+          ) : null}
+          <nav aria-label="Szolgáltatás és szerződés választó" className="flex min-w-0 flex-wrap gap-2">
+            {groups
+              .filter(
+                (group) =>
+                  propertyLabels.length <= 1
+                  || (group.propertyLabel ?? 'Hozzárendelésre vár') === selectedProperty,
+              )
+              .map((group) => {
+                const Icon = TYPE_ICONS[group.serviceType];
                 const active = selectedGroup?.key === group.key;
                 return (
                   <button
@@ -390,11 +480,15 @@ export function UtilitiesHomePage() {
                     }`}
                   >
                     <Icon size={15} aria-hidden className="shrink-0" />
-                    <span className="truncate">{group.label}</span>
+                    <span className="break-words text-left">
+                      {propertyLabels.length > 1 ? group.contractLabel : group.label}
+                    </span>
+                    {group.unlinked ? (
+                      <span className="text-[11px] font-semibold opacity-80">hozzárendelésre vár</span>
+                    ) : null}
                   </button>
                 );
-              });
-            })}
+              })}
           </nav>
 
           <div className="grid grid-cols-3 gap-1 rounded-[12px] border border-[#D9E2EF] bg-white p-1" role="tablist" aria-label="Nézet">
@@ -419,7 +513,8 @@ export function UtilitiesHomePage() {
 
       {view === 'overview' && !isPartial ? (
         selectedGroup ? (
-          <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+          <div className="flex min-w-0 flex-col gap-4">
+          <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(320px,1fr)]">
             <ServiceInstrument
               group={selectedGroup}
               agentService={agentService}
@@ -432,6 +527,10 @@ export function UtilitiesHomePage() {
               splitLabels={splitLabels}
               onPhoto={() => setDocumentOpen(true)}
               onManualReading={setReadingMeter}
+              services={services}
+              assignmentSuggestion={assignmentSuggestion}
+              onAssignExisting={assignToExistingService}
+              onAcceptSuggestion={openSuggestedAssignment}
               onEditService={() => openServiceEditor(selectedGroup)}
               onPayBill={openPayBill}
               onEditBill={(bill) => {
@@ -439,41 +538,78 @@ export function UtilitiesHomePage() {
                 setBillModalOpen(true);
               }}
             />
-            <AgentPanel
-              overview={agentOverview}
-              agentService={agentService}
-              serviceLabel={selectedGroup.label}
-              canEdit={canEdit}
-              onTaskAction={handleTaskAction}
-            />
+            <div className="min-w-0 xl:sticky xl:top-4">
+              <AgentPanel
+                overview={agentOverview}
+                agentService={agentService}
+                serviceLabel={selectedGroup.label}
+                serviceType={selectedType}
+                serviceId={selectedGroup.service?.id ?? null}
+                canEdit={canEdit}
+                onTaskAction={handleTaskAction}
+              />
+            </div>
+          </div>
+          <ServiceAnnualChart
+            key={selectedGroup.key}
+            group={selectedGroup}
+            selectedYear={selectedYear}
+            selectedMonth={selectedMonth}
+          />
           </div>
         ) : (
-          <EmptyState
-            icon={TYPE_ICONS[selectedType]}
-            title={`${UTILITY_SERVICE_LABELS[selectedType]}: még nincs adat`}
-            description="Nincs ehhez a típushoz óra vagy számla rögzítve. Hozz létre szolgáltatást, vagy rögzíts számlát kézzel — a fotózás sosem kötelező."
-            action={
-              canEdit ? (
-                <span className="flex flex-wrap justify-center gap-2">
-                  <Button type="button" size="sm" className="min-h-11 font-bold" onClick={() => openServiceEditor(null)}>
-                    <Plus size={15} aria-hidden /> Szolgáltatás létrehozása
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    className="min-h-11 font-bold"
-                    onClick={() => {
-                      setEditingBill(null);
-                      setBillModalOpen(true);
-                    }}
-                  >
-                    <ReceiptText size={15} aria-hidden /> Számla kézi rögzítése
-                  </Button>
-                </span>
-              ) : undefined
-            }
-          />
+          <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(320px,1fr)]">
+            <EmptyState
+              icon={TYPE_ICONS[selectedType]}
+              title={`${UTILITY_SERVICE_LABELS[selectedType]}: még nincs adat`}
+              description={
+                selectedType === 'solar'
+                  ? 'Nincs napelem szolgáltatás, óra vagy számla rögzítve. Létrehozás után itt jelenik meg a vételezés, a betáplálás, a termelés és az önfogyasztás, szaldó vagy bruttó elszámolással. A számla képernyőképe vagy PDF-je feltölthető, de sosem kötelező.'
+                  : 'Nincs ehhez a típushoz óra vagy számla rögzítve. Hozz létre szolgáltatást, vagy rögzíts számlát kézzel — a fotózás sosem kötelező.'
+              }
+              action={
+                canEdit ? (
+                  <span className="flex flex-wrap justify-center gap-2">
+                    <Button type="button" size="sm" className="min-h-11 font-bold" onClick={() => openServiceEditor(null)}>
+                      <Plus size={15} aria-hidden /> Szolgáltatás létrehozása
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="min-h-11 font-bold"
+                      onClick={() => setDocumentOpen(true)}
+                    >
+                      <ReceiptText size={15} aria-hidden /> Számla feltöltése
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="min-h-11 font-bold"
+                      onClick={() => {
+                        setEditingBill(null);
+                        setBillModalOpen(true);
+                      }}
+                    >
+                      <ReceiptText size={15} aria-hidden /> Számla kézi rögzítése
+                    </Button>
+                  </span>
+                ) : undefined
+              }
+            />
+            <div className="min-w-0 xl:sticky xl:top-4">
+              <AgentPanel
+                overview={agentOverview}
+                agentService={agentService}
+                serviceLabel={UTILITY_SERVICE_LABELS[selectedType]}
+                serviceType={selectedType}
+                serviceId={null}
+                canEdit={canEdit}
+                onTaskAction={handleTaskAction}
+              />
+            </div>
+          </div>
         )
       ) : null}
 
@@ -481,6 +617,8 @@ export function UtilitiesHomePage() {
         <UtilitiesPageContent
           data={{ bills, settlements }}
           embedded
+          scopeBillIds={selectedGroup ? selectedGroup.bills.map((bill) => bill.id) : undefined}
+          scopeLabel={selectedGroup?.label}
           onRefresh={() => void useUtilitiesStore.getState().fetch(true)}
           onOpenNewBill={() => {
             setEditingBill(null);
@@ -493,7 +631,13 @@ export function UtilitiesHomePage() {
         />
       ) : null}
 
-      {view === 'meters' && !isPartial ? <MetersPage embedded /> : null}
+      {view === 'meters' && !isPartial ? (
+        <MetersPage
+          embedded
+          filterMeterIds={selectedGroup ? selectedGroup.meters.map((meter) => meter.id) : []}
+          filterLabel={selectedGroup?.label ?? UTILITY_SERVICE_LABELS[selectedType]}
+        />
+      ) : null}
       {view === 'meters' && metersStatus === LoadableStatus.Error ? (
         <p className="text-sm text-[#9A5B06]">Az órák betöltése nem sikerült. A számlák ettől még elérhetők.</p>
       ) : null}
@@ -520,9 +664,19 @@ export function UtilitiesHomePage() {
         serviceId={selectedGroup?.service?.id ?? null}
         serviceType={selectedType}
         meterId={selectedGroup?.meters[0]?.id ?? null}
+        groupLabel={selectedGroup?.label}
+        contractLabel={selectedGroup?.contractLabel}
+        services={services}
+        members={members}
         splitParticipants={splitEnabled ? splitCtx.defaultParticipants : null}
         onClose={() => setDocumentOpen(false)}
-        onSaved={handleBillSaved}
+        onSaved={(bill) => {
+          handleBillSaved(bill);
+          const target = bill.serviceId
+            ? groups.find((group) => group.service?.id === bill.serviceId)
+            : selectedGroup;
+          navigate('bills', target ?? selectedGroup, selectedType);
+        }}
       />
       ) : null}
       {serviceEditor ? (
@@ -530,6 +684,8 @@ export function UtilitiesHomePage() {
           open
           service={serviceEditor.service}
           initialType={serviceEditor.initialType}
+          initialName={serviceEditor.initialName}
+          initialPropertyLabel={serviceEditor.initialPropertyLabel}
           meters={meters}
           bills={bills}
           preselectedMeterIds={serviceEditor.meterIds}
@@ -580,14 +736,7 @@ export function UtilitiesHomePage() {
               költségvetésben is, nem készül második tétel.
             </p>
             <FormField label="Kifizetés napja">
-              <Input
-                type="date"
-                aria-label="Kifizetés napja"
-                className="min-h-11"
-                value={payDate}
-                onChange={(event) => setPayDate(event.target.value)}
-                required
-              />
+              <DatePicker value={payDate} onChange={setPayDate} required />
             </FormField>
             <FormField label="Ki fizette?">
               <NativeSelect
