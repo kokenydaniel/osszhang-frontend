@@ -31,8 +31,8 @@ export const MODULE_PATHS: Record<ModuleId, string> = {
   budget: '/budget',
   savings: '/savings',
   debts: '/debts',
-  utilities: '/utilities',
-  meters: '/meters',
+  utilities: '/rezsi-es-kozmuvek?view=bills',
+  meters: '/rezsi-es-kozmuvek?view=meters',
   business: '/business',
   pocket_money: '/pocket-money',
   insurance: '/insurance',
@@ -174,16 +174,17 @@ export const HELP_GUIDE_TOPICS: HelpGuideTopic[] = [
     keywords: ['rezsi', 'utilities', 'számla', 'villany', 'gáz', 'víz', 'internet', 'közös költség', 'megosztás'],
     summary: 'Közüzemi számlák, határidők és elszámolás a résztvevők között.',
     overview:
-      'A Rezsi modulban rögzíted a havi számlákat, követed mi van kifizetve, és opcionálisan több résztvevő között is megoszthatod a költséget, mindenkinek saját százalékkal. Pro csomag.',
+      'A Rezsi és közművek oldalon egy helyen rögzíted a számlákat, az óraállásokat és az elszámolást szolgáltatásonként (gáz, víz, villany, napelem, egyéb). A számla képernyőképe vagy PDF-je feltölthető, az AI kitölti a mezőket, de menteni csak a jóváhagyásod után ment; a kézi rögzítés mindig elérhető, havonta fotózni nem kell. Pro csomag.',
     howToStart: [
-      'Rezsi menüpont → új számla vagy sablon alapján.',
+      'Rezsi és közművek menüpont → szolgáltatás választása → új számla, sablon vagy számla feltöltése.',
       'Add meg az összeget, határidőt és kifizetőt.',
       'Megosztáshoz: Beállítások → Modulok → Rezsi megosztás, ott választhatók ki a résztvevők és az arányuk.',
     ],
     features: [
       { title: 'Sablonok', description: 'Ismétlődő számlák gyors rögzítése.' },
       { title: 'Rezsi megosztás', description: 'Pro funkció: több résztvevő, saját százalékkal; ki fizette, ki kinek mennyivel tartozik, számlánként lenyitható bontással.' },
-      { title: 'Költségvetés szinkron', description: 'Kifizetéskor megjelenik a költségvetésben is.' },
+      { title: 'Költségvetés szinkron', description: 'Ugyanaz a számlarekord jelenik meg a költségvetésben is, kifizetéskor nem készül második tétel.' },
+      { title: 'AI teendők', description: 'Az ügynök döntési kártyákon jelez (szokatlan fogyasztás, tarifa, keret), forrással és pénzügyi hatással; jóváhagyás nélkül semmit nem módosít, a jóváhagyás visszavonható.' },
     ],
     tips: [
       'Hónap elején másold az előző hónap rezsijét — gyorsabb, mint mindent újra begépelni.',
@@ -199,9 +200,9 @@ export const HELP_GUIDE_TOPICS: HelpGuideTopic[] = [
     keywords: ['közműóra', 'meters', 'mérőóra', 'fogyasztás', 'óraállás', 'leolvasás', 'anomália'],
     summary: 'Mérőóra állások és fogyasztás trendek.',
     overview:
-      'A Közműórák modulban hónapról hónapra rögzíted az óraállásokat, látod a fogyasztást és az AI szokatlan értékeket jelezhet. Pro csomag.',
+      'Ugyanazon a Rezsi és közművek oldalon rögzíted az óraállásokat: a fogyasztás naptári hónapra számolódik akkor is, ha a leolvasás nem ugyanazon a napon történik, a részleges hónap jelölve van. Pro csomag.',
     howToStart: [
-      'Közműórák menü → Új mérőóra (név, egység, helyszín).',
+      'Rezsi és közművek → Órák és leolvasások → Új közműóra (név, egység, helyszín).',
       'Minden hónapban rögzíts új leolvasást.',
       'A grafikon mutatja az előző hónapok és év összehasonlítását.',
     ],

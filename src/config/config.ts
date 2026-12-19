@@ -6,7 +6,7 @@ const config = {
     appName: 'Összhang',
     tagline: 'Minden pénzügyed, egy helyen.',
     description:
-      'Költségvetés, megtakarítások, rezsi, közműórák, tartozások és vállalkozás — minden pénzügyed egy helyen.',
+      'Költségvetés, megtakarítások, rezsi és közművek, tartozások és vállalkozás — minden pénzügyed egy helyen.',
     legacyAppNames: ['Aura', 'PénzPilot', 'PenzPilot'] as const,
   },
 
@@ -27,7 +27,7 @@ const config = {
       budget: 'Költségvetés',
       savings: 'Megtakarítás',
       debts: 'Tartozások',
-      utilities: 'Rezsi',
+      utilities: 'Rezsi és közművek',
       meters: 'Közműórák',
       business: 'Vállalkozás',
       pocket_money: 'Zsebpénz',

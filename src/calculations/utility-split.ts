@@ -23,7 +23,10 @@ import type {
  * slider is capped.
  *
  * Settlement mirrors the backend rules: a bill's own
- * `splitParticipants` win; a legacy shared bill gives the legacy
+ * `splitParticipants` win, except that anyone who now belongs to a
+ * configured group participant always settles as that group — a
+ * stale person snapshot recorded before the group existed never
+ * renders as a separate participant beside their group; a legacy shared bill gives the legacy
  * partner their snapshotted `partnerSharePercent` and spreads the
  * household-side remainder over the default participants (excluding
  * the partner's participant) in proportion to their default
@@ -101,6 +104,67 @@ export function participantForUser(
     (participants ?? []).find((p) => participantMemberIds(p).includes(Number(userId))) ??
     null
   );
+}
+
+/**
+ * The configured participant a recorded participant settles as today:
+ * a person who belongs to a configured group settles as that group,
+ * and a group snapshot matching a configured group (same id, or its
+ * members all inside one configured group) settles under the
+ * configured group and name. Anything else keeps its recorded
+ * identity, so a dissolved group's old months still calculate.
+ */
+export function canonicalParticipant(
+  participant: SplitParticipant,
+  defaultParticipants: SplitParticipant[] | null | undefined,
+): SplitParticipant {
+  const defaults = defaultParticipants ?? [];
+  if (!isGroupParticipant(participant)) {
+    const configured = participantForUser(defaults, participant.userId);
+    return configured && isGroupParticipant(configured)
+      ? { ...configured, percent: participant.percent }
+      : participant;
+  }
+  const sameGroup = defaults.find(
+    (p) => isGroupParticipant(p) && p.id === participant.id,
+  );
+  if (sameGroup) return { ...sameGroup, percent: participant.percent };
+  const containing = defaults.find(
+    (p) =>
+      isGroupParticipant(p) &&
+      participant.memberUserIds.length > 0 &&
+      participant.memberUserIds.every((id) => p.memberUserIds.includes(id)),
+  );
+  return containing
+    ? { ...containing, percent: participant.percent }
+    : participant;
+}
+
+/**
+ * A recorded participant list with every entry canonicalized against
+ * the configured list, merging entries that land on the same
+ * participant (two group members recorded separately become their
+ * one group, percents added).
+ */
+export function canonicalParticipants(
+  participants: SplitParticipant[] | null | undefined,
+  defaultParticipants: SplitParticipant[] | null | undefined,
+): SplitParticipant[] {
+  const merged: SplitParticipant[] = [];
+  for (const entry of participants ?? []) {
+    const canonical = canonicalParticipant(entry, defaultParticipants);
+    const existing = merged.find(
+      (p) => participantKey(p) === participantKey(canonical),
+    );
+    if (existing) existing.percent = round2(existing.percent + canonical.percent);
+    else merged.push({ ...canonical });
+  }
+  return merged;
+}
+
+/** Round to fillér (2 decimals), the backend's money precision. */
+export function round2(value: number): number {
+  return Math.round((value + Number.EPSILON) * 100) / 100;
 }
 
 /** Client-generated stable group id. */
@@ -661,6 +725,114 @@ function partialIds(ctx: SplitContext): Set<number> {
  * who bears the household side, so Settings and the Rezsi page
  * always agree.
  */
+/**
+ * The one household-side participant when there is exactly one (a
+ * group, typically): legacy "household side" wording then names
+ * that participant instead of a generic household label.
+ */
+export function singleHouseholdSideParticipant(
+  ctx: SplitContext,
+): SplitParticipant | null {
+  const pool = householdSideParticipants(ctx);
+  return pool.length === 1 ? pool[0] : null;
+}
+
+export interface RecordedTransfer {
+  from_user_id: number | null;
+  from_name: string;
+  from_participant_id?: string | null;
+  to_user_id: number | null;
+  to_name: string;
+  to_participant_id?: string | null;
+  amount: number;
+}
+
+export interface CanonicalTransfer {
+  fromUserId: number | null;
+  fromName: string;
+  fromMemberUserIds: number[];
+  toUserId: number | null;
+  toName: string;
+  toMemberUserIds: number[];
+  amount: number;
+}
+
+/**
+ * A settlement transfer as recorded by the backend, renamed to the
+ * participants configured today: a group member settles as their
+ * group, and a legacy household-side transfer names the single
+ * household-side participant (the group) instead of a generic
+ * household label. Amounts never change.
+ */
+export function canonicalRecordedTransfers(
+  transfers: RecordedTransfer[] | null | undefined,
+  ctx: SplitContext,
+): CanonicalTransfer[] {
+  const resolveSide = (
+    participantId: string | null | undefined,
+    userId: number | null,
+    name: string,
+  ): { userId: number | null; name: string; memberUserIds: number[] } => {
+    const defaults = ctx.defaultParticipants ?? [];
+    const byParticipantId = participantId
+      ? defaults.find(
+          (p) =>
+            participantKey(p) === participantId ||
+            (isGroupParticipant(p) && p.id === participantId) ||
+            (!isGroupParticipant(p) && participantId === `u${p.userId}`),
+        )
+      : undefined;
+    const byUser =
+      userId != null ? participantForUser(defaults, Number(userId)) : null;
+    const memberByName = ctx.members.find((m) => m.name === name);
+    const byMemberName = memberByName
+      ? participantForUser(defaults, Number(memberByName.id))
+      : null;
+    const isHouseholdSide =
+      participantId === 'household' ||
+      (userId == null &&
+        (name === 'Háztartás' || name === ctx.householdSideName));
+    const participant =
+      byParticipantId ??
+      byUser ??
+      (byMemberName && isGroupParticipant(byMemberName) ? byMemberName : null) ??
+      (isHouseholdSide ? singleHouseholdSideParticipant(ctx) : null);
+    if (participant) {
+      return {
+        userId: isGroupParticipant(participant) ? null : participant.userId,
+        name: participantName(participant, ctx.members),
+        memberUserIds: participantMemberIds(participant),
+      };
+    }
+    return {
+      userId: userId != null ? Number(userId) : null,
+      name,
+      memberUserIds: userId != null ? [Number(userId)] : [],
+    };
+  };
+  return (transfers ?? []).map((transfer) => {
+    const from = resolveSide(
+      transfer.from_participant_id,
+      transfer.from_user_id,
+      transfer.from_name,
+    );
+    const to = resolveSide(
+      transfer.to_participant_id,
+      transfer.to_user_id,
+      transfer.to_name,
+    );
+    return {
+      fromUserId: from.userId,
+      fromName: from.name,
+      fromMemberUserIds: from.memberUserIds,
+      toUserId: to.userId,
+      toName: to.name,
+      toMemberUserIds: to.memberUserIds,
+      amount: transfer.amount,
+    };
+  });
+}
+
 function householdSideParticipants(ctx: SplitContext): SplitParticipant[] {
   const partials = partialIds(ctx);
   return (ctx.defaultParticipants ?? []).filter((p) => {
@@ -729,7 +901,12 @@ export function billSharePercents(
   if (bill.splitRule !== 'shared') {
     const groupBearer = normalizePrivateOwnerParticipant(bill.privateOwnerParticipant);
     if (groupBearer) {
-      return [{ ...groupBearer, percent: 100 }];
+      return [
+        canonicalParticipant(
+          { ...groupBearer, percent: 100 },
+          ctx.defaultParticipants,
+        ),
+      ];
     }
     const owner =
       bill.privateOwnerUserId ??
@@ -737,9 +914,9 @@ export function billSharePercents(
     if (owner != null) {
       // A person in a group participant: the group bears it. A
       // standalone participant / partner / partial bears it alone.
-      const bearer =
-        participantForUser(normalizeSplitParticipants(bill.splitParticipants), Number(owner)) ??
-        settlingParticipant(ctx, Number(owner));
+      // The configured list decides, never a stale person snapshot
+      // recorded on the bill before the group existed.
+      const bearer = settlingParticipant(ctx, Number(owner));
       if (bearer) return [{ ...bearer, percent: 100 }];
     }
     // No recorded owner, or an owner who is a full member outside
@@ -750,7 +927,7 @@ export function billSharePercents(
   }
 
   const own = normalizeSplitParticipants(bill.splitParticipants);
-  if (own) return own;
+  if (own) return canonicalParticipants(own, ctx.defaultParticipants);
 
   if (ctx.partnerId == null) {
     // No legacy partner: the household default is the whole rule.
@@ -770,16 +947,22 @@ export function billSharePercents(
   return [partnerShare, ...householdSidePercents(ctx, 100 - partnerPercent)];
 }
 
-/** One bill's shares with whole-Ft amounts summing to the bill total. */
+/**
+ * One bill's shares with amounts summing exactly to the bill total.
+ * Amounts keep fillér precision (largest remainder over cents),
+ * matching the backend: rounding every bill to whole Ft first would
+ * drift a month of odd 50/50 bills several Ft away from the amount
+ * the backend records at settlement. Display rounds to whole Ft.
+ */
 export function billShares(
   bill: UtilityBill,
   ctx: SplitContext,
 ): BillShare[] {
   const percents = billSharePercents(bill, ctx);
   const amounts = largestRemainderRound(
-    percents.map((p) => (bill.total * p.percent) / 100),
-    Math.round(bill.total),
-  );
+    percents.map((p) => bill.total * p.percent),
+    Math.round(bill.total * 100),
+  ).map((cents) => cents / 100);
   return percents.map((p, i) => ({
     key: participantKey(p),
     userId: isGroupParticipant(p) ? null : p.userId,
@@ -815,10 +998,17 @@ function paidCredits(bill: UtilityBill, ctx: SplitContext): PaidCredit[] {
     const pool = householdSideParticipants(ctx);
     if (pool.length > 0) {
       const weightSum = pool.reduce((s, p) => s + p.percent, 0);
-      return pool.map((p) => ({
+      const amounts = largestRemainderRound(
+        pool.map((p) =>
+          weightSum > 0
+            ? (bill.total * 100 * p.percent) / weightSum
+            : (bill.total * 100) / pool.length,
+        ),
+        Math.round(bill.total * 100),
+      );
+      return pool.map((p, i) => ({
         participant: p,
-        amount:
-          weightSum > 0 ? (bill.total * p.percent) / weightSum : bill.total / pool.length,
+        amount: (amounts[i] ?? 0) / 100,
       }));
     }
     const representative = householdSideIds(ctx)[0];
@@ -829,11 +1019,10 @@ function paidCredits(bill: UtilityBill, ctx: SplitContext): PaidCredit[] {
 
   if (bill.paidByUserId != null) {
     const payerId = Number(bill.paidByUserId);
-    const ownParticipant = participantForUser(
-      normalizeSplitParticipants(bill.splitParticipants),
-      payerId,
-    );
-    const participant = ownParticipant ?? settlingParticipant(ctx, payerId);
+    // The configured list decides who the payment counts for; a
+    // stale person snapshot on the bill must not credit a group
+    // member separately from their group.
+    const participant = settlingParticipant(ctx, payerId);
     if (participant) return [{ participant, amount: bill.total }];
     const credits = householdSideCredits();
     return credits.length > 0
@@ -870,7 +1059,12 @@ function breakdownBill(bill: UtilityBill, ctx: SplitContext): SettlementBreakdow
         : bill.paidBy === 'partner' && ctx.partnerId != null
           ? memberName(ctx, ctx.partnerId)
           : bill.paidBy === 'household'
-            ? (ctx.householdSideName ?? 'Háztartás')
+            ? (() => {
+                const single = singleHouseholdSideParticipant(ctx);
+                return single
+                  ? participantName(single, ctx.members)
+                  : (ctx.householdSideName ?? 'Háztartás');
+              })()
             : null,
     creditedToKeys: credits.map((credit) => participantKey(credit.participant)),
     creditedToNames: credits.map((credit) =>
@@ -896,18 +1090,18 @@ export interface TransferBalance {
 export function greedyTransfers(balances: TransferBalance[]): SettlementTransfer[] {
   const keyOf = (b: TransferBalance) => b.key ?? `user:${b.userId}`;
   const debtors = balances
-    .filter((b) => b.balance < 0)
-    .map((b) => ({ ...b, remaining: -b.balance }))
+    .filter((b) => round2(b.balance) < 0)
+    .map((b) => ({ ...b, remaining: round2(-b.balance) }))
     .sort((a, b) => b.remaining - a.remaining || keyOf(a).localeCompare(keyOf(b)));
   const creditors = balances
-    .filter((b) => b.balance > 0)
-    .map((b) => ({ ...b, remaining: b.balance }))
+    .filter((b) => round2(b.balance) > 0)
+    .map((b) => ({ ...b, remaining: round2(b.balance) }))
     .sort((a, b) => b.remaining - a.remaining || keyOf(a).localeCompare(keyOf(b)));
   const transfers: SettlementTransfer[] = [];
   let d = 0;
   let c = 0;
   while (d < debtors.length && c < creditors.length) {
-    const amount = Math.min(debtors[d].remaining, creditors[c].remaining);
+    const amount = round2(Math.min(debtors[d].remaining, creditors[c].remaining));
     if (amount > 0) {
       transfers.push({
         fromKey: keyOf(debtors[d]),
@@ -921,8 +1115,8 @@ export function greedyTransfers(balances: TransferBalance[]): SettlementTransfer
         amount,
       });
     }
-    debtors[d].remaining -= amount;
-    creditors[c].remaining -= amount;
+    debtors[d].remaining = round2(debtors[d].remaining - amount);
+    creditors[c].remaining = round2(creditors[c].remaining - amount);
     if (debtors[d].remaining === 0) d += 1;
     if (creditors[c].remaining === 0) c += 1;
   }
@@ -1023,8 +1217,8 @@ export function computeMultiSettlement(
   const participantBalances: ParticipantBalance[] = orderedKeys
     .filter((key) => shareTotals.has(key) || paidTotals.has(key))
     .map((key) => {
-      const shareTotal = Math.round(shareTotals.get(key) ?? 0);
-      const paidTotal = Math.round(paidTotals.get(key) ?? 0);
+      const shareTotal = round2(shareTotals.get(key) ?? 0);
+      const paidTotal = round2(paidTotals.get(key) ?? 0);
       return {
         key,
         ...describe(key),
@@ -1034,14 +1228,14 @@ export function computeMultiSettlement(
       };
     });
 
-  // Whole-Ft rounding can leave the balances a forint off zero;
-  // absorb it on the largest balance so transfers settle exactly.
-  const residual = participantBalances.reduce((s, b) => s + b.balance, 0);
+  // Fillér rounding can leave the balances a cent off zero; absorb
+  // it on the largest balance so transfers settle exactly.
+  const residual = round2(participantBalances.reduce((s, b) => s + b.balance, 0));
   if (residual !== 0 && participantBalances.length > 0) {
     const largest = participantBalances.reduce((a, b) =>
       Math.abs(b.balance) > Math.abs(a.balance) ? b : a,
     );
-    largest.balance -= residual;
+    largest.balance = round2(largest.balance - residual);
   }
 
   const orderOf = (key: ParticipantKey) => {
@@ -1057,7 +1251,7 @@ export function computeMultiSettlement(
         isGroup: info.isGroup,
         name: info.name,
         memberUserIds: info.memberUserIds,
-        amount,
+        amount: round2(amount),
       };
     })
     .sort((a, b) => orderOf(a.key) - orderOf(b.key) || a.name.localeCompare(b.name, 'hu'));

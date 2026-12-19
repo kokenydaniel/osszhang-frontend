@@ -10,6 +10,9 @@ export interface MeterReading {
   is_official?: boolean;
 }
 
+export type MeterServiceType = 'gas' | 'water' | 'electricity' | 'solar' | 'other';
+export type MeterRole = 'main' | 'import' | 'export' | 'production';
+
 export interface Meter {
   id: number;
   name: string;
@@ -17,6 +20,9 @@ export interface Meter {
   unit: string;
   location: string;
   readings: MeterReading[];
+  serviceId?: number | null;
+  serviceType?: MeterServiceType | null;
+  meterRole?: MeterRole | null;
 }
 
 export interface CreateMeterPayload {
@@ -24,7 +30,12 @@ export interface CreateMeterPayload {
   icon?: string;
   unit: string;
   location: string;
+  serviceId?: number | null;
+  serviceType?: MeterServiceType | null;
+  meterRole?: MeterRole | null;
 }
+
+export type UpdateMeterPayload = Partial<CreateMeterPayload>;
 
 export interface CreateReadingPayload {
   date: string;

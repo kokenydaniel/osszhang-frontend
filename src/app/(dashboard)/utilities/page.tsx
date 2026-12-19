@@ -1,10 +1,10 @@
-import { Metadata } from 'next';
-import { UtilitiesPage } from '@/components/utilities/utilities-page';
+import { redirect } from 'next/navigation';
+import { legacyUtilitiesRedirect } from '@/config/utility-routes';
 
-export const metadata: Metadata = {
-  title: 'Rezsi | Háztartás Menedzser',
-};
-
-export default function Page() {
-  return <UtilitiesPage />;
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  redirect(legacyUtilitiesRedirect('/utilities', await searchParams));
 }

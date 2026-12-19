@@ -13,6 +13,8 @@ import { utilitiesClient } from '@/lib/api-client';
 import { utilitiesCalculations } from '@/calculations/utilities';
 import {
   billSharePercents,
+  canonicalParticipant,
+  canonicalParticipants,
   deriveLegacyPartner,
   equalSplit,
   isGroupParticipant,
@@ -128,10 +130,12 @@ export function UtilitiesBillModal({ open, editingBill, onClose, onSaved }: Util
     if (editingBill && editingBill.splitRule !== 'shared') {
       setMode('private');
       if (editingBill.privateOwnerParticipant) {
-        const snapshot: SplitParticipant = {
-          ...editingBill.privateOwnerParticipant,
-          percent: 100,
-        };
+        // A snapshot matching a configured group selects that group,
+        // so the bearer shown is the settlement participant.
+        const snapshot = canonicalParticipant(
+          { ...editingBill.privateOwnerParticipant, percent: 100 },
+          defaultParticipants,
+        );
         setSnapshotBearer(snapshot);
         setPrivateBearerKey(participantKey(snapshot));
       } else {
@@ -155,7 +159,11 @@ export function UtilitiesBillModal({ open, editingBill, onClose, onSaved }: Util
       setSnapshotBearer(null);
       setPrivateBearerKey(bearerKeyForUser(user?.id != null ? Number(user.id) : null));
       if (editingBill?.splitParticipants?.length) {
-        setParticipants(editingBill.splitParticipants);
+        // Group members recorded separately before the group existed
+        // open as their one group participant.
+        setParticipants(
+          canonicalParticipants(editingBill.splitParticipants, defaultParticipants),
+        );
       } else if (editingBill) {
         // Legacy bill: its exact recorded ratio as participants, so
         // saving an unrelated edit never changes the split.

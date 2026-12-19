@@ -46,14 +46,14 @@ export function isHouseholdAdmin(user: UserProfile | null | undefined): boolean 
 }
 
 /** Where a partial participant lands after login / invitation accept. */
-export const PARTIAL_HOME_PATH = '/utilities';
+export const PARTIAL_HOME_PATH = '/rezsi-es-kozmuvek?view=bills';
 
 /**
  * Routes a partial participant may open: utilities plus their own profile
  * settings (name, e-mail, password) and help. Everything else redirects
  * to the utilities page.
  */
-const PARTIAL_ALLOWED_PREFIXES = ['/utilities', '/settings', '/help'] as const;
+const PARTIAL_ALLOWED_PREFIXES = ['/rezsi-es-kozmuvek', '/utilities', '/settings', '/help'] as const;
 
 export function isPathAllowedForPartial(pathname: string): boolean {
   return PARTIAL_ALLOWED_PREFIXES.some(

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addParticipant,
   billSharePercents,
+  canonicalRecordedTransfers,
   computeMultiSettlement,
   defaultParticipantsFromLegacy,
   deriveLegacyPartner,
@@ -26,7 +27,11 @@ import {
   validateUtilitySplitSettings,
 } from '@/settings/utilities';
 import type { UtilityBill } from '@/types/utilities';
-import { utilitySplitTransfers } from '@/calculations/sharing';
+import {
+  utilitySplitBalanceLabel,
+  utilitySplitMonthLabel,
+  utilitySplitTransfers,
+} from '@/calculations/sharing';
 import type { UtilitySplitSettlement } from '@/types/sharing';
 
 const sum = (list: Array<{ percent: number }>) => list.reduce((s, p) => s + p.percent, 0);
@@ -1049,5 +1054,165 @@ describe('group participants', () => {
       { userId: 3, percent: 30 },
     ]);
     expect(shared.privateOwnerParticipant).toBeNull();
+  });
+});
+
+describe('group settlement display regressions', () => {
+  const group: SplitParticipant = {
+    id: 'kk-1',
+    name: 'Közös kassza',
+    memberUserIds: [1, 2],
+    percent: 50,
+  };
+  const ctx: SplitContext = {
+    defaultParticipants: [group, { userId: 3, percent: 50 }],
+    partnerId: 3,
+    members: [
+      { id: 1, name: 'Anna', role: 'admin' },
+      { id: 2, name: 'Bence', role: 'editor' },
+      { id: 3, name: 'Csilla', role: 'partial' },
+    ],
+    householdSideName: 'Háztartás',
+  };
+  const paid = (partial: Partial<UtilityBill>): UtilityBill =>
+    bill({ paidDate: '2026-12-03', ...partial });
+
+  it('stale person snapshot on a private bill never creates a separate participant', () => {
+    // Four odd shared bills paid by a group member: the partner's exact
+    // half is 20 924 Ft; rounding each bill to whole Ft first would
+    // drift the balance to 20 926 Ft, away from the recorded settlement.
+    const bills = [
+      paid({ id: 1, type: 'Villany', total: 10001, paidBy: 'household', paidByUserId: 1 }),
+      paid({ id: 2, type: 'Gáz', total: 10001, paidBy: 'household', paidByUserId: 2 }),
+      paid({ id: 3, type: 'Víz', total: 10001, paidBy: 'household', paidByUserId: 1 }),
+      paid({ id: 4, type: 'Internet', total: 11845, paidBy: 'household', paidByUserId: 2 }),
+      paid({
+        id: 5,
+        type: 'Saját villany',
+        total: 10823,
+        paidBy: 'household',
+        paidByUserId: 1,
+        splitRule: 'household-private',
+        privateOwnerUserId: 1,
+        // Stale snapshot from before the group was configured.
+        splitParticipants: [{ userId: 1, percent: 100 }],
+      }),
+    ];
+    const result = computeMultiSettlement(bills, ctx);
+    expect(result.participantBalances.map((b) => [b.name, b.balance])).toEqual([
+      ['Közös kassza', 20924],
+      ['Csilla', -20924],
+    ]);
+    expect(result.transfers.map((t) => [t.fromName, t.toName, t.amount])).toEqual([
+      ['Csilla', 'Közös kassza', 20924],
+    ]);
+    const priv = result.breakdown.find((entry) => entry.billId === 5);
+    expect(priv?.shares.map((s) => [s.name, s.amount])).toEqual([['Közös kassza', 10823]]);
+    expect(priv?.creditedToNames).toEqual(['Közös kassza']);
+    // Every bill's shares sum exactly to the bill total.
+    for (const entry of result.breakdown) {
+      expect(entry.shares.reduce((sum, s) => sum + s.amount, 0)).toBe(entry.total);
+    }
+  });
+
+  it('stale person snapshot on a shared bill maps members into their group', () => {
+    const bills = [
+      paid({
+        id: 1,
+        total: 10000,
+        paidBy: 'household',
+        paidByUserId: 1,
+        splitParticipants: [
+          { userId: 1, percent: 25 },
+          { userId: 2, percent: 25 },
+          { userId: 3, percent: 50 },
+        ],
+      }),
+    ];
+    const result = computeMultiSettlement(bills, ctx);
+    expect(result.participantBalances.map((b) => [b.name, b.shareTotal, b.balance])).toEqual([
+      ['Közös kassza', 5000, 5000],
+      ['Csilla', 5000, -5000],
+    ]);
+    expect(result.breakdown[0].shares.map((s) => [s.name, s.percent, s.amount])).toEqual([
+      ['Közös kassza', 50, 5000],
+      ['Csilla', 50, 5000],
+    ]);
+  });
+});
+
+describe('recorded settlement and dashboard labels with a group', () => {
+  const ctx: SplitContext = {
+    defaultParticipants: [
+      { id: 'kk-1', name: 'Közös kassza', memberUserIds: [1, 2], percent: 50 },
+      { userId: 3, percent: 50 },
+    ],
+    partnerId: 3,
+    members: [
+      { id: 1, name: 'Anna', role: 'admin' },
+      { id: 2, name: 'Bence', role: 'editor' },
+      { id: 3, name: 'Csilla', role: 'partial' },
+    ],
+    householdSideName: 'Háztartás',
+  };
+
+  it('legacy recorded transfer names the group, amount unchanged', () => {
+    expect(
+      canonicalRecordedTransfers(
+        [
+          {
+            from_user_id: 3,
+            from_name: 'Csilla',
+            to_user_id: null,
+            to_name: 'Háztartás',
+            amount: 20924,
+          },
+          {
+            from_user_id: 1,
+            from_name: 'Anna',
+            to_user_id: 3,
+            to_name: 'Csilla',
+            amount: 1000,
+          },
+        ],
+        ctx,
+      ).map((t) => [t.fromName, t.toName, t.amount]),
+    ).toEqual([
+      ['Csilla', 'Közös kassza', 20924],
+      ['Közös kassza', 'Csilla', 1000],
+    ]);
+  });
+
+  it('dashboard labels name the group instead of the household', () => {
+    const split: UtilitySplitSettlement = {
+      enabled: true,
+      partner: { id: 3, name: 'Csilla' },
+      partner_share_percent: 50,
+      participants: [
+        { user_id: null, id: 'kk-1', member_user_ids: [1, 2], name: 'Közös kassza', percent: 50 },
+        { user_id: 3, name: 'Csilla', percent: 50 },
+      ],
+      open_months: [
+        {
+          year: 2026,
+          month: 12,
+          net_amount: 20924,
+          partner_owes: 20924,
+          household_owes: 0,
+          transfers: [
+            { from_user_id: 3, from_name: 'Csilla', to_user_id: null, to_name: 'Háztartás', amount: 20924 },
+          ],
+        },
+      ],
+      total_net_amount: 20924,
+    };
+    const fmt = (amount: number) => `${amount} Ft`;
+    expect(utilitySplitTransfers(split).map((t) => [t.fromName, t.toName])).toEqual([
+      ['Csilla', 'Közös kassza'],
+    ]);
+    expect(utilitySplitBalanceLabel(split, fmt)).toContain('Csilla tartozik Közös kasszának');
+    expect(
+      utilitySplitMonthLabel(split.open_months[0], 'Csilla', fmt, 'Közös kassza'),
+    ).toBe('Csilla ad Közös kasszának: 20924 Ft');
   });
 });

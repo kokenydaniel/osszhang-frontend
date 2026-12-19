@@ -63,8 +63,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
     {
       section: 'Háztartás',
       items: [
-        { href: '/utilities', icon: Home, label: 'Rezsi', id: 'utilities' as const },
-        { href: '/meters', icon: Gauge, label: 'Közműórák', id: 'meters' as const },
+        { href: '/rezsi-es-kozmuvek', icon: Gauge, label: 'Rezsi és közművek', id: 'utilities' as const },
       ],
     },
     {
@@ -156,6 +155,11 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
     if (globalNavIds.includes(id as (typeof globalNavIds)[number])) {
       return true;
     }
+    // One unified entry: visible when either the bills or the meters
+    // module is on, so nobody loses their page in the merge.
+    if (id === 'utilities') {
+      return canAccessModule(user, 'utilities') || canAccessModule(user, 'meters');
+    }
     if (isHouseholdModuleId(id)) {
       return canAccessModule(user, id);
     }
@@ -175,7 +179,11 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
       return;
     }
 
-    if (isHouseholdModuleId(moduleId) && !canAccessModule(user, moduleId)) {
+    if (
+      moduleId === 'utilities'
+        ? !canAccessModule(user, 'utilities') && !canAccessModule(user, 'meters')
+        : isHouseholdModuleId(moduleId) && !canAccessModule(user, moduleId)
+    ) {
       e.preventDefault();
       return;
     }

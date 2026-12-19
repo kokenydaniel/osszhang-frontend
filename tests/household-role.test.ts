@@ -57,12 +57,13 @@ describe('partial participant guard', () => {
   it('is recognised as partial and lands on utilities after login', () => {
     expect(isPartialHouseholdUser(partial)).toBe(true);
     expect(isPartialHouseholdUser(userWithRole('editor'))).toBe(false);
-    expect(postLoginPath(partial)).toBe('/utilities');
+    expect(postLoginPath(partial)).toBe('/rezsi-es-kozmuvek?view=bills');
     expect(postLoginPath(userWithRole('admin'))).toBe('/');
     expect(postLoginPath(null)).toBe('/');
   });
 
   it('may only open utilities, own settings and help', () => {
+    expect(isPathAllowedForPartial('/rezsi-es-kozmuvek')).toBe(true);
     expect(isPathAllowedForPartial('/utilities')).toBe(true);
     expect(isPathAllowedForPartial('/settings')).toBe(true);
     expect(isPathAllowedForPartial('/help')).toBe(true);

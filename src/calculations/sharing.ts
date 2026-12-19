@@ -254,6 +254,49 @@ export interface UtilityTransferLine {
  * biggest first. A partial viewer only ever sees transfers they
  * take part in.
  */
+/**
+ * The household-side participant name from the configured list: the
+ * one participant who is not the partner (a group, typically), so
+ * dashboard wording names them instead of a generic household.
+ * Null when there is no single household-side participant.
+ */
+export function utilityHouseholdSideName(
+  utilitySplit: UtilitySplitSettlement | null | undefined,
+): string | null {
+  const participants = utilitySplit?.participants ?? [];
+  const partnerId = utilitySplit?.partner?.id ?? null;
+  const householdSide = participants.filter(
+    (p) =>
+      partnerId == null ||
+      (p.user_id !== partnerId &&
+        !(p.member_user_ids ?? []).includes(partnerId)),
+  );
+  return householdSide.length === 1 ? householdSide[0].name : null;
+}
+
+/** Rename one recorded transfer side to today's configured participant. */
+function canonicalUtilitySideName(
+  utilitySplit: UtilitySplitSettlement,
+  userId: number | null,
+  name: string,
+): { userId: number | null; name: string } {
+  const participants = utilitySplit.participants ?? [];
+  const byUser =
+    userId != null
+      ? participants.find(
+          (p) =>
+            p.user_id === userId ||
+            (p.member_user_ids ?? []).includes(userId),
+        )
+      : undefined;
+  if (byUser) return { userId: byUser.user_id, name: byUser.name };
+  if (userId == null && name === 'Háztartás') {
+    const householdSide = utilityHouseholdSideName(utilitySplit);
+    if (householdSide) return { userId: null, name: householdSide };
+  }
+  return { userId, name };
+}
+
 export function utilitySplitTransfers(
   utilitySplit: UtilitySplitSettlement | null | undefined,
   viewer?: { viewerId: number | null; isPartial: boolean },
@@ -270,15 +313,25 @@ export function utilitySplitTransfers(
       ) {
         continue;
       }
-      const key = `${transfer.from_user_id ?? transfer.from_name}->${transfer.to_user_id ?? transfer.to_name}`;
+      const from = canonicalUtilitySideName(
+        utilitySplit,
+        transfer.from_user_id,
+        transfer.from_name,
+      );
+      const to = canonicalUtilitySideName(
+        utilitySplit,
+        transfer.to_user_id,
+        transfer.to_name,
+      );
+      const key = `${from.userId ?? from.name}->${to.userId ?? to.name}`;
       const existing = byPair.get(key);
       if (existing) existing.amount += transfer.amount;
       else {
         byPair.set(key, {
-          fromUserId: transfer.from_user_id,
-          fromName: transfer.from_name,
-          toUserId: transfer.to_user_id,
-          toName: transfer.to_name,
+          fromUserId: from.userId,
+          fromName: from.name,
+          toUserId: to.userId,
+          toName: to.name,
           amount: transfer.amount,
         });
       }
@@ -331,11 +384,16 @@ export function utilitySplitBalanceLabel(
     participants.length > 2 || participants.some((p) => p.user_id == null)
       ? ` · alapmegosztás: ${participants.map((p) => `${p.name} ${p.percent}%`).join(' · ')}`
       : ` · közös számlák ${100 - partnerPct}/${partnerPct} arányban`;
+  const householdSide = utilityHouseholdSideName(utilitySplit);
   if (total > 0) {
-    return `${utilitySplit.partner.name} tartozik a háztartásnak (rezsi): ${formatAmount(total)}${ratio}`;
+    return householdSide
+      ? `${utilitySplit.partner.name} tartozik ${hungarianDative(householdSide)} (rezsi): ${formatAmount(total)}${ratio}`
+      : `${utilitySplit.partner.name} tartozik a háztartásnak (rezsi): ${formatAmount(total)}${ratio}`;
   }
   if (total < 0) {
-    return `A háztartás tartozik ${utilitySplit.partner.name} felé (rezsi): ${formatAmount(-total)}${ratio}`;
+    return householdSide
+      ? `${householdSide} tartozik ${utilitySplit.partner.name} felé (rezsi): ${formatAmount(-total)}${ratio}`
+      : `A háztartás tartozik ${utilitySplit.partner.name} felé (rezsi): ${formatAmount(-total)}${ratio}`;
   }
   return 'Rezsi: nyitott hónapok vannak, összesen nincs tartozás.';
 }
@@ -354,6 +412,7 @@ export function utilitySplitMonthLabel(
   },
   partnerName: string,
   formatAmount: (amount: number) => string,
+  householdSideName?: string | null,
 ): string {
   if (month.transfers && month.transfers.length > 0) {
     return month.transfers
@@ -361,9 +420,15 @@ export function utilitySplitMonthLabel(
         utilityTransferLabel(
           {
             fromUserId: t.from_user_id,
-            fromName: t.from_name,
+            fromName:
+              t.from_user_id == null && t.from_name === 'Háztartás' && householdSideName
+                ? householdSideName
+                : t.from_name,
             toUserId: t.to_user_id,
-            toName: t.to_name,
+            toName:
+              t.to_user_id == null && t.to_name === 'Háztartás' && householdSideName
+                ? householdSideName
+                : t.to_name,
             amount: t.amount,
           },
           formatAmount,
@@ -372,10 +437,14 @@ export function utilitySplitMonthLabel(
       .join(' · ');
   }
   if (month.net_amount > 0) {
-    return `${partnerName} tartozik a háztartásnak: ${formatAmount(month.net_amount)}`;
+    return householdSideName
+      ? `${partnerName} tartozik ${hungarianDative(householdSideName)}: ${formatAmount(month.net_amount)}`
+      : `${partnerName} tartozik a háztartásnak: ${formatAmount(month.net_amount)}`;
   }
   if (month.net_amount < 0) {
-    return `A háztartás tartozik ${partnerName} felé: ${formatAmount(-month.net_amount)}`;
+    return householdSideName
+      ? `${householdSideName} tartozik ${partnerName} felé: ${formatAmount(-month.net_amount)}`
+      : `A háztartás tartozik ${partnerName} felé: ${formatAmount(-month.net_amount)}`;
   }
   return 'Kvitt';
 }

@@ -19,6 +19,8 @@ import {
   normalizePrivateOwnerParticipant,
   normalizeSplitParticipants,
   participantMemberIds,
+  participantName,
+  singleHouseholdSideParticipant,
   type SplitContext,
   type SplitParticipant,
 } from '@/calculations/utility-split';
@@ -392,7 +394,26 @@ export const utilitiesCalculations = {
     const adminUser = users.find((u) => u.role === 'admin');
     const householdName = viewer?.household?.name?.trim();
 
+    // With a configured split whose household side is one participant
+    // (a group, typically), that participant's name is the label —
+    // never a generic household word beside the group.
+    const members = users.map((m) => ({
+      id: Number(m.id),
+      name: formatDisplayName(m.first_name, m.last_name) || 'Családtag',
+      role: m.role,
+    }));
+    const singleHouseholdSide = singleHouseholdSideParticipant({
+      defaultParticipants: utilitiesCalculations.configuredSplitParticipants(
+        viewer?.household,
+      ),
+      partnerId: partnerId != null ? Number(partnerId) : null,
+      members,
+    });
+
     const householdSideLabel =
+      (singleHouseholdSide
+        ? participantName(singleHouseholdSide, members)
+        : '') ||
       householdName ||
       (adminUser ? formatDisplayName(adminUser.first_name, adminUser.last_name) : '') ||
       'Háztartás';
@@ -401,7 +422,7 @@ export const utilitiesCalculations = {
       ? formatDisplayName(splitPartnerUser.first_name, splitPartnerUser.last_name) || 'Partner'
       : 'Partner';
 
-    const householdPayerLabel = onHouseholdSide ? 'Te (háztartás)' : householdSideLabel;
+    const householdPayerLabel = onHouseholdSide ? `Te (${householdSideLabel})` : householdSideLabel;
     const partnerPayerLabel = onHouseholdSide ? partnerSideLabel : 'Te';
     const counterpartyLabel = onHouseholdSide ? partnerSideLabel : householdSideLabel;
 
@@ -854,6 +875,27 @@ export const utilitiesCalculations = {
       paidBy: existingBill ? existingBill.paidBy : null,
       paidByUserId: existingBill ? existingBill.paidByUserId : null,
       paidDate: existingBill ? existingBill.paidDate : null,
+      // Service/meter link and document fields survive an unrelated
+      // edit; they are managed in the service editor / document flow.
+      serviceId: existingBill?.serviceId ?? null,
+      meterId: existingBill?.meterId ?? null,
+      periodStart: existingBill?.periodStart ?? null,
+      periodEnd: existingBill?.periodEnd ?? null,
+      consumptionQuantity: existingBill?.consumptionQuantity ?? null,
+      consumptionUnit: existingBill?.consumptionUnit ?? null,
+      importQuantity: existingBill?.importQuantity ?? null,
+      exportQuantity: existingBill?.exportQuantity ?? null,
+      productionQuantity: existingBill?.productionQuantity ?? null,
+      selfConsumptionQuantity: existingBill?.selfConsumptionQuantity ?? null,
+      tariffName: existingBill?.tariffName ?? null,
+      settlementMode: existingBill?.settlementMode ?? null,
+      advanceAmount: existingBill?.advanceAmount ?? null,
+      baseFee: existingBill?.baseFee ?? null,
+      discountedQuantity: existingBill?.discountedQuantity ?? null,
+      discountedUnitPrice: existingBill?.discountedUnitPrice ?? null,
+      overLimitQuantity: existingBill?.overLimitQuantity ?? null,
+      overLimitUnitPrice: existingBill?.overLimitUnitPrice ?? null,
+      documentExtractionId: existingBill?.documentExtractionId ?? null,
     };
   },
 

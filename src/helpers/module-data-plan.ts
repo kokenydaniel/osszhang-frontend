@@ -44,10 +44,9 @@ export const DASHBOARD_FETCH_DEFERRED: ModuleId[] = ['debts', 'savings', 'meters
 export const ROUTE_MODULE_MAP: Record<string, ModuleId[]> = {
   '/': [...DASHBOARD_MODULE_IDS],
   '/budget': ['budget', 'utilities'],
-  '/utilities': ['utilities'],
+  '/rezsi-es-kozmuvek': ['utilities', 'meters'],
   '/debts': ['debts'],
   '/savings': ['savings'],
-  '/meters': ['meters'],
   '/business': ['business'],
   '/receivables': ['receivables'],
   '/insurance': ['insurance'],

@@ -13,7 +13,7 @@ import {
   isPartialHouseholdUser,
 } from '@/utils/household-role';
 import { utilitiesCalculations } from '@/calculations/utilities';
-import { participantName } from '@/calculations/utility-split';
+import { canonicalRecordedTransfers, participantName } from '@/calculations/utility-split';
 import { resolveUtilitiesSettings } from '@/settings/utilities';
 import type { UtilityBill } from '@/types';
 import type { UtilitiesIndex } from '@/types/utilities';
@@ -45,6 +45,8 @@ const MONTH_NAMES = [
 
 interface UtilitiesPageContentProps {
   data: UtilitiesIndex;
+  /** Inside the unified Rezsi és közművek page: no duplicate page title. */
+  embedded?: boolean;
   onOpenNewBill: () => void;
   onEditBill: (bill: UtilityBill) => void;
   onRefresh: () => void;
@@ -52,6 +54,7 @@ interface UtilitiesPageContentProps {
 
 export function UtilitiesPageContent({
   data,
+  embedded = false,
   onOpenNewBill,
   onEditBill,
   onRefresh,
@@ -112,14 +115,22 @@ export function UtilitiesPageContent({
           settlement: {
             direction: string;
             amount: number;
-            transfers?: Array<{ from_name: string; to_name: string; amount: number }>;
+            transfers?: Array<{
+              from_user_id: number | null;
+              from_name: string;
+              from_participant_id?: string | null;
+              to_user_id: number | null;
+              to_name: string;
+              to_participant_id?: string | null;
+              amount: number;
+            }>;
           };
         }
       ).settlement;
       const msg =
         settlement.transfers && settlement.transfers.length > 0
-          ? `Elszámolás rögzítve — ${settlement.transfers
-              .map((t) => `${t.from_name} ad ${t.to_name} részére ${formatHUF(t.amount)}`)
+          ? `Elszámolás rögzítve — ${canonicalRecordedTransfers(settlement.transfers, splitCtx)
+              .map((t) => `${t.fromName} ad ${t.toName} részére ${formatHUF(t.amount)}`)
               .join(', ')}`
           : settlement.direction === 'partner_pays_household'
             ? `Elszámolás rögzítve — bevétel és egyenleg +${formatHUF(settlement.amount)}`
@@ -139,6 +150,7 @@ export function UtilitiesPageContent({
     isAdmin,
     monthSettlement,
     activeWalletId,
+    splitCtx,
     onRefresh,
     selectedMonth,
     selectedYear,
@@ -152,7 +164,11 @@ export function UtilitiesPageContent({
     <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4 max-lg:px-0.5">
       <header className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
         <div className="min-w-0 flex-1">
-          <h1 className="text-[26px] font-bold leading-tight text-[#0B3D6E]">Rezsi</h1>
+          {embedded ? (
+            <h2 className="text-[20px] font-bold leading-tight text-[#0B3D6E]">Számlák és elszámolás</h2>
+          ) : (
+            <h1 className="text-[26px] font-bold leading-tight text-[#0B3D6E]">Rezsi és közművek</h1>
+          )}
           <p className="text-sm text-[#5A7188]">{monthLabel}</p>
         </div>
         {canEdit ? (

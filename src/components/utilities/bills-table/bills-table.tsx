@@ -13,6 +13,7 @@ import {
 import { paymentTimingBadge } from '@/calculations/budget-insights';
 import {
   billShares,
+  canonicalParticipants,
   isGroupParticipant,
   participantForUser,
   participantName,
@@ -131,13 +132,15 @@ export function UtilitiesBillsTable({
   const payerName = (bill: UtilityBill) =>
     utilitiesCalculations.resolvePayerName(bill, members, utilityLabels);
 
-  // The participant a payer's payment counts for: their group when
-  // they are in one (the bill's own snapshot first), else themselves.
+  // The participant a payer's payment counts for: their configured
+  // participant (their group when they are in one), never a stale
+  // person snapshot recorded on the bill.
   const creditedParticipantName = (bill: UtilityBill): string | null => {
     if (!utilitySplitEnabled || bill.paidByUserId == null) return null;
-    const participant =
-      participantForUser(bill.splitParticipants, bill.paidByUserId) ??
-      participantForUser(splitCtx.defaultParticipants, bill.paidByUserId);
+    const participant = participantForUser(
+      splitCtx.defaultParticipants,
+      bill.paidByUserId,
+    );
     return participant ? participantName(participant, splitCtx.members) : null;
   };
   const payerMappingName = (userId: number): string | null => {
@@ -283,7 +286,13 @@ export function UtilitiesBillsTable({
               const isOverrideSplit =
                 bill.splitRule === 'shared' &&
                 !!bill.splitParticipants?.length &&
-                !participantsEqual(bill.splitParticipants, splitCtx.defaultParticipants);
+                !participantsEqual(
+                  canonicalParticipants(
+                    bill.splitParticipants,
+                    splitCtx.defaultParticipants,
+                  ),
+                  splitCtx.defaultParticipants,
+                );
               const privateOwnerName =
                 bill.splitRule !== 'shared'
                   ? (shares[0]?.name ??

@@ -15,6 +15,7 @@ import { useConfirmDelete } from '@/hooks/useConfirmDelete';
 import type { UtilityBill, UtilitySettlement } from '@/types';
 import type { UtilitySplitLabels } from '@/calculations/utilities';
 import {
+  canonicalRecordedTransfers,
   computeMultiSettlement,
   participantName,
   type SplitContext,
@@ -111,17 +112,22 @@ export function UtilitiesSettlementPanel({
       )
     : settlement.transfers;
   // A settled month shows the transfers recorded at settlement time
-  // when the backend stored them; otherwise the computed ones.
-  const recordedTransfers = (monthSettlement?.transfers ?? []).map((t) => ({
-    fromUserId: t.from_user_id,
-    fromName: t.from_name,
-    toUserId: t.to_user_id,
-    toName: t.to_name,
-    amount: t.amount,
-  }));
+  // when the backend stored them; otherwise the computed ones. The
+  // recorded names are renamed to today's configured participants,
+  // so a legacy household-side transfer names the group.
+  const recordedTransfers = canonicalRecordedTransfers(
+    monthSettlement?.transfers,
+    splitCtx,
+  );
   const transfers = monthSettlement && recordedTransfers.length > 0
     ? ownOnly
-      ? recordedTransfers.filter((t) => t.fromUserId === viewerId || t.toUserId === viewerId)
+      ? recordedTransfers.filter(
+          (t) =>
+            t.fromUserId === viewerId ||
+            t.toUserId === viewerId ||
+            t.fromMemberUserIds.includes(viewerId) ||
+            t.toMemberUserIds.includes(viewerId),
+        )
       : recordedTransfers
     : computedTransfers;
   const unpaidShares = ownOnly
@@ -485,7 +491,16 @@ export function UtilitiesSettlementPanel({
         <div className="mt-3 border-t border-[#D9E2EF] pt-3 text-[13px] leading-relaxed text-[#5A6B84]">
           <p className="flex min-w-0 items-center gap-1.5">
             <UserCheck size={14} aria-hidden className="shrink-0 text-[#137A4C]" />
-            <span className="min-w-0">{monthSettlement.summary}</span>
+            <span className="min-w-0">
+              {recordedTransfers.length > 0
+                ? `Rezsi elszámolás rendezve: ${recordedTransfers
+                    .map(
+                      (t) =>
+                        `${t.fromName} → ${t.toName}: ${formatHUF(t.amount)}`,
+                    )
+                    .join('; ')}.`
+                : monthSettlement.summary}
+            </span>
           </p>
           <p className="mt-1">
             Dátum: {formatDate(monthSettlement.settledAt)} · Költségvetésben:{' '}

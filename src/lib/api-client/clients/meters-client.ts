@@ -1,7 +1,7 @@
 import type { ApiClient } from '../api-client';
 import { StatusCodes, SingleEntityResponse, CollectionResponse, EmptyResponse, isSingleEntityApiResponse, isCollectionApiResponse } from '../response';
 import type { Meter } from '@/types';
-import type { CreateMeterPayload, CreateReadingPayload, UpdateReadingPayload } from '@/types/meters';
+import type { CreateMeterPayload, CreateReadingPayload, UpdateMeterPayload, UpdateReadingPayload } from '@/types/meters';
 import type { RequestOptions } from '../response';
 
 export class MetersClient {
@@ -24,6 +24,18 @@ export class MetersClient {
       const [status, response] = await this.apiClient.postJson(this.baseEndpoint, data);
       if ((status === StatusCodes.Http200 || status === StatusCodes.Http201) && isSingleEntityApiResponse<Meter>(response, ['id'])) {
         return this.apiClient.response(status as StatusCodes.Http200 | StatusCodes.Http201, response);
+      }
+    } catch (err) {
+      console.log('err', err);
+    }
+    return null;
+  }
+
+  async update(id: number, data: UpdateMeterPayload): SingleEntityResponse<Meter> {
+    try {
+      const [status, response] = await this.apiClient.putJson(`${this.baseEndpoint}/${id}`, data);
+      if (status === StatusCodes.Http200 && isSingleEntityApiResponse<Meter>(response, ['id'])) {
+        return this.apiClient.response(status, response);
       }
     } catch (err) {
       console.log('err', err);
