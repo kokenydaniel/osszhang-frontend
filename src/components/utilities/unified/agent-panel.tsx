@@ -41,9 +41,10 @@ function confidenceLabel(confidence: number | null | undefined): string | null {
 }
 
 /**
- * Short decision signal on the simple main tabs. Renders nothing when
- * no decision is waiting, so it never takes space from the bill list
- * or the meters; details and approval live under Rendezés.
+ * Short AI status/decision signal on the simple main tabs. A pending
+ * decision is highlighted; otherwise one compact status line keeps
+ * the agent discoverable without taking over the bill/meter list.
+ * Details and approval open on tap.
  */
 export function AgentDecisionBanner({
   overview,
@@ -52,8 +53,33 @@ export function AgentDecisionBanner({
   overview: UtilityAgentOverview | null;
   onOpen: () => void;
 }) {
-  const pending = (overview?.tasks ?? []).filter((task) => task.status === 'pending');
-  if (pending.length === 0) return null;
+  if (!overview) return null;
+  const pending = (overview.tasks ?? []).filter((task) => task.status === 'pending');
+  const watched = (overview.services ?? []).filter((service) => service.serviceId != null).length;
+  const forecast = (overview.services ?? []).find(
+    (service) => service.forecast?.expectedAmount != null,
+  )?.forecast;
+  if (pending.length === 0) {
+    return (
+      <section
+        aria-label="AI ügynök állapota"
+        className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-[12px] border border-[#D9E2EF] bg-[#F7FBFF] px-3.5 py-2.5"
+      >
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-white text-[#125E9F]" aria-hidden>
+          <Bot size={17} />
+        </span>
+        <p className="min-w-0 flex-1 text-[13px] leading-snug text-[#40596F]">
+          <b className="text-[#13233B]">AI ügynök: nincs döntésre váró teendő.</b>{' '}
+          {watched > 0
+            ? `${watched} szerződést figyel${forecast?.expectedAmount != null ? ` · következő becsült számla ${formatHUF(forecast.expectedAmount)}` : ''}.`
+            : 'Számla csatolása után a szerződéshez kapcsolva tud előrejelzést és figyelmeztetést adni.'}
+        </p>
+        <Button type="button" size="sm" variant="outline" className="min-h-11 shrink-0 font-bold" onClick={onOpen}>
+          AI részletek
+        </Button>
+      </section>
+    );
+  }
   return (
     <section
       aria-label="AI ügynök döntésre vár"

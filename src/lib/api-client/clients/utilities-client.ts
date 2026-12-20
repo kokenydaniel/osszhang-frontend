@@ -6,6 +6,8 @@ import type {
   UtilityAgentOverview,
   UtilityAgentTask,
   UtilityDocumentExtraction,
+  UtilityDocumentFields,
+  UtilityDocumentLinkResult,
   UtilityDocumentUsage,
   UtilityService,
   UtilityServicePayload,
@@ -64,9 +66,9 @@ function normalizeBillPayload<T extends Partial<Omit<UtilityBill, 'id'>>>(data: 
     if (payload.privateOwnerParticipant) payload.privateOwnerUserId = null;
   }
   for (const key of [
-    'serviceId', 'meterId', 'consumptionQuantity', 'importQuantity', 'exportQuantity',
+    'serviceId', 'meterId', 'consumptionQuantity', 'advanceQuantity', 'importQuantity', 'exportQuantity',
     'productionQuantity', 'selfConsumptionQuantity', 'advanceAmount', 'baseFee',
-    'discountedQuantity', 'discountedUnitPrice', 'overLimitQuantity',
+    'discountedLimit', 'discountedQuantity', 'discountedUnitPrice', 'overLimitQuantity',
     'overLimitUnitPrice', 'documentExtractionId',
   ]) {
     if (key in payload) {
@@ -272,14 +274,20 @@ export class UtilitiesClient {
     return null;
   }
 
-  async extractDocument(file: File): SingleEntityResponse<UtilityDocumentExtraction> {
-    const detailed = await this.extractDocumentDetailed(file);
+  async extractDocument(
+    file: File,
+    context?: { serviceId?: number | null; meterId?: number | null },
+  ): SingleEntityResponse<UtilityDocumentExtraction> {
+    const detailed = await this.extractDocumentDetailed(file, context);
     return detailed.extraction
       ? this.apiClient.response(detailed.status as unknown as StatusCodes.Http200, detailed.extraction)
       : null;
   }
 
-  async extractDocumentDetailed(file: File): Promise<{
+  async extractDocumentDetailed(
+    file: File,
+    context?: { serviceId?: number | null; meterId?: number | null },
+  ): Promise<{
     status: number;
     extraction?: UtilityDocumentExtraction;
     message?: string;
@@ -289,6 +297,8 @@ export class UtilitiesClient {
     try {
       const formData = new FormData();
       formData.append('file', file);
+      if (context?.serviceId != null) formData.append('serviceId', String(context.serviceId));
+      if (context?.meterId != null) formData.append('meterId', String(context.meterId));
       const [status, response] = await this.apiClient.postFormData(
         `${this.baseEndpoint}/documents/extract`,
         formData,
@@ -317,32 +327,68 @@ export class UtilitiesClient {
     }
   }
 
-  async attachDocument(extractionId: number, utilityId: number): SingleEntityResponse<{ attached: boolean }> {
-    try {
-      const [status] = await this.apiClient.postJson(
-        `${this.baseEndpoint}/documents/${extractionId}/attach`,
-        { utilityId },
-      );
-      if (status === StatusCodes.Http200 || status === StatusCodes.Http201) {
-        return this.apiClient.response(status as StatusCodes.Http200 | StatusCodes.Http201, { attached: true });
-      }
-    } catch (err) {
-      console.log('err', err);
-    }
-    return null;
+  async attachDocument(
+    extractionId: number,
+    utilityId: number,
+    options?: {
+      serviceId?: number | null;
+      meterId?: number | null;
+      fields?: UtilityDocumentFields;
+    },
+  ): SingleEntityResponse<{ attached: boolean }> {
+    const detailed = await this.attachDocumentDetailed(extractionId, utilityId, options);
+    return detailed.ok
+      ? this.apiClient.response(StatusCodes.Http200, { attached: true })
+      : null;
   }
 
-  async attachDocumentDetailed(extractionId: number, utilityId: number): Promise<{ ok: boolean; message?: string }> {
+  async attachDocumentDetailed(
+    extractionId: number,
+    utilityId: number,
+    options?: {
+      serviceId?: number | null;
+      meterId?: number | null;
+      fields?: UtilityDocumentFields;
+    },
+  ): Promise<{ ok: boolean; message?: string; result?: UtilityDocumentLinkResult }> {
     try {
       const [status, response] = await this.apiClient.postJson(
         `${this.baseEndpoint}/documents/${extractionId}/attach`,
-        { utilityId },
+        { utilityId, ...options },
       );
-      if (status === StatusCodes.Http200 || status === StatusCodes.Http201) return { ok: true };
+      if (status === StatusCodes.Http200 || status === StatusCodes.Http201) {
+        const result = unwrap<UtilityDocumentLinkResult>(response) ?? undefined;
+        if (result?.bill) result.bill = normalizeUtilityBill(result.bill as RawUtilityBill);
+        return { ok: true, result };
+      }
       const body = (response ?? {}) as { message?: string };
       return { ok: false, message: body.message };
     } catch {
       return { ok: false, message: 'Nem sikerült elérni a szervert a csatoláshoz.' };
+    }
+  }
+
+  async undoDocumentLink(extractionId: number): Promise<{
+    ok: boolean;
+    message?: string;
+    bill?: UtilityBill;
+  }> {
+    try {
+      const [status, response] = await this.apiClient.postJson(
+        `${this.baseEndpoint}/documents/${extractionId}/undo-link`,
+        {},
+      );
+      if (status === StatusCodes.Http200 || status === StatusCodes.Http201) {
+        const result = unwrap<{ bill?: UtilityBill }>(response);
+        return {
+          ok: true,
+          bill: result?.bill ? normalizeUtilityBill(result.bill as RawUtilityBill) : undefined,
+        };
+      }
+      const body = (response ?? {}) as { message?: string };
+      return { ok: false, message: body.message };
+    } catch {
+      return { ok: false, message: 'Nem sikerült elérni a szervert a visszavonáshoz.' };
     }
   }
 

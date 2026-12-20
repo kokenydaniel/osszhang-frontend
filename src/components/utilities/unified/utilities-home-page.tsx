@@ -117,6 +117,7 @@ export function UtilitiesHomePage() {
   const [billModalOpen, setBillModalOpen] = useState(false);
   const [editingBill, setEditingBill] = useState<UtilityBill | null>(null);
   const [documentOpen, setDocumentOpen] = useState(false);
+  const [documentBill, setDocumentBill] = useState<UtilityBill | null>(null);
   const [serviceEditor, setServiceEditor] = useState<{
     service: UtilityService | null;
     initialType: UtilityServiceType;
@@ -228,6 +229,73 @@ export function UtilitiesHomePage() {
     }
     return labels;
   }, [groups]);
+
+  const billAgentSignals = useMemo(() => {
+    const signals: Record<number, { label: string; detail?: string; tone?: 'info' | 'warning' | 'success' }> = {};
+    for (const bill of bills) {
+      if (bill.dueDate.slice(0, 7) !== monthKey) continue;
+      const pendingTask = bill.serviceId != null
+        ? agentOverview?.tasks.find(
+            (task) => task.status === 'pending' && task.serviceId === bill.serviceId,
+          )
+        : undefined;
+      if (pendingTask) {
+        signals[bill.id] = {
+          label: 'AI döntésre vár',
+          detail: pendingTask.title,
+          tone: 'warning',
+        };
+        continue;
+      }
+      const overview = bill.serviceId != null
+        ? agentOverview?.services.find((entry) => entry.serviceId === bill.serviceId)
+        : undefined;
+      const anomaly = overview?.anomalies?.[0];
+      if (anomaly) {
+        signals[bill.id] = {
+          label: 'AI ellenőrzést javasol',
+          detail: anomaly.title ?? anomaly.summary,
+          tone: 'warning',
+        };
+        continue;
+      }
+      if (overview?.quota?.status === 'warning' || overview?.quota?.status === 'exceeded') {
+        signals[bill.id] = {
+          label: 'AI: kedvezményes keret figyelmeztetés',
+          detail: overview.quota.remaining != null
+            ? `${overview.quota.remaining} ${overview.quota.unit ?? ''} maradt a keretből`
+            : undefined,
+          tone: 'warning',
+        };
+        continue;
+      }
+      if (overview?.forecast?.expectedAmount != null) {
+        signals[bill.id] = {
+          label: `AI becslés: ${new Intl.NumberFormat('hu-HU', { maximumFractionDigits: 0 }).format(overview.forecast.expectedAmount)} Ft`,
+          detail: 'A következő számla becsült összege; részletek koppintásra.',
+          tone: 'info',
+        };
+        continue;
+      }
+      if (bill.documentExtractionId != null) {
+        signals[bill.id] = {
+          label: 'AI: számla csatolva',
+          detail: 'A dokumentum adatai ehhez a tételhez kapcsolódnak.',
+          tone: 'success',
+        };
+      }
+    }
+    return signals;
+  }, [agentOverview, bills, monthKey]);
+  const documentGroup = documentBill
+    ? groups.find((group) => group.bills.some((bill) => bill.id === documentBill.id))
+      ?? groups.find((group) => group.service?.id === documentBill.serviceId)
+      ?? selectedGroup
+    : selectedGroup;
+  const openDocument = (bill: UtilityBill | null = null) => {
+    setDocumentBill(bill);
+    setDocumentOpen(true);
+  };
 
   const navigate = (nextView: UtilitiesView, group: UtilityServiceGroup | null, type?: UtilityServiceType) => {
     const params = new URLSearchParams();
@@ -497,25 +565,27 @@ export function UtilitiesHomePage() {
               : 'Rezsi tételek és közműórák egy helyen. Dokumentumot nem kötelező feltölteni.'}
           </p>
         </div>
-        {canEdit && !isPartial ? (
+        {canEdit || isPartial ? (
           <span className="flex shrink-0 flex-wrap gap-2">
-            <Button
-              type="button"
-              size="sm"
-              className="min-h-11 font-bold"
-              onClick={() => {
-                setEditingBill(null);
-                setBillModalOpen(true);
-              }}
-            >
-              <Plus size={15} aria-hidden /> Új rezsitétel
-            </Button>
+            {canEdit ? (
+              <Button
+                type="button"
+                size="sm"
+                className="min-h-11 font-bold"
+                onClick={() => {
+                  setEditingBill(null);
+                  setBillModalOpen(true);
+                }}
+              >
+                <Plus size={15} aria-hidden /> Új rezsitétel
+              </Button>
+            ) : null}
             <Button
               type="button"
               size="sm"
               variant="outline"
               className="min-h-11 font-bold"
-              onClick={() => setDocumentOpen(true)}
+              onClick={() => openDocument()}
             >
               <ReceiptText size={15} aria-hidden /> Számla feltöltése
             </Button>
@@ -739,7 +809,7 @@ export function UtilitiesHomePage() {
                       size="sm"
                       variant="outline"
                       className="min-h-11 font-bold"
-                      onClick={() => setDocumentOpen(true)}
+                      onClick={() => openDocument()}
                     >
                       <ReceiptText size={15} aria-hidden /> Számla feltöltése
                     </Button>
@@ -786,6 +856,15 @@ export function UtilitiesHomePage() {
           data={{ bills, settlements }}
           embedded
           billGroupLabels={billGroupLabels}
+          billAgentSignals={billAgentSignals}
+          canAttachDocument={canEdit || isPartial}
+          onAttachDocument={(bill) => openDocument(bill)}
+          onOpenAgent={(bill) => {
+            const group = groups.find((item) => item.bills.some((entry) => entry.id === bill.id))
+              ?? groups.find((item) => item.service?.id === bill.serviceId)
+              ?? selectedGroup;
+            navigate('overview', group, group?.serviceType ?? selectedType);
+          }}
           onRefresh={() => void useUtilitiesStore.getState().fetch(true)}
           onOpenNewBill={() => {
             setEditingBill(null);
@@ -824,39 +903,49 @@ export function UtilitiesHomePage() {
       {documentOpen ? (
       <DocumentExtractModal
         open
-        serviceId={selectedGroup?.service?.id ?? null}
-        serviceType={selectedType}
-        meterId={selectedGroup?.meters[0]?.id ?? null}
-        groupLabel={selectedGroup?.label}
-        contractLabel={selectedGroup?.service ? selectedGroup.contractLabel : undefined}
+        serviceId={documentBill?.serviceId ?? documentGroup?.service?.id ?? null}
+        serviceType={documentGroup?.serviceType ?? selectedType}
+        meterId={documentBill?.meterId ?? documentGroup?.meters[0]?.id ?? null}
+        groupLabel={documentGroup?.label}
+        contractLabel={documentBill?.type ?? documentGroup?.contractLabel}
         services={services}
         assignmentOptions={groups.map((group) => ({
           key: group.key,
           label: group.label,
           serviceId: group.service?.id ?? null,
+          meterId: group.meters[0]?.id ?? null,
           contractLabel: group.contractLabel,
           serviceType: group.serviceType,
         }))}
-        selectedAssignmentKey={selectedGroup?.key}
+        selectedAssignmentKey={documentGroup?.key}
         members={members}
         hasSolarService={selectedType === 'solar' || services.some((service) => service.serviceType === 'solar')}
         defaultDistribution={
-          selectedGroup && selectedGroup.bills.length > 0
-          && selectedGroup.bills.every((bill) => bill.splitRule !== 'shared')
-            ? 'private'
-            : 'shared'
+          documentBill
+            ? documentBill.splitRule === 'shared' ? 'shared' : 'private'
+            : documentGroup && documentGroup.bills.length > 0
+              && documentGroup.bills.every((bill) => bill.splitRule !== 'shared')
+              ? 'private'
+              : 'shared'
         }
         defaultPrivateOwnerId={
-          selectedGroup?.bills.find((bill) => bill.privateOwnerUserId != null)?.privateOwnerUserId ?? null
+          documentBill?.privateOwnerUserId
+          ?? documentGroup?.bills.find((bill) => bill.privateOwnerUserId != null)?.privateOwnerUserId
+          ?? null
         }
-        splitParticipants={splitEnabled ? splitCtx.defaultParticipants : null}
-        onClose={() => setDocumentOpen(false)}
+        splitParticipants={documentBill?.splitParticipants ?? (splitEnabled ? splitCtx.defaultParticipants : null)}
+        canCreateNew={!isPartial && !documentBill}
+        initialBill={documentBill}
+        onClose={() => {
+          setDocumentOpen(false);
+          setDocumentBill(null);
+        }}
         onSaved={(bill) => {
           handleBillSaved(bill);
           const target = bill.serviceId
             ? groups.find((group) => group.service?.id === bill.serviceId)
             : selectedGroup;
-          navigate('bills', target ?? selectedGroup, selectedType);
+          navigate('bills', target ?? documentGroup ?? selectedGroup, documentGroup?.serviceType ?? selectedType);
         }}
       />
       ) : null}

@@ -118,7 +118,7 @@ describe('document upload and assignment UI', () => {
     expect(modal).toContain('Ingatlan és szerződés');
     expect(modal).toContain('Hozzárendelésre vár');
     expect(modal).toContain('költségvetés Telekom részében');
-    expect(modal).toContain('Számlák és elszámolás nézetben találod');
+    expect(modal).toContain('Rezsi tételek nézetben találod');
   });
 
   it('selector renders only existing groups, property first when several', () => {

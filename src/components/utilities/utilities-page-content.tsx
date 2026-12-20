@@ -51,6 +51,10 @@ interface UtilitiesPageContentProps {
   scopeBillIds?: number[];
   scopeLabel?: string;
   billGroupLabels?: Record<number, string>;
+  billAgentSignals?: Record<number, { label: string; detail?: string; tone?: 'info' | 'warning' | 'success' }>;
+  canAttachDocument?: boolean;
+  onAttachDocument?: (bill: UtilityBill) => void;
+  onOpenAgent?: (bill: UtilityBill) => void;
   onOpenNewBill: () => void;
   onEditBill: (bill: UtilityBill) => void;
   onRefresh: () => void;
@@ -62,6 +66,10 @@ export function UtilitiesPageContent({
   scopeBillIds,
   scopeLabel,
   billGroupLabels,
+  billAgentSignals,
+  canAttachDocument,
+  onAttachDocument,
+  onOpenAgent,
   onOpenNewBill,
   onEditBill,
   onRefresh,
@@ -280,6 +288,10 @@ export function UtilitiesPageContent({
             defaultPayerUserId={utilitiesSettings.default_payer_user_id}
             isReader={isReader}
             billGroupLabels={billGroupLabels}
+            billAgentSignals={billAgentSignals}
+            canAttachDocument={canAttachDocument}
+            onAttachDocument={onAttachDocument}
+            onOpenAgent={onOpenAgent}
             onEditBill={onEditBill}
             onRefresh={onRefresh}
           />
