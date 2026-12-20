@@ -30,7 +30,7 @@ import { Modal } from '@/components/ui/Modal';
 import { useConfirmDelete } from '@/hooks/useConfirmDelete';
 import { BillRowActions } from './bill-row-actions';
 import { StatusBadge, StatusPill, EmptyState } from '@/components/design';
-import { ArrowRight, CalendarDays, Check, ChevronDown, Receipt } from 'lucide-react';
+import { ArrowRight, Bot, CalendarDays, Check, ChevronDown, Paperclip, Receipt } from 'lucide-react';
 import type { UserProfile, UtilityBill } from '@/types';
 import { utilityVisual } from '../utility-visual';
 import { compactUtilityPaidLabel, shortUtilityDate } from '../bill-payment-label';
@@ -52,6 +52,11 @@ interface BillsTableProps {
   isReader: boolean;
   /** Property · contract label per bill id, shown on the row. */
   billGroupLabels?: Record<number, string>;
+  /** Short AI status/decision signal per bill, shown in the main list. */
+  billAgentSignals?: Record<number, { label: string; detail?: string; tone?: 'info' | 'warning' | 'success' }>;
+  canAttachDocument?: boolean;
+  onAttachDocument?: (bill: UtilityBill) => void;
+  onOpenAgent?: (bill: UtilityBill) => void;
   onEditBill: (bill: UtilityBill) => void;
   onRefresh: () => void;
 }
@@ -96,6 +101,10 @@ export function UtilitiesBillsTable({
   defaultPayerUserId,
   isReader,
   billGroupLabels,
+  billAgentSignals,
+  canAttachDocument = false,
+  onAttachDocument,
+  onOpenAgent,
   onEditBill,
   onRefresh,
 }: BillsTableProps) {
@@ -342,6 +351,18 @@ export function UtilitiesBillsTable({
                           ? ` · ${shortUtilityDate(bill.paidDate as string)} · fizető hiányzik`
                           : ''}
                       </span>
+                      {billAgentSignals?.[bill.id] ? (
+                        <span className={`mt-1 inline-flex max-w-full items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-bold leading-tight ${
+                          billAgentSignals[bill.id].tone === 'warning'
+                            ? 'bg-[#FCF0DC] text-[#9A5B06]'
+                            : billAgentSignals[bill.id].tone === 'success'
+                              ? 'bg-[#E4F4EA] text-[#137A4C]'
+                              : 'bg-[#E3EEF9] text-[#125E9F]'
+                        }`}>
+                          <Bot size={12} aria-hidden className="shrink-0" />
+                          <span className="min-w-0 break-words">{billAgentSignals[bill.id].label}</span>
+                        </span>
+                      ) : null}
                     </span>
                     <span className="flex shrink-0 flex-col items-end gap-1">
                       <b className="whitespace-nowrap tabular-nums text-[#13233B]">
@@ -451,12 +472,35 @@ export function UtilitiesBillsTable({
                           </ul>
                         </div>
                       ) : null}
-                      {!isReader ? (
-                        <div className="mt-2.5 flex items-center gap-2">
+                      {billAgentSignals?.[bill.id] ? (
+                        <div className="mt-2.5 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-[10px] border border-[#D9E2EF] bg-white p-3">
+                          <p className="flex min-w-0 flex-1 items-start gap-2 text-[13px] leading-snug text-[#40596F]">
+                            <Bot size={16} aria-hidden className="mt-0.5 shrink-0 text-[#125E9F]" />
+                            <span className="min-w-0">
+                              <b className="text-[#13233B]">{billAgentSignals[bill.id].label}</b>
+                              {billAgentSignals[bill.id].detail ? ` · ${billAgentSignals[bill.id].detail}` : ''}
+                            </span>
+                          </p>
+                          {onOpenAgent ? (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              className="min-h-11 shrink-0 font-bold"
+                              onClick={() => onOpenAgent(bill)}
+                            >
+                              AI részletek
+                            </Button>
+                          ) : null}
+                        </div>
+                      ) : null}
+                      {!isReader || canAttachDocument ? (
+                        <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                          {!isReader ? (
                           <Button
                             type="button"
                             variant={unsettled ? 'default' : 'outline'}
-                            className="min-h-11 flex-1"
+                            className="min-h-11 min-w-[150px] flex-1"
                             disabled={pendingId === bill.id}
                             onClick={() => openPayment(bill)}
                             aria-label={
@@ -467,6 +511,20 @@ export function UtilitiesBillsTable({
                           >
                             {unsettled ? 'Kifizetve' : 'Kifizetés módosítása'}
                           </Button>
+                          ) : null}
+                          {canAttachDocument && onAttachDocument ? (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              className="min-h-11 min-w-[170px] flex-1 font-bold"
+                              onClick={() => onAttachDocument(bill)}
+                              aria-label={`${bill.type}: számla csatolása meglévő tételhez`}
+                            >
+                              <Paperclip size={15} aria-hidden />
+                              {bill.documentExtractionId ? 'Számla csatolva · másik csatolása' : 'Számla csatolása'}
+                            </Button>
+                          ) : null}
+                          {!isReader ? (
                           <BillRowActions
                             bill={bill}
                             onEdit={onEditBill}
@@ -474,6 +532,7 @@ export function UtilitiesBillsTable({
                             requestDelete={requestDelete}
                             variant="icon"
                           />
+                          ) : null}
                         </div>
                       ) : null}
                     </div>

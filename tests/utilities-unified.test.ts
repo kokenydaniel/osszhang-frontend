@@ -169,11 +169,23 @@ describe('document extraction review', () => {
 
   it('saves only on approval, with attach, and never makes monthly photos mandatory', () => {
     const modal = read('src/components/utilities/unified/document-extract-modal.tsx');
-    expect(modal).toContain('Jóváhagyom és mentem');
+    expect(modal).toContain('Meglévő tételhez kapcsolom');
+    expect(modal).toContain('Új tételt hozok létre és csatolom');
     expect(modal).toContain('attachDocument');
     expect(modal).toContain('Opcionális segítség');
     expect(modal).toContain('kézzel is rögzítheted');
     expect(modal).toContain('Bizonytalan — ellenőrizd');
+    expect(modal).toContain('Számla csatolása:');
+
+    const home = read('src/components/utilities/unified/utilities-home-page.tsx');
+    expect(home).toContain('Számla feltöltése');
+    expect(home).toContain('billAgentSignals');
+    expect(home).toContain('AI döntésre vár');
+    const table = read('src/components/utilities/bills-table/bills-table.tsx');
+    expect(table).toContain('Számla csatolása');
+    expect(table).toContain('AI részletek');
+    const panel = read('src/components/utilities/unified/agent-panel.tsx');
+    expect(panel).toContain('AI ügynök: nincs döntésre váró teendő');
   });
 });
 

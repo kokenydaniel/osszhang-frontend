@@ -105,6 +105,8 @@ export interface UtilityBill {
   periodStart?: string | null;
   periodEnd?: string | null;
   consumptionQuantity?: number | null;
+  /** Advance/partial-bill quantity; not a meter reading. */
+  advanceQuantity?: number | null;
   consumptionUnit?: string | null;
   importQuantity?: number | null;
   exportQuantity?: number | null;
@@ -114,6 +116,7 @@ export interface UtilityBill {
   settlementMode?: string | null;
   advanceAmount?: number | null;
   baseFee?: number | null;
+  discountedLimit?: number | null;
   discountedQuantity?: number | null;
   discountedUnitPrice?: number | null;
   overLimitQuantity?: number | null;
@@ -165,6 +168,8 @@ export interface CreateUtilityBillPayload {
   periodStart?: string | null;
   periodEnd?: string | null;
   consumptionQuantity?: number | null;
+  /** Advance/partial-bill quantity; not a meter reading. */
+  advanceQuantity?: number | null;
   consumptionUnit?: string | null;
   importQuantity?: number | null;
   exportQuantity?: number | null;
@@ -174,6 +179,7 @@ export interface CreateUtilityBillPayload {
   settlementMode?: string | null;
   advanceAmount?: number | null;
   baseFee?: number | null;
+  discountedLimit?: number | null;
   discountedQuantity?: number | null;
   discountedUnitPrice?: number | null;
   overLimitQuantity?: number | null;
@@ -267,6 +273,8 @@ export interface UtilityDocumentFields {
   total?: number | null;
   dueDate?: string | null;
   consumptionQuantity?: number | null;
+  /** Advance/partial-bill quantity; not a meter reading. */
+  advanceQuantity?: number | null;
   consumptionUnit?: string | null;
   meterReading?: number | null;
   importQuantity?: number | null;
@@ -277,8 +285,34 @@ export interface UtilityDocumentFields {
   advanceAmount?: number | null;
   baseFee?: number | null;
   discountedLimit?: number | null;
+  discountedQuantity?: number | null;
   discountedUnitPrice?: number | null;
+  overLimitQuantity?: number | null;
   overLimitUnitPrice?: number | null;
+}
+
+export interface UtilityDocumentMatch {
+  utilityId: number;
+  type: string;
+  total: number;
+  dueDate: string;
+  paidDate?: string | null;
+  paidByUserId?: number | null;
+  splitRule?: string | null;
+  partnerSharePercent?: number | null;
+  splitParticipants?: UtilitySplitParticipant[] | null;
+  privateOwnerUserId?: number | null;
+  privateOwnerParticipant?: UtilityPrivateOwnerParticipant | null;
+  serviceId?: number | null;
+  meterId?: number | null;
+  serviceName?: string | null;
+  propertyLabel?: string | null;
+  periodStart?: string | null;
+  periodEnd?: string | null;
+  matchLevel: 'exact' | 'possible';
+  reasons: string[];
+  alreadyLinked?: boolean;
+  hasDocument?: boolean;
 }
 
 export interface UtilityDocumentExtraction {
@@ -287,6 +321,20 @@ export interface UtilityDocumentExtraction {
   confidence: Partial<Record<keyof UtilityDocumentFields, number>>;
   uncertainFields: string[];
   usage: UtilityDocumentUsage;
+  cached?: boolean;
+  alreadyLinked?: boolean;
+  linkedUtilityId?: number | null;
+  matches?: UtilityDocumentMatch[];
+  recommendedUtilityId?: number | null;
+  requiresChoice?: boolean;
+}
+
+export interface UtilityDocumentLinkResult {
+  extractionId: number;
+  utilityId: number;
+  alreadyLinked?: boolean;
+  undoAvailable?: boolean;
+  bill?: UtilityBill;
 }
 
 export interface UtilityAgentForecast {

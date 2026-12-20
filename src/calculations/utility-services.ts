@@ -355,7 +355,7 @@ export function buildAnnualUtilitySeries(
     // Bill-recorded consumption fills months with no meter coverage.
     if (consumption == null) {
       const recorded = bills
-        .filter((bill) => billMonthKey(bill) === `${year}-${month}` && bill.consumptionQuantity != null)
+        .filter((bill) => billMonthKey(bill) === `${year}-${month}` && bill.settlementMode !== 'advance' && bill.consumptionQuantity != null)
         .reduce((sum, bill) => sum + (bill.consumptionQuantity ?? 0), 0);
       consumption = recorded > 0 ? recorded : null;
     }

@@ -145,7 +145,7 @@ export function ServiceInstrument({
         ? { label: 'Nincs friss leolvasás', tone: 'bg-[#8FB3D9]' }
         : { label: 'Rendben', tone: 'bg-[#55D69A]' };
 
-  const consumptionValue = monthly?.consumption ?? bill?.consumptionQuantity ?? null;
+  const consumptionValue = monthly?.consumption ?? (bill?.settlementMode === 'advance' ? null : bill?.consumptionQuantity ?? null);
   const shares = bill && splitEnabled ? billShares(bill, splitCtx) : [];
   const payerLabel = bill
 ? utilitiesCalculations.resolvePayerName(bill, members, splitLabels)
@@ -331,7 +331,9 @@ export function ServiceInstrument({
                   : monthly?.isEstimated
                     ? 'Becsült eloszlással számolva'
                     : consumptionValue == null
-                      ? 'Még nincs elég adat'
+                      ? bill?.advanceQuantity != null
+                        ? `Átalánymennyiség: ${formatQuantity(bill.advanceQuantity, unit)} (nem leolvasás)`
+                        : 'Még nincs elég adat'
                       : 'Naptári hónapra számolva'}
               </span>
             </div>
