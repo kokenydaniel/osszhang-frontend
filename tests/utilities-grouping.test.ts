@@ -5,7 +5,6 @@ import {
   buildAnnualUtilitySeries,
   groupUtilityServices,
   isInternetUtilityName,
-  suggestUtilityAssignment,
   utilityPropertyLabels,
 } from '@/calculations/utility-services';
 import { computeMultiSettlement } from '@/calculations/utility-split';
@@ -91,22 +90,9 @@ describe('property and contract grouping', () => {
     expect(holiday[11].cost).toBe(3000);
   });
 
-  it('suggests assignment only on exact property/name match, never type alone', () => {
-    const groups = groupUtilityServices(
-      [service({ id: 10, propertyLabel: 'Otthon' }), service({ id: 11, propertyLabel: 'Nyaraló' })],
-      [meter({ id: 5, location: 'Nyaraló' })],
-      [bill({ id: 6, type: 'Víz' })],
-      { locationGroups: [{ name: 'Nyaraló', locations: ['Nyaraló'] }] },
-    );
-    const pendingMeter = groups.find((g) => g.key === 'pending-meter:5')!;
-    expect(suggestUtilityAssignment(pendingMeter, groups)?.label).toContain('Nyaraló');
-    const pendingBill = groups.find((g) => g.bills[0]?.id === 6)!;
-    // Exact name matches two contracts, so it stays uncertain.
-    expect(suggestUtilityAssignment(pendingBill, groups)).toBeNull();
-  });
 });
 
-describe('document upload and assignment UI', () => {
+describe('document upload UI', () => {
   it('propagates exact server errors and converts phone images', () => {
     const modal = read('src/components/utilities/unified/document-extract-modal.tsx');
     const client = read('src/lib/api-client/clients/utilities-client.ts');
@@ -115,17 +101,20 @@ describe('document upload and assignment UI', () => {
     expect(modal).toContain('createImageBitmap');
     expect(modal).toContain('image/heic');
     expect(modal).toContain('A havi kereted nem fogyott');
-    expect(modal).toContain('Ingatlan és szerződés');
-    expect(modal).toContain('Hozzárendelésre vár');
+    expect(modal).toContain('Melyik tételhez tartozik?');
+    expect(modal).toContain('Melyik órához tartozik?');
+    expect(modal).toContain('Nincs óra');
+    expect(modal).not.toContain('Hozzárendelésre vár');
     expect(modal).toContain('költségvetés Telekom részében');
     expect(modal).toContain('Rezsi tételek nézetben találod');
   });
 
-  it('selector renders only existing groups, property first when several', () => {
+  it('details selector is one plain dropdown, with no pending groups', () => {
     const home = read('src/components/utilities/unified/utilities-home-page.tsx');
-    expect(home).toContain('aria-label="Ingatlan választó"');
+    expect(home).toContain('aria-label="Szolgáltatás és szerződés választó"');
     expect(home).not.toContain('UTILITY_SERVICE_TYPES.map((type) => {');
-    expect(home).toContain('hozzárendelésre vár');
+    expect(home).not.toContain('hozzárendelésre vár');
+    expect(home).not.toContain('unlinkedGroups');
   });
 });
 
@@ -170,22 +159,11 @@ describe('simple first screen and property labels', () => {
     expect(groups.find((g) => g.bills[0]?.id === 3)?.propertyLabel).toBe('Otthon');
   });
 
-  it('name variant bill suggests the meter contract at same property', () => {
-    const groups = groupUtilityServices([], [
-      meter({ id: 1, name: 'Gázóra', location: 'Otthon', unit: 'm³' }),
-    ], [
-      bill({ id: 1, type: 'Gáz' }),
-      bill({ id: 2, type: 'Gáz - Május' }),
-    ], { defaultPropertyLabel: 'Otthon' });
-    const variant = groups.find((g) => g.contractLabel === 'Gáz - Május')!;
-    expect(suggestUtilityAssignment(variant, groups)?.label).toBe('Otthon · Gázóra');
-  });
-
-  it('first screen is Rezsi tételek and Közműórák, agent under Rendezés', () => {
+  it('first screen is Rezsi tételek and Közműórák, agent under Részletek', () => {
     const home = read('src/components/utilities/unified/utilities-home-page.tsx');
     expect(home).toContain("label: 'Rezsi tételek'");
     expect(home).toContain("label: 'Közműórák'");
-    expect(home).toContain("label: 'Rendezés és részletek'");
+    expect(home).toContain("label: 'Részletek'");
     expect(home).toContain('Új rezsitétel');
     expect(home).toContain('Dokumentumot nem kötelező feltölteni');
     expect(home).toContain('<MetersPage embedded />');

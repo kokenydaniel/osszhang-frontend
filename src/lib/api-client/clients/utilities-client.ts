@@ -330,9 +330,10 @@ export class UtilitiesClient {
   async attachDocument(
     extractionId: number,
     utilityId: number,
-    options?: {
+    options: {
       serviceId?: number | null;
-      meterId?: number | null;
+      /** Explicit user choice: a meter id, or null for no meter. */
+      meterId: number | null;
       fields?: UtilityDocumentFields;
     },
   ): SingleEntityResponse<{ attached: boolean }> {
@@ -345,16 +346,17 @@ export class UtilitiesClient {
   async attachDocumentDetailed(
     extractionId: number,
     utilityId: number,
-    options?: {
+    options: {
       serviceId?: number | null;
-      meterId?: number | null;
+      /** Explicit user choice: a meter id, or null for no meter. */
+      meterId: number | null;
       fields?: UtilityDocumentFields;
     },
   ): Promise<{ ok: boolean; message?: string; result?: UtilityDocumentLinkResult }> {
     try {
       const [status, response] = await this.apiClient.postJson(
         `${this.baseEndpoint}/documents/${extractionId}/attach`,
-        { utilityId, ...options },
+        { utilityId, ...options, meterId: options.meterId },
       );
       if (status === StatusCodes.Http200 || status === StatusCodes.Http201) {
         const result = unwrap<UtilityDocumentLinkResult>(response) ?? undefined;

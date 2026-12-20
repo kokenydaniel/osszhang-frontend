@@ -25,6 +25,7 @@ describe('deep-blue instrument button contrast', () => {
   it('uses the inverse variants instead of conflicting className overrides', () => {
     expect(instrument).toContain('variant="inverse"');
     expect(instrument).toContain('variant="inverse-outline"');
+    expect(instrument).not.toContain('Hozzárendelésre vár');
     // classNames does not merge conflicting utilities: a bg-white/text override
     // on the default variant rendered white-on-white.
     expect(instrument).not.toContain('className="mt-3 min-h-11 bg-white');
@@ -163,11 +164,12 @@ describe('simplified utilities visual round 2', () => {
     expect(footer).toContain('sticky bottom-0');
   });
 
-  it('document modal is file-first, fields only after extraction or manual choice', () => {
+  it('document modal is choice-first, fields only after extraction or manual choice', () => {
     const modal = read('src/components/utilities/unified/document-extract-modal.tsx');
     expect(modal).toContain('Inkább kézzel rögzítem ebben az ablakban');
-    expect(modal).toContain('{extraction || manualEntry ? (');
-    expect(modal).toContain('assignmentOptions');
+    expect(modal).toContain('{showForm ? (');
+    expect(modal).toContain('Melyik órához tartozik?');
+    expect(modal).not.toContain('assignmentOptions');
     expect(modal).toContain('A havi AI-keretet nem tudtam betölteni');
     expect(modal).toContain('Pl. Gáz, Víz, Villany');
     expect(modal).not.toContain('type: contractLabel ?? UTILITY_SERVICE_LABELS[serviceType]');

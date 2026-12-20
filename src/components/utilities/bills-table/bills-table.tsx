@@ -31,6 +31,7 @@ import { useConfirmDelete } from '@/hooks/useConfirmDelete';
 import { BillRowActions } from './bill-row-actions';
 import { StatusBadge, StatusPill, EmptyState } from '@/components/design';
 import { ArrowRight, Bot, CalendarDays, Check, ChevronDown, Paperclip, Receipt } from 'lucide-react';
+import type { UtilityDocumentSignal } from '@/calculations/utility-document-link';
 import type { UserProfile, UtilityBill } from '@/types';
 import { utilityVisual } from '../utility-visual';
 import { compactUtilityPaidLabel, shortUtilityDate } from '../bill-payment-label';
@@ -52,9 +53,11 @@ interface BillsTableProps {
   isReader: boolean;
   /** Property · contract label per bill id, shown on the row. */
   billGroupLabels?: Record<number, string>;
-  /** Short AI status/decision signal per bill, shown in the main list. */
-  billAgentSignals?: Record<number, { label: string; detail?: string; tone?: 'info' | 'warning' | 'success' }>;
+  /** Document/AI state per bill (attached document + chosen meter). */
+  billAgentSignals?: Record<number, UtilityDocumentSignal>;
   canAttachDocument?: boolean;
+  /** When set, attachment is offered only for these bill ids. */
+  attachableBillIds?: Record<number, boolean>;
   onAttachDocument?: (bill: UtilityBill) => void;
   onOpenAgent?: (bill: UtilityBill) => void;
   onEditBill: (bill: UtilityBill) => void;
@@ -103,6 +106,7 @@ export function UtilitiesBillsTable({
   billGroupLabels,
   billAgentSignals,
   canAttachDocument = false,
+  attachableBillIds,
   onAttachDocument,
   onOpenAgent,
   onEditBill,
@@ -359,7 +363,9 @@ export function UtilitiesBillsTable({
                               ? 'bg-[#E4F4EA] text-[#137A4C]'
                               : 'bg-[#E3EEF9] text-[#125E9F]'
                         }`}>
-                          <Bot size={12} aria-hidden className="shrink-0" />
+                          {billAgentSignals[bill.id].kind === 'ai'
+                            ? <Bot size={12} aria-hidden className="shrink-0" />
+                            : <Paperclip size={12} aria-hidden className="shrink-0" />}
                           <span className="min-w-0 break-words">{billAgentSignals[bill.id].label}</span>
                         </span>
                       ) : null}
@@ -475,7 +481,9 @@ export function UtilitiesBillsTable({
                       {billAgentSignals?.[bill.id] ? (
                         <div className="mt-2.5 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-[10px] border border-[#D9E2EF] bg-white p-3">
                           <p className="flex min-w-0 flex-1 items-start gap-2 text-[13px] leading-snug text-[#40596F]">
-                            <Bot size={16} aria-hidden className="mt-0.5 shrink-0 text-[#125E9F]" />
+                            {billAgentSignals[bill.id].kind === 'ai'
+                              ? <Bot size={16} aria-hidden className="mt-0.5 shrink-0 text-[#125E9F]" />
+                              : <Paperclip size={16} aria-hidden className="mt-0.5 shrink-0 text-[#125E9F]" />}
                             <span className="min-w-0">
                               <b className="text-[#13233B]">{billAgentSignals[bill.id].label}</b>
                               {billAgentSignals[bill.id].detail ? ` · ${billAgentSignals[bill.id].detail}` : ''}
@@ -489,12 +497,12 @@ export function UtilitiesBillsTable({
                               className="min-h-11 shrink-0 font-bold"
                               onClick={() => onOpenAgent(bill)}
                             >
-                              AI részletek
+                              {billAgentSignals[bill.id].kind === 'ai' ? 'AI részletek' : 'Részletek'}
                             </Button>
                           ) : null}
                         </div>
                       ) : null}
-                      {!isReader || canAttachDocument ? (
+                      {!isReader || (canAttachDocument && (!attachableBillIds || attachableBillIds[bill.id])) ? (
                         <div className="mt-2.5 flex flex-wrap items-center gap-2">
                           {!isReader ? (
                           <Button
@@ -512,16 +520,16 @@ export function UtilitiesBillsTable({
                             {unsettled ? 'Kifizetve' : 'Kifizetés módosítása'}
                           </Button>
                           ) : null}
-                          {canAttachDocument && onAttachDocument ? (
+                          {canAttachDocument && onAttachDocument && (!attachableBillIds || attachableBillIds[bill.id]) ? (
                             <Button
                               type="button"
                               variant="outline"
-                              className="min-h-11 min-w-[170px] flex-1 font-bold"
+                              className="min-h-11 min-w-0 flex-1 font-bold"
                               onClick={() => onAttachDocument(bill)}
                               aria-label={`${bill.type}: számla csatolása meglévő tételhez`}
                             >
-                              <Paperclip size={15} aria-hidden />
-                              {bill.documentExtractionId ? 'Számla csatolva · másik csatolása' : 'Számla csatolása'}
+                              <Paperclip size={15} aria-hidden className="shrink-0" />
+                              <span className="min-w-0 break-words">{bill.documentExtractionId ? 'Másik számla csatolása' : 'Számla csatolása'}</span>
                             </Button>
                           ) : null}
                           {!isReader ? (
