@@ -57,6 +57,16 @@ export function DuplicateMergeModal({
   const [state, setState] = React.useState<MergeState>({ kind: 'choose' });
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const errorRef = React.useRef<HTMLParagraphElement | null>(null);
+
+  // A failed merge must never look like a silent no-op: bring the
+  // Hungarian error into view inside the (scrollable) modal.
+  React.useEffect(() => {
+    if (error) {
+      errorRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      errorRef.current?.focus({ preventScroll: true });
+    }
+  }, [error]);
 
   const keepBill = pair.find((bill) => bill.id === keepId) ?? pair[0];
   const otherBill = pair.find((bill) => bill.id !== keepBill.id) ?? pair[1];
@@ -115,8 +125,16 @@ export function DuplicateMergeModal({
     onRefresh();
   };
 
+  const documentLabel = (bill: UtilityBill): string => {
+    const count = bill.documentCount ?? (bill.documentExtractionId != null ? 1 : 0);
+    if (count > 1) return `${count} számladokumentum csatolva`;
+    if (count === 1) return 'Számladokumentum csatolva';
+    return 'Nincs dokumentum';
+  };
+
   const billCard = (bill: UtilityBill) => {
     const selected = bill.id === keepBill.id;
+    const documentCount = bill.documentCount ?? (bill.documentExtractionId != null ? 1 : 0);
     const meterLabel = bill.meterId != null ? meterLabels?.[bill.meterId] : undefined;
     return (
       <label
@@ -168,14 +186,14 @@ export function DuplicateMergeModal({
             <span
               className={classNames(
                 'inline-flex max-w-full items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-bold leading-tight',
-                bill.documentExtractionId != null
+                documentCount > 0
                   ? 'bg-[#E4F4EA] text-[#137A4C]'
                   : 'bg-[#EEF2F7] text-[#5A6B84]',
               )}
             >
               <Paperclip size={12} aria-hidden className="shrink-0" />
               <span className="min-w-0 break-words">
-                {bill.documentExtractionId != null ? 'Számladokumentum csatolva' : 'Nincs dokumentum'}
+                {documentLabel(bill)}
               </span>
             </span>
             <span
@@ -224,14 +242,14 @@ export function DuplicateMergeModal({
             <b className="text-[#13233B]">
               {keepBill.type} · {formatHUF(keepBill.total)} · határidő {formatDate(keepBill.dueDate)}
             </b>{' '}
-            tétel marad meg. A kifizetés, a fizető, a megosztás, a csatolt dokumentum és az óra
-            megmarad; ami a megtartott tételnél hiányzik, azt a másik tételből pótoljuk. A másik
+            tétel marad meg. A kifizetés, a fizető, a megosztás, a csatolt dokumentumok és az óra
+            megmaradnak; ami a megtartott tételnél hiányzik, azt a másik tételből pótoljuk. A másik
             tétel ({otherBill.type} · {formatHUF(otherBill.total)} · határidő{' '}
             {formatDate(otherBill.dueDate)}) csak az „Egyesítem, a másikat törlöm” gombbal
             törlődik, és az egyesítés utána visszavonható.
           </p>
           {error ? (
-            <p role="alert" className="break-words rounded-[10px] bg-[#FDEBEC] p-3 text-[13px] font-semibold leading-relaxed text-[#B42332]">
+            <p ref={errorRef} tabIndex={-1} role="alert" aria-live="assertive" className="break-words rounded-[10px] bg-[#FDEBEC] p-3 text-[13px] font-semibold leading-relaxed text-[#B42332]">
               {error}
             </p>
           ) : null}
@@ -277,7 +295,7 @@ export function DuplicateMergeModal({
             </span>
           </p>
           {error ? (
-            <p role="alert" className="break-words rounded-[10px] bg-[#FDEBEC] p-3 text-[13px] font-semibold leading-relaxed text-[#B42332]">
+            <p ref={errorRef} tabIndex={-1} role="alert" aria-live="assertive" className="break-words rounded-[10px] bg-[#FDEBEC] p-3 text-[13px] font-semibold leading-relaxed text-[#B42332]">
               {error}
             </p>
           ) : null}
