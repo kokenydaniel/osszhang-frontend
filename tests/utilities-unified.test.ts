@@ -73,11 +73,11 @@ describe('unified route and legacy redirects', () => {
     );
     expect(utilitiesPath()).toBe(`${UTILITIES_HOME_PATH}?view=bills`);
     // Every tab carries its view explicitly: overview omitted used to
-    // fall back to bills, so Rendezés never opened.
+    // fall back to bills, so Részletek never opened.
     expect(utilitiesPath('overview')).toBe(`${UTILITIES_HOME_PATH}?view=overview`);
     expect(utilitiesPath('meters')).toBe(`${UTILITIES_HOME_PATH}?view=meters`);
-    expect(utilitiesPath('overview', { service: 'pending-meter:2' })).toBe(
-      `${UTILITIES_HOME_PATH}?view=overview&service=pending-meter%3A2`,
+    expect(utilitiesPath('overview', { service: 'meter:2' })).toBe(
+      `${UTILITIES_HOME_PATH}?view=overview&service=meter%3A2`,
     );
     const home = read('src/components/utilities/unified/utilities-home-page.tsx');
     expect(home).toContain("params.set('view', nextView);");
@@ -98,7 +98,7 @@ describe('unified route and legacy redirects', () => {
 });
 
 describe('service grouping', () => {
-  it('puts linked records under their service and legacy records in an honest unlinked group', () => {
+  it('puts linked records under their service and legacy records in normal separate groups', () => {
     const groups = groupUtilityServices(
       [service],
       [meter({ id: 1 }), meter({ id: 2, name: 'Vízmérő', icon: 'droplets', unit: 'm³' })],
@@ -107,10 +107,8 @@ describe('service grouping', () => {
     const gas = groups.find((group) => group.key === 'service:7');
     expect(gas?.meters.map((item) => item.id)).toEqual([1]);
     expect(gas?.bills.map((item) => item.id)).toEqual([1]);
-    expect(gas?.unlinked).toBe(false);
-    const water = groups.find((group) => group.key === 'pending-meter:2');
+    const water = groups.find((group) => group.key === 'meter:2');
     expect(water?.meters.map((item) => item.id)).toEqual([2]);
-    expect(water?.unlinked).toBe(true);
     const other = groups.find((group) => group.contractLabel === 'Biztosítás');
     expect(other?.bills.map((item) => item.id)).toEqual([2]);
     // Every record appears exactly once.
@@ -169,8 +167,8 @@ describe('document extraction review', () => {
 
   it('saves only on approval, with attach, and never makes monthly photos mandatory', () => {
     const modal = read('src/components/utilities/unified/document-extract-modal.tsx');
-    expect(modal).toContain('Meglévő tételhez kapcsolom');
-    expect(modal).toContain('Új tételt hozok létre és csatolom');
+    expect(modal).toContain('Számla csatolása');
+    expect(modal).toContain('Új tétel és csatolás');
     expect(modal).toContain('attachDocument');
     expect(modal).toContain('Opcionális segítség');
     expect(modal).toContain('kézzel is rögzítheted');
@@ -180,7 +178,8 @@ describe('document extraction review', () => {
     const home = read('src/components/utilities/unified/utilities-home-page.tsx');
     expect(home).toContain('Számla feltöltése');
     expect(home).toContain('billAgentSignals');
-    expect(home).toContain('AI döntésre vár');
+    expect(home).toContain('agentDocumentSummary');
+    expect(home).not.toContain('hozzárendelésre vár');
     const table = read('src/components/utilities/bills-table/bills-table.tsx');
     expect(table).toContain('Számla csatolása');
     expect(table).toContain('AI részletek');
@@ -246,7 +245,8 @@ describe('partial and reader views', () => {
     expect(home).toContain('A saját részed a közös számlákból');
     expect(home).toContain('Csak nézés: módosításhoz szerkesztési jog kell.');
     const instrument = read('src/components/utilities/unified/service-instrument.tsx');
-    expect(instrument).toContain('Hozzárendelésre vár — külön számoljuk');
+    expect(instrument).not.toContain('Hozzárendelésre vár');
+    expect(instrument).toContain('Számla csatolása ehhez a tételhez');
     expect(instrument).toContain('Kifizettem');
     expect(instrument).toContain('Részleges hónap');
   });
@@ -289,8 +289,13 @@ describe('new API client contract (mocked)', () => {
     if (undone?.[0] === StatusCodes.Http200) expect(undone[1].status).toBe('pending');
     const extraction = await client.extractDocument(new File(['x'], 'szamla.pdf', { type: 'application/pdf' }));
     if (extraction?.[0] === StatusCodes.Http200) expect(extraction[1].extractionId).toBe(9);
-    const attached = await client.attachDocument(9, 1);
+    const attached = await client.attachDocument(9, 1, { meterId: null });
     if (attached?.[0] === StatusCodes.Http200) expect(attached[1].attached).toBe(true);
+    // The user's meter choice is always explicit: null means no meter.
+    expect(api.postJson).toHaveBeenCalledWith(
+      'utilities/documents/9/attach',
+      expect.objectContaining({ utilityId: 1, meterId: null }),
+    );
   });
 
   it('creates, updates and deletes a service', async () => {

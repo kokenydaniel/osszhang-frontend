@@ -7,7 +7,7 @@ export function utilitiesPath(view: UtilitiesView = 'bills', extra?: Record<stri
   const params = new URLSearchParams();
   // Always explicit: omitting the view used to mean overview, but the
   // simple first screen is bills now, so an omitted overview fell
-  // back to bills and the Rendezés tab never opened.
+  // back to bills and the Részletek tab never opened.
   params.set('view', view);
   for (const [key, value] of Object.entries(extra ?? {})) {
     if (value) params.set(key, value);

@@ -1,8 +1,18 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { AlertTriangle, Camera, CheckCircle2, FileUp, Link2, Loader2, RotateCcw } from 'lucide-react';
+import {
+  AlertTriangle,
+  Camera,
+  CheckCircle2,
+  FileUp,
+  Gauge,
+  Link2,
+  Loader2,
+  ReceiptText,
+  RotateCcw,
+} from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,22 +23,27 @@ import { ModalFormFooter } from '@/components/design/ModalFormFooter';
 import { utilitiesClient } from '@/lib/api-client';
 import { useNotificationStore } from '@/stores/useNotificationStore';
 import { StatusCodes } from '@/types/api';
-import { isInternetUtilityName, isUncertainDocumentField, UTILITY_SERVICE_LABELS } from '@/calculations/utility-services';
 import {
-  initialUtilityDocumentTarget,
-  utilityDocumentMatchHeading,
-  utilityDocumentSplitLabel,
+  isInternetUtilityName,
+  isUncertainDocumentField,
+  UTILITY_SERVICE_LABELS,
+} from '@/calculations/utility-services';
+import {
+  isMeterChoiceMade,
+  meterChoiceValue,
+  utilityBillSplitLabel,
+  utilityBillsForDocumentMonth,
+  utilityDocumentDifferenceWarnings,
+  utilityDocumentMonths,
   type UtilityDocumentTarget,
+  type UtilityMeterChoice,
 } from '@/calculations/utility-document-link';
 import type {
   UtilityBill,
-  UtilitySplitParticipant,
   UtilityDocumentExtraction,
   UtilityDocumentFields,
-  UtilityDocumentMatch,
   UtilityDocumentUsage,
-  UtilityService,
-  UtilityServiceType,
+  UtilitySplitParticipant,
 } from '@/types/utilities';
 
 interface DocumentFormValues {
@@ -60,57 +75,71 @@ const FIELD_LABELS: Partial<Record<keyof DocumentFormValues, string>> = {
   baseFee: 'Alapdíj (Ft)',
 };
 
+const MONTH_NAMES = [
+  'január', 'február', 'március', 'április', 'május', 'június',
+  'július', 'augusztus', 'szeptember', 'október', 'november', 'december',
+];
+
+export interface DocumentMeterOption {
+  id: number;
+  name: string;
+  location?: string | null;
+  unit?: string | null;
+}
+
 interface DocumentExtractModalProps {
   open: boolean;
-  serviceId: number | null;
-  serviceType: UtilityServiceType;
-  meterId: number | null;
-  groupLabel?: string;
-  contractLabel?: string;
-  services?: UtilityService[];
-  /** Real property/contract choices, including not-yet-linked groups. */
-  assignmentOptions?: Array<{
-    key: string;
-    label: string;
-    serviceId: number | null;
-    meterId?: number | null;
-    contractLabel: string;
-    serviceType: UtilityServiceType;
-  }>;
-  selectedAssignmentKey?: string;
+  /** Opened from one concrete bill: the document goes to that bill. */
+  initialBill?: UtilityBill | null;
+  /** Existing bills the user may choose from in the general flow. */
+  bills?: UtilityBill[];
+  /** Meters the user may choose from; "Nincs óra" is always offered. */
+  meters?: DocumentMeterOption[];
+  /** Month shown first in the general flow, as YYYY-MM. */
+  initialMonthKey: string;
   members?: Array<{ id: number; name: string }>;
   /** Solar settlement modes only when a solar service actually exists. */
   hasSolarService?: boolean;
-  /** Stored bearer rule of the selected contract. */
-  defaultDistribution?: 'shared' | 'private';
-  defaultPrivateOwnerId?: number | null;
   /** Household default split, snapshotted like a manually created bill. */
   splitParticipants?: UtilitySplitParticipant[] | null;
-  /** Partial participants may link only an existing own/shared item. */
+  /** Partial participants attach only to an existing own/shared bill. */
   canCreateNew?: boolean;
-  /** Opened from an existing bill's detail: attach to that bill. */
-  initialBill?: UtilityBill | null;
   onClose: () => void;
   onSaved: (bill: UtilityBill) => void;
 }
 
+const formatMoney = (value: number): string =>
+  `${new Intl.NumberFormat('hu-HU', { maximumFractionDigits: 0 }).format(value)} Ft`;
+
+const formatDate = (value: string): string => {
+  const [year, month, day] = value.slice(0, 10).split('-');
+  return year && month && day ? `${year}. ${month}. ${day}.` : value;
+};
+
+const monthLabel = (monthKey: string): string => {
+  const [year, month] = monthKey.split('-').map(Number);
+  return year && month ? `${year}. ${MONTH_NAMES[month - 1] ?? month}` : monthKey;
+};
+
+const meterLabel = (meter: DocumentMeterOption): string =>
+  [meter.name, meter.location?.trim() || null].filter(Boolean).join(' · ');
+
+/**
+ * Document attachment, in the user's order:
+ * concrete bill (or month → bill / new bill) → meter or no meter →
+ * upload → check the recognised data → save to that same bill.
+ * The system never guesses the bill or the meter.
+ */
 export function DocumentExtractModal({
   open,
-  serviceId,
-  serviceType,
-  meterId,
-  groupLabel,
-  contractLabel,
-  services = [],
-  assignmentOptions = [],
-  selectedAssignmentKey,
+  initialBill = null,
+  bills = [],
+  meters = [],
+  initialMonthKey,
   members = [],
   hasSolarService = false,
-  defaultDistribution = 'shared',
-  defaultPrivateOwnerId = null,
   splitParticipants,
   canCreateNew = true,
-  initialBill = null,
   onClose,
   onSaved,
 }: DocumentExtractModalProps) {
@@ -119,23 +148,25 @@ export function DocumentExtractModal({
   const [usage, setUsage] = useState<UtilityDocumentUsage | null>(null);
   const [extraction, setExtraction] = useState<UtilityDocumentExtraction | null>(null);
   const [busy, setBusy] = useState<'extract' | 'save' | 'undo' | null>(null);
-  const [target, setTarget] = useState<UtilityDocumentTarget>('');
+  const [monthKey, setMonthKey] = useState(initialMonthKey);
+  // No preselection: the user chooses the bill and the meter.
+  const [target, setTarget] = useState<UtilityDocumentTarget>(
+    initialBill ? `existing:${initialBill.id}` : '',
+  );
+  const [meterChoice, setMeterChoice] = useState<UtilityMeterChoice>('');
   const [linkedBill, setLinkedBill] = useState<UtilityBill | null>(null);
-  const [assignmentServiceId, setAssignmentServiceId] = useState(serviceId ? String(serviceId) : '');
-  const [assignmentKey, setAssignmentKey] = useState(selectedAssignmentKey ?? '');
   const [manualEntry, setManualEntry] = useState(false);
   const [usageError, setUsageError] = useState(false);
-  const [assignmentWarning, setAssignmentWarning] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [distribution, setDistribution] = useState<'shared' | 'private'>(defaultDistribution);
-  const [privateOwnerId, setPrivateOwnerId] = useState(defaultPrivateOwnerId ? String(defaultPrivateOwnerId) : '');
+  const [distribution, setDistribution] = useState<'shared' | 'private'>('shared');
+  const [privateOwnerId, setPrivateOwnerId] = useState('');
   const form = useForm<DocumentFormValues>({
     defaultValues: {
       type: initialBill?.type ?? '',
       total: initialBill ? String(initialBill.total) : '',
       dueDate: initialBill?.dueDate ?? '',
-      periodStart: '',
-      periodEnd: '',
+      periodStart: initialBill?.periodStart ?? '',
+      periodEnd: initialBill?.periodEnd ?? '',
       consumptionQuantity: '',
       advanceQuantity: '',
       consumptionUnit: '',
@@ -160,8 +191,42 @@ export function DocumentExtractModal({
   useEffect(() => {
     if (!open) return;
     loadUsage();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
+
+  const monthOptions = useMemo(
+    () => utilityDocumentMonths(bills, initialMonthKey),
+    [bills, initialMonthKey],
+  );
+  const monthBills = useMemo(
+    () => utilityBillsForDocumentMonth(bills, monthKey),
+    [bills, monthKey],
+  );
+  const selectedBill: UtilityBill | null = initialBill
+    ?? (target.startsWith('existing:')
+      ? bills.find((bill) => bill.id === Number(target.slice('existing:'.length))) ?? null
+      : null);
+  const isNewBill = target === 'new';
+  const selectedMeterId = meterChoiceValue(meterChoice);
+  const selectedMeter = selectedMeterId != null
+    ? meters.find((meter) => meter.id === selectedMeterId) ?? null
+    : null;
+  const currentMeter = selectedBill?.meterId != null
+    ? meters.find((meter) => meter.id === selectedBill.meterId) ?? null
+    : null;
+  const choicesMade = target !== '' && isMeterChoiceMade(meterChoice);
+  const differenceWarnings = extraction && selectedBill
+    ? utilityDocumentDifferenceWarnings(selectedBill, extraction.fields)
+    : [];
+  const alreadyLinkedElsewhere = Boolean(
+    extraction?.alreadyLinked
+    && extraction.linkedUtilityId != null
+    && extraction.linkedUtilityId !== selectedBill?.id,
+  );
+  const alreadyLinkedHere = Boolean(
+    extraction?.alreadyLinked
+    && selectedBill
+    && extraction.linkedUtilityId === selectedBill.id,
+  );
 
   const prepareFile = async (file: File): Promise<File> => {
     const lower = file.name.toLowerCase();
@@ -201,14 +266,21 @@ export function DocumentExtractModal({
 
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
+    if (!choicesMade) {
+      const message = target === ''
+        ? 'Előbb válaszd ki, melyik tételhez töltöd fel a számlát.'
+        : 'Előbb válaszd ki az órát, vagy azt, hogy nincs óra.';
+      setErrorMessage(message);
+      addNotification(message, 'error');
+      return;
+    }
     setBusy('extract');
     setErrorMessage(null);
     try {
       const prepared = await prepareFile(file);
-      const selectedAssignment = assignmentOptions.find((option) => option.key === assignmentKey);
       const result = await utilitiesClient.extractDocumentDetailed(prepared, {
-        serviceId: assignmentServiceId ? Number(assignmentServiceId) : serviceId,
-        meterId: selectedAssignment?.meterId ?? meterId,
+        serviceId: selectedBill?.serviceId ?? null,
+        meterId: selectedMeterId,
       });
       if (!result.extraction) {
         if (result.usage) setUsage(result.usage);
@@ -223,68 +295,22 @@ export function DocumentExtractModal({
         return;
       }
       const extractionResult = result.extraction;
-      if (initialBill && !(extractionResult.matches ?? []).some(
-        (match) => match.utilityId === initialBill.id,
-      )) {
-        extractionResult.matches = [
-          {
-            utilityId: initialBill.id,
-            type: initialBill.type,
-            total: initialBill.total,
-            dueDate: initialBill.dueDate,
-            paidDate: initialBill.paidDate ?? null,
-            paidByUserId: initialBill.paidByUserId ?? null,
-            splitRule: initialBill.splitRule,
-            partnerSharePercent: initialBill.partnerSharePercent,
-            splitParticipants: initialBill.splitParticipants ?? null,
-            privateOwnerUserId: initialBill.privateOwnerUserId ?? null,
-            privateOwnerParticipant: initialBill.privateOwnerParticipant ?? null,
-            serviceId: initialBill.serviceId ?? null,
-            meterId: initialBill.meterId ?? null,
-            periodStart: initialBill.periodStart ?? null,
-            periodEnd: initialBill.periodEnd ?? null,
-            matchLevel: 'possible',
-            reasons: ['selectedBill'],
-            alreadyLinked: extractionResult.linkedUtilityId === initialBill.id,
-            hasDocument: initialBill.documentExtractionId != null,
-          },
-          ...(extractionResult.matches ?? []),
-        ];
-      }
       setExtraction(extractionResult);
       setLinkedBill(null);
-      const initialTarget = initialBill
-        ? `existing:${initialBill.id}` as UtilityDocumentTarget
-        : initialUtilityDocumentTarget(extractionResult);
-      setTarget(initialTarget);
+      setManualEntry(false);
       setUsage(extractionResult.usage);
       const fields = extractionResult.fields;
-      const extractedType = fields.serviceType ?? serviceType;
-      const selectedService = services.find((service) => String(service.id) === assignmentServiceId);
-      if (selectedService && selectedService.serviceType !== extractedType) {
-        setAssignmentServiceId('');
-        setAssignmentWarning(
-          `A dokumentum típusa (${UTILITY_SERVICE_LABELS[extractedType]}) nem egyezik a kiválasztott szerződéssel. Válaszd ki, melyik ingatlanhoz és szerződéshez tartozik — nem találgatunk.`,
-        );
-      } else if (!selectedService && !assignmentKey && services.some((service) => service.serviceType === extractedType)) {
-        setAssignmentWarning(
-          'Válaszd ki, melyik ingatlanhoz és szerződéshez tartozik ez a számla. Ha egyikhez sem, hagyd hozzárendelésre várva.',
-        );
-      } else {
-        setAssignmentWarning(null);
-      }
-      const recommendedMatch = extractionResult.matches?.find(
-        (match) => `existing:${match.utilityId}` === initialTarget,
-      );
       form.reset({
-        type: recommendedMatch?.type
-          ?? contractLabel
-          ?? assignmentOptions.find((option) => option.key === assignmentKey)?.contractLabel
-          ?? UTILITY_SERVICE_LABELS[extractedType],
-        total: fields.total != null ? String(fields.total) : '',
-        dueDate: fields.dueDate ?? '',
-        periodStart: fields.periodStart ?? '',
-        periodEnd: fields.periodEnd ?? '',
+        // An existing bill keeps its own name, amount and deadline;
+        // the document only fills the reviewable detail fields.
+        type: selectedBill?.type
+          ?? (fields.serviceType ? UTILITY_SERVICE_LABELS[fields.serviceType] : ''),
+        total: selectedBill
+          ? String(selectedBill.total)
+          : fields.total != null ? String(fields.total) : '',
+        dueDate: selectedBill?.dueDate ?? fields.dueDate ?? '',
+        periodStart: fields.periodStart ?? selectedBill?.periodStart ?? '',
+        periodEnd: fields.periodEnd ?? selectedBill?.periodEnd ?? '',
         consumptionQuantity: fields.consumptionQuantity != null ? String(fields.consumptionQuantity) : '',
         advanceQuantity: fields.advanceQuantity != null ? String(fields.advanceQuantity) : '',
         consumptionUnit: fields.consumptionUnit ?? '',
@@ -310,17 +336,10 @@ export function DocumentExtractModal({
     return value.trim() !== '' && Number.isFinite(parsed) ? parsed : null;
   };
 
-  const selectedMatch: UtilityDocumentMatch | null =
-    extraction?.matches?.find((match) => `existing:${match.utilityId}` === target) ?? null;
-  const selectedAssignment = assignmentOptions.find((option) => option.key === assignmentKey);
-  const selectedMeterId = selectedAssignment?.meterId
-    ?? (assignmentServiceId && Number(assignmentServiceId) === serviceId ? meterId : null);
-
   const reviewedFields = (values: DocumentFormValues): UtilityDocumentFields => {
-    const fields = extraction?.fields;
     const settlementMode = values.settlementMode || null;
     return {
-      ...fields,
+      ...extraction?.fields,
       total: numberOrNull(values.total),
       dueDate: values.dueDate || null,
       periodStart: values.periodStart || null,
@@ -339,25 +358,20 @@ export function DocumentExtractModal({
 
   const chooseTarget = (next: UtilityDocumentTarget) => {
     setTarget(next);
-    const match = extraction?.matches?.find(
-      (item) => `existing:${item.utilityId}` === next,
-    );
-    if (match) {
-      form.setValue('type', match.type, { shouldDirty: true });
-      form.setValue('total', String(match.total), { shouldDirty: true });
-      form.setValue('dueDate', match.dueDate, { shouldDirty: true });
-      if (match.serviceId != null) setAssignmentServiceId(String(match.serviceId));
+    setErrorMessage(null);
+    if (next.startsWith('existing:')) {
+      const bill = bills.find((item) => item.id === Number(next.slice('existing:'.length)));
+      if (bill) {
+        form.setValue('type', bill.type, { shouldDirty: true });
+        form.setValue('total', String(bill.total), { shouldDirty: true });
+        form.setValue('dueDate', bill.dueDate, { shouldDirty: true });
+      }
     } else if (next === 'new' && extraction) {
+      form.setValue('type', extraction.fields.serviceType
+        ? UTILITY_SERVICE_LABELS[extraction.fields.serviceType]
+        : '');
       form.setValue('total', extraction.fields.total != null ? String(extraction.fields.total) : '');
       form.setValue('dueDate', extraction.fields.dueDate ?? '');
-      if (!form.getValues('type')) {
-        form.setValue(
-          'type',
-          contractLabel
-            ?? selectedAssignment?.contractLabel
-            ?? UTILITY_SERVICE_LABELS[extraction.fields.serviceType ?? serviceType],
-        );
-      }
     }
   };
 
@@ -373,13 +387,12 @@ export function DocumentExtractModal({
         ...extraction,
         alreadyLinked: false,
         linkedUtilityId: null,
-        matches: extraction.matches?.map((match) => ({ ...match, alreadyLinked: false })),
       });
-      addNotification('A dokumentum kapcsolását visszavontam. A rezsitétel összege, fizetője és elosztása nem változott.', 'success');
+      addNotification('A dokumentum csatolását visszavontam. A rezsitétel összege, fizetője és elosztása nem változott.', 'success');
     } catch (error) {
       const message = error instanceof Error && error.message !== 'undo failed'
         ? error.message
-        : 'A kapcsolás visszavonása nem sikerült.';
+        : 'A csatolás visszavonása nem sikerült.';
       setErrorMessage(message);
       addNotification(message, 'error');
     } finally {
@@ -388,12 +401,24 @@ export function DocumentExtractModal({
   };
 
   const onSubmit = async (values: DocumentFormValues) => {
-    if (linkedBill || extraction?.alreadyLinked) {
+    if (linkedBill || alreadyLinkedHere) {
       onClose();
       return;
     }
-    if (extraction && !target) {
-      const message = 'Válaszd ki, meglévő tételhez kapcsoljuk, vagy kifejezetten új tételt hozunk létre.';
+    if (target === '') {
+      const message = 'Válaszd ki, melyik tételhez tartozik a számla, vagy hogy új tétel készül.';
+      setErrorMessage(message);
+      addNotification(message, 'error');
+      return;
+    }
+    if (!isMeterChoiceMade(meterChoice)) {
+      const message = 'Válaszd ki az órát, vagy azt, hogy nincs óra.';
+      setErrorMessage(message);
+      addNotification(message, 'error');
+      return;
+    }
+    if (alreadyLinkedElsewhere) {
+      const message = 'Ez a dokumentum már egy másik tételhez van csatolva. Előbb vond vissza azt a csatolást, ha ide szeretnéd tenni.';
       setErrorMessage(message);
       addNotification(message, 'error');
       return;
@@ -405,16 +430,16 @@ export function DocumentExtractModal({
       return;
     }
 
-    if (extraction && selectedMatch) {
+    if (extraction && selectedBill) {
       setBusy('save');
       setErrorMessage(null);
       try {
         const attached = await utilitiesClient.attachDocumentDetailed(
           extraction.extractionId,
-          selectedMatch.utilityId,
+          selectedBill.id,
           {
-            serviceId: assignmentServiceId ? Number(assignmentServiceId) : selectedMatch.serviceId ?? null,
-            meterId: selectedMeterId ?? selectedMatch.meterId ?? null,
+            serviceId: selectedBill.serviceId ?? null,
+            meterId: selectedMeterId,
             fields: reviewedFields(values),
           },
         );
@@ -425,21 +450,17 @@ export function DocumentExtractModal({
         setExtraction({
           ...extraction,
           alreadyLinked: true,
-          linkedUtilityId: selectedMatch.utilityId,
-          matches: extraction.matches?.map((match) => ({
-            ...match,
-            alreadyLinked: match.utilityId === selectedMatch.utilityId,
-          })),
+          linkedUtilityId: selectedBill.id,
         });
         onSaved(attached.result.bill);
         addNotification(
-          `Dokumentum kapcsolva a meglévő tételhez: ${selectedMatch.type}. Nem készült új tétel; a fizető, fizetési állapot és elosztás változatlan maradt.`,
+          `Számla csatolva ehhez a tételhez: ${selectedBill.type}. Nem készült új tétel; a fizető, fizetési állapot és elosztás változatlan maradt.`,
           'success',
         );
       } catch (error) {
         const message = error instanceof Error && error.message !== 'link failed'
           ? error.message
-          : 'A dokumentum meglévő tételhez kapcsolása nem sikerült.';
+          : 'A számla csatolása nem sikerült.';
         setErrorMessage(message);
         addNotification(message, 'error');
       } finally {
@@ -448,8 +469,8 @@ export function DocumentExtractModal({
       return;
     }
 
-    if (!canCreateNew) {
-      const message = 'Részleges résztvevőként csak a saját vagy veled közös meglévő tételhez kapcsolhatsz dokumentumot.';
+    if (!canCreateNew || !isNewBill) {
+      const message = 'Csak a saját vagy veled közös meglévő tételhez csatolhatsz számlát.';
       setErrorMessage(message);
       addNotification(message, 'error');
       return;
@@ -459,18 +480,15 @@ export function DocumentExtractModal({
       return;
     }
     const total = numberOrNull(values.total);
-    if (total == null || !values.dueDate) {
-      addNotification('Az összeg és a határidő megadása kötelező a mentéshez.', 'error');
+    if (total == null || !values.dueDate || !values.type.trim()) {
+      addNotification('A számla neve, összege és határideje kötelező a mentéshez.', 'error');
       return;
     }
     setBusy('save');
     try {
       const fields = reviewedFields(values);
       const res = await utilitiesClient.create({
-        type:
-          values.type
-          || assignmentOptions.find((option) => option.key === assignmentKey)?.contractLabel
-          || UTILITY_SERVICE_LABELS[serviceType],
+        type: values.type.trim(),
         total,
         dueDate: values.dueDate,
         paidDate: null,
@@ -480,7 +498,7 @@ export function DocumentExtractModal({
         partnerSharePercent: 50,
         splitParticipants: distribution === 'private' ? null : splitParticipants ?? null,
         privateOwnerUserId: distribution === 'private' ? Number(privateOwnerId) : null,
-        serviceId: assignmentServiceId ? Number(assignmentServiceId) : null,
+        serviceId: null,
         meterId: selectedMeterId,
         periodStart: values.periodStart || null,
         periodEnd: values.periodEnd || null,
@@ -510,7 +528,7 @@ export function DocumentExtractModal({
           extraction.extractionId,
           res[1].id,
           {
-            serviceId: assignmentServiceId ? Number(assignmentServiceId) : null,
+            serviceId: null,
             meterId: selectedMeterId,
             fields,
           },
@@ -519,13 +537,10 @@ export function DocumentExtractModal({
           attachMessage = ` A dokumentum csatolása nem sikerült${attached.message ? `: ${attached.message}` : ''}. A számla ettől még mentve van.`;
         }
       }
-      const assignedService = services.find((service) => String(service.id) === assignmentServiceId);
-      const place = assignedService
-        ? `${assignedService.propertyLabel ? `${assignedService.propertyLabel} · ` : ''}${assignedService.name}`
-        : assignmentOptions.find((option) => option.key === assignmentKey)?.label
-          ?? groupLabel
-          ?? 'Hozzárendelésre vár';
-      addNotification(`Új számla rögzítve ide: ${place}. A Rezsi tételek nézetben találod.${attachMessage}`, attachMessage ? 'error' : 'success');
+      addNotification(
+        `Új számla rögzítve: ${values.type.trim()}. A Rezsi tételek nézetben találod.${attachMessage}`,
+        attachMessage ? 'error' : 'success',
+      );
       onSaved(res[1]);
       onClose();
     } catch {
@@ -579,21 +594,38 @@ export function DocumentExtractModal({
     </FormField>
   );
 
-  const limitReached = usage != null && usage.remaining <= 0;
-  const coreLocked = Boolean(selectedMatch || linkedBill || extraction?.alreadyLinked);
-  const formatMoney = (value: number) => `${new Intl.NumberFormat('hu-HU', { maximumFractionDigits: 0 }).format(value)} Ft`;
-  const formatDate = (value: string) => {
-    const [year, month, day] = value.split('-');
-    return year && month && day ? `${year}. ${month}. ${day}.` : value;
+  const billPaymentLabel = (bill: UtilityBill): string => {
+    const payer = bill.paidByUserId != null
+      ? members.find((member) => member.id === bill.paidByUserId)?.name
+      : null;
+    if (bill.paidDate || bill.paidBy || bill.paidByUserId != null) {
+      return `Fizetve${bill.paidDate ? `: ${formatDate(bill.paidDate)}` : ''}${payer ? ` · fizető: ${payer}` : ''}`;
+    }
+    return 'Fizetetlen';
   };
 
+  const radioCardClass = (checked: boolean): string =>
+    `flex min-h-11 min-w-0 cursor-pointer items-start gap-2.5 rounded-[10px] border p-3 text-sm leading-snug text-[#13233B] ${
+      checked ? 'border-[#125E9F] bg-[#EEF5FC]' : 'border-[#D9E2EF] bg-white'
+    }`;
+
+  const limitReached = usage != null && usage.remaining <= 0;
+  const coreLocked = Boolean(selectedBill || linkedBill || alreadyLinkedHere);
+  const showForm = Boolean(extraction || manualEntry);
+  const uploadDisabled = busy !== null || limitReached || usage?.configured === false || !choicesMade;
+
   return (
-    <Modal isOpen={open} onClose={onClose} title={initialBill ? `Számla csatolása: ${initialBill.type}` : 'Számla feltöltése'} size="lg">
-      <div className="flex flex-col gap-4">
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      title={initialBill ? `Számla csatolása: ${initialBill.type}` : 'Számla feltöltése'}
+      size="lg"
+    >
+      <div className="flex min-w-0 flex-col gap-4">
         <p className="text-sm leading-relaxed text-[#43546E]">
           {initialBill
-            ? `A dokumentumot ehhez a meglévő tételhez kapcsoljuk: ${initialBill.type} · ${new Intl.NumberFormat('hu-HU', { maximumFractionDigits: 0 }).format(initialBill.total)} Ft · határidő ${initialBill.dueDate}. Nem készül új tétel.`
-            : 'Opcionális segítség: képernyőkép vagy PDF a szolgáltatói appból. Nem kötelező — kézzel is rögzítheted, mentés csak jóváhagyás után történik. Pontos egyezésnél meglévő tételhez kapcsoljuk, duplikáció nélkül.'}
+            ? `A számlát ehhez a tételhez csatoljuk: ${initialBill.type} · ${formatMoney(initialBill.total)} · határidő ${formatDate(initialBill.dueDate)}. Nem készül új tétel.`
+            : 'Te döntöd el, mihez tartozik a számla: válassz hónapot és tételt, vagy új tételt. Opcionális segítség a képernyőkép vagy PDF — kézzel is rögzítheted, mentés csak jóváhagyás után történik.'}
         </p>
         <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[13px] leading-snug text-[#43546E]" role="status">
           <span className="min-w-0">
@@ -616,304 +648,400 @@ export function DocumentExtractModal({
           ) : null}
         </p>
 
-        <input
-          ref={fileRef}
-          type="file"
-          accept="image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf,.heic,.heif"
-          className="sr-only"
-          aria-label="Számla képernyőkép vagy PDF kiválasztása"
-          onChange={(event) => void handleFile(event.target.files?.[0])}
-        />
-        <Button
-          type="button"
-          variant="outline"
-          className="min-h-11 font-bold"
-          disabled={busy !== null || limitReached || usage?.configured === false}
-          onClick={() => fileRef.current?.click()}
-        >
-          {busy === 'extract' ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <FileUp size={16} aria-hidden />}
-          {busy === 'extract' ? 'Felismerés folyamatban…' : 'Képernyőkép / PDF feltöltése'}
-        </Button>
-        {errorMessage ? (
-          <p className="inline-flex items-start gap-2 rounded-[12px] bg-[#FDECEC] p-3.5 text-[13px] font-semibold leading-relaxed text-[#7A1F2B]" role="alert">
-            <AlertTriangle size={15} aria-hidden className="mt-0.5 shrink-0" /> {errorMessage}
-          </p>
-        ) : null}
-        {limitReached ? (
-          <p className="inline-flex items-center gap-2 text-[13px] font-semibold text-[#9A5B06]">
-            <AlertTriangle size={15} aria-hidden /> A havi AI-keret elfogyott — a kézi rögzítés továbbra is működik.
-          </p>
-        ) : null}
-
-        {!extraction && !manualEntry && !initialBill ? (
-          <Button
-            type="button"
-            variant="ghost"
-            className="min-h-11 self-start font-bold text-[#125E9F]"
-            onClick={() => setManualEntry(true)}
-          >
-            Inkább kézzel rögzítem ebben az ablakban
-          </Button>
-        ) : null}
-
-        {extraction || manualEntry ? (
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-3">
-          {extraction ? (
-            <fieldset className="min-w-0 rounded-[12px] border border-[#B9D2EA] bg-[#EEF5FC] p-3.5">
-              <legend className="sr-only">Meglévő vagy új rezsitétel</legend>
-              <p className="flex min-w-0 items-start gap-2 text-sm font-bold leading-snug text-[#13233B]">
-                {extraction.alreadyLinked || linkedBill
-                  ? <CheckCircle2 size={17} aria-hidden className="mt-0.5 shrink-0 text-[#1B7A43]" />
-                  : <Link2 size={17} aria-hidden className="mt-0.5 shrink-0 text-[#125E9F]" />}
-                <span className="min-w-0">
-                  {linkedBill
-                    ? `Kapcsolva a meglévő tételhez: ${linkedBill.type}`
-                    : initialBill && selectedMatch?.utilityId === initialBill.id
-                      ? `Ehhez a meglévő tételhez kapcsoljuk: ${initialBill.type}`
-                      : utilityDocumentMatchHeading(extraction, selectedMatch)}
-                  {selectedMatch
-                    ? ` · ${formatMoney(selectedMatch.total)} · határidő ${formatDate(selectedMatch.dueDate)}`
-                    : ''}
-                </span>
-              </p>
-              {extraction.cached ? (
-                <p className="mt-1.5 text-[13px] leading-relaxed text-[#43546E]">
-                  Ezt a dokumentumot már felismertük, ezért most nem fogyott újra az AI-keret.
-                </p>
-              ) : null}
-              {initialBill && selectedMatch?.matchLevel !== 'exact' && !extraction.alreadyLinked ? (
-                <p className="mt-1.5 inline-flex items-start gap-1.5 text-[13px] font-semibold leading-relaxed text-[#9A5B06]">
-                  <AlertTriangle size={14} aria-hidden className="mt-0.5 shrink-0" />
-                  A dokumentum összege vagy határideje nem pontosan egyezik ezzel a tétellel — kapcsolás előtt ellenőrizd.
-                </p>
-              ) : null}
-              {selectedMatch ? (
-                <p className="mt-1.5 text-[13px] leading-relaxed text-[#43546E]">
-                  Nem készül új tétel. A fizető, a fizetési állapot és az elosztás változatlan marad;
-                  csak a dokumentum, az időszak, a tarifa/átalány adatok és a szerződés/óra kapcsolat kerül erre a tételre.
-                </p>
-              ) : (
-                <p className="mt-1.5 text-[13px] leading-relaxed text-[#43546E]">
-                  Új tétel csak akkor készül, ha kifejezetten azt választod.
-                </p>
-              )}
-              <div className="mt-3 flex flex-col gap-2">
-                {(extraction.matches ?? []).map((match) => {
-                  const payer = match.paidByUserId != null
-                    ? members.find((member) => member.id === match.paidByUserId)?.name
-                    : null;
-                  return (
-                    <label
-                      key={match.utilityId}
-                      className="flex min-h-11 min-w-0 cursor-pointer items-start gap-2.5 rounded-[10px] border border-[#D9E2EF] bg-white p-3 text-sm leading-snug text-[#13233B]"
-                    >
-                      <input
-                        type="radio"
-                        name="utility-document-target"
-                        value={`existing:${match.utilityId}`}
-                        checked={target === `existing:${match.utilityId}`}
-                        disabled={Boolean(linkedBill || extraction.alreadyLinked)}
-                        onChange={() => chooseTarget(`existing:${match.utilityId}`)}
-                        className="mt-1 shrink-0"
-                      />
-                      <span className="min-w-0">
-                        <span className="font-bold">
-                          {match.matchLevel === 'exact' ? 'Pontos egyezés: ' : 'Lehetséges egyezés: '}
-                          {match.type} · {formatMoney(match.total)} · határidő {formatDate(match.dueDate)}
-                        </span>
-                        <span className="mt-0.5 block text-[13px] text-[#43546E]">
-                          {match.paidDate
-                            ? `Fizetve: ${formatDate(match.paidDate)}${payer ? ` · fizető: ${payer}` : ''}`
-                            : `Fizetetlen${payer ? ` · fizető: ${payer}` : ''}`}
-                          {' · '}Elosztás: {utilityDocumentSplitLabel(match, members)}
-                          {match.propertyLabel || match.serviceName
-                            ? ` · ${[match.propertyLabel, match.serviceName].filter(Boolean).join(' · ')}`
-                            : ''}
-                        </span>
-                      </span>
-                    </label>
-                  );
-                })}
-                {canCreateNew && !initialBill && !linkedBill && !extraction.alreadyLinked ? (
-                  <label className="flex min-h-11 min-w-0 cursor-pointer items-start gap-2.5 rounded-[10px] border border-[#D9E2EF] bg-white p-3 text-sm leading-snug text-[#13233B]">
-                    <input
-                      type="radio"
-                      name="utility-document-target"
-                      value="new"
-                      checked={target === 'new'}
-                      onChange={() => chooseTarget('new')}
-                      className="mt-1 shrink-0"
-                    />
-                    <span className="min-w-0">
-                      <span className="font-bold">Új tételt hozok létre</span>
-                      <span className="mt-0.5 block text-[13px] text-[#43546E]">
-                        Csak akkor válaszd, ha ez valóban nem szerepel még a rezsit tételek között.
-                      </span>
-                    </span>
-                  </label>
-                ) : null}
-                {!canCreateNew && (extraction.matches ?? []).length === 0 ? (
-                  <p className="text-[13px] font-semibold leading-relaxed text-[#9A5B06]">
-                    Nem találtam olyan saját vagy veled közös meglévő tételt, amelyhez kapcsolhatnád.
-                  </p>
-                ) : null}
-              </div>
-              {extraction.fields.settlementMode === 'advance' ? (
-                <p className="mt-3 text-[13px] leading-relaxed text-[#43546E]">
-                  Részszámla: az átalánymennyiség
-                  {extraction.fields.advanceQuantity != null
-                    ? ` (${extraction.fields.advanceQuantity}${extraction.fields.consumptionUnit ? ` ${extraction.fields.consumptionUnit}` : ''})`
-                    : ''}
-                  {' '}nem óraállás és nem valódi fogyasztás; az AI ügynök így kezeli.
-                </p>
-              ) : null}
-              {linkedBill || extraction.alreadyLinked ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="mt-3 min-h-11 font-bold"
-                  disabled={busy !== null}
-                  onClick={() => void undoLinkedDocument()}
-                >
-                  {busy === 'undo'
-                    ? <Loader2 size={16} className="animate-spin" aria-hidden />
-                    : <RotateCcw size={16} aria-hidden />}
-                  Kapcsolás visszavonása
-                </Button>
-              ) : null}
-            </fieldset>
-          ) : null}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField label="Ingatlan és szerződés">
-              <NativeSelect
-                aria-label="Ingatlan és szerződés"
-                disabled={coreLocked}
-                className="min-h-11"
-                value={assignmentKey}
-                onChange={(event) => {
-                  const key = event.target.value;
-                  setAssignmentKey(key);
-                  const option = assignmentOptions.find((item) => item.key === key);
-                  setAssignmentServiceId(option?.serviceId ? String(option.serviceId) : '');
-                  setAssignmentWarning(null);
-                }}
-              >
-                <option value="">Hozzárendelésre vár</option>
-                {assignmentOptions
-                  .filter((option) => !isInternetUtilityName(option.label))
-                  .map((option) => (
-                    <option key={option.key} value={option.key}>
-                      {option.label}
-                    </option>
-                  ))}
-                {assignmentOptions.length === 0
-                  ? services
-                      .filter((service) => !isInternetUtilityName(service.name))
-                      .map((service) => (
-                        <option key={service.id} value={`service:${service.id}`}>
-                          {service.propertyLabel ? `${service.propertyLabel} · ` : ''}{service.name}
-                        </option>
-                      ))
-                  : null}
-              </NativeSelect>
-            </FormField>
-            <FormField label="Díj elosztása">
-              <NativeSelect
-                aria-label="Díj elosztása"
-                disabled={coreLocked}
-                className="min-h-11"
-                value={distribution}
-                onChange={(event) => setDistribution(event.target.value as 'shared' | 'private')}
-              >
-                <option value="shared">
-                  Közös{ splitParticipants?.length ? ` (${splitParticipants.map((p) => `${p.percent}%`).join(' / ')})` : '' }
-                </option>
-                <option value="private">Magánköltség (egy személy viseli)</option>
-              </NativeSelect>
-            </FormField>
-            {distribution === 'private' ? (
-              <FormField label="Ki viseli a teljes összeget?">
+        {!initialBill ? (
+          <fieldset className="min-w-0">
+            <legend className="flex min-w-0 items-center gap-2 text-sm font-bold text-[#13233B]">
+              <ReceiptText size={16} aria-hidden className="shrink-0 text-[#125E9F]" />
+              1. Melyik tételhez tartozik?
+            </legend>
+            <div className="mt-2.5">
+              <FormField label="Hónap">
                 <NativeSelect
-                  aria-label="Magánköltség tulajdonosa"
+                  aria-label="Hónap"
                   className="min-h-11"
-                  value={privateOwnerId}
-                  onChange={(event) => setPrivateOwnerId(event.target.value)}
+                  value={monthKey}
+                  onChange={(event) => {
+                    setMonthKey(event.target.value);
+                    if (!isNewBill) setTarget('');
+                  }}
                 >
-                  <option value="">Válassz személyt…</option>
-                  {members.map((member) => (
-                    <option key={member.id} value={member.id}>{member.name}</option>
+                  {monthOptions.map((option) => (
+                    <option key={option} value={option}>{monthLabel(option)}</option>
                   ))}
                 </NativeSelect>
               </FormField>
-            ) : null}
-          </div>
-          {assignmentWarning ? (
-            <p className="inline-flex items-start gap-2 rounded-[12px] bg-[#FCF0DC] p-3.5 text-[13px] font-semibold leading-relaxed text-[#9A5B06]" role="alert">
-              <AlertTriangle size={15} aria-hidden className="mt-0.5 shrink-0" /> {assignmentWarning}
+            </div>
+            <div className="mt-2.5 flex min-w-0 flex-col gap-2">
+              {monthBills.map((bill) => {
+                const value = `existing:${bill.id}` as UtilityDocumentTarget;
+                return (
+                  <label key={bill.id} className={radioCardClass(target === value)}>
+                    <input
+                      type="radio"
+                      name="utility-document-target"
+                      value={value}
+                      checked={target === value}
+                      disabled={Boolean(linkedBill || alreadyLinkedHere)}
+                      onChange={() => chooseTarget(value)}
+                      className="mt-1 shrink-0"
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="block break-words font-bold">
+                        {bill.type} · {formatMoney(bill.total)}
+                      </span>
+                      <span className="mt-0.5 block break-words text-[13px] text-[#43546E]">
+                        Határidő: {formatDate(bill.dueDate)} · {billPaymentLabel(bill)}
+                        {' · '}Elosztás: {utilityBillSplitLabel(bill, members)}
+                        {' · '}{bill.documentExtractionId != null ? 'Már van csatolt számla' : 'Nincs csatolt számla'}
+                      </span>
+                    </span>
+                  </label>
+                );
+              })}
+              {monthBills.length === 0 ? (
+                <p className="text-[13px] leading-relaxed text-[#5A6B84]">
+                  {canCreateNew
+                    ? `${monthLabel(monthKey)} hónapban nincs meglévő tétel. Új tételt hozhatsz létre.`
+                    : `${monthLabel(monthKey)} hónapban nincs saját vagy veled közös tétel, amihez számlát csatolhatnál.`}
+                </p>
+              ) : null}
+              {canCreateNew ? (
+                <label className={radioCardClass(isNewBill)}>
+                  <input
+                    type="radio"
+                    name="utility-document-target"
+                    value="new"
+                    checked={isNewBill}
+                    disabled={Boolean(linkedBill || alreadyLinkedHere)}
+                    onChange={() => chooseTarget('new')}
+                    className="mt-1 shrink-0"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block break-words font-bold">Új tétel</span>
+                    <span className="mt-0.5 block break-words text-[13px] text-[#43546E]">
+                      Csak akkor válaszd, ha ez a számla még nem szerepel a tételek között.
+                    </span>
+                  </span>
+                </label>
+              ) : null}
+            </div>
+          </fieldset>
+        ) : null}
+
+        <fieldset className="min-w-0">
+          <legend className="flex min-w-0 items-center gap-2 text-sm font-bold text-[#13233B]">
+            <Gauge size={16} aria-hidden className="shrink-0 text-[#125E9F]" />
+            {initialBill ? '1. Melyik órához tartozik?' : '2. Melyik órához tartozik?'}
+          </legend>
+          {selectedBill ? (
+            <p className="mt-1.5 text-[13px] leading-relaxed text-[#5A6B84]">
+              {currentMeter
+                ? `Ehhez a tételhez jelenleg ez az óra van választva: ${meterLabel(currentMeter)}. Válaszd ki újra, vagy válassz másikat.`
+                : selectedBill.meterId != null
+                  ? 'Ehhez a tételhez jelenleg van óra választva. Válaszd ki újra, vagy válassz másikat.'
+                  : 'Ehhez a tételhez jelenleg nincs óra választva.'}
             </p>
           ) : null}
-          <FormField label="Számla neve">
-            <Input
-              disabled={coreLocked}
-              aria-label="Számla neve"
-              placeholder="Pl. Gáz, Víz, Villany"
-              className="min-h-11"
-              {...form.register('type', { required: true })}
-            />
-          </FormField>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {renderField('total', 'number', coreLocked)}
-            {renderField('dueDate', 'date', coreLocked)}
+          <div className="mt-2.5 flex min-w-0 flex-col gap-2">
+            {meters.map((meter) => {
+              const value = String(meter.id) as UtilityMeterChoice;
+              return (
+                <label key={meter.id} className={radioCardClass(meterChoice === value)}>
+                  <input
+                    type="radio"
+                    name="utility-document-meter"
+                    value={value}
+                    checked={meterChoice === value}
+                    disabled={Boolean(linkedBill || alreadyLinkedHere)}
+                    onChange={() => {
+                      setMeterChoice(value);
+                      setErrorMessage(null);
+                    }}
+                    className="mt-1 shrink-0"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block break-words font-bold">{meter.name}</span>
+                    <span className="mt-0.5 block break-words text-[13px] text-[#43546E]">
+                      {meter.location?.trim() || 'Hely nincs megadva'}
+                      {meter.unit ? ` · ${meter.unit}` : ''}
+                    </span>
+                  </span>
+                </label>
+              );
+            })}
+            <label className={radioCardClass(meterChoice === 'none')}>
+              <input
+                type="radio"
+                name="utility-document-meter"
+                value="none"
+                checked={meterChoice === 'none'}
+                disabled={Boolean(linkedBill || alreadyLinkedHere)}
+                onChange={() => {
+                  setMeterChoice('none');
+                  setErrorMessage(null);
+                }}
+                className="mt-1 shrink-0"
+              />
+              <span className="min-w-0 flex-1">
+                <span className="block break-words font-bold">Nincs óra</span>
+                <span className="mt-0.5 block break-words text-[13px] text-[#43546E]">
+                  A számla órához nem kapcsolódik; elszámolás a számla alapján történik.
+                </span>
+              </span>
+            </label>
           </div>
-          <details className="min-w-0 rounded-[10px] border border-[#D9E2EF] p-3">
-            <summary className="flex min-h-11 cursor-pointer items-center text-sm font-bold text-[#125E9F]">
-              További adatok (időszak, fogyasztás, tarifa)
-            </summary>
-          <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {renderField('periodStart', 'date')}
-            {renderField('periodEnd', 'date')}
-            {renderField('consumptionQuantity', 'number')}
-            {renderField('advanceQuantity', 'number')}
-            {renderField('consumptionUnit')}
-            {renderField('tariffName')}
-            <FormField label="Elszámolási mód">
-              <NativeSelect aria-label="Elszámolási mód" className="min-h-11" {...form.register('settlementMode')}>
-                <option value="">Nincs megadva</option>
-                <option value="actual">Tényleges fogyasztás</option>
-                <option value="advance">Átalány / részszámla</option>
-                {hasSolarService ? <option value="szaldo">Szaldó (napelem)</option> : null}
-                {hasSolarService ? <option value="brutto">Bruttó (napelem)</option> : null}
-              </NativeSelect>
-            </FormField>
-            {renderField('advanceAmount', 'number')}
-            {renderField('baseFee', 'number')}
-          </div>
-          </details>
-          {extraction ? (
-            <p className="inline-flex items-center gap-2 text-[13px] leading-relaxed text-[#43546E]">
-              <Camera size={15} aria-hidden className="shrink-0" />
-              A sárgával jelölt mezőket az AI bizonytalanul ismerte fel. Javítsd őket, majd hagyd
-              jóvá a kapcsolást vagy az új tétel létrehozását.
-            </p>
-          ) : null}
-          <ModalFormFooter
-            onCancel={onClose}
-            cancelLabel={linkedBill || extraction?.alreadyLinked ? 'Bezárás' : 'Mégse'}
-            submitLabel={
-              linkedBill || extraction?.alreadyLinked
-                ? 'Rendben, bezárom'
-                : extraction
-                  ? selectedMatch
-                    ? 'Meglévő tételhez kapcsolom'
-                    : target === 'new'
-                      ? 'Új tételt hozok létre és csatolom'
-                      : 'Válassz meglévő vagy új tételt'
-                  : 'Kézi rögzítés mentése'
-            }
-            submitDisabled={Boolean(extraction && !target && !linkedBill)}
-            loading={busy === 'save'}
+        </fieldset>
+
+        <div className="min-w-0">
+          <p className="flex min-w-0 items-center gap-2 text-sm font-bold text-[#13233B]">
+            <FileUp size={16} aria-hidden className="shrink-0 text-[#125E9F]" />
+            {initialBill ? '2. Számla feltöltése' : '3. Számla feltöltése'}
+          </p>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf,.heic,.heif"
+            className="sr-only"
+            aria-label="Számla képernyőkép vagy PDF kiválasztása"
+            onChange={(event) => void handleFile(event.target.files?.[0])}
           />
-        </form>
+          <Button
+            type="button"
+            variant="outline"
+            className="mt-2.5 min-h-11 w-full min-w-0 font-bold"
+            disabled={uploadDisabled}
+            onClick={() => fileRef.current?.click()}
+          >
+            {busy === 'extract' ? <Loader2 size={16} className="shrink-0 animate-spin" aria-hidden /> : <FileUp size={16} className="shrink-0" aria-hidden />}
+            <span className="min-w-0 break-words">
+              {busy === 'extract' ? 'Felismerés folyamatban…' : 'Képernyőkép / PDF feltöltése'}
+            </span>
+          </Button>
+          {!choicesMade ? (
+            <p className="mt-1.5 text-[13px] font-semibold leading-relaxed text-[#9A5B06]">
+              {target === ''
+                ? 'Előbb válaszd ki, melyik tételhez tartozik a számla.'
+                : 'Előbb válaszd ki az órát, vagy azt, hogy nincs óra.'}
+            </p>
+          ) : null}
+          {limitReached ? (
+            <p className="mt-1.5 inline-flex items-center gap-2 text-[13px] font-semibold text-[#9A5B06]">
+              <AlertTriangle size={15} aria-hidden className="shrink-0" />
+              A havi AI-keret elfogyott — a kézi rögzítés továbbra is működik.
+            </p>
+          ) : null}
+          {canCreateNew && isNewBill && isMeterChoiceMade(meterChoice) && !extraction && !manualEntry ? (
+            <Button
+              type="button"
+              variant="ghost"
+              className="mt-1 min-h-11 max-w-full font-bold text-[#125E9F]"
+              onClick={() => setManualEntry(true)}
+            >
+              <span className="min-w-0 break-words">Inkább kézzel rögzítem ebben az ablakban</span>
+            </Button>
+          ) : null}
+        </div>
+
+        {errorMessage ? (
+          <p className="inline-flex min-w-0 items-start gap-2 rounded-[12px] bg-[#FDECEC] p-3.5 text-[13px] font-semibold leading-relaxed text-[#7A1F2B]" role="alert">
+            <AlertTriangle size={15} aria-hidden className="mt-0.5 shrink-0" />
+            <span className="min-w-0 break-words">{errorMessage}</span>
+          </p>
+        ) : null}
+
+        {showForm ? (
+          <form onSubmit={form.handleSubmit(onSubmit)} className="flex min-w-0 flex-col gap-3">
+            {extraction ? (
+              <section className="min-w-0 rounded-[12px] border border-[#B9D2EA] bg-[#EEF5FC] p-3.5" aria-label="Felismerés ellenőrzése">
+                <p className="flex min-w-0 items-start gap-2 text-sm font-bold leading-snug text-[#13233B]">
+                  {alreadyLinkedHere || linkedBill
+                    ? <CheckCircle2 size={17} aria-hidden className="mt-0.5 shrink-0 text-[#1B7A43]" />
+                    : <Link2 size={17} aria-hidden className="mt-0.5 shrink-0 text-[#125E9F]" />}
+                  <span className="min-w-0 break-words">
+                    {linkedBill
+                      ? `Csatolva ehhez a tételhez: ${linkedBill.type}`
+                      : selectedBill
+                        ? `Ehhez a tételhez csatoljuk: ${selectedBill.type} · ${formatMoney(selectedBill.total)} · határidő ${formatDate(selectedBill.dueDate)}`
+                        : 'Új tétel készül a felismert adatokkal'}
+                    {' · '}
+                    {selectedMeter ? `Óra: ${meterLabel(selectedMeter)}` : 'Nincs óra'}
+                  </span>
+                </p>
+                {extraction.cached ? (
+                  <p className="mt-1.5 text-[13px] leading-relaxed text-[#43546E]">
+                    Ezt a dokumentumot már felismertük, ezért most nem fogyott újra az AI-keret.
+                  </p>
+                ) : null}
+                {selectedBill && !linkedBill && !alreadyLinkedHere ? (
+                  <p className="mt-1.5 text-[13px] leading-relaxed text-[#43546E]">
+                    Nem készül új tétel. A fizető, a fizetési állapot és az elosztás változatlan
+                    marad; csak a dokumentum, az időszak, a tarifa/átalány adatok és a választott
+                    óra kerül erre a tételre.
+                  </p>
+                ) : null}
+                {differenceWarnings.length > 0 ? (
+                  <div className="mt-2.5 rounded-[10px] bg-[#FCF0DC] p-3" role="alert">
+                    <p className="flex min-w-0 items-start gap-1.5 text-[13px] font-bold leading-relaxed text-[#9A5B06]">
+                      <AlertTriangle size={14} aria-hidden className="mt-0.5 shrink-0" />
+                      <span className="min-w-0 break-words">
+                        Eltérés a tétel és a dokumentum között — te döntöd el, csatoljuk-e így.
+                        A tétel összege és határideje ettől nem változik.
+                      </span>
+                    </p>
+                    <ul className="mt-1.5 list-disc space-y-1 pl-5 text-[13px] leading-relaxed text-[#7A4A06]">
+                      {differenceWarnings.map((warning) => (
+                        <li key={warning} className="break-words">{warning}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+                {alreadyLinkedElsewhere ? (
+                  <div className="mt-2.5 rounded-[10px] bg-[#FCF0DC] p-3" role="alert">
+                    <p className="text-[13px] font-semibold leading-relaxed text-[#9A5B06]">
+                      Ez a dokumentum már egy másik tételhez van csatolva. Ha ide szeretnéd
+                      tenni, előbb vond vissza azt a csatolást.
+                    </p>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="mt-2 min-h-11 max-w-full font-bold"
+                      disabled={busy !== null}
+                      onClick={() => void undoLinkedDocument()}
+                    >
+                      {busy === 'undo'
+                        ? <Loader2 size={16} className="shrink-0 animate-spin" aria-hidden />
+                        : <RotateCcw size={16} className="shrink-0" aria-hidden />}
+                      <span className="min-w-0 break-words">Korábbi csatolás visszavonása</span>
+                    </Button>
+                  </div>
+                ) : null}
+                {extraction.fields.settlementMode === 'advance' ? (
+                  <p className="mt-2.5 text-[13px] leading-relaxed text-[#43546E]">
+                    Részszámla: az átalánymennyiség
+                    {extraction.fields.advanceQuantity != null
+                      ? ` (${extraction.fields.advanceQuantity}${extraction.fields.consumptionUnit ? ` ${extraction.fields.consumptionUnit}` : ''})`
+                      : ''}
+                    {' '}nem óraállás és nem valódi fogyasztás; az AI így kezeli.
+                  </p>
+                ) : null}
+                {linkedBill || alreadyLinkedHere ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="mt-3 min-h-11 max-w-full font-bold"
+                    disabled={busy !== null}
+                    onClick={() => void undoLinkedDocument()}
+                  >
+                    {busy === 'undo'
+                      ? <Loader2 size={16} className="shrink-0 animate-spin" aria-hidden />
+                      : <RotateCcw size={16} className="shrink-0" aria-hidden />}
+                    <span className="min-w-0 break-words">Csatolás visszavonása</span>
+                  </Button>
+                ) : null}
+              </section>
+            ) : null}
+
+            {isNewBill ? (
+              <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+                <FormField label="Díj elosztása">
+                  <NativeSelect
+                    aria-label="Díj elosztása"
+                    className="min-h-11"
+                    value={distribution}
+                    onChange={(event) => setDistribution(event.target.value as 'shared' | 'private')}
+                  >
+                    <option value="shared">
+                      Közös{splitParticipants?.length ? ` (${splitParticipants.map((p) => `${p.percent}%`).join(' / ')})` : ''}
+                    </option>
+                    <option value="private">Magánköltség (egy személy viseli)</option>
+                  </NativeSelect>
+                </FormField>
+                {distribution === 'private' ? (
+                  <FormField label="Ki viseli a teljes összeget?">
+                    <NativeSelect
+                      aria-label="Magánköltség tulajdonosa"
+                      className="min-h-11"
+                      value={privateOwnerId}
+                      onChange={(event) => setPrivateOwnerId(event.target.value)}
+                    >
+                      <option value="">Válassz személyt…</option>
+                      {members.map((member) => (
+                        <option key={member.id} value={member.id}>{member.name}</option>
+                      ))}
+                    </NativeSelect>
+                  </FormField>
+                ) : null}
+              </div>
+            ) : selectedBill ? (
+              <p className="text-[13px] leading-relaxed text-[#43546E]">
+                Elosztás: <b className="text-[#13233B]">{utilityBillSplitLabel(selectedBill, members)}</b>
+                {' · '}Fizetési állapot: <b className="text-[#13233B]">{billPaymentLabel(selectedBill)}</b>
+                {' — ezek csatoláskor nem változnak.'}
+              </p>
+            ) : null}
+
+            <FormField label="Számla neve">
+              <Input
+                disabled={coreLocked}
+                aria-label="Számla neve"
+                placeholder="Pl. Gáz, Víz, Villany"
+                className="min-h-11"
+                {...form.register('type', { required: true })}
+              />
+            </FormField>
+            <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
+              {renderField('total', 'number', coreLocked)}
+              {renderField('dueDate', 'date', coreLocked)}
+            </div>
+            <details className="min-w-0 rounded-[10px] border border-[#D9E2EF] p-3">
+              <summary className="flex min-h-11 cursor-pointer items-center text-sm font-bold text-[#125E9F]">
+                További adatok (időszak, fogyasztás, tarifa)
+              </summary>
+              <div className="mt-2 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
+                {renderField('periodStart', 'date')}
+                {renderField('periodEnd', 'date')}
+                {renderField('consumptionQuantity', 'number')}
+                {renderField('advanceQuantity', 'number')}
+                {renderField('consumptionUnit')}
+                {renderField('tariffName')}
+                <FormField label="Elszámolási mód">
+                  <NativeSelect aria-label="Elszámolási mód" className="min-h-11" {...form.register('settlementMode')}>
+                    <option value="">Nincs megadva</option>
+                    <option value="actual">Tényleges fogyasztás</option>
+                    <option value="advance">Átalány / részszámla</option>
+                    {hasSolarService ? <option value="szaldo">Szaldó (napelem)</option> : null}
+                    {hasSolarService ? <option value="brutto">Bruttó (napelem)</option> : null}
+                  </NativeSelect>
+                </FormField>
+                {renderField('advanceAmount', 'number')}
+                {renderField('baseFee', 'number')}
+              </div>
+            </details>
+            {extraction ? (
+              <p className="inline-flex min-w-0 items-start gap-2 text-[13px] leading-relaxed text-[#43546E]">
+                <Camera size={15} aria-hidden className="mt-0.5 shrink-0" />
+                <span className="min-w-0 break-words">
+                  A sárgával jelölt mezőket az AI bizonytalanul ismerte fel. Javítsd őket, majd
+                  hagyd jóvá a mentést.
+                </span>
+              </p>
+            ) : null}
+            <ModalFormFooter
+              onCancel={onClose}
+              cancelLabel={linkedBill || alreadyLinkedHere ? 'Bezárás' : 'Mégse'}
+              submitLabel={
+                linkedBill || alreadyLinkedHere
+                  ? 'Rendben, bezárom'
+                  : extraction && selectedBill
+                    ? 'Számla csatolása'
+                    : extraction
+                      ? 'Új tétel és csatolás'
+                      : 'Kézi rögzítés mentése'
+              }
+              submitDisabled={Boolean(!choicesMade || alreadyLinkedElsewhere)}
+              loading={busy === 'save'}
+            />
+          </form>
         ) : null}
       </div>
     </Modal>

@@ -17,6 +17,7 @@ import { canonicalRecordedTransfers, participantName } from '@/calculations/util
 import { resolveUtilitiesSettings } from '@/settings/utilities';
 import type { UtilityBill } from '@/types';
 import type { UtilitiesIndex } from '@/types/utilities';
+import type { UtilityDocumentSignal } from '@/calculations/utility-document-link';
 import { StatusPill } from '@/components/design';
 import { useNotificationStore } from '@/stores/useNotificationStore';
 import { utilitiesClient } from '@/lib/api-client';
@@ -51,7 +52,8 @@ interface UtilitiesPageContentProps {
   scopeBillIds?: number[];
   scopeLabel?: string;
   billGroupLabels?: Record<number, string>;
-  billAgentSignals?: Record<number, { label: string; detail?: string; tone?: 'info' | 'warning' | 'success' }>;
+  billAgentSignals?: Record<number, UtilityDocumentSignal>;
+  attachableBillIds?: Record<number, boolean>;
   canAttachDocument?: boolean;
   onAttachDocument?: (bill: UtilityBill) => void;
   onOpenAgent?: (bill: UtilityBill) => void;
@@ -68,6 +70,7 @@ export function UtilitiesPageContent({
   billGroupLabels,
   billAgentSignals,
   canAttachDocument,
+  attachableBillIds,
   onAttachDocument,
   onOpenAgent,
   onOpenNewBill,
@@ -290,6 +293,7 @@ export function UtilitiesPageContent({
             billGroupLabels={billGroupLabels}
             billAgentSignals={billAgentSignals}
             canAttachDocument={canAttachDocument}
+            attachableBillIds={attachableBillIds}
             onAttachDocument={onAttachDocument}
             onOpenAgent={onOpenAgent}
             onEditBill={onEditBill}

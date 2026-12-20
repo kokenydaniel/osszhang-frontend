@@ -291,30 +291,6 @@ export interface UtilityDocumentFields {
   overLimitUnitPrice?: number | null;
 }
 
-export interface UtilityDocumentMatch {
-  utilityId: number;
-  type: string;
-  total: number;
-  dueDate: string;
-  paidDate?: string | null;
-  paidByUserId?: number | null;
-  splitRule?: string | null;
-  partnerSharePercent?: number | null;
-  splitParticipants?: UtilitySplitParticipant[] | null;
-  privateOwnerUserId?: number | null;
-  privateOwnerParticipant?: UtilityPrivateOwnerParticipant | null;
-  serviceId?: number | null;
-  meterId?: number | null;
-  serviceName?: string | null;
-  propertyLabel?: string | null;
-  periodStart?: string | null;
-  periodEnd?: string | null;
-  matchLevel: 'exact' | 'possible';
-  reasons: string[];
-  alreadyLinked?: boolean;
-  hasDocument?: boolean;
-}
-
 export interface UtilityDocumentExtraction {
   extractionId: number;
   fields: UtilityDocumentFields;
@@ -324,9 +300,6 @@ export interface UtilityDocumentExtraction {
   cached?: boolean;
   alreadyLinked?: boolean;
   linkedUtilityId?: number | null;
-  matches?: UtilityDocumentMatch[];
-  recommendedUtilityId?: number | null;
-  requiresChoice?: boolean;
 }
 
 export interface UtilityDocumentLinkResult {

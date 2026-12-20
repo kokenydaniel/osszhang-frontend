@@ -12,15 +12,12 @@ import { ModalFormFooter } from '@/components/design/ModalFormFooter';
 import { utilitiesClient } from '@/lib/api-client';
 import { useNotificationStore } from '@/stores/useNotificationStore';
 import { StatusCodes } from '@/types/api';
-import { formatHUF } from '@/utils';
-import { formatDate } from '@/utils/dates';
 import {
   UTILITY_SERVICE_DEFAULT_UNITS,
   UTILITY_SERVICE_LABELS,
   UTILITY_SERVICE_TYPES,
 } from '@/calculations/utility-services';
-import type { Meter } from '@/types/meters';
-import type { UtilityBill, UtilityService, UtilityServiceType } from '@/types/utilities';
+import type { UtilityService, UtilityServiceType } from '@/types/utilities';
 
 interface ServiceFormValues {
   name: string;
@@ -44,15 +41,11 @@ interface ServiceFormValues {
 
 interface ServiceEditorModalProps {
   open: boolean;
-  /** Existing service, or null to create/link a new one. */
+  /** Existing service, or null to create a new one. */
   service: UtilityService | null;
   initialType: UtilityServiceType;
   initialName?: string;
   initialPropertyLabel?: string | null;
-  meters: Meter[];
-  bills: UtilityBill[];
-  preselectedMeterIds: number[];
-  preselectedBillIds: number[];
   onClose: () => void;
   onSaved: (service: UtilityService) => void;
   onDeleted: (serviceId: number) => void;
@@ -70,10 +63,6 @@ export function ServiceEditorModal({
   initialType,
   initialName,
   initialPropertyLabel,
-  meters,
-  bills,
-  preselectedMeterIds,
-  preselectedBillIds,
   onClose,
   onSaved,
   onDeleted,
@@ -81,8 +70,10 @@ export function ServiceEditorModal({
   const { addNotification } = useNotificationStore();
   const [saving, setSaving] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
-  const [meterIds, setMeterIds] = useState<number[]>(service?.meterIds ?? preselectedMeterIds);
-  const [billIds, setBillIds] = useState<number[]>(service?.billIds ?? preselectedBillIds);
+  // Existing meter/bill links are preserved untouched: which meter a
+  // document belongs to is chosen at attachment time, not here.
+  const meterIds = service?.meterIds ?? [];
+  const billIds = service?.billIds ?? [];
   const form = useForm<ServiceFormValues>({
     defaultValues: {
       name: service?.name ?? initialName ?? UTILITY_SERVICE_LABELS[initialType],
@@ -104,9 +95,6 @@ export function ServiceEditorModal({
       occupants: toText(service?.occupants),
     },
   });
-
-  const toggle = (list: number[], id: number, setList: (next: number[]) => void) =>
-    setList(list.includes(id) ? list.filter((item) => item !== id) : [...list, id]);
 
   const onSubmit = async (values: ServiceFormValues) => {
     setSaving(true);
@@ -140,7 +128,7 @@ export function ServiceEditorModal({
         throw new Error('save failed');
       }
       addNotification(
-        service ? 'Szolgáltatás frissítve.' : 'Szolgáltatás létrehozva és összekötve.',
+        service ? 'Szolgáltatás frissítve.' : 'Szolgáltatás létrehozva.',
         'success',
       );
       onSaved({ ...res[1], meterIds: res[1].meterIds ?? meterIds, billIds: res[1].billIds ?? billIds });
@@ -186,14 +174,14 @@ export function ServiceEditorModal({
     <Modal
       isOpen={open}
       onClose={onClose}
-      title={service ? 'Szolgáltatás és összekötés' : 'Új szolgáltatás / összekötés'}
+      title={service ? 'Szolgáltatás / szerződés' : 'Új szolgáltatás / szerződés'}
       size="lg"
     >
       <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
         <p className="text-sm leading-relaxed text-[#43546E]">
-          Egy szolgáltatás egy szerződést köt össze a hozzá tartozó órákkal és számlákkal.
-          Több ingatlanhoz vagy szerződéshez külön szolgáltatás hozható létre. A kézi rögzítés
-          összekötés nélkül is mindig elérhető.
+          Egy szolgáltatás egy szerződés adatait tartja (tarifa, keret, elszámolási mód).
+          Több ingatlanhoz vagy szerződéshez külön szolgáltatás hozható létre. Számlát a
+          tételnél csatolsz, ott választod ki a hozzá tartozó órát is.
         </p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {textField('name', 'Szolgáltatás neve')}
@@ -239,67 +227,12 @@ export function ServiceEditorModal({
           </div>
         </fieldset>
 
-        <fieldset className="min-w-0">
-          <legend className="text-sm font-semibold text-[#13233B]">Hozzákötött órák</legend>
-          {meters.length === 0 ? (
-            <p className="mt-1 text-[13px] text-[#5A6B84]">Még nincs óra rögzítve.</p>
-          ) : (
-            <ul className="mt-2 flex flex-col divide-y divide-[#E8EEF6]">
-              {meters.map((meter) => (
-                <li key={meter.id}>
-                  <label className="flex min-h-11 cursor-pointer items-center gap-3 py-1.5 text-sm text-[#13233B]">
-                    <input
-                      type="checkbox"
-                      className="h-5 w-5 shrink-0 accent-[#125E9F]"
-                      checked={meterIds.includes(meter.id)}
-                      onChange={() => toggle(meterIds, meter.id, setMeterIds)}
-                    />
-                    <span className="min-w-0 flex-1 break-words">
-                      {meter.name}
-                      <span className="text-[#5A6B84]"> · {meter.location || 'nincs helyszín'} · {meter.unit}</span>
-                    </span>
-                  </label>
-                </li>
-              ))}
-            </ul>
-          )}
-        </fieldset>
-
-        <details className="min-w-0">
-          <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-[#125E9F]">
-            Hozzákötött számlák ({billIds.length})
-          </summary>
-          {bills.length === 0 ? (
-            <p className="text-[13px] text-[#5A6B84]">Még nincs számla rögzítve.</p>
-          ) : (
-            <ul className="flex max-h-64 flex-col divide-y divide-[#E8EEF6] overflow-y-auto">
-              {[...bills].sort((a, b) => b.dueDate.localeCompare(a.dueDate)).map((bill) => (
-                <li key={bill.id}>
-                  <label className="flex min-h-11 cursor-pointer items-center gap-3 py-1.5 text-sm text-[#13233B]">
-                    <input
-                      type="checkbox"
-                      className="h-5 w-5 shrink-0 accent-[#125E9F]"
-                      checked={billIds.includes(bill.id)}
-                      onChange={() => toggle(billIds, bill.id, setBillIds)}
-                    />
-                    <span className="min-w-0 flex-1 break-words">
-                      {bill.type}
-                      <span className="text-[#5A6B84]"> · {formatDate(bill.dueDate)}</span>
-                    </span>
-                    <b className="shrink-0 whitespace-nowrap tabular-nums">{formatHUF(bill.total)}</b>
-                  </label>
-                </li>
-              ))}
-            </ul>
-          )}
-        </details>
-
         {service ? (
           confirmingDelete ? (
             <div className="rounded-[12px] border border-[#F0C4C9] bg-[#FDECEC] p-3.5" role="alert">
               <p className="text-sm leading-relaxed text-[#7A1F2B]">
                 Biztosan törlöd a(z) „{service.name}” szolgáltatást? A számlák és órák nem
-                törlődnek, csak az összekötés szűnik meg.
+                törlődnek.
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button type="button" variant="destructive" size="sm" className="min-h-11 font-bold" disabled={saving} onClick={() => void handleDelete()}>

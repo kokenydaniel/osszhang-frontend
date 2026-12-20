@@ -9,9 +9,6 @@ import { StatusCodes } from '@/types/api';
 import { UTILITIES_HOME_PATH } from '@/config/utility-routes';
 import { UTILITY_SERVICE_LABELS } from '@/calculations/utility-services';
 import { ServiceEditorModal } from '@/components/utilities/unified/service-editor-modal';
-import { useMetersStore } from '@/stores/metersStore';
-import { useUtilitiesStore } from '@/stores/utilitiesStore';
-import { useAuthStore } from '@/stores/useAuthStore';
 import type { UtilityDocumentUsage, UtilityService } from '@/types/utilities';
 
 /**
@@ -20,9 +17,6 @@ import type { UtilityDocumentUsage, UtilityService } from '@/types/utilities';
  * as the page itself, so settings and page never diverge.
  */
 export function UtilityServicesSettings() {
-  const { user } = useAuthStore();
-  const meters = useMetersStore((state) => state.meters);
-  const bills = useUtilitiesStore((state) => state.bills);
   const [services, setServices] = useState<UtilityService[] | null>(null);
   const [usage, setUsage] = useState<UtilityDocumentUsage | null>(null);
   const [editing, setEditing] = useState<UtilityService | 'new' | null>(null);
@@ -49,19 +43,16 @@ export function UtilityServicesSettings() {
       else setServices([]);
       if (usageRes && usageRes[0] === StatusCodes.Http200) setUsage(usageRes[1]);
     })();
-    void useUtilitiesStore.getState().fetch();
-    if (user?.household?.id) void useMetersStore.getState().fetch(user.household.id);
     return () => {
       cancelled = true;
     };
     // Load once when the settings section mounts.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
     <div className="flex min-w-0 flex-col gap-3">
       <p className="text-[13px] leading-relaxed text-[#5A6B84]">
-        Egy szolgáltatás egy szerződést köt össze az óráival és számláival: tarifa, átalány,
+        Egy szolgáltatás egy szerződés adatait tartja: tarifa, átalány,
         alapdíj, kedvezményes keret és árak, elszámolási mód, lakók száma és az időjáráshoz
         használt település itt állítható. Több ingatlanhoz külön szolgáltatás hozható létre.
       </p>
@@ -69,12 +60,12 @@ export function UtilityServicesSettings() {
         <p className="text-[13px] text-[#5A6B84]">Szolgáltatások betöltése…</p>
       ) : services.length === 0 ? (
         <p className="rounded-[10px] bg-[#F7F9FC] p-3.5 text-[13px] leading-relaxed text-[#43546E]">
-          Még nincs szolgáltatás létrehozva. A meglévő számlák és órák összekötés nélkül is
+          Még nincs szolgáltatás létrehozva. A meglévő számlák és órák enélkül is
           megjelennek a{' '}
           <Link href={UTILITIES_HOME_PATH} className="font-bold text-[#125E9F] underline-offset-2 hover:underline">
             Rezsi és közművek
           </Link>{' '}
-          oldalon, ott köthetők össze.
+          oldalon; számlát a tételnél csatolsz, ott választod ki az órát is.
         </p>
       ) : (
         <ul className="flex flex-col divide-y divide-[#E8EEF6]">
@@ -88,8 +79,7 @@ export function UtilityServicesSettings() {
                     service.propertyLabel,
                     service.tariffName,
                     service.weatherLocationLabel ? `időjárás: ${service.weatherLocationLabel}` : null,
-                    `${service.meterIds.length} óra · ${service.billIds.length} számla`,
-                  ].filter(Boolean).join(' · ')}
+                                      ].filter(Boolean).join(' · ')}
                 </span>
               </span>
               <Button
@@ -134,10 +124,6 @@ export function UtilityServicesSettings() {
           open
           service={editing === 'new' ? null : editing}
           initialType={editing === 'new' ? 'gas' : editing.serviceType}
-          meters={meters}
-          bills={bills}
-          preselectedMeterIds={editing === 'new' ? [] : editing.meterIds}
-          preselectedBillIds={editing === 'new' ? [] : editing.billIds}
           onClose={() => setEditing(null)}
           onSaved={() => void refresh()}
           onDeleted={() => void refresh()}

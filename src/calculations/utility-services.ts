@@ -36,7 +36,7 @@ export const UTILITY_SERVICE_DEFAULT_UNITS: Record<UtilityServiceType, string> =
  * Best-effort type for a legacy bill/meter that has no service link yet.
  * Only the free-text name/icon/unit the user recorded is read — nothing
  * is assumed about a provider, and an unmatched record stays "other"
- * and visibly unlinked instead of being silently filed somewhere.
+ * instead of being silently filed somewhere.
  */
 export function inferServiceType(text: string | null | undefined): UtilityServiceType {
   const value = (text ?? '').toLowerCase();
@@ -65,27 +65,24 @@ export function meterServiceType(meter: Meter, services: UtilityService[]): Util
 }
 
 export interface UtilityServiceGroup {
-  /** Stable selection key: service, pending meter, or pending bill identity. */
+  /** Stable selection key: service, meter, or bill identity. */
   key: string;
   service: UtilityService | null;
   serviceType: UtilityServiceType;
-  /** Stored property/place label; null means assignment is still needed. */
+  /** Stored property/place label, when one is recorded. */
   propertyLabel: string | null;
   /** Contract/service label inside the property. */
   contractLabel: string;
   label: string;
   meters: Meter[];
   bills: UtilityBill[];
-  /** True when nothing links the records to a configured service yet. */
-  unlinked: boolean;
 }
 
 export interface UtilityGroupingOptions {
   locationGroups?: Array<{ name: string; locations: string[] }>;
   members?: Array<{ id: number; name: string }>;
   /** Stored primary place (meters default location). Legacy bills whose
-   *  name carries no other property token are shown under it; their
-   *  contract link still needs explicit assignment. */
+   *  name carries no other property token are shown under it. */
   defaultPropertyLabel?: string | null;
 }
 
@@ -113,8 +110,7 @@ export function propertyLabelForMeter(
 /**
  * Display property for a legacy bill: an exact stored property token in
  * the bill name wins; otherwise the stored primary place applies. This
- * only labels the group — records are never rewritten or merged, and
- * the contract link still waits for explicit assignment.
+ * only labels the group — records are never rewritten or merged.
  */
 export function propertyLabelForBill(
   billName: string,
@@ -161,11 +157,12 @@ function billOwnerIdentity(bill: UtilityBill, members: UtilityGroupingOptions['m
 
 /**
  * Group by configured property + contract only. Legacy records are never
- * merged merely because they share an inferred type: each unlinked meter
- * is separate, and unlinked bills group only by their exact recorded
- * name plus bearer/owner identity. That keeps different properties and
- * a separate person's contract out of each other's consumption, cost,
- * chart and forecast until the user explicitly assigns them.
+ * merged merely because they share an inferred type: each meter without
+ * a configured service is separate, and such bills group only by their
+ * exact recorded name plus bearer/owner identity. That keeps different
+ * properties and a separate person's contract out of each other's
+ * consumption, cost, chart and forecast. A group without a configured
+ * service is a normal group, not a pending assignment.
  */
 export function groupUtilityServices(
   services: UtilityService[],
@@ -188,7 +185,6 @@ export function groupUtilityServices(
       bills: bills.filter(
         (bill) => bill.serviceId === service.id || service.billIds.includes(bill.id),
       ),
-      unlinked: false,
     };
   });
 
@@ -198,7 +194,7 @@ export function groupUtilityServices(
   for (const meter of meters.filter((item) => !claimedMeterIds.has(item.id))) {
     const propertyLabel = propertyLabelForMeter(meter, options.locationGroups);
     groups.push({
-      key: `pending-meter:${meter.id}`,
+      key: `meter:${meter.id}`,
       service: null,
       serviceType: meterServiceType(meter, services),
       propertyLabel,
@@ -206,7 +202,6 @@ export function groupUtilityServices(
       label: propertyLabel ? `${propertyLabel} · ${meter.name}` : meter.name,
       meters: [meter],
       bills: [],
-      unlinked: true,
     });
   }
 
@@ -214,14 +209,14 @@ export function groupUtilityServices(
     ...groups.map((group) => group.propertyLabel).filter((label): label is string => Boolean(label)),
     ...(options.defaultPropertyLabel?.trim() ? [options.defaultPropertyLabel.trim()] : []),
   ])];
-  const pendingBills = new Map<string, UtilityServiceGroup>();
+  const billGroups = new Map<string, UtilityServiceGroup>();
   for (const bill of bills.filter((item) => !claimedBillIds.has(item.id) && !isInternetUtilityName(item.type))) {
     const serviceType = billServiceType(bill, services);
     const owner = billOwnerIdentity(bill, options.members);
     const exactName = bill.type.trim() || UTILITY_SERVICE_LABELS[serviceType];
     const propertyLabel = propertyLabelForBill(exactName, knownProperties, options.defaultPropertyLabel);
-    const key = `pending-bill:${serviceType}:${normalizeIdentity(propertyLabel)}:${normalizeIdentity(exactName)}:${owner.key}`;
-    const existing = pendingBills.get(key);
+    const key = `bills:${serviceType}:${normalizeIdentity(propertyLabel)}:${normalizeIdentity(exactName)}:${owner.key}`;
+    const existing = billGroups.get(key);
     if (existing) {
       existing.bills.push(bill);
       continue;
@@ -238,9 +233,8 @@ export function groupUtilityServices(
       label: propertyLabel ? `${propertyLabel} · ${contractLabel}` : contractLabel,
       meters: [],
       bills: [bill],
-      unlinked: true,
     };
-    pendingBills.set(key, group);
+    billGroups.set(key, group);
     groups.push(group);
   }
   return groups;
@@ -248,62 +242,7 @@ export function groupUtilityServices(
 
 /** Properties/contracts actually present; absent types get no empty tab. */
 export function utilityPropertyLabels(groups: UtilityServiceGroup[]): string[] {
-  return [...new Set(groups.map((group) => group.propertyLabel ?? 'Hozzárendelésre vár'))];
-}
-
-export interface UtilityAssignmentSuggestion {
-  groupKey: string;
-  label: string;
-  meterIds: number[];
-  billIds: number[];
-  reason: string;
-}
-
-/**
- * A suggestion is only a proposal for explicit approval. It requires the
- * same type and an exact stored property/name token match; type alone is
- * never enough.
- */
-export function suggestUtilityAssignment(
-  group: UtilityServiceGroup,
-  groups: UtilityServiceGroup[],
-): UtilityAssignmentSuggestion | null {
-  if (!group.unlinked) return null;
-  const propertyMatches = groups.filter(
-    (candidate) => candidate.key !== group.key
-      && candidate.serviceType === group.serviceType
-      && normalizeIdentity(candidate.propertyLabel)
-      && normalizeIdentity(candidate.propertyLabel) === normalizeIdentity(group.propertyLabel),
-  );
-  // Same property + type: a configured service or a meter is the natural
-  // contract anchor. Another pending bill group (e.g. an old name
-  // variant) is only suggested when it is the sole candidate, so name
-  // variants can join the same contract without renaming records.
-  const anchored = propertyMatches.filter(
-    (candidate) => candidate.service != null || candidate.meters.length > 0,
-  );
-  const ranked = anchored.length > 0 ? anchored : propertyMatches;
-  const candidates = ranked.length > 0 ? ranked : groups.filter((candidate) => {
-    if (candidate.key === group.key || candidate.serviceType !== group.serviceType) return false;
-    const property = normalizeIdentity(candidate.propertyLabel);
-    const groupProperty = normalizeIdentity(group.propertyLabel);
-    if (property && groupProperty && property === groupProperty) return true;
-    const contract = normalizeIdentity(candidate.contractLabel);
-    const own = normalizeIdentity(group.contractLabel);
-    if (contract && own && (contract === own || own.includes(contract) || contract.includes(own))) {
-      return candidate.service != null || candidate.meters.length > 0;
-    }
-    return Boolean(property && own.includes(property));
-  });
-  if (candidates.length !== 1) return null;
-  const candidate = candidates[0];
-  return {
-    groupKey: candidate.key,
-    label: candidate.label,
-    meterIds: [...new Set([...candidate.meters.map((m) => m.id), ...group.meters.map((m) => m.id)])],
-    billIds: [...new Set([...candidate.bills.map((b) => b.id), ...group.bills.map((b) => b.id)])],
-    reason: 'Azonos típus és egyező ingatlan- vagy szerződésnév alapján javasoljuk.',
-  };
+  return [...new Set(groups.map((group) => group.propertyLabel ?? 'Hely nélkül'))];
 }
 
 /** Split a reading for the instrument display: integer digits + decimals. */

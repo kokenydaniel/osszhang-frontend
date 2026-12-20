@@ -8,7 +8,6 @@ import {
   Droplets,
   Flame,
   Gauge,
-  Link2,
   Pencil,
   ReceiptText,
   Sun,
@@ -30,15 +29,14 @@ import {
   splitReadingDigits,
   UTILITY_SERVICE_DEFAULT_UNITS,
   UTILITY_SERVICE_LABELS,
-  type UtilityAssignmentSuggestion,
   type UtilityServiceGroup,
 } from '@/calculations/utility-services';
 import { compactUtilityPaidLabel, shortUtilityDate } from '@/components/utilities/bill-payment-label';
 import { formatHUF } from '@/utils';
 import { formatDate } from '@/utils/dates';
 import type { Meter } from '@/types/meters';
-import type { UtilityAgentServiceOverview, UtilityBill, UtilityService, UtilityServiceType } from '@/types/utilities';
-import { NativeSelect } from '@/components/ui/native-select';
+import type { UtilityAgentServiceOverview, UtilityBill, UtilityServiceType } from '@/types/utilities';
+import { utilityDocumentSignal } from '@/calculations/utility-document-link';
 import { utilityVisual } from '@/components/utilities/utility-visual';
 
 const SERVICE_ICONS: Record<UtilityServiceType, LucideIcon> = {
@@ -67,11 +65,9 @@ interface ServiceInstrumentProps {
   splitLabels: { householdSideLabel: string; partnerSideLabel: string };
   /** Stored reading-reminder day (0 = no schedule, never alarm). */
   readingReminderDay?: number;
-  services: UtilityService[];
-  assignmentSuggestion: UtilityAssignmentSuggestion | null;
-  onAssignExisting: (serviceId: number) => Promise<boolean>;
-  onAcceptSuggestion: () => void;
-  onPhoto: () => void;
+  /** All meters, to name the meter chosen for the shown bill. */
+  meters?: Meter[];
+  onAttachDocument: (bill: UtilityBill | null) => void;
   onManualReading: (meter: Meter) => void;
   onEditService: () => void;
   onPayBill: (bill: UtilityBill) => void;
@@ -89,11 +85,8 @@ export function ServiceInstrument({
   members,
   splitLabels,
   readingReminderDay = 0,
-  services,
-  assignmentSuggestion,
-  onAssignExisting,
-  onAcceptSuggestion,
-  onPhoto,
+  meters = [],
+  onAttachDocument,
   onManualReading,
   onEditService,
   onPayBill,
@@ -102,9 +95,6 @@ export function ServiceInstrument({
   const Icon = group.serviceType === 'other'
     ? utilityVisual(group.contractLabel).icon
     : SERVICE_ICONS[group.serviceType];
-  const [assignServiceId, setAssignServiceId] = useState('');
-  const [assigning, setAssigning] = useState(false);
-  const assignableServices = services.filter((service) => !/internet|wifi|szélessáv/i.test(service.name));
   const primaryMeter =
     group.meters.find((meter) => meter.meterRole === 'main') ?? group.meters[0] ?? null;
   const unit =
@@ -153,6 +143,12 @@ export function ServiceInstrument({
   const paidLabel = bill ? compactUtilityPaidLabel(bill.dueDate, bill.paidDate) : null;
   const billPaid = bill != null && (bill.paidDate != null || bill.paidBy != null || bill.paidByUserId != null);
   const billOverdue = bill != null && !billPaid && bill.dueDate < new Date().toISOString().slice(0, 10);
+  const billMeter = bill?.meterId != null
+    ? meters.find((meter) => meter.id === bill.meterId)
+      ?? group.meters.find((meter) => meter.id === bill.meterId)
+      ?? null
+    : null;
+  const documentSignal = bill ? utilityDocumentSignal(bill, billMeter) : null;
 
   const solarMetrics = bill
     ? [
@@ -193,78 +189,13 @@ export function ServiceInstrument({
             <button
               type="button"
               onClick={onEditService}
-              aria-label={`${group.label} szolgáltatás és összekötés szerkesztése`}
+              aria-label={`${group.label} szolgáltatás szerkesztése`}
               className="grid h-11 w-11 shrink-0 place-items-center rounded-[11px] border border-white/20 bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
             >
               <Pencil size={16} aria-hidden />
             </button>
           ) : null}
         </div>
-
-        {group.unlinked ? (
-          <div className="mt-4 rounded-[13px] border border-white/20 bg-white/10 p-3.5">
-            <p className="inline-flex items-center gap-2 text-sm font-bold">
-              <Link2 size={16} aria-hidden /> Hozzárendelésre vár — külön számoljuk
-            </p>
-            <p className="mt-1 text-[13px] leading-relaxed text-[#C8DCF1]">
-              {group.propertyLabel
-                ? `Ingatlan: ${group.propertyLabel}. Szerződéshez még nincs kötve`
-                : `Ez a ${group.meters.length > 0 ? 'óra' : 'számlacsoport'} még nincs ingatlanhoz és szerződéshez rendelve`}
-              , ezért nem keverjük más ingatlan, szerződés vagy személy
-              fogyasztásával és költségével. Előrejelzést sem számolunk rá, amíg jóvá nem hagyod
-              a hozzárendelést. A tétel és az állás enélkül is megtalálható a Rezsi tételek
-              és Közműórák fülön.
-            </p>
-            {assignmentSuggestion ? (
-              <p className="mt-2 text-[13px] leading-relaxed text-[#E3EEF9]">
-                Javasolt összekötés: <b>{assignmentSuggestion.label}</b>.{' '}
-                {assignmentSuggestion.reason} Csak a jóváhagyásod után mentjük.
-              </p>
-            ) : null}
-            {canEdit ? (
-              <div className="mt-3 flex flex-col gap-2.5">
-                {assignmentSuggestion ? (
-                  <Button type="button" size="sm" variant="inverse" className="min-h-11" onClick={onAcceptSuggestion}>
-                    <Link2 size={15} aria-hidden /> Javaslat ellenőrzése és jóváhagyása
-                  </Button>
-                ) : null}
-                {assignableServices.length > 0 ? (
-                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[minmax(0,1fr)_auto]">
-                    <NativeSelect
-                      aria-label="Meglévő szerződés kiválasztása"
-                      className="min-h-11 bg-white text-[#13233B]"
-                      value={assignServiceId}
-                      onChange={(event) => setAssignServiceId(event.target.value)}
-                    >
-                      <option value="">Meglévő szerződés kiválasztása…</option>
-                      {assignableServices.map((service) => (
-                        <option key={service.id} value={service.id}>
-                          {service.propertyLabel ? `${service.propertyLabel} · ` : ''}{service.name}
-                        </option>
-                      ))}
-                    </NativeSelect>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="inverse"
-                      className="min-h-11"
-                      disabled={!assignServiceId || assigning}
-                      onClick={() => {
-                        setAssigning(true);
-                        void onAssignExisting(Number(assignServiceId)).finally(() => setAssigning(false));
-                      }}
-                    >
-                      Hozzárendelés jóváhagyása
-                    </Button>
-                  </div>
-                ) : null}
-                <Button type="button" size="sm" variant="inverse-outline" className="min-h-11" onClick={onEditService}>
-                  <Link2 size={15} aria-hidden /> Új ingatlan / szerződés létrehozása ehhez
-                </Button>
-              </div>
-            ) : null}
-          </div>
-        ) : null}
 
         <p className="mb-2 mt-5 text-[11px] font-extrabold uppercase tracking-[0.07em] text-[#B9D2EC]">
           {primaryMeter ? (group.serviceType === 'solar' ? 'Vételezési óraállás' : 'Aktuális óraállás') : 'Számla alapján'}
@@ -346,7 +277,7 @@ export function ServiceInstrument({
                 {forecast?.lowAmount != null && forecast?.highAmount != null
                   ? `Várható sáv: ${formatHUF(forecast.lowAmount)}–${formatHUF(forecast.highAmount)}`
                   : forecast
-                    ? 'Még tanul: kevés összekötött számla van'
+                    ? 'Még tanul: kevés csatolt számla van'
                     : bill
                       ? 'Legutóbbi rögzített számla'
                       : 'Nincs még számla'}
@@ -408,8 +339,9 @@ export function ServiceInstrument({
 
         {canEdit ? (
           <div className="mt-4 grid grid-cols-2 gap-2.5">
-            <Button type="button" variant="inverse" className="min-h-11 font-bold" onClick={onPhoto}>
-              <Camera size={16} aria-hidden /> Számla fotózása
+            <Button type="button" variant="inverse" className="min-h-11 min-w-0 font-bold" onClick={() => onAttachDocument(bill)}>
+              <Camera size={16} aria-hidden className="shrink-0" />
+              <span className="min-w-0 break-words">{bill ? 'Számla csatolása ehhez a tételhez' : 'Számla feltöltése'}</span>
             </Button>
             {primaryMeter ? (
               <Button
@@ -509,6 +441,15 @@ export function ServiceInstrument({
                   ))}
                 </ul>
               </div>
+            ) : null}
+            {documentSignal ? (
+              <p className={`mt-2.5 rounded-[10px] p-3 text-[13px] leading-relaxed ${
+                documentSignal.kind === 'ai'
+                  ? 'bg-[#E7F6EE] font-semibold text-[#177A4C]'
+                  : 'bg-[#F7F9FC] text-[#5A6B84]'
+              }`}>
+                <b>{documentSignal.label}.</b> {documentSignal.detail}
+              </p>
             ) : null}
             <p className="mt-2 text-xs leading-relaxed text-[#5A6B84]">
               Ugyanez a számlarekord jelenik meg a költségvetésben is — kifizetéskor nem készül
