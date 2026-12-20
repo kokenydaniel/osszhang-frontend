@@ -71,7 +71,17 @@ describe('unified route and legacy redirects', () => {
     expect(legacyUtilitiesRedirect('/meters', { type: 'solar', junk: 'x' })).toBe(
       `${UTILITIES_HOME_PATH}?view=meters&type=solar`,
     );
-    expect(utilitiesPath()).toBe(UTILITIES_HOME_PATH);
+    expect(utilitiesPath()).toBe(`${UTILITIES_HOME_PATH}?view=bills`);
+    // Every tab carries its view explicitly: overview omitted used to
+    // fall back to bills, so Rendezés never opened.
+    expect(utilitiesPath('overview')).toBe(`${UTILITIES_HOME_PATH}?view=overview`);
+    expect(utilitiesPath('meters')).toBe(`${UTILITIES_HOME_PATH}?view=meters`);
+    expect(utilitiesPath('overview', { service: 'pending-meter:2' })).toBe(
+      `${UTILITIES_HOME_PATH}?view=overview&service=pending-meter%3A2`,
+    );
+    const home = read('src/components/utilities/unified/utilities-home-page.tsx');
+    expect(home).toContain("params.set('view', nextView);");
+    expect(home).not.toContain("if (nextView !== 'overview')");
   });
 
   it('has one menu entry and no separate Rezsi / Közműórák entries', () => {
@@ -161,8 +171,8 @@ describe('document extraction review', () => {
     const modal = read('src/components/utilities/unified/document-extract-modal.tsx');
     expect(modal).toContain('Jóváhagyom és mentem');
     expect(modal).toContain('attachDocument');
-    expect(modal).toContain('nem kötelező havonta');
-    expect(modal).toContain('kézi rögzítés mindig elérhető');
+    expect(modal).toContain('Opcionális segítség');
+    expect(modal).toContain('kézzel is rögzítheted');
     expect(modal).toContain('Bizonytalan — ellenőrizd');
   });
 });

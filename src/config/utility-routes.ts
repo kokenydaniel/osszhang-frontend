@@ -3,9 +3,12 @@ export const UTILITIES_HOME_PATH = '/rezsi-es-kozmuvek';
 
 export type UtilitiesView = 'overview' | 'bills' | 'meters';
 
-export function utilitiesPath(view: UtilitiesView = 'overview', extra?: Record<string, string>): string {
+export function utilitiesPath(view: UtilitiesView = 'bills', extra?: Record<string, string>): string {
   const params = new URLSearchParams();
-  if (view !== 'overview') params.set('view', view);
+  // Always explicit: omitting the view used to mean overview, but the
+  // simple first screen is bills now, so an omitted overview fell
+  // back to bills and the Rendezés tab never opened.
+  params.set('view', view);
   for (const [key, value] of Object.entries(extra ?? {})) {
     if (value) params.set(key, value);
   }

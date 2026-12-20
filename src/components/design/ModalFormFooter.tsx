@@ -34,7 +34,7 @@ export function ModalFormFooter({
   submitVariant = 'default',
 }: ModalFormFooterProps) {
   return (
-    <div className="flex flex-wrap items-center gap-2 border-t border-[#D9E2EF] pt-3.5 max-sm:grid max-sm:grid-cols-2">
+    <div className="sticky bottom-0 z-10 -mb-1 flex flex-wrap items-center gap-2 border-t border-[#D9E2EF] bg-white pb-1 pt-3 max-sm:grid max-sm:grid-cols-2">
       <Button type="button" variant="outline" className="min-h-11 min-w-0 flex-1" onClick={onCancel} disabled={loading}>
         {cancelLabel}
       </Button>

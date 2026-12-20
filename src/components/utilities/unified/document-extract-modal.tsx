@@ -58,6 +58,15 @@ interface DocumentExtractModalProps {
   groupLabel?: string;
   contractLabel?: string;
   services?: UtilityService[];
+  /** Real property/contract choices, including not-yet-linked groups. */
+  assignmentOptions?: Array<{
+    key: string;
+    label: string;
+    serviceId: number | null;
+    contractLabel: string;
+    serviceType: UtilityServiceType;
+  }>;
+  selectedAssignmentKey?: string;
   members?: Array<{ id: number; name: string }>;
   /** Solar settlement modes only when a solar service actually exists. */
   hasSolarService?: boolean;
@@ -78,6 +87,8 @@ export function DocumentExtractModal({
   groupLabel,
   contractLabel,
   services = [],
+  assignmentOptions = [],
+  selectedAssignmentKey,
   members = [],
   hasSolarService = false,
   defaultDistribution = 'shared',
@@ -92,13 +103,16 @@ export function DocumentExtractModal({
   const [extraction, setExtraction] = useState<UtilityDocumentExtraction | null>(null);
   const [busy, setBusy] = useState<'extract' | 'save' | null>(null);
   const [assignmentServiceId, setAssignmentServiceId] = useState(serviceId ? String(serviceId) : '');
+  const [assignmentKey, setAssignmentKey] = useState(selectedAssignmentKey ?? '');
+  const [manualEntry, setManualEntry] = useState(false);
+  const [usageError, setUsageError] = useState(false);
   const [assignmentWarning, setAssignmentWarning] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [distribution, setDistribution] = useState<'shared' | 'private'>(defaultDistribution);
   const [privateOwnerId, setPrivateOwnerId] = useState(defaultPrivateOwnerId ? String(defaultPrivateOwnerId) : '');
   const form = useForm<DocumentFormValues>({
     defaultValues: {
-      type: contractLabel ?? UTILITY_SERVICE_LABELS[serviceType],
+      type: '',
       total: '',
       dueDate: '',
       periodStart: '',
@@ -112,15 +126,21 @@ export function DocumentExtractModal({
     },
   });
 
+  const loadUsage = () => {
+    setUsageError(false);
+    void utilitiesClient
+      .getDocumentUsage({ silent: true })
+      .then((res) => {
+        if (res && res[0] === StatusCodes.Http200) setUsage(res[1]);
+        else setUsageError(true);
+      })
+      .catch(() => setUsageError(true));
+  };
+
   useEffect(() => {
     if (!open) return;
-    let cancelled = false;
-    void utilitiesClient.getDocumentUsage({ silent: true }).then((res) => {
-      if (!cancelled && res && res[0] === StatusCodes.Http200) setUsage(res[1]);
-    });
-    return () => {
-      cancelled = true;
-    };
+    loadUsage();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   const prepareFile = async (file: File): Promise<File> => {
@@ -197,7 +217,7 @@ export function DocumentExtractModal({
         setAssignmentWarning(null);
       }
       form.reset({
-        type: contractLabel ?? UTILITY_SERVICE_LABELS[extractedType],
+        type: contractLabel ?? '',
         total: fields.total != null ? String(fields.total) : '',
         dueDate: fields.dueDate ?? '',
         periodStart: fields.periodStart ?? '',
@@ -246,7 +266,10 @@ export function DocumentExtractModal({
     try {
       const fields = extraction?.fields;
       const res = await utilitiesClient.create({
-        type: values.type || UTILITY_SERVICE_LABELS[serviceType],
+        type:
+          values.type
+          || assignmentOptions.find((option) => option.key === assignmentKey)?.contractLabel
+          || UTILITY_SERVICE_LABELS[serviceType],
         total,
         dueDate: values.dueDate,
         paidDate: null,
@@ -286,7 +309,9 @@ export function DocumentExtractModal({
       const assignedService = services.find((service) => String(service.id) === assignmentServiceId);
       const place = assignedService
         ? `${assignedService.propertyLabel ? `${assignedService.propertyLabel} · ` : ''}${assignedService.name}`
-        : groupLabel ?? 'Hozzárendelésre vár';
+        : assignmentOptions.find((option) => option.key === assignmentKey)?.label
+          ?? groupLabel
+          ?? 'Hozzárendelésre vár';
       addNotification(`Számla rögzítve ide: ${place}. A Számlák és elszámolás nézetben találod.${attachMessage}`, attachMessage ? 'error' : 'success');
       onSaved(res[1]);
       onClose();
@@ -345,15 +370,28 @@ export function DocumentExtractModal({
     <Modal isOpen={open} onClose={onClose} title="Számla feltöltése" size="lg">
       <div className="flex flex-col gap-4">
         <p className="text-sm leading-relaxed text-[#43546E]">
-          Tölts fel képernyőképet vagy PDF-et a szolgáltatói appból. Ez nem kötelező havonta:
-          a kézi rögzítés mindig elérhető, és a számla csak a jóváhagyásod után mentődik.
+          Opcionális segítség: képernyőkép vagy PDF a szolgáltatói appból. Nem kötelező —
+          kézzel is rögzítheted, mentés csak jóváhagyás után történik.
         </p>
-        <p className="rounded-[12px] bg-[#F7F9FC] p-3.5 text-[13px] leading-relaxed text-[#43546E]" role="status">
-          {usage
-            ? usage.configured
-              ? `AI dokumentum-felismerés ebben a hónapban: ${usage.used}/${usage.limit} felhasználva, ${usage.remaining} maradt.`
-              : 'Az AI dokumentum-felismerés nincs beállítva. A számlát kézzel rögzítheted alább.'
-            : 'A havi AI-keret betöltése folyamatban van.'}
+        <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[13px] leading-snug text-[#43546E]" role="status">
+          <span className="min-w-0">
+            {usage
+              ? usage.configured
+                ? `AI-keret ebben a hónapban: ${usage.used}/${usage.limit} felhasználva, ${usage.remaining} maradt. Csak sikeres felismerés fogyasztja.`
+                : 'Az AI-felismerés nincs beállítva. A számlát kézzel rögzítheted.'
+              : usageError
+                ? 'A havi AI-keretet nem tudtam betölteni. A feltöltést ettől még megpróbálhatod, vagy rögzíts kézzel.'
+                : 'A havi AI-keret betöltése…'}
+          </span>
+          {usageError && !usage ? (
+            <button
+              type="button"
+              className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-[#D9E2EF] bg-white px-3 text-xs font-bold text-[#125E9F]"
+              onClick={loadUsage}
+            >
+              Újrapróbálom
+            </button>
+          ) : null}
         </p>
 
         <input
@@ -385,26 +423,50 @@ export function DocumentExtractModal({
           </p>
         ) : null}
 
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
+        {!extraction && !manualEntry ? (
+          <Button
+            type="button"
+            variant="ghost"
+            className="min-h-11 self-start font-bold text-[#125E9F]"
+            onClick={() => setManualEntry(true)}
+          >
+            Inkább kézzel rögzítem ebben az ablakban
+          </Button>
+        ) : null}
+
+        {extraction || manualEntry ? (
+        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-3">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField label="Ingatlan és szerződés">
               <NativeSelect
                 aria-label="Ingatlan és szerződés"
                 className="min-h-11"
-                value={assignmentServiceId}
+                value={assignmentKey}
                 onChange={(event) => {
-                  setAssignmentServiceId(event.target.value);
+                  const key = event.target.value;
+                  setAssignmentKey(key);
+                  const option = assignmentOptions.find((item) => item.key === key);
+                  setAssignmentServiceId(option?.serviceId ? String(option.serviceId) : '');
                   setAssignmentWarning(null);
                 }}
               >
                 <option value="">Hozzárendelésre vár</option>
-                {services
-                  .filter((service) => !isInternetUtilityName(service.name))
-                  .map((service) => (
-                    <option key={service.id} value={service.id}>
-                      {service.propertyLabel ? `${service.propertyLabel} · ` : ''}{service.name}
+                {assignmentOptions
+                  .filter((option) => !isInternetUtilityName(option.label))
+                  .map((option) => (
+                    <option key={option.key} value={option.key}>
+                      {option.label}
                     </option>
                   ))}
+                {assignmentOptions.length === 0
+                  ? services
+                      .filter((service) => !isInternetUtilityName(service.name))
+                      .map((service) => (
+                        <option key={service.id} value={`service:${service.id}`}>
+                          {service.propertyLabel ? `${service.propertyLabel} · ` : ''}{service.name}
+                        </option>
+                      ))
+                  : null}
               </NativeSelect>
             </FormField>
             <FormField label="Díj elosztása">
@@ -442,11 +504,22 @@ export function DocumentExtractModal({
             </p>
           ) : null}
           <FormField label="Számla neve">
-            <Input aria-label="Számla neve" className="min-h-11" {...form.register('type', { required: true })} />
+            <Input
+              aria-label="Számla neve"
+              placeholder="Pl. Gáz, Víz, Villany"
+              className="min-h-11"
+              {...form.register('type', { required: true })}
+            />
           </FormField>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {renderField('total', 'number')}
             {renderField('dueDate', 'date')}
+          </div>
+          <details className="min-w-0 rounded-[10px] border border-[#D9E2EF] p-3">
+            <summary className="flex min-h-11 cursor-pointer items-center text-sm font-bold text-[#125E9F]">
+              További adatok (időszak, fogyasztás, tarifa)
+            </summary>
+          <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {renderField('periodStart', 'date')}
             {renderField('periodEnd', 'date')}
             {renderField('consumptionQuantity', 'number')}
@@ -464,6 +537,7 @@ export function DocumentExtractModal({
             {renderField('advanceAmount', 'number')}
             {renderField('baseFee', 'number')}
           </div>
+          </details>
           {extraction ? (
             <p className="inline-flex items-center gap-2 text-[13px] leading-relaxed text-[#43546E]">
               <Camera size={15} aria-hidden className="shrink-0" />
@@ -477,6 +551,7 @@ export function DocumentExtractModal({
             loading={busy === 'save'}
           />
         </form>
+        ) : null}
       </div>
     </Modal>
   );

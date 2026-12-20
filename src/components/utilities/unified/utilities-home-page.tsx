@@ -63,7 +63,7 @@ import { UtilitiesBillModal } from '@/components/utilities/bill-modal/bill-modal
 import { MetersPage } from '@/components/meters/meters-page';
 import { MetersReadingModal } from '@/components/meters/meters-reading-modal';
 import { ServiceAnnualChart, ServiceInstrument } from './service-instrument';
-import { AgentPanel, type AgentTaskAction } from './agent-panel';
+import { AgentPanel, AgentDecisionBanner, type AgentTaskAction } from './agent-panel';
 import { DocumentExtractModal } from './document-extract-modal';
 import { ServiceEditorModal } from './service-editor-modal';
 
@@ -231,7 +231,7 @@ export function UtilitiesHomePage() {
 
   const navigate = (nextView: UtilitiesView, group: UtilityServiceGroup | null, type?: UtilityServiceType) => {
     const params = new URLSearchParams();
-    if (nextView !== 'overview') params.set('view', nextView);
+    params.set('view', nextView);
     if (group) params.set('service', group.key);
     else if (type) params.set('type', type);
     const query = params.toString();
@@ -534,13 +534,15 @@ export function UtilitiesHomePage() {
                 aria-label={label}
                 aria-selected={view === itemView}
                 onClick={() => navigate(itemView, selectedGroup, selectedType)}
-                className={`inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-[9px] px-2 text-[12.5px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#125E9F]/50 ${
+                className={`flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-[9px] px-2.5 py-1.5 text-[12.5px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#125E9F]/50 ${
                   view === itemView ? 'bg-[#0B3D6E] text-white' : 'text-[#43546E]'
                 }`}
               >
-                <Icon size={15} aria-hidden className="shrink-0" />
-                <span className="break-words leading-tight sm:hidden">{shortLabel}</span>
-                <span className="hidden break-words leading-tight sm:inline">{label}</span>
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center" aria-hidden>
+                  <Icon size={15} />
+                </span>
+                <span className="min-w-0 text-left leading-tight lg:hidden">{shortLabel}</span>
+                <span className="hidden min-w-0 text-left leading-tight lg:inline">{label}</span>
               </button>
             ))}
           </div>
@@ -772,6 +774,13 @@ export function UtilitiesHomePage() {
         )
       ) : null}
 
+      {(view === 'bills' || view === 'meters') && !isPartial ? (
+        <AgentDecisionBanner
+          overview={agentOverview}
+          onOpen={() => navigate('overview', selectedGroup, selectedType)}
+        />
+      ) : null}
+
       {view === 'bills' ? (
         <UtilitiesPageContent
           data={{ bills, settlements }}
@@ -819,8 +828,16 @@ export function UtilitiesHomePage() {
         serviceType={selectedType}
         meterId={selectedGroup?.meters[0]?.id ?? null}
         groupLabel={selectedGroup?.label}
-        contractLabel={selectedGroup?.contractLabel}
+        contractLabel={selectedGroup?.service ? selectedGroup.contractLabel : undefined}
         services={services}
+        assignmentOptions={groups.map((group) => ({
+          key: group.key,
+          label: group.label,
+          serviceId: group.service?.id ?? null,
+          contractLabel: group.contractLabel,
+          serviceType: group.serviceType,
+        }))}
+        selectedAssignmentKey={selectedGroup?.key}
         members={members}
         hasSolarService={selectedType === 'solar' || services.some((service) => service.serviceType === 'solar')}
         defaultDistribution={

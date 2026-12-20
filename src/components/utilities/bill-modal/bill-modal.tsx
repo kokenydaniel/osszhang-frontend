@@ -258,7 +258,7 @@ export function UtilitiesBillModal({ open, editingBill, onClose, onSaved }: Util
       onClose={onClose}
       title={editingBill ? 'Tétel szerkesztése' : 'Új rezsi tétel'}
     >
-      <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-3">
         <FormField label="Típus">
           <Input
             placeholder="Pl. Villany, Gáz, Víz"
@@ -268,6 +268,7 @@ export function UtilitiesBillModal({ open, editingBill, onClose, onSaved }: Util
           />
         </FormField>
 
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <FormField label="Összeg (Ft)">
           <Input
             type="number"
@@ -289,6 +290,7 @@ export function UtilitiesBillModal({ open, editingBill, onClose, onSaved }: Util
             )}
           />
         </FormField>
+        </div>
 
         {utilitySplitEnabled ? (
           <>
@@ -311,11 +313,13 @@ export function UtilitiesBillModal({ open, editingBill, onClose, onSaved }: Util
                     <Users size={15} aria-hidden className="shrink-0 text-[#125E9F]" />
                     Kinek mekkora rész jut?
                   </span>
-                  {isOverride ? (
-                    <StatusPill status="warning">Eltérő arány ennél a számlánál</StatusPill>
-                  ) : (
-                    <StatusPill status="info">Alapmegosztás</StatusPill>
-                  )}
+                  <span className="shrink-0 whitespace-nowrap">
+                    {isOverride ? (
+                      <StatusPill status="warning">Egyéni arány</StatusPill>
+                    ) : (
+                      <StatusPill status="info">Alapmegosztás</StatusPill>
+                    )}
+                  </span>
                 </div>
                 <SplitParticipantsEditor
                   participants={participants}
@@ -341,10 +345,10 @@ export function UtilitiesBillModal({ open, editingBill, onClose, onSaved }: Util
                     <RotateCcw size={14} aria-hidden /> Vissza az alaparányra
                   </Button>
                 ) : null}
-                <p className="text-[13px] leading-relaxed text-[#5A6B84]">
+                <p className="text-[13px] leading-snug text-[#5A6B84]">
                   {isOverride
-                    ? 'Az eltérő arány csak erre a számlára vonatkozik, és a számlával együtt tárolódik. Később az alaparány módosítása nem írja át ezt a számlát.'
-                    : 'Az alapmegosztás a Beállítások → Modulok → Rezsi alatt állítható. Itt csak erre a számlára térhetsz el tőle.'}
+                    ? 'Az egyéni arány csak erre a számlára vonatkozik.'
+                    : 'Alaparány: Beállítások → Modulok → Rezsi. Itt csak erre a számlára térhetsz el.'}
                 </p>
               </div>
             ) : (
