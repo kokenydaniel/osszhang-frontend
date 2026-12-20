@@ -142,3 +142,34 @@ describe('no truncated important text', () => {
     expect(settlement).toContain('break-words');
   });
 });
+
+
+describe('simplified utilities visual round 2', () => {
+  it('tab icon sits in a fixed box beside the label, no overlap', () => {
+    const home = read('src/components/utilities/unified/utilities-home-page.tsx');
+    expect(home).toContain('flex h-5 w-5 shrink-0 items-center justify-center');
+    expect(home).toContain('lg:hidden">{shortLabel}');
+  });
+
+  it('collapsed meter card always offers direct reading entry', () => {
+    const panel = read('src/components/meters/meter-panel.tsx');
+    expect(panel).toContain('{!open && !isReader ? (');
+    expect(panel).toContain('Állás felvitele');
+    expect(panel).not.toContain('!open && !recordedThisMonth && !isReader');
+  });
+
+  it('modal footer sticks to the bottom of the scroll area', () => {
+    const footer = read('src/components/design/ModalFormFooter.tsx');
+    expect(footer).toContain('sticky bottom-0');
+  });
+
+  it('document modal is file-first, fields only after extraction or manual choice', () => {
+    const modal = read('src/components/utilities/unified/document-extract-modal.tsx');
+    expect(modal).toContain('Inkább kézzel rögzítem ebben az ablakban');
+    expect(modal).toContain('{extraction || manualEntry ? (');
+    expect(modal).toContain('assignmentOptions');
+    expect(modal).toContain('A havi AI-keretet nem tudtam betölteni');
+    expect(modal).toContain('Pl. Gáz, Víz, Villany');
+    expect(modal).not.toContain('type: contractLabel ?? UTILITY_SERVICE_LABELS[serviceType]');
+  });
+});

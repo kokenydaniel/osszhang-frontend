@@ -336,10 +336,10 @@ export function SplitParticipantsEditor({
                   {group ? <Users size={15} aria-hidden /> : initials(name)}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-bold leading-tight text-[#13233B]">
+                  <span className="block break-words text-sm font-bold leading-tight text-[#13233B]">
                     {name}
                   </span>
-                  <span className="block truncate text-xs leading-tight text-[#5A6B84]">
+                  <span className="block break-words text-xs leading-tight text-[#5A6B84]">
                     {group
                       ? `csoport · ${group.memberUserIds.map(nameOf).join(' + ')}`
                       : 'személy'}
@@ -448,7 +448,7 @@ export function SplitParticipantsEditor({
                 value={participant.percent}
                 disabled={disabled || locked}
                 aria-label={`${name} része csúszkán, százalékban`}
-                className="h-11 w-full min-w-0 cursor-pointer accent-[#1673C4] disabled:cursor-not-allowed disabled:opacity-50 sm:h-8"
+                className="h-8 w-full min-w-0 cursor-pointer accent-[#1673C4] disabled:cursor-not-allowed disabled:opacity-50"
                 onChange={(e) =>
                   onChange(
                     redistributePercents(participants, key, Number(e.target.value), lockedKeys),
@@ -508,11 +508,9 @@ export function SplitParticipantsEditor({
           </Button>
         ) : null}
       </div>
-      <p className="text-[13px] leading-relaxed text-[#5A6B84]">
-        Egy csúszka mozgatásakor a többiek aránya magától igazodik, az összesen mindig 100%.
-        A lakat rögzíti egy résztvevő arányát, azt a többiek csúszkája nem mozdítja el.
-        Résztvevő lehet egy személy, vagy egy csoport is: a csoport tagjai együtt, egy
-        résztvevőként szerepelnek, egymás között nem számolnak el.
+      <p className="text-[13px] leading-snug text-[#5A6B84]">
+        Egy csúszka mozgatásakor a többiek aránya magától igazodik, összesen mindig 100%.
+        A lakat rögzíti az arányt.
       </p>
     </div>
   );

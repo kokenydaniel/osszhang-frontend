@@ -420,15 +420,16 @@ export function MeterPanel({
               className={classNames('shrink-0 text-[#5A6B84] transition-transform', open && 'rotate-180')}
             />
           </button>
-          {!open && !recordedThisMonth && !isReader ? (
-            <div className="px-3.5 pb-3 sm:hidden">
+          {!open && !isReader ? (
+            <div className="px-3.5 pb-3 sm:px-5">
               <Button
                 size="sm"
+                variant="outline"
                 onClick={() => onAddReading(meter)}
-                className="min-h-11 w-full"
-                aria-label={`${meter.name}: tárgyhavi leolvasás rögzítése`}
+                className="min-h-11 w-full font-bold sm:w-auto"
+                aria-label={`${meter.name}: állás felvitele`}
               >
-                <PlusCircle size={13} aria-hidden /> Tárgyhavi leolvasás rögzítése
+                <PlusCircle size={14} aria-hidden /> Állás felvitele
               </Button>
             </div>
           ) : null}
