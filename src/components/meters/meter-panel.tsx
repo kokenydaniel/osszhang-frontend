@@ -134,6 +134,11 @@ export function MeterPanel({
   };
 
   const chartData = metersCalculations.buildChartData(meter, selectedYear);
+  const monthlySeries = metersCalculations.buildMonthlyConsumptionSeries(meter, selectedYear);
+  const monthNamesFull = [
+    'Január', 'Február', 'Március', 'Április', 'Május', 'Június',
+    'Július', 'Augusztus', 'Szeptember', 'Október', 'November', 'December',
+  ];
   const unit = unitLabel(meter.unit);
   const partialMonths = chartData.filter(
     (point) => point.idei !== null && (point.ideiPartial || point.ideiEstimated || point.ideiProvisional),
@@ -702,11 +707,44 @@ export function MeterPanel({
           </ResponsiveContainer></div>
         </div>
 
-        <p className="border-b border-[#D9E2EF] px-4 py-3 text-xs leading-relaxed text-muted-foreground sm:px-5">
-          Naptári hónapra felosztott fogyasztás ({unit}). A szaggatott karika és a hónapnév utáni ~
-          részleges vagy becsült hónapot jelöl; az AI-becslések csak az eloszlást segítik.
-          {touchChart ? ' Koppints a grafikonra a havi részletekért.' : ''}
-        </p>
+        <div className="border-b border-[#D9E2EF] px-4 py-3 sm:px-5">
+          <h3 className="text-sm font-bold text-[#13233B]">
+            Havi fogyasztás naptári hónapra ({selectedYear})
+          </h3>
+          <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+            Akkor is hónapra bontva mutatjuk, ha az állást nem hónap végén, ritkábban vagy egy
+            hónapban többször rögzíted: a valódi leolvasások közötti fogyasztást naparányosan
+            osztjuk szét a hónapokra. Az AI-becslés csak a kihagyott hónapok eloszlását segíti,
+            az összeg a valódi leolvasások különbsége marad.
+          </p>
+          <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3" aria-label={`${meter.name} havi fogyasztása ${selectedYear}-ban`}>
+            {monthlySeries.map((point) => (
+              <li
+                key={point.month}
+                className="flex min-w-0 items-baseline justify-between gap-2 border-b border-[#EEF2F8] py-1 text-[13px] last:border-0"
+              >
+                <span className="min-w-0 break-words font-medium text-[#43546E]">
+                  {monthNamesFull[point.month - 1]}
+                  {point.consumption != null && (point.isPartial || point.isEstimated || point.isProvisional) ? (
+                    <span className="block text-[11px] font-semibold text-[#9A5B06]">
+                      {point.isProvisional ? 'előzetes' : point.isEstimated ? 'becsült eloszlás' : 'részleges'}
+                    </span>
+                  ) : null}
+                </span>
+                <b className="shrink-0 whitespace-nowrap tabular-nums text-[#13233B]">
+                  {point.consumption != null ? (
+                    <>
+                      {formatNumber(point.consumption)}{' '}
+                      <span className="text-[11px] font-semibold text-[#5A6B84]">{unit}</span>
+                    </>
+                  ) : (
+                    <span className="text-xs font-medium text-[#8A9BB3]">nincs adat</span>
+                  )}
+                </b>
+              </li>
+            ))}
+          </ul>
+        </div>
 
         <button
           type="button"

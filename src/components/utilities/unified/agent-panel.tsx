@@ -40,6 +40,40 @@ function confidenceLabel(confidence: number | null | undefined): string | null {
   return `Bizonyosság: ${percent}%`;
 }
 
+/**
+ * Short decision signal on the simple main tabs. Renders nothing when
+ * no decision is waiting, so it never takes space from the bill list
+ * or the meters; details and approval live under Rendezés.
+ */
+export function AgentDecisionBanner({
+  overview,
+  onOpen,
+}: {
+  overview: UtilityAgentOverview | null;
+  onOpen: () => void;
+}) {
+  const pending = (overview?.tasks ?? []).filter((task) => task.status === 'pending');
+  if (pending.length === 0) return null;
+  return (
+    <section
+      aria-label="AI ügynök döntésre vár"
+      className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-[12px] border border-[#F0D9AE] bg-[#FDF6E9] p-3.5"
+    >
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-white text-[#9A5B06]" aria-hidden>
+        <Bot size={17} />
+      </span>
+      <p className="min-w-0 flex-1 text-[13px] leading-snug text-[#7A4A06]">
+        <b>AI ügynök: {pending.length} döntés vár.</b>{' '}
+        <span className="break-words">{pending[0].title}</span>
+        {pending.length > 1 ? ` És még ${pending.length - 1} teendő.` : ''}
+      </p>
+      <Button type="button" size="sm" className="min-h-11 shrink-0 font-bold" onClick={onOpen}>
+        Megnézem
+      </Button>
+    </section>
+  );
+}
+
 export function AgentPanel({ overview, agentService, serviceLabel, serviceType, serviceId, canEdit, onTaskAction }: AgentPanelProps) {
   const [busyTaskId, setBusyTaskId] = useState<string | number | null>(null);
   const [lastApproved, setLastApproved] = useState<UtilityAgentTask | null>(null);
@@ -65,6 +99,11 @@ export function AgentPanel({ overview, agentService, serviceLabel, serviceType, 
       ].join('|') === key) === index;
     });
   const usage = overview?.usage ?? null;
+  const quota = agentService?.quota ?? null;
+  const lastChecked = overview?.generatedAt
+    ?? weather?.checkedAt
+    ?? tariffs.find((tariff) => tariff.lastCheckedAt)?.lastCheckedAt
+    ?? null;
 
   const act = async (task: UtilityAgentTask, action: AgentTaskAction) => {
     setBusyTaskId(task.id);
@@ -84,9 +123,12 @@ export function AgentPanel({ overview, agentService, serviceLabel, serviceType, 
           <Bot size={19} />
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="text-[15px] font-bold text-[#13233B]">AI teendők · {serviceLabel}</h3>
+          <h3 className="text-[15px] font-bold text-[#13233B]">AI ügynök · {serviceLabel}</h3>
           <p className="mt-0.5 text-[12.5px] leading-snug text-[#5A6B84]">
-            Csak akkor szól, ha döntés kell. Semmit nem módosít a jóváhagyásod nélkül.
+            Figyeli a fogyasztást, a várható számlát, a kedvezményes keretet, a tarifát és az
+            időjárást ennél a szerződésnél. Csak akkor szól, ha döntés kell, és semmit nem
+            módosít a jóváhagyásod nélkül. Dokumentum feltöltése nem kötelező.
+            {lastChecked ? ` Utolsó ellenőrzés: ${formatDate(lastChecked)}.` : ''}
             {usage ? ` Dokumentum-felismerés ebben a hónapban: ${usage.used}/${usage.limit}.` : ''}
           </p>
         </div>
@@ -158,16 +200,16 @@ export function AgentPanel({ overview, agentService, serviceLabel, serviceType, 
         </div>
       ) : null}
 
-      {overview && !forecast && !weather && tariffs.length === 0 ? (
+      {overview && !forecast && !weather && !quota && tariffs.length === 0 ? (
         <p className="mt-3 rounded-[12px] bg-[#F7F9FC] p-3.5 text-[13px] leading-relaxed text-[#5A6B84]">
           Ehhez a szerződéshez még nincs előrejelzés, időjárási értékelés vagy tarifa. Hozzárendelés nélkül az ügynök nem számol, és nem keveri más ingatlan vagy személy adataival.
         </p>
       ) : null}
 
-      {(forecast || weather || tariffs.length > 0) ? (
+      {(forecast || weather || quota || tariffs.length > 0) ? (
         <details className="mt-3 border-t border-[#E8EEF6]">
           <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-[13px] font-bold text-[#125E9F]">
-            <CloudSun size={15} aria-hidden /> Miből számolt az ügynök? (előrejelzés, időjárás, tarifa)
+            <CloudSun size={15} aria-hidden /> Miből számolt az ügynök? (előrejelzés, keret, időjárás, tarifa)
           </summary>
           <div className="flex flex-col gap-3 pb-2 text-[13px] leading-relaxed text-[#43546E]">
             {forecast ? (
@@ -185,6 +227,17 @@ export function AgentPanel({ overview, agentService, serviceLabel, serviceType, 
                   ? ' · Még tanul: kevés összekötött számla van, ezért széles a sáv.'
                   : ''}
                 {forecast.formula ? <span className="block text-xs text-[#5A6B84]">Képlet: {forecast.formula}</span> : null}
+              </div>
+            ) : null}
+            {quota ? (
+              <div>
+                <b className="text-[#13233B]">Kedvezményes keret:</b>{' '}
+                {quota.used != null && quota.limit != null
+                  ? `${quota.used} / ${quota.limit} ${quota.unit ?? ''} felhasználva`
+                  : 'még nincs adat'}
+                {quota.remaining != null ? ` · ${quota.remaining} ${quota.unit ?? ''} maradt` : ''}
+                {quota.exhaustionDate ? ` · várható kimerülés: ${formatDate(quota.exhaustionDate)}` : ''}
+                {quota.status && quota.status !== 'ready' ? ' · Még tanul, kevés összekötött számla alapján.' : ''}
               </div>
             ) : null}
             {weather ? (

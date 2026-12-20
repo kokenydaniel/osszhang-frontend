@@ -63,7 +63,7 @@ import { UtilitiesBillModal } from '@/components/utilities/bill-modal/bill-modal
 import { MetersPage } from '@/components/meters/meters-page';
 import { MetersReadingModal } from '@/components/meters/meters-reading-modal';
 import { ServiceAnnualChart, ServiceInstrument } from './service-instrument';
-import { AgentPanel, type AgentTaskAction } from './agent-panel';
+import { AgentPanel, AgentDecisionBanner, type AgentTaskAction } from './agent-panel';
 import { DocumentExtractModal } from './document-extract-modal';
 import { ServiceEditorModal } from './service-editor-modal';
 
@@ -772,6 +772,13 @@ export function UtilitiesHomePage() {
             </div>
           </div>
         )
+      ) : null}
+
+      {(view === 'bills' || view === 'meters') && !isPartial ? (
+        <AgentDecisionBanner
+          overview={agentOverview}
+          onOpen={() => navigate('overview', selectedGroup, selectedType)}
+        />
       ) : null}
 
       {view === 'bills' ? (
