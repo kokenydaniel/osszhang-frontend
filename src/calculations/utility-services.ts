@@ -245,6 +245,129 @@ export function utilityPropertyLabels(groups: UtilityServiceGroup[]): string[] {
   return [...new Set(groups.map((group) => group.propertyLabel ?? 'Hely nélkül'))];
 }
 
+/** Accent-insensitive identity for selector search ("gaz" finds "Gáz"). */
+const normalizeSearchText = (value: string | null | undefined): string =>
+  normalizeIdentity(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+const isLegacyBillGroup = (group: UtilityServiceGroup): boolean =>
+  group.service == null && group.meters.length === 0;
+
+const sameDetailDisplay = (a: UtilityServiceGroup, b: UtilityServiceGroup): boolean =>
+  a.serviceType === b.serviceType
+  && normalizeIdentity(a.propertyLabel) === normalizeIdentity(b.propertyLabel)
+  && normalizeIdentity(a.contractLabel) === normalizeIdentity(b.contractLabel);
+
+const detailGroupsOverlapOrOneEmpty = (
+  a: UtilityServiceGroup,
+  b: UtilityServiceGroup,
+): boolean => {
+  const aEmpty = a.meters.length === 0 && a.bills.length === 0;
+  const bEmpty = b.meters.length === 0 && b.bills.length === 0;
+  if (aEmpty || bEmpty) return true;
+  const aMeterIds = new Set(a.meters.map((meter) => meter.id));
+  const aBillIds = new Set(a.bills.map((bill) => bill.id));
+  return b.meters.some((meter) => aMeterIds.has(meter.id))
+    || b.bills.some((bill) => aBillIds.has(bill.id));
+};
+
+function mergeDetailDisplay(
+  target: UtilityServiceGroup,
+  source: UtilityServiceGroup,
+): UtilityServiceGroup {
+  const meters = [...target.meters];
+  for (const meter of source.meters) {
+    if (!meters.some((item) => item.id === meter.id)) meters.push(meter);
+  }
+  const bills = [...target.bills];
+  for (const bill of source.bills) {
+    if (!bills.some((item) => item.id === bill.id)) bills.push(bill);
+  }
+  // The configured contract stays the representative (agent + editor
+  // key off it); a bare meter group only lends its meter/bills.
+  const representative = target.service ? target : source.service ? source : target;
+  return { ...representative, meters, bills };
+}
+
+/**
+ * Groups for the Részletek selector: only real configured
+ * services/contracts and real meters. Legacy bill-name groups (every
+ * exact name variant, typo or negative credit as its own "contract")
+ * never appear here — those bills stay ordinary rows on the Rezsi
+ * tételek tab, labelled from the full grouping.
+ *
+ * A bill the user explicitly attached to a meter (meterId) belongs to
+ * that meter's detail group — or to the configured contract holding
+ * the meter — even when it has no service link. Bills are never
+ * pulled in by name similarity, so a separate person's contract stays
+ * out of another contract's detail, chart and forecast.
+ *
+ * Identical configured displays (same property + name + type, with
+ * overlapping meter/bill ids or one side empty) merge into one entry
+ * with the union of display meters/bills; disjoint contracts that
+ * merely share a name stay separate.
+ */
+export function detailUtilityServiceGroups(
+  groups: UtilityServiceGroup[],
+): UtilityServiceGroup[] {
+  const candidates = groups
+    .filter((group) => !isLegacyBillGroup(group))
+    .map((group) => ({ ...group, meters: [...group.meters], bills: [...group.bills] }));
+
+  // Claim meter-attached bills from the legacy groups for the detail
+  // group holding that meter. First holder wins, so a bill is never
+  // counted under two contracts.
+  const claimedBillIds = new Set(candidates.flatMap((group) => group.bills.map((bill) => bill.id)));
+  for (const legacy of groups.filter(isLegacyBillGroup)) {
+    for (const bill of legacy.bills) {
+      if (bill.meterId == null || claimedBillIds.has(bill.id)) continue;
+      const holder = candidates.find((group) =>
+        group.meters.some((meter) => meter.id === bill.meterId));
+      if (holder) {
+        holder.bills.push(bill);
+        claimedBillIds.add(bill.id);
+      }
+    }
+  }
+
+  const deduped: UtilityServiceGroup[] = [];
+  for (const candidate of candidates) {
+    const index = deduped.findIndex(
+      (group) => sameDetailDisplay(group, candidate)
+        && detailGroupsOverlapOrOneEmpty(group, candidate),
+    );
+    if (index >= 0) deduped[index] = mergeDetailDisplay(deduped[index], candidate);
+    else deduped.push(candidate);
+  }
+  return deduped;
+}
+
+/** Detail groups bucketed by property, first-seen order, for <optgroup>. */
+export function detailGroupsByProperty(
+  groups: UtilityServiceGroup[],
+): Array<{ propertyLabel: string; groups: UtilityServiceGroup[] }> {
+  const buckets: Array<{ propertyLabel: string; groups: UtilityServiceGroup[] }> = [];
+  for (const group of groups) {
+    const propertyLabel = group.propertyLabel?.trim() || 'Hely nélkül';
+    const bucket = buckets.find((item) => item.propertyLabel === propertyLabel);
+    if (bucket) bucket.groups.push(group);
+    else buckets.push({ propertyLabel, groups: [group] });
+  }
+  return buckets;
+}
+
+/** Selector search over property, contract and type, accent-insensitive. */
+export function filterDetailGroups(
+  groups: UtilityServiceGroup[],
+  query: string,
+): UtilityServiceGroup[] {
+  const needle = normalizeSearchText(query);
+  if (!needle) return groups;
+  return groups.filter((group) =>
+    normalizeSearchText(
+      `${group.propertyLabel ?? ''} ${group.contractLabel} ${group.label} ${UTILITY_SERVICE_LABELS[group.serviceType]}`,
+    ).includes(needle));
+}
+
 /** Split a reading for the instrument display: integer digits + decimals. */
 export function splitReadingDigits(value: number | null | undefined): {
   integer: string;

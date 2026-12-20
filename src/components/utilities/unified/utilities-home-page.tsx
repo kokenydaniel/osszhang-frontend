@@ -18,6 +18,7 @@ import { Modal } from '@/components/ui/Modal';
 import { DatePicker } from '@/components/ui/DatePicker';
 import { FormField } from '@/components/ui/FormField';
 import { NativeSelect } from '@/components/ui/native-select';
+import { Input } from '@/components/ui/input';
 import { EmptyState, ModulePageSkeleton } from '@/components/design';
 import { ModalFormFooter } from '@/components/design/ModalFormFooter';
 import { useAuthStore } from '@/stores/useAuthStore';
@@ -38,6 +39,9 @@ import { utilitiesCalculations } from '@/calculations/utilities';
 import { metersCalculations } from '@/calculations/meters';
 import {
   agentTaskStatusAfter,
+  detailGroupsByProperty,
+  detailUtilityServiceGroups,
+  filterDetailGroups,
   groupUtilityServices,
   isInternetUtilityName,
   latestBill,
@@ -130,6 +134,7 @@ export function UtilitiesHomePage() {
     initialPropertyLabel?: string | null;
   } | null>(null);
   const [readingMeter, setReadingMeter] = useState<Meter | null>(null);
+  const [detailQuery, setDetailQuery] = useState('');
   const [payingBill, setPayingBill] = useState<UtilityBill | null>(null);
   const [payDate, setPayDate] = useState(today());
   const [payerUserId, setPayerUserId] = useState<number | null>(null);
@@ -197,13 +202,45 @@ export function UtilitiesHomePage() {
     }),
     [bills, isPartial, members, meters, metersSettings.default_location, metersSettings.location_groups, services],
   );
+  // Részletek shows only real configured contracts and real meters.
+  // Legacy bill-name groups stay on the Rezsi tételek tab (labels
+  // below still come from the full grouping) and never flood this
+  // selector with every name variant.
+  const detailGroups = useMemo(() => detailUtilityServiceGroups(groups), [groups]);
   const validTypeParam =
     typeParam && UTILITY_SERVICE_TYPES.includes(typeParam) ? typeParam : null;
+  // An old link may still carry a legacy bill-group key: land on the
+  // detail group holding those bills (via the attached meter), not on
+  // the legacy group itself.
+  const legacyParamGroup = serviceParam
+    ? groups.find((group) => group.key === serviceParam && !detailGroups.some((item) => item.key === group.key))
+    : undefined;
+  const paramMeterId = serviceParam?.startsWith('meter:')
+    ? Number(serviceParam.slice('meter:'.length))
+    : null;
   const selectedGroup: UtilityServiceGroup | null =
-    groups.find((group) => group.key === serviceParam || String(group.service?.id) === serviceParam)
+    detailGroups.find((group) => group.key === serviceParam || String(group.service?.id) === serviceParam)
+    ?? (paramMeterId != null && Number.isFinite(paramMeterId)
+      ? detailGroups.find((group) => group.meters.some((meter) => meter.id === paramMeterId)) ?? null
+      : null)
+    ?? (legacyParamGroup
+      ? detailGroups.find((group) =>
+          group.bills.some((bill) => legacyParamGroup.bills.some((item) => item.id === bill.id))
+          || group.meters.some((meter) => legacyParamGroup.meters.some((item) => item.id === meter.id)))
+        ?? null
+      : null)
     ?? (validTypeParam
-      ? groups.find((group) => group.serviceType === validTypeParam) ?? null
-      : groups[0] ?? null);
+      ? detailGroups.find((group) => group.serviceType === validTypeParam) ?? null
+      : detailGroups[0] ?? null);
+  const meterLabels = useMemo(() => {
+    const labels: Record<number, string> = {};
+    for (const meter of meters) {
+      labels[meter.id] = meter.location?.trim()
+        ? `${meter.location.trim()} · ${meter.name}`
+        : meter.name;
+    }
+    return labels;
+  }, [meters]);
   const selectedType: UtilityServiceType =
     selectedGroup?.serviceType ?? validTypeParam ?? 'gas';
   // The agent calculates only for an explicitly configured contract;
@@ -422,6 +459,30 @@ export function UtilitiesHomePage() {
     void refreshAgent();
   };
 
+  // Selector search only when the list is long enough to need it; the
+  // selected contract always stays in the options so the select never
+  // silently shows a different contract than the page below it.
+  const detailSearchable = detailGroups.length > 8;
+  const filteredDetailGroups = detailSearchable
+    ? filterDetailGroups(detailGroups, detailQuery)
+    : detailGroups;
+  const visibleDetailGroups = selectedGroup
+    && !filteredDetailGroups.some((group) => group.key === selectedGroup.key)
+    ? [selectedGroup, ...filteredDetailGroups]
+    : filteredDetailGroups;
+  const detailOptionLabel = (group: UtilityServiceGroup): string => {
+    const sameDisplay = detailGroups.filter(
+      (item) => item.propertyLabel === group.propertyLabel
+        && item.contractLabel === group.contractLabel,
+    );
+    if (sameDisplay.length <= 1) return group.contractLabel;
+    const withType = `${group.contractLabel} · ${UTILITY_SERVICE_LABELS[group.serviceType]}`;
+    const sameWithType = sameDisplay.filter((item) => item.serviceType === group.serviceType);
+    return sameWithType.length <= 1
+      ? withType
+      : `${withType} · ${group.service ? 'szerződés' : 'óra'}`;
+  };
+
   const initialLoading =
     (utilitiesStatus === LoadableStatus.Unloaded || utilitiesStatus === LoadableStatus.Loading)
     && bills.length === 0;
@@ -499,23 +560,58 @@ export function UtilitiesHomePage() {
 
           {view === 'overview' ? (
             <div className="flex min-w-0 flex-wrap items-end gap-2.5">
-              <div className="min-w-0 flex-1 basis-56">
-                <FormField label="Szolgáltatás / szerződés">
-                  <NativeSelect
-                    aria-label="Szolgáltatás és szerződés választó"
-                    className="min-h-11"
-                    value={selectedGroup?.key ?? ''}
-                    onChange={(event) => {
-                      const group = groups.find((item) => item.key === event.target.value);
-                      if (group) navigate(view, group);
-                    }}
-                  >
-                    {groups.map((group) => (
-                      <option key={group.key} value={group.key}>{group.label}</option>
-                    ))}
-                  </NativeSelect>
-                </FormField>
-              </div>
+              {detailGroups.length > 1 ? (
+                <div className="min-w-0 flex-1 basis-56">
+                  {detailSearchable ? (
+                    <div className="mb-2">
+                      <FormField label="Keresés a szerződések és órák között">
+                        <Input
+                          type="search"
+                          aria-label="Keresés a szerződések és órák között"
+                          className="min-h-11"
+                          placeholder="Pl. gáz, nyaraló, villanyóra"
+                          value={detailQuery}
+                          onChange={(event) => setDetailQuery(event.target.value)}
+                        />
+                      </FormField>
+                      {filteredDetailGroups.length === 0 ? (
+                        <p className="mt-1.5 text-[13px] leading-snug text-[#9A5B06]">
+                          Nincs találat erre a keresésre. A jelenleg mutatott szerződés marad a
+                          listában.
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : null}
+                  <FormField label="Szolgáltatás / szerződés">
+                    <NativeSelect
+                      aria-label="Szolgáltatás és szerződés választó"
+                      className="min-h-11"
+                      value={selectedGroup?.key ?? ''}
+                      onChange={(event) => {
+                        const group = detailGroups.find((item) => item.key === event.target.value);
+                        if (group) navigate(view, group);
+                      }}
+                    >
+                      {!selectedGroup ? (
+                        <option value="" disabled>Válassz szerződést vagy órát</option>
+                      ) : null}
+                      {detailGroupsByProperty(visibleDetailGroups).map((bucket) => (
+                        <optgroup key={bucket.propertyLabel} label={bucket.propertyLabel}>
+                          {bucket.groups.map((group) => (
+                            <option key={group.key} value={group.key}>
+                              {detailOptionLabel(group)}
+                            </option>
+                          ))}
+                        </optgroup>
+                      ))}
+                    </NativeSelect>
+                  </FormField>
+                </div>
+              ) : detailGroups.length === 1 && selectedGroup ? (
+                <p className="min-w-0 flex-1 basis-56 break-words text-[15px] font-bold leading-tight text-[#0B3D6E]">
+                  {selectedGroup.label}
+                </p>
+              ) : null}
               {canEdit ? (
                 <Button type="button" size="sm" variant="outline" className="min-h-11 shrink-0 font-bold" onClick={() => openServiceEditor(null)}>
                   <Plus size={15} aria-hidden /> Új szolgáltatás / szerződés
@@ -583,7 +679,7 @@ export function UtilitiesHomePage() {
               description={
                 selectedType === 'solar'
                   ? 'Nincs napelem szolgáltatás, óra vagy számla rögzítve. Létrehozás után itt jelenik meg a vételezés, a betáplálás, a termelés és az önfogyasztás, szaldó vagy bruttó elszámolással. A számla képernyőképe vagy PDF-je feltölthető, de sosem kötelező.'
-                  : 'Nincs ehhez a típushoz óra vagy számla rögzítve. Hozz létre szolgáltatást, vagy rögzíts számlát kézzel — a fotózás sosem kötelező.'
+                  : 'Ehhez a típushoz még nincs valódi szerződés vagy óra rögzítve, ezért itt nincs mit mutatni. Hozz létre szolgáltatást / szerződést, vagy rögzíts órát a Közműórák fülön. A rezsi tételek ettől még a Rezsi tételek fülön elérhetők, számlát ott csatolsz a konkrét tételhez — a fotózás sosem kötelező.'
               }
               action={
                 canEdit ? (
@@ -647,10 +743,13 @@ export function UtilitiesHomePage() {
           billAgentSignals={billAgentSignals}
           canAttachDocument={canEdit || isPartial}
           attachableBillIds={attachableBillIds}
+          meterLabels={meterLabels}
           onAttachDocument={(bill) => openDocument(bill)}
           onOpenAgent={(bill) => {
-            const group = groups.find((item) => item.bills.some((entry) => entry.id === bill.id))
-              ?? groups.find((item) => item.service?.id === bill.serviceId)
+            const group = detailGroups.find((item) => item.bills.some((entry) => entry.id === bill.id))
+              ?? detailGroups.find((item) => bill.serviceId != null && item.service?.id === bill.serviceId)
+              ?? detailGroups.find((item) => bill.meterId != null
+                && item.meters.some((meter) => meter.id === bill.meterId))
               ?? selectedGroup;
             navigate('overview', group, group?.serviceType ?? selectedType);
           }}

@@ -55,6 +55,8 @@ interface UtilitiesPageContentProps {
   billAgentSignals?: Record<number, UtilityDocumentSignal>;
   attachableBillIds?: Record<number, boolean>;
   canAttachDocument?: boolean;
+  /** Meter display label per meter id, for duplicate-merge badges. */
+  meterLabels?: Record<number, string>;
   onAttachDocument?: (bill: UtilityBill) => void;
   onOpenAgent?: (bill: UtilityBill) => void;
   onOpenNewBill: () => void;
@@ -71,6 +73,7 @@ export function UtilitiesPageContent({
   billAgentSignals,
   canAttachDocument,
   attachableBillIds,
+  meterLabels,
   onAttachDocument,
   onOpenAgent,
   onOpenNewBill,
@@ -294,6 +297,8 @@ export function UtilitiesPageContent({
             billAgentSignals={billAgentSignals}
             canAttachDocument={canAttachDocument}
             attachableBillIds={attachableBillIds}
+            canMergeDuplicates={canEdit}
+            meterLabels={meterLabels}
             onAttachDocument={onAttachDocument}
             onOpenAgent={onOpenAgent}
             onEditBill={onEditBill}

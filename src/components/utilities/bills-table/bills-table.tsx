@@ -30,7 +30,9 @@ import { Modal } from '@/components/ui/Modal';
 import { useConfirmDelete } from '@/hooks/useConfirmDelete';
 import { BillRowActions } from './bill-row-actions';
 import { StatusBadge, StatusPill, EmptyState } from '@/components/design';
-import { ArrowRight, Bot, CalendarDays, Check, ChevronDown, Paperclip, Receipt } from 'lucide-react';
+import { ArrowRight, Bot, CalendarDays, Check, ChevronDown, Paperclip, Receipt, TriangleAlert } from 'lucide-react';
+import { likelyDuplicatePartners } from '@/calculations/utility-duplicates';
+import { DuplicateMergeModal } from './duplicate-merge-modal';
 import type { UtilityDocumentSignal } from '@/calculations/utility-document-link';
 import type { UserProfile, UtilityBill } from '@/types';
 import { utilityVisual } from '../utility-visual';
@@ -58,6 +60,10 @@ interface BillsTableProps {
   canAttachDocument?: boolean;
   /** When set, attachment is offered only for these bill ids. */
   attachableBillIds?: Record<number, boolean>;
+  /** Editors only (not reader/partial): offer duplicate merging. */
+  canMergeDuplicates?: boolean;
+  /** Meter display label per meter id, for the merge modal badges. */
+  meterLabels?: Record<number, string>;
   onAttachDocument?: (bill: UtilityBill) => void;
   onOpenAgent?: (bill: UtilityBill) => void;
   onEditBill: (bill: UtilityBill) => void;
@@ -107,6 +113,8 @@ export function UtilitiesBillsTable({
   billAgentSignals,
   canAttachDocument = false,
   attachableBillIds,
+  canMergeDuplicates = false,
+  meterLabels,
   onAttachDocument,
   onOpenAgent,
   onEditBill,
@@ -117,6 +125,13 @@ export function UtilitiesBillsTable({
   const todayStr = today();
   const [pendingId, setPendingId] = React.useState<number | null>(null);
   const [paymentDraft, setPaymentDraft] = React.useState<PaymentDraft | null>(null);
+  const [mergePair, setMergePair] = React.useState<[UtilityBill, UtilityBill] | null>(null);
+  // Likely duplicates inside this month list; flagged only, merging is
+  // the editor's explicit choice in the modal.
+  const duplicatePartners = React.useMemo(
+    () => (canMergeDuplicates ? likelyDuplicatePartners(sortedBills) : new Map<number, UtilityBill[]>()),
+    [canMergeDuplicates, sortedBills],
+  );
   // Bills start collapsed (compact summary row); explicit opens are
   // remembered for the session.
   const [openIds, setOpenIds] = React.useState<ReadonlySet<number>>(() => {
@@ -502,6 +517,35 @@ export function UtilitiesBillsTable({
                           ) : null}
                         </div>
                       ) : null}
+                      {canMergeDuplicates && duplicatePartners.get(bill.id)?.[0] ? (
+                        <div className="mt-2.5 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-[10px] border border-[#F0D9AE] bg-[#FCF6E9] p-3">
+                          <p className="min-w-0 flex-1 text-[13px] leading-snug text-[#40596F]">
+                            <span className="mb-1 inline-flex max-w-full items-center gap-1.5 rounded-full bg-[#FCF0DC] px-2 py-0.5 text-[11px] font-bold leading-tight text-[#9A5B06]">
+                              <TriangleAlert size={12} aria-hidden className="shrink-0" />
+                              <span className="min-w-0 break-words">Lehetséges duplikáció</span>
+                            </span>
+                            <span className="block break-words">
+                              Ebben a hónapban van még egy {duplicatePartners.get(bill.id)?.[0].type}{' '}
+                              tétel ugyanekkora összeggel ({formatHUF(bill.total)}), határidő:{' '}
+                              {shortUtilityDate(duplicatePartners.get(bill.id)?.[0].dueDate ?? bill.dueDate)}.
+                              Ha ugyanaz a számla szerepel kétszer, egyesítheted a kettőt.
+                            </span>
+                          </p>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="min-h-11 shrink-0 font-bold"
+                            onClick={() => {
+                              const partner = duplicatePartners.get(bill.id)?.[0];
+                              if (partner) setMergePair([bill, partner]);
+                            }}
+                            aria-label={`${bill.type}: lehetséges duplikáció egyesítése`}
+                          >
+                            Egyesítés…
+                          </Button>
+                        </div>
+                      ) : null}
                       {!isReader || (canAttachDocument && (!attachableBillIds || attachableBillIds[bill.id])) ? (
                         <div className="mt-2.5 flex flex-wrap items-center gap-2">
                           {!isReader ? (
@@ -563,6 +607,19 @@ export function UtilitiesBillsTable({
         </>
       )}
       <ConfirmDeleteModal />
+      {mergePair ? (
+        <DuplicateMergeModal
+          key={`${mergePair[0].id}-${mergePair[1].id}`}
+          pair={mergePair}
+          utilitySplitEnabled={utilitySplitEnabled}
+          utilityLabels={utilityLabels}
+          splitCtx={splitCtx}
+          members={members}
+          meterLabels={meterLabels}
+          onClose={() => setMergePair(null)}
+          onRefresh={onRefresh}
+        />
+      ) : null}
       <Modal
         isOpen={paymentDraft !== null}
         onClose={() => {

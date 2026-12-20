@@ -9,6 +9,7 @@ import type {
   UtilityDocumentFields,
   UtilityDocumentLinkResult,
   UtilityDocumentUsage,
+  UtilityDuplicateMergeResult,
   UtilityService,
   UtilityServicePayload,
 } from '@/types/utilities';
@@ -378,6 +379,70 @@ export class UtilitiesClient {
     try {
       const [status, response] = await this.apiClient.postJson(
         `${this.baseEndpoint}/documents/${extractionId}/undo-link`,
+        {},
+      );
+      if (status === StatusCodes.Http200 || status === StatusCodes.Http201) {
+        const result = unwrap<{ bill?: UtilityBill }>(response);
+        return {
+          ok: true,
+          bill: result?.bill ? normalizeUtilityBill(result.bill as RawUtilityBill) : undefined,
+        };
+      }
+      const body = (response ?? {}) as { message?: string };
+      return { ok: false, message: body.message };
+    } catch {
+      return { ok: false, message: 'Nem sikerült elérni a szervert a visszavonáshoz.' };
+    }
+  }
+
+  /**
+   * Merge a likely duplicate into the kept bill. Only ever called from
+   * the explicit „Egyesítem, a másikat törlöm” confirmation; the
+   * duplicate is deleted server-side and the merge can be undone via
+   * undoDuplicateMerge with the returned mergeId.
+   */
+  async mergeDuplicate(
+    keepId: number,
+    duplicateId: number,
+  ): Promise<
+    | { ok: true; result: UtilityDuplicateMergeResult }
+    | { ok: false; message?: string }
+  > {
+    try {
+      const [status, response] = await this.apiClient.postJson(
+        `${this.baseEndpoint}/${keepId}/merge-duplicate`,
+        { duplicateId, confirm: true },
+      );
+      if (status === StatusCodes.Http200 || status === StatusCodes.Http201) {
+        const result = unwrap<UtilityDuplicateMergeResult>(response);
+        if (result?.bill?.id != null && result.mergeId != null) {
+          return {
+            ok: true,
+            result: {
+              ...result,
+              bill: normalizeUtilityBill(result.bill as RawUtilityBill),
+              duplicateId: result.duplicateId ?? duplicateId,
+            },
+          };
+        }
+        return { ok: false, message: 'Az egyesítés válasza hiányos volt. Ellenőrizd a tételeket, mielőtt újra próbálod.' };
+      }
+      const body = (response ?? {}) as { message?: string };
+      return { ok: false, message: body.message };
+    } catch {
+      return { ok: false, message: 'Nem sikerült elérni a szervert az egyesítéshez.' };
+    }
+  }
+
+  /** Undo a duplicate merge: both bills come back as they were. */
+  async undoDuplicateMerge(mergeId: number | string): Promise<{
+    ok: boolean;
+    message?: string;
+    bill?: UtilityBill;
+  }> {
+    try {
+      const [status, response] = await this.apiClient.postJson(
+        `${this.baseEndpoint}/merges/${mergeId}/undo`,
         {},
       );
       if (status === StatusCodes.Http200 || status === StatusCodes.Http201) {
