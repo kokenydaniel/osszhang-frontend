@@ -82,9 +82,9 @@ describe('agent panel duplication and filtering', () => {
 });
 
 describe('meters view inside the unified page', () => {
-  it('receives the selected service filter from the home page', () => {
-    expect(homePage).toContain('filterMeterIds=');
-    expect(homePage).toContain('filterLabel=');
+  it('shows every meter on the Közműórák tab, none hidden behind assignment', () => {
+    expect(homePage).toContain('<MetersPage embedded />');
+    expect(homePage).not.toContain('filterMeterIds=');
   });
 
   it('renders no second H1 when embedded and counts real locations', () => {

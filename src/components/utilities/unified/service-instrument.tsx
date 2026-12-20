@@ -23,6 +23,8 @@ import { billShares, type SplitContext } from '@/calculations/utility-split';
 import {
   buildAnnualUtilitySeries,
   latestBill,
+  monthConsumptionLabel,
+  readingStatus,
   quotaTone,
   sortBillsNewestFirst,
   splitReadingDigits,
@@ -63,6 +65,8 @@ interface ServiceInstrumentProps {
   splitCtx: SplitContext;
   members: Array<{ id: number; first_name: string; last_name: string; role?: string }>;
   splitLabels: { householdSideLabel: string; partnerSideLabel: string };
+  /** Stored reading-reminder day (0 = no schedule, never alarm). */
+  readingReminderDay?: number;
   services: UtilityService[];
   assignmentSuggestion: UtilityAssignmentSuggestion | null;
   onAssignExisting: (serviceId: number) => Promise<boolean>;
@@ -84,6 +88,7 @@ export function ServiceInstrument({
   splitCtx,
   members,
   splitLabels,
+  readingReminderDay = 0,
   services,
   assignmentSuggestion,
   onAssignExisting,
@@ -125,11 +130,20 @@ export function ServiceInstrument({
   const hasCurrentReading = sortedReadings.some(
     (reading) => reading.year === selectedYear && reading.month === selectedMonth && !reading.is_estimated,
   );
+  const readingState = primaryMeter
+    ? readingStatus({
+        hasCurrentMonthReading: hasCurrentReading,
+        reminderDay: readingReminderDay,
+        todayDay: new Date().getDate(),
+      })
+    : 'recorded';
   const status = anomalies.length > 0
     ? { label: 'Figyelmet kér', tone: 'bg-[#F5A623]' }
-    : primaryMeter && !hasCurrentReading
-      ? { label: 'Leolvasás hiányzik', tone: 'bg-[#F5A623]' }
-      : { label: 'Rendben', tone: 'bg-[#55D69A]' };
+    : readingState === 'due'
+      ? { label: 'Leolvasás esedékes', tone: 'bg-[#F5A623]' }
+      : readingState === 'stale'
+        ? { label: 'Nincs friss leolvasás', tone: 'bg-[#8FB3D9]' }
+        : { label: 'Rendben', tone: 'bg-[#55D69A]' };
 
   const consumptionValue = monthly?.consumption ?? bill?.consumptionQuantity ?? null;
   const shares = bill && splitEnabled ? billShares(bill, splitCtx) : [];
@@ -193,10 +207,13 @@ export function ServiceInstrument({
               <Link2 size={16} aria-hidden /> Hozzárendelésre vár — külön számoljuk
             </p>
             <p className="mt-1 text-[13px] leading-relaxed text-[#C8DCF1]">
-              Ez a {group.meters.length > 0 ? 'óra' : 'számlacsoport'} még nincs ingatlanhoz és
-              szerződéshez rendelve, ezért nem keverjük más ingatlan, szerződés vagy személy
+              {group.propertyLabel
+                ? `Ingatlan: ${group.propertyLabel}. Szerződéshez még nincs kötve`
+                : `Ez a ${group.meters.length > 0 ? 'óra' : 'számlacsoport'} még nincs ingatlanhoz és szerződéshez rendelve`}
+              , ezért nem keverjük más ingatlan, szerződés vagy személy
               fogyasztásával és költségével. Előrejelzést sem számolunk rá, amíg jóvá nem hagyod
-              a hozzárendelést.
+              a hozzárendelést. A tétel és az állás enélkül is megtalálható a Rezsi tételek
+              és Közműórák fülön.
             </p>
             {assignmentSuggestion ? (
               <p className="mt-2 text-[13px] leading-relaxed text-[#E3EEF9]">
@@ -305,7 +322,7 @@ export function ServiceInstrument({
           <div className="mt-4 grid grid-cols-2 gap-2.5">
             <div className="min-w-0 rounded-[13px] border border-white/15 bg-white/10 p-3">
               <small className="block text-[11px] font-bold uppercase tracking-wide text-[#B9D2EC]">
-                {selectedYear}. {selectedMonth}. havi fogyasztás
+                {monthConsumptionLabel(selectedYear, selectedMonth)}
               </small>
               <b className="mt-1 block truncate text-[17px] tabular-nums">{formatQuantity(consumptionValue, unit)}</b>
               <span className="mt-0.5 block text-xs leading-snug text-[#C8DCF1]">
@@ -447,14 +464,14 @@ export function ServiceInstrument({
             <div className="mt-3.5 grid grid-cols-2 gap-2.5">
               <div className="min-w-0 rounded-[12px] border border-[#E8EEF6] bg-[#F7F9FC] p-3">
                 <small className="block text-[11px] font-bold uppercase tracking-wide text-[#5A6B84]">Ki fizeti?</small>
-                <b className="mt-1 block truncate text-[13.5px] text-[#13233B]">{payerLabel ?? 'Még nincs rögzítve'}</b>
+                <b className="mt-1 block break-words text-[13.5px] leading-snug text-[#13233B]">{payerLabel ?? 'Még nincs rögzítve'}</b>
                 <span className="mt-0.5 block text-xs leading-snug text-[#5A6B84]">
                   {billPaid ? 'A kifizetéssel rögzítve' : 'Kifizetéskor választható'}
                 </span>
               </div>
               <div className="min-w-0 rounded-[12px] border border-[#E8EEF6] bg-[#F7F9FC] p-3">
                 <small className="block text-[11px] font-bold uppercase tracking-wide text-[#5A6B84]">Mikor?</small>
-                <b className="mt-1 block truncate text-[13.5px] text-[#13233B]">
+                <b className="mt-1 block break-words text-[13.5px] leading-snug text-[#13233B]">
                   {bill.paidDate ? formatDate(bill.paidDate) : 'Még nincs kifizetve'}
                 </b>
                 <span className="mt-0.5 block text-xs leading-snug text-[#5A6B84]">Határidő: {formatDate(bill.dueDate)}</span>
@@ -477,7 +494,11 @@ export function ServiceInstrument({
                   {shares.map((share) => (
                     <li key={share.key} className="flex min-w-0 items-baseline justify-between gap-3 py-2 text-[13px]">
                       <span className="min-w-0 break-words leading-snug text-[#40596F]">
-                        {share.name} · {share.percent}%
+                        {share.name}
+                        {share.isGroup
+                          ? ` (${share.memberUserIds.map((id) => members.find((m) => m.id === id) ? `${members.find((m) => m.id === id)?.first_name ?? ''} ${members.find((m) => m.id === id)?.last_name ?? ''}`.trim() : 'Családtag').join(' + ')})`
+                          : ''}{' '}
+                        · {share.percent}%
                       </span>
                       <b className="shrink-0 whitespace-nowrap tabular-nums text-[#13233B]">
                         {formatHUF(share.amount)}
@@ -621,7 +642,7 @@ export function ServiceAnnualChart({ group, selectedYear, selectedMonth }: Servi
               {sortBillsNewestFirst(group.bills).map((historyBill) => (
                 <li key={historyBill.id} className="flex min-w-0 items-baseline justify-between gap-3 border-t border-[#EEF2F7] py-2.5 text-[12.5px] first:border-0">
                   <span className="min-w-0">
-                    <b className="block truncate font-semibold text-[#13233B]">{historyBill.type}</b>
+                    <b className="block break-words font-semibold leading-snug text-[#13233B]">{historyBill.type}</b>
                     <span className="block text-[#5A6B84]">
                       {formatDate(historyBill.dueDate)}
                       {historyBill.periodStart && historyBill.periodEnd

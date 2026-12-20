@@ -79,13 +79,13 @@ export function MetersPage({ embedded = false, filterMeterIds, filterLabel }: Me
   return (
     <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4 max-lg:px-0.5 sm:gap-7">
       {embedded ? (
-        <div className="flex min-w-0 flex-wrap items-start gap-x-3 gap-y-2">
+        <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-start sm:gap-x-3">
           <div className="min-w-0 flex-1">
-            <h2 className="text-[19px] font-bold leading-tight text-[#0B3D6E]">Órák és leolvasások</h2>
+            <h2 className="text-[19px] font-bold leading-tight text-[#0B3D6E]">Közműórák</h2>
             <p className="mt-0.5 text-sm leading-snug text-[#5A7188]">
               {filtering
                 ? `Csak a kiválasztott szolgáltatás (${filterLabel ?? 'szolgáltatás'}) órái látszanak.`
-                : 'Minden közműóra látszik, szolgáltatástól függetlenül.'}
+                : 'Minden közműóra a legutóbbi állással. Állást az óra kártyáján tudsz felvinni.'}
             </p>
           </div>
           {(filterMeterIds != null && data.meters.length > visibleMeters.length) || showAllMeters ? (
@@ -143,14 +143,14 @@ export function MetersPage({ embedded = false, filterMeterIds, filterLabel }: Me
         <>
           {visibleMeters.length > 0 ? (
             <HeroCard
-              label="Tárgyhavi leolvasás hiányzik"
+              label="Tárgyhavi leolvasás még nincs"
               value={`${awaitingReading} közműóra`}
               icon={Gauge}
               className="max-sm:p-3.5 max-sm:[&>p:nth-of-type(2)]:text-[28px] max-sm:[&>p:nth-of-type(3)]:hidden max-sm:[&_dl]:mt-2.5 max-sm:[&_dl]:grid-cols-2 max-sm:[&_dl]:gap-x-3 max-sm:[&_dl]:pt-2.5 max-sm:[&_dl_dd]:text-base max-sm:[&_dl_dd:nth-of-type(2)]:text-[11px] max-sm:[&_dl_dd:nth-of-type(2)]:leading-tight max-sm:order-1 max-sm:[&>div]:hidden max-sm:[&_dl>div:nth-child(3)]:hidden [&_dd]:whitespace-nowrap"
-              negative={awaitingReading > 0}
+              negative={false}
               hint={
                 awaitingReading > 0
-                  ? 'A tárgyhavi állás még nincs rögzítve ezekhez az órákhoz.'
+                  ? 'A tárgyhavi állás még nincs rögzítve ezekhez az órákhoz. Csak akkor esedékes, ha beállítottál leolvasási emlékeztetőt.'
                   : undefined
               }
               note={
@@ -175,11 +175,11 @@ export function MetersPage({ embedded = false, filterMeterIds, filterLabel }: Me
 
           {visibleMissingMeters.length > 0 && (
             <AccentPanel
-              tone="danger"
+              tone="warning"
               icon={Gauge}
-              title="Aktuális leolvasások esedékesek"
+              title="Leolvasás esedékes a beállított emlékeztető alapján"
               className="max-sm:order-2 max-sm:p-3.5"
-              description={`${visibleMissingMeters.length} közműórához hiányzik a tárgyhavi állás.`}
+              description={`${visibleMissingMeters.length} közműórához még nincs tárgyhavi állás, és a beállított emlékeztető napja (${data.metersSettings.reading_reminder_day}.) már elmúlt.`}
             >
               <ul className="flex flex-col">
                 {visibleMissingMeters.map((m) => {
@@ -195,9 +195,9 @@ export function MetersPage({ embedded = false, filterMeterIds, filterLabel }: Me
                         aria-label={`${m.name} közműórához ugrás`}
                         className="min-w-0 flex-1 rounded-[8px] text-sm text-foreground/80 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                       >
-                        <b className="block truncate font-medium text-foreground">{m.name}</b>
-                        <span className="block truncate text-xs text-[#5A6B84]">
-                          {m.location || 'Nincs helyszín'} · leolvasás hiányzik
+                        <b className="block break-words font-medium leading-snug text-foreground">{m.name}</b>
+                        <span className="block break-words text-xs leading-snug text-[#5A6B84]">
+                          {m.location || 'Nincs helyszín'} · tárgyhavi állás még nincs
                         </span>
                       </a>
                       {!data.isReader && meter ? (
@@ -291,7 +291,7 @@ export function MetersPage({ embedded = false, filterMeterIds, filterLabel }: Me
                     {loc}
                   </span>
                 }
-                description={`${visibleLocationGroups[loc].length} közműóra · ${[...new Set(visibleLocationGroups[loc].map((meter) => (meter.location ?? '').trim() || 'Nincs helyszín'))].join(', ')} · hiányzó leolvasások elöl`}
+                description={`${visibleLocationGroups[loc].length} közműóra ezen az ingatlanon`}
               >
                 <div className="grid grid-cols-1 items-start gap-4 max-sm:gap-3 xl:grid-cols-2">
                   {visibleLocationGroups[loc].map((meter) => (

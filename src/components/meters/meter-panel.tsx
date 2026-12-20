@@ -390,18 +390,18 @@ export function MeterPanel({
               <Icon size={18} strokeWidth={2} aria-hidden />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[15px] font-bold leading-tight tracking-tight text-foreground sm:text-base">
-                {meter.name}
+              <span className="block break-words text-[15px] font-bold leading-tight tracking-tight text-foreground sm:text-base">
+                {meter.location ? `${meter.location} · ${meter.name}` : meter.name}
               </span>
-              <span className="mt-0.5 block truncate text-xs leading-tight text-muted-foreground">
+              <span className="mt-0.5 block break-words text-xs leading-tight text-muted-foreground">
                 {unit} · {meter.location} ·{' '}
-                {recordedThisMonth ? 'tárgyhavi megvan' : 'leolvasás hiányzik'}
+                {recordedThisMonth ? 'tárgyhavi megvan' : 'tárgyhavi állás még nincs'}
                 {latestReading ? ` · ${formatDate(latestReading.date)}` : ''}
               </span>
             </span>
             <span className={recordedThisMonth ? 'shrink-0 max-sm:hidden' : 'shrink-0'}>
               <StatusPill status={recordedThisMonth ? 'success' : 'warning'} dot>
-                {recordedThisMonth ? 'Tárgyhavi megvan' : 'Hiányzik'}
+                {recordedThisMonth ? 'Tárgyhavi megvan' : 'Még nincs'}
               </StatusPill>
             </span>
             <b className="shrink-0 whitespace-nowrap tabular-nums text-[15px] text-[#13233B]">

@@ -75,10 +75,10 @@ const TYPE_ICONS: Record<UtilityServiceType, LucideIcon> = {
   other: ReceiptText,
 };
 
-const VIEW_LABELS: Array<{ view: UtilitiesView; label: string; icon: LucideIcon }> = [
-  { view: 'overview', label: 'Áttekintés', icon: LayoutGrid },
-  { view: 'bills', label: 'Számlák és elszámolás', icon: ReceiptText },
-  { view: 'meters', label: 'Órák és leolvasások', icon: Gauge },
+const VIEW_LABELS: Array<{ view: UtilitiesView; label: string; shortLabel: string; icon: LucideIcon }> = [
+  { view: 'bills', label: 'Rezsi tételek', shortLabel: 'Rezsi tételek', icon: ReceiptText },
+  { view: 'meters', label: 'Közműórák', shortLabel: 'Közműórák', icon: Gauge },
+  { view: 'overview', label: 'Rendezés és részletek', shortLabel: 'Rendezés', icon: LayoutGrid },
 ];
 
 export function UtilitiesHomePage() {
@@ -132,11 +132,13 @@ export function UtilitiesHomePage() {
   const [paying, setPaying] = useState(false);
 
   const viewParam = searchParams.get('view');
+  // Simple first screen: the month's utility items, then the meters.
+  // Property/contract linking and the agent live under Rendezés.
   const view: UtilitiesView = isPartial
     ? 'bills'
-    : viewParam === 'bills' || viewParam === 'meters'
+    : viewParam === 'meters' || viewParam === 'overview'
       ? viewParam
-      : 'overview';
+      : 'bills';
   const serviceParam = searchParams.get('service');
   const typeParam = searchParams.get('type') as UtilityServiceType | null;
 
@@ -187,8 +189,9 @@ export function UtilitiesHomePage() {
     () => groupUtilityServices(services, isPartial ? [] : meters, bills, {
       locationGroups: metersSettings.location_groups,
       members,
+      defaultPropertyLabel: metersSettings.default_location,
     }),
-    [bills, isPartial, members, meters, metersSettings.location_groups, services],
+    [bills, isPartial, members, meters, metersSettings.default_location, metersSettings.location_groups, services],
   );
   const propertyLabels = useMemo(() => utilityPropertyLabels(groups), [groups]);
   const validTypeParam =
@@ -210,6 +213,21 @@ export function UtilitiesHomePage() {
   const assignmentSuggestion = selectedGroup
     ? suggestUtilityAssignment(selectedGroup, groups)
     : null;
+  const unlinkedGroups = useMemo(() => groups.filter((group) => group.unlinked), [groups]);
+  const bulkSuggestions = useMemo(
+    () => unlinkedGroups
+      .map((group) => ({ group, suggestion: suggestUtilityAssignment(group, groups) }))
+      .filter((entry) => entry.suggestion != null),
+    [groups, unlinkedGroups],
+  );
+  const [bulkAssigning, setBulkAssigning] = useState(false);
+  const billGroupLabels = useMemo(() => {
+    const labels: Record<number, string> = {};
+    for (const group of groups) {
+      for (const bill of group.bills) labels[bill.id] = group.label;
+    }
+    return labels;
+  }, [groups]);
 
   const navigate = (nextView: UtilitiesView, group: UtilityServiceGroup | null, type?: UtilityServiceType) => {
     const params = new URLSearchParams();
@@ -292,6 +310,67 @@ export function UtilitiesHomePage() {
     void refreshAgent();
     navigate(view, { ...selectedGroup, key: `service:${service.id}`, service: res[1] });
     return true;
+  };
+
+  /**
+   * One explicit approval for every unambiguous suggestion. Each link
+   * stays reversible in the service editor; records are not renamed
+   * or merged, only attached to a property + contract.
+   */
+  const approveAllSuggestions = async () => {
+    if (bulkAssigning || bulkSuggestions.length === 0) return;
+    setBulkAssigning(true);
+    let done = 0;
+    try {
+      const handledMeterIds = new Set<number>();
+      const handledBillIds = new Set<number>();
+      for (const { group, suggestion } of bulkSuggestions) {
+        if (!suggestion) continue;
+        const meterIds = suggestion.meterIds.filter((id) => !handledMeterIds.has(id));
+        const billIds = suggestion.billIds.filter((id) => !handledBillIds.has(id));
+        if (meterIds.length === 0 && billIds.length === 0) continue;
+        const candidate = groups.find((item) => item.key === suggestion.groupKey);
+        let ok = false;
+        if (candidate?.service) {
+          const service = candidate.service;
+          const res = await utilitiesClient.updateService(service.id, {
+            name: service.name,
+            serviceType: service.serviceType,
+            propertyLabel: service.propertyLabel ?? null,
+            meterIds: [...new Set([...service.meterIds, ...meterIds])],
+            billIds: [...new Set([...service.billIds, ...billIds])],
+          });
+          ok = res != null && res[0] === StatusCodes.Http200;
+        } else {
+          const res = await utilitiesClient.createService({
+            name: candidate?.contractLabel ?? group.contractLabel,
+            serviceType: group.serviceType,
+            propertyLabel: candidate?.propertyLabel ?? group.propertyLabel,
+            meterIds,
+            billIds,
+          });
+          ok = res != null && (res[0] === StatusCodes.Http200 || res[0] === StatusCodes.Http201);
+        }
+        if (ok) {
+          done += 1;
+          meterIds.forEach((id) => handledMeterIds.add(id));
+          billIds.forEach((id) => handledBillIds.add(id));
+        }
+      }
+      if (done > 0) {
+        addNotification(
+          `${done} hozzárendelés jóváhagyva. Mindegyik visszavonható a szolgáltatás szerkesztőjében.`,
+          'success',
+        );
+        void useUtilitiesStore.getState().fetch(true);
+        if (user?.household?.id) void useMetersStore.getState().fetch(user.household.id, true);
+        void refreshAgent();
+      } else {
+        addNotification('A hozzárendelés nem sikerült. Próbáld egyesével.', 'error');
+      }
+    } finally {
+      setBulkAssigning(false);
+    }
   };
 
   const handleBillSaved = (bill: UtilityBill) => {
@@ -415,23 +494,69 @@ export function UtilitiesHomePage() {
           <p className="text-sm leading-snug text-[#5A7188]">
             {isPartial
               ? 'A saját részed a közös számlákból és az elszámolás.'
-              : 'Ingatlanonként és szerződésenként külön: óra, fogyasztás, számla és elszámolás.'}
+              : 'Rezsi tételek és közműórák egy helyen. Dokumentumot nem kötelező feltölteni.'}
           </p>
         </div>
         {canEdit && !isPartial ? (
-          <Button
-            type="button"
-            size="sm"
-            className="min-h-11 shrink-0 font-bold"
-            onClick={() => openServiceEditor(null)}
-          >
-            <Plus size={15} aria-hidden /> Új szolgáltatás
-          </Button>
+          <span className="flex shrink-0 flex-wrap gap-2">
+            <Button
+              type="button"
+              size="sm"
+              className="min-h-11 font-bold"
+              onClick={() => {
+                setEditingBill(null);
+                setBillModalOpen(true);
+              }}
+            >
+              <Plus size={15} aria-hidden /> Új rezsitétel
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="min-h-11 font-bold"
+              onClick={() => setDocumentOpen(true)}
+            >
+              <ReceiptText size={15} aria-hidden /> Számla feltöltése
+            </Button>
+          </span>
         ) : null}
       </header>
 
       {!isPartial ? (
         <>
+          <div className="grid grid-cols-3 gap-1 rounded-[12px] border border-[#D9E2EF] bg-white p-1" role="tablist" aria-label="Nézet">
+            {VIEW_LABELS.map(({ view: itemView, label, shortLabel, icon: Icon }) => (
+              <button
+                key={itemView}
+                type="button"
+                role="tab"
+                aria-label={label}
+                aria-selected={view === itemView}
+                onClick={() => navigate(itemView, selectedGroup, selectedType)}
+                className={`inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-[9px] px-2 text-[12.5px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#125E9F]/50 ${
+                  view === itemView ? 'bg-[#0B3D6E] text-white' : 'text-[#43546E]'
+                }`}
+              >
+                <Icon size={15} aria-hidden className="shrink-0" />
+                <span className="break-words leading-tight sm:hidden">{shortLabel}</span>
+                <span className="hidden break-words leading-tight sm:inline">{label}</span>
+              </button>
+            ))}
+          </div>
+
+          {view === 'overview' ? (
+            <>
+          <p className="text-[13px] leading-relaxed text-[#5A6B84]">
+            Itt kötheted össze opcionálisan a számlát és az órát ingatlanonként és
+            szerződésenként. A normál használathoz nem kell: a rezsi tételek és az
+            óraállások enélkül is működnek.
+          </p>
+          {canEdit ? (
+            <Button type="button" size="sm" variant="outline" className="min-h-11 self-start font-bold" onClick={() => openServiceEditor(null)}>
+              <Plus size={15} aria-hidden /> Új szolgáltatás / szerződés
+            </Button>
+          ) : null}
           {propertyLabels.length > 1 ? (
             <nav aria-label="Ingatlan választó" className="flex min-w-0 flex-wrap gap-2">
               {propertyLabels.map((property) => {
@@ -480,9 +605,7 @@ export function UtilitiesHomePage() {
                     }`}
                   >
                     <Icon size={15} aria-hidden className="shrink-0" />
-                    <span className="break-words text-left">
-                      {propertyLabels.length > 1 ? group.contractLabel : group.label}
-                    </span>
+                    <span className="break-words text-left">{group.label}</span>
                     {group.unlinked ? (
                       <span className="text-[11px] font-semibold opacity-80">hozzárendelésre vár</span>
                     ) : null}
@@ -491,23 +614,58 @@ export function UtilitiesHomePage() {
               })}
           </nav>
 
-          <div className="grid grid-cols-3 gap-1 rounded-[12px] border border-[#D9E2EF] bg-white p-1" role="tablist" aria-label="Nézet">
-            {VIEW_LABELS.map(({ view: itemView, label, icon: Icon }) => (
-              <button
-                key={itemView}
-                type="button"
-                role="tab"
-                aria-selected={view === itemView}
-                onClick={() => navigate(itemView, selectedGroup, selectedType)}
-                className={`inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-[9px] px-2 text-[12.5px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#125E9F]/50 ${
-                  view === itemView ? 'bg-[#0B3D6E] text-white' : 'text-[#43546E]'
-                }`}
-              >
-                <Icon size={15} aria-hidden className="shrink-0" />
-                <span className="truncate">{label}</span>
-              </button>
-            ))}
-          </div>
+          {canEdit && unlinkedGroups.length > 0 ? (
+            <details className="min-w-0 rounded-[12px] border border-[#F0D9AE] bg-[#FDF6E9] p-3.5">
+              <summary className="flex min-h-11 cursor-pointer flex-wrap items-center gap-x-2 gap-y-1 text-sm font-bold text-[#7A4A06]">
+                <span className="min-w-0 flex-1 break-words">
+                  Hozzárendelésre vár: {unlinkedGroups.length} óra/számlacsoport
+                </span>
+                <span className="text-xs font-semibold">külön számoljuk, nem keverjük</span>
+              </summary>
+              <p className="mt-1 text-[13px] leading-relaxed text-[#7A4A06]">
+                Ezek még nincsenek szerződéshez kötve, ezért fogyasztásuk és költségük nem
+                keveredik más ingatlanéval vagy személyével. Egyértelmű esetben javaslatot
+                mutatunk; mentés csak a jóváhagyásod után történik, és visszavonható.
+              </p>
+              <ul className="mt-2 flex flex-col divide-y divide-[#F0D9AE]">
+                {unlinkedGroups.map((group) => {
+                  const suggestion = suggestUtilityAssignment(group, groups);
+                  return (
+                    <li key={group.key} className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-2 text-[13px]">
+                      <span className="min-w-0 flex-1 break-words font-semibold text-[#13233B]">
+                        {group.label}
+                        <span className="block text-xs font-medium text-[#7A4A06]">
+                          {suggestion
+                            ? `Javaslat: ${suggestion.label}`
+                            : 'Nincs egyértelmű javaslat — válassz szerződést a csoport megnyitása után.'}
+                        </span>
+                      </span>
+                      <button
+                        type="button"
+                        className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-[#E3C98F] bg-white px-3 text-xs font-bold text-[#7A4A06]"
+                        onClick={() => navigate('overview', group)}
+                      >
+                        Megnyitás
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              {bulkSuggestions.length > 0 ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  className="mt-2 min-h-11 font-bold"
+                  loading={bulkAssigning}
+                  onClick={() => void approveAllSuggestions()}
+                >
+                  {bulkSuggestions.length} egyértelmű javaslat jóváhagyása egyszerre
+                </Button>
+              ) : null}
+            </details>
+          ) : null}
+            </>
+          ) : null}
         </>
       ) : null}
 
@@ -525,6 +683,7 @@ export function UtilitiesHomePage() {
               splitCtx={splitCtx}
               members={members}
               splitLabels={splitLabels}
+              readingReminderDay={metersSettings.reading_reminder_day}
               onPhoto={() => setDocumentOpen(true)}
               onManualReading={setReadingMeter}
               services={services}
@@ -617,8 +776,7 @@ export function UtilitiesHomePage() {
         <UtilitiesPageContent
           data={{ bills, settlements }}
           embedded
-          scopeBillIds={selectedGroup ? selectedGroup.bills.map((bill) => bill.id) : undefined}
-          scopeLabel={selectedGroup?.label}
+          billGroupLabels={billGroupLabels}
           onRefresh={() => void useUtilitiesStore.getState().fetch(true)}
           onOpenNewBill={() => {
             setEditingBill(null);
@@ -632,11 +790,7 @@ export function UtilitiesHomePage() {
       ) : null}
 
       {view === 'meters' && !isPartial ? (
-        <MetersPage
-          embedded
-          filterMeterIds={selectedGroup ? selectedGroup.meters.map((meter) => meter.id) : []}
-          filterLabel={selectedGroup?.label ?? UTILITY_SERVICE_LABELS[selectedType]}
-        />
+        <MetersPage embedded />
       ) : null}
       {view === 'meters' && metersStatus === LoadableStatus.Error ? (
         <p className="text-sm text-[#9A5B06]">Az órák betöltése nem sikerült. A számlák ettől még elérhetők.</p>
@@ -668,6 +822,16 @@ export function UtilitiesHomePage() {
         contractLabel={selectedGroup?.contractLabel}
         services={services}
         members={members}
+        hasSolarService={selectedType === 'solar' || services.some((service) => service.serviceType === 'solar')}
+        defaultDistribution={
+          selectedGroup && selectedGroup.bills.length > 0
+          && selectedGroup.bills.every((bill) => bill.splitRule !== 'shared')
+            ? 'private'
+            : 'shared'
+        }
+        defaultPrivateOwnerId={
+          selectedGroup?.bills.find((bill) => bill.privateOwnerUserId != null)?.privateOwnerUserId ?? null
+        }
         splitParticipants={splitEnabled ? splitCtx.defaultParticipants : null}
         onClose={() => setDocumentOpen(false)}
         onSaved={(bill) => {

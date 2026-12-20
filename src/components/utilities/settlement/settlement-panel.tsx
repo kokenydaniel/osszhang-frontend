@@ -32,6 +32,8 @@ interface SettlementPanelProps {
   splitCtx: SplitContext;
   /** The selected month's bills. */
   bills: UtilityBill[];
+  /** Property · contract label per bill id for subtotals. */
+  billGroupLabels?: Record<number, string>;
   viewerId: number | null;
   /** Partial participants see only their own balance and transfers. */
   isPartial: boolean;
@@ -60,6 +62,7 @@ export function UtilitiesSettlementPanel({
   utilityLabels,
   splitCtx,
   bills,
+  billGroupLabels,
   viewerId,
   isPartial,
   selectedMonth,
@@ -359,9 +362,9 @@ export function UtilitiesSettlementPanel({
           </ul>
           {!monthSettlement ? (
             <p className="mt-1.5 text-[13px] leading-relaxed text-[#5A6B84]">
-              Nem kell minden számlát külön visszafizetni: a rendszer összevonja az összes
-              kifizetett számlát, és a legkevesebb átutalással mutatja, ki kinek mennyivel
-              tartozik.
+              Nem kell minden számlát külön visszafizetni: azonos résztvevők között a
+              rendszer nettósítja a kifizetett tételeket, ingatlanonként és szerződésenként
+              részösszeggel. Magánköltség nem keveredik a közös részbe.
             </p>
           ) : null}
         </div>
@@ -382,8 +385,22 @@ export function UtilitiesSettlementPanel({
             <span className="min-w-0 flex-1">Pontos bontás számlánként</span>
           </summary>
           <div className="border-t border-[#D9E2EF] px-3 py-2.5 text-[13px] leading-relaxed text-[#40596F]">
-            <ul className="flex flex-col gap-2">
-              {settlement.breakdown.map((entry) => (
+            {(() => {
+              const byGroup = new Map<string, typeof settlement.breakdown>();
+              for (const entry of settlement.breakdown) {
+                const label = billGroupLabels?.[entry.billId] ?? 'Egyéb tételek';
+                byGroup.set(label, [...(byGroup.get(label) ?? []), entry]);
+              }
+              return [...byGroup.entries()].map(([label, entries]) => (
+                <div key={label} className="mb-3 last:mb-0">
+                  <p className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 border-b border-[#D9E2EF] pb-1">
+                    <b className="min-w-0 break-words text-[#0B3D6E]">{label}</b>
+                    <b className="shrink-0 whitespace-nowrap tabular-nums text-[#13233B]">
+                      részösszeg {formatHUF(entries.reduce((sum, e) => sum + e.total, 0))}
+                    </b>
+                  </p>
+            <ul className="mt-2 flex flex-col gap-2">
+              {entries.map((entry) => (
                 <li key={entry.billId} className="min-w-0">
                   <span className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3">
                     <span className="min-w-0">
@@ -428,6 +445,9 @@ export function UtilitiesSettlementPanel({
                 </li>
               ))}
             </ul>
+                </div>
+              ));
+            })()}
           </div>
         </details>
       ) : null}

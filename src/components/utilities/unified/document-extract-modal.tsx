@@ -59,6 +59,11 @@ interface DocumentExtractModalProps {
   contractLabel?: string;
   services?: UtilityService[];
   members?: Array<{ id: number; name: string }>;
+  /** Solar settlement modes only when a solar service actually exists. */
+  hasSolarService?: boolean;
+  /** Stored bearer rule of the selected contract. */
+  defaultDistribution?: 'shared' | 'private';
+  defaultPrivateOwnerId?: number | null;
   /** Household default split, snapshotted like a manually created bill. */
   splitParticipants?: UtilitySplitParticipant[] | null;
   onClose: () => void;
@@ -74,6 +79,9 @@ export function DocumentExtractModal({
   contractLabel,
   services = [],
   members = [],
+  hasSolarService = false,
+  defaultDistribution = 'shared',
+  defaultPrivateOwnerId = null,
   splitParticipants,
   onClose,
   onSaved,
@@ -86,8 +94,8 @@ export function DocumentExtractModal({
   const [assignmentServiceId, setAssignmentServiceId] = useState(serviceId ? String(serviceId) : '');
   const [assignmentWarning, setAssignmentWarning] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [distribution, setDistribution] = useState<'shared' | 'private'>('shared');
-  const [privateOwnerId, setPrivateOwnerId] = useState('');
+  const [distribution, setDistribution] = useState<'shared' | 'private'>(defaultDistribution);
+  const [privateOwnerId, setPrivateOwnerId] = useState(defaultPrivateOwnerId ? String(defaultPrivateOwnerId) : '');
   const form = useForm<DocumentFormValues>({
     defaultValues: {
       type: contractLabel ?? UTILITY_SERVICE_LABELS[serviceType],
@@ -389,7 +397,7 @@ export function DocumentExtractModal({
                   setAssignmentWarning(null);
                 }}
               >
-                <option value="">Hozzárendelésre vár (nem keverjük máshoz)</option>
+                <option value="">Hozzárendelésre vár</option>
                 {services
                   .filter((service) => !isInternetUtilityName(service.name))
                   .map((service) => (
@@ -449,8 +457,8 @@ export function DocumentExtractModal({
                 <option value="">Nincs megadva</option>
                 <option value="actual">Tényleges fogyasztás</option>
                 <option value="advance">Átalány / részszámla</option>
-                <option value="szaldo">Szaldó (napelem)</option>
-                <option value="brutto">Bruttó (napelem)</option>
+                {hasSolarService ? <option value="szaldo">Szaldó (napelem)</option> : null}
+                {hasSolarService ? <option value="brutto">Bruttó (napelem)</option> : null}
               </NativeSelect>
             </FormField>
             {renderField('advanceAmount', 'number')}

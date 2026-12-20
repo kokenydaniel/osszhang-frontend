@@ -843,11 +843,13 @@ Válasz: egyetlen egész szám, semmi más.`;
     for (const meter of meters) {
       const loc = (meter.location ?? '').trim();
       const locKey = normalize(loc);
-      const matched = groups.find(
-        (g) =>
-          normalize(g.name) === locKey ||
-          g.locations.some((l) => normalize(l) === locKey),
-      );
+      // A group bundling several distinct places must not merge them
+      // under one heading: each stored location is its own property.
+      // Only a group naming exactly this single place may rename it.
+      const matched = groups.find((g) => {
+        const locations = [...new Set(g.locations.map((l) => normalize(l)).filter(Boolean))];
+        return locations.length === 1 && locations[0] === locKey;
+      });
       const key = matched?.name.trim() || loc || 'Nincs helyszín';
       if (!acc[key]) acc[key] = [];
       acc[key].push(meter);
