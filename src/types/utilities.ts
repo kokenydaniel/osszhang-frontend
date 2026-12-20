@@ -122,6 +122,10 @@ export interface UtilityBill {
   overLimitQuantity?: number | null;
   overLimitUnitPrice?: number | null;
   documentExtractionId?: number | null;
+  /** Every linked document extraction, including older hidden links. */
+  documentExtractionIds?: number[];
+  /** Distinct attached documents; same file linked twice counts once. */
+  documentCount?: number;
 }
 
 export type UtilitySettlementDirection = 'partner_pays_household' | 'household_pays_partner';

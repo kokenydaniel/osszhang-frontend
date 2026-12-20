@@ -102,6 +102,24 @@ function unwrap<T>(response: object | null): T | null {
   return response as T;
 }
 
+/** Hungarian merge/undo error from an API body, validation errors included. */
+export function mergeErrorMessage(response: unknown, fallback = 'Az egyesítés nem sikerült. Mindkét tétel megmaradt.'): string {
+  const body = (response ?? {}) as {
+    message?: unknown;
+    errors?: Record<string, unknown>;
+  };
+  if (typeof body.message === 'string' && body.message.trim() !== '') {
+    return body.message;
+  }
+  for (const value of Object.values(body.errors ?? {})) {
+    if (Array.isArray(value) && typeof value[0] === 'string' && value[0].trim() !== '') {
+      return value[0];
+    }
+    if (typeof value === 'string' && value.trim() !== '') return value;
+  }
+  return fallback;
+}
+
 export class UtilitiesClient {
   constructor(protected apiClient: ApiClient, protected baseEndpoint = 'utilities') {}
 
@@ -388,8 +406,7 @@ export class UtilitiesClient {
           bill: result?.bill ? normalizeUtilityBill(result.bill as RawUtilityBill) : undefined,
         };
       }
-      const body = (response ?? {}) as { message?: string };
-      return { ok: false, message: body.message };
+      return { ok: false, message: mergeErrorMessage(response, 'A visszavonás nem sikerült.') };
     } catch {
       return { ok: false, message: 'Nem sikerült elérni a szervert a visszavonáshoz.' };
     }
@@ -427,10 +444,9 @@ export class UtilitiesClient {
         }
         return { ok: false, message: 'Az egyesítés válasza hiányos volt. Ellenőrizd a tételeket, mielőtt újra próbálod.' };
       }
-      const body = (response ?? {}) as { message?: string };
-      return { ok: false, message: body.message };
+      return { ok: false, message: mergeErrorMessage(response) };
     } catch {
-      return { ok: false, message: 'Nem sikerült elérni a szervert az egyesítéshez.' };
+      return { ok: false, message: 'Nem sikerült elérni a szervert az egyesítéshez. Mindkét tétel megmaradt.' };
     }
   }
 
@@ -452,8 +468,7 @@ export class UtilitiesClient {
           bill: result?.bill ? normalizeUtilityBill(result.bill as RawUtilityBill) : undefined,
         };
       }
-      const body = (response ?? {}) as { message?: string };
-      return { ok: false, message: body.message };
+      return { ok: false, message: mergeErrorMessage(response) };
     } catch {
       return { ok: false, message: 'Nem sikerült elérni a szervert a visszavonáshoz.' };
     }
