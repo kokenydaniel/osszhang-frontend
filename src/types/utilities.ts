@@ -224,6 +224,18 @@ export type RawUtilityBill = Omit<
   } | null;
 };
 
+/**
+ * Result of merging a likely duplicate into the kept bill: the kept
+ * bill (payment/payer/distribution/document/meter preserved, gaps
+ * filled from the duplicate), the merge record for undo, and the
+ * deleted duplicate's id.
+ */
+export interface UtilityDuplicateMergeResult {
+  bill: UtilityBill;
+  mergeId: number | string;
+  duplicateId: number;
+}
+
 export type UtilityServiceType = 'gas' | 'water' | 'electricity' | 'solar' | 'other';
 
 export interface UtilityService {

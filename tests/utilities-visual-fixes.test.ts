@@ -38,7 +38,7 @@ describe('service selector without data (solar)', () => {
   it('does not fall back to the first group for an explicit valid type', () => {
     expect(homePage).toContain('validTypeParam');
     expect(homePage).toContain(
-      'groups.find((group) => group.serviceType === validTypeParam) ?? null',
+      'detailGroups.find((group) => group.serviceType === validTypeParam) ?? null',
     );
     expect(homePage).not.toContain('?? groups[0]\n    ?? null');
   });
