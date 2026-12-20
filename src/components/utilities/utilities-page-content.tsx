@@ -50,6 +50,7 @@ interface UtilitiesPageContentProps {
   /** When set, summary/table show only this property+contract; settlement stays whole-month. */
   scopeBillIds?: number[];
   scopeLabel?: string;
+  billGroupLabels?: Record<number, string>;
   onOpenNewBill: () => void;
   onEditBill: (bill: UtilityBill) => void;
   onRefresh: () => void;
@@ -60,6 +61,7 @@ export function UtilitiesPageContent({
   embedded = false,
   scopeBillIds,
   scopeLabel,
+  billGroupLabels,
   onOpenNewBill,
   onEditBill,
   onRefresh,
@@ -174,7 +176,7 @@ export function UtilitiesPageContent({
       <header className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
         <div className="min-w-0 flex-1">
           {embedded ? (
-            <h2 className="text-[20px] font-bold leading-tight text-[#0B3D6E]">Számlák és elszámolás</h2>
+            <h2 className="text-[20px] font-bold leading-tight text-[#0B3D6E]">Rezsi tételek</h2>
           ) : (
             <h1 className="text-[26px] font-bold leading-tight text-[#0B3D6E]">Rezsi és közművek</h1>
           )}
@@ -242,9 +244,9 @@ export function UtilitiesPageContent({
         {utilitySplitEnabled ? (
         <div className="min-w-0 lg:col-start-2 lg:row-start-2">
           <p className="mb-2 text-xs leading-relaxed text-[#5A6B84]">
-            Az elszámolás az egész hónap összes ingatlanát és szerződését nettósítja,
-            számlánkénti pontos bontással; a fenti összesítő és lista csak a kiválasztott
-            szerződést mutatja.
+            Az elszámolás a hónap összes kifizetett tételéből számol, ingatlanonként és
+            szerződésenként részösszeggel, pontos tételbontással. A végső átutalás csak
+            azonos résztvevők között nettósít; magánköltség külön marad.
           </p>
           <UtilitiesSettlementPanel
             monthSettlement={monthSettlement}
@@ -253,6 +255,7 @@ export function UtilitiesPageContent({
             utilityLabels={utilityLabels}
             splitCtx={splitCtx}
             bills={utilitiesCalculations.sortBillsByDueDate(monthBills)}
+            billGroupLabels={billGroupLabels}
             viewerId={user?.id != null ? Number(user.id) : null}
             isPartial={isPartial}
             selectedMonth={selectedMonth}
@@ -276,6 +279,7 @@ export function UtilitiesPageContent({
             currentUserId={user?.id != null ? Number(user.id) : null}
             defaultPayerUserId={utilitiesSettings.default_payer_user_id}
             isReader={isReader}
+            billGroupLabels={billGroupLabels}
             onEditBill={onEditBill}
             onRefresh={onRefresh}
           />

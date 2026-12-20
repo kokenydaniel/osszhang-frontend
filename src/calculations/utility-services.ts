@@ -83,6 +83,10 @@ export interface UtilityServiceGroup {
 export interface UtilityGroupingOptions {
   locationGroups?: Array<{ name: string; locations: string[] }>;
   members?: Array<{ id: number; name: string }>;
+  /** Stored primary place (meters default location). Legacy bills whose
+   *  name carries no other property token are shown under it; their
+   *  contract link still needs explicit assignment. */
+  defaultPropertyLabel?: string | null;
 }
 
 const normalizeIdentity = (value: string | null | undefined): string =>
@@ -95,12 +99,37 @@ export function propertyLabelForMeter(
   const location = (meter.location ?? '').trim();
   if (!location) return null;
   const key = normalizeIdentity(location);
-  const matched = locationGroups.find(
-    (group) =>
-      normalizeIdentity(group.name) === key
-      || group.locations.some((item) => normalizeIdentity(item) === key),
-  );
+  // A location group that bundles several distinct places (e.g. a home
+  // and a holiday home under one heading) must not merge them into one
+  // property: the meter's own stored location is the property. Only a
+  // group naming exactly this single place may rename it.
+  const matched = locationGroups.find((group) => {
+    const locations = [...new Set(group.locations.map((item) => normalizeIdentity(item)).filter(Boolean))];
+    return locations.length === 1 && locations[0] === key;
+  });
   return matched?.name.trim() || location;
+}
+
+/**
+ * Display property for a legacy bill: an exact stored property token in
+ * the bill name wins; otherwise the stored primary place applies. This
+ * only labels the group — records are never rewritten or merged, and
+ * the contract link still waits for explicit assignment.
+ */
+export function propertyLabelForBill(
+  billName: string,
+  knownProperties: string[],
+  defaultPropertyLabel?: string | null,
+): string | null {
+  const name = ` ${normalizeIdentity(billName)} `;
+  const tokenMatch = knownProperties
+    .filter((property) => property.trim().length > 0)
+    .sort((a, b) => b.length - a.length)
+    .find((property) => name.includes(` ${normalizeIdentity(property)} `)
+      || name.trimStart().startsWith(`${normalizeIdentity(property)} `)
+      || name.trimEnd().endsWith(` ${normalizeIdentity(property)}`));
+  if (tokenMatch) return tokenMatch.trim();
+  return defaultPropertyLabel?.trim() || null;
 }
 
 function billOwnerIdentity(bill: UtilityBill, members: UtilityGroupingOptions['members'] = []): {
@@ -181,12 +210,17 @@ export function groupUtilityServices(
     });
   }
 
+  const knownProperties = [...new Set([
+    ...groups.map((group) => group.propertyLabel).filter((label): label is string => Boolean(label)),
+    ...(options.defaultPropertyLabel?.trim() ? [options.defaultPropertyLabel.trim()] : []),
+  ])];
   const pendingBills = new Map<string, UtilityServiceGroup>();
   for (const bill of bills.filter((item) => !claimedBillIds.has(item.id) && !isInternetUtilityName(item.type))) {
     const serviceType = billServiceType(bill, services);
     const owner = billOwnerIdentity(bill, options.members);
     const exactName = bill.type.trim() || UTILITY_SERVICE_LABELS[serviceType];
-    const key = `pending-bill:${serviceType}:${normalizeIdentity(exactName)}:${owner.key}`;
+    const propertyLabel = propertyLabelForBill(exactName, knownProperties, options.defaultPropertyLabel);
+    const key = `pending-bill:${serviceType}:${normalizeIdentity(propertyLabel)}:${normalizeIdentity(exactName)}:${owner.key}`;
     const existing = pendingBills.get(key);
     if (existing) {
       existing.bills.push(bill);
@@ -199,9 +233,9 @@ export function groupUtilityServices(
       key,
       service: null,
       serviceType,
-      propertyLabel: null,
+      propertyLabel,
       contractLabel,
-      label: contractLabel,
+      label: propertyLabel ? `${propertyLabel} · ${contractLabel}` : contractLabel,
       meters: [],
       bills: [bill],
       unlinked: true,
@@ -241,7 +275,15 @@ export function suggestUtilityAssignment(
       && normalizeIdentity(candidate.propertyLabel)
       && normalizeIdentity(candidate.propertyLabel) === normalizeIdentity(group.propertyLabel),
   );
-  const candidates = propertyMatches.length > 0 ? propertyMatches : groups.filter((candidate) => {
+  // Same property + type: a configured service or a meter is the natural
+  // contract anchor. Another pending bill group (e.g. an old name
+  // variant) is only suggested when it is the sole candidate, so name
+  // variants can join the same contract without renaming records.
+  const anchored = propertyMatches.filter(
+    (candidate) => candidate.service != null || candidate.meters.length > 0,
+  );
+  const ranked = anchored.length > 0 ? anchored : propertyMatches;
+  const candidates = ranked.length > 0 ? ranked : groups.filter((candidate) => {
     if (candidate.key === group.key || candidate.serviceType !== group.serviceType) return false;
     const property = normalizeIdentity(candidate.propertyLabel);
     const groupProperty = normalizeIdentity(group.propertyLabel);
@@ -381,4 +423,31 @@ export function quotaTone(used: number, limit: number): 'ok' | 'near' | 'over' {
   if (ratio > 1) return 'over';
   if (ratio >= 0.8) return 'near';
   return 'ok';
+}
+
+export type ReadingStatus = 'recorded' | 'due' | 'stale';
+
+/**
+ * A reading is only "due" when a stored reminder schedule exists and
+ * its day has arrived. Without a schedule the state is neutral —
+ * no alarm for a meter nobody agreed to read monthly.
+ */
+export function readingStatus(input: {
+  hasCurrentMonthReading: boolean;
+  reminderDay: number;
+  todayDay: number;
+}): ReadingStatus {
+  if (input.hasCurrentMonthReading) return 'recorded';
+  if (input.reminderDay > 0 && input.todayDay >= input.reminderDay) return 'due';
+  return 'stale';
+}
+
+const MONTH_NAMES_HU = [
+  'januári', 'februári', 'márciusi', 'áprilisi', 'májusi', 'júniusi',
+  'júliusi', 'augusztusi', 'szeptemberi', 'októberi', 'novemberi', 'decemberi',
+];
+
+/** "2026. decemberi fogyasztás" instead of "2026. 12. havi fogyasztás". */
+export function monthConsumptionLabel(year: number, month: number): string {
+  return `${year}. ${MONTH_NAMES_HU[month - 1] ?? `${month}.`} fogyasztás`;
 }

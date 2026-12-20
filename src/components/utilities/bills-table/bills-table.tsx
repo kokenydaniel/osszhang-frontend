@@ -50,6 +50,8 @@ interface BillsTableProps {
   /** Configured default payer (utilities_settings), if any. */
   defaultPayerUserId: number | null;
   isReader: boolean;
+  /** Property · contract label per bill id, shown on the row. */
+  billGroupLabels?: Record<number, string>;
   onEditBill: (bill: UtilityBill) => void;
   onRefresh: () => void;
 }
@@ -93,6 +95,7 @@ export function UtilitiesBillsTable({
   currentUserId,
   defaultPayerUserId,
   isReader,
+  billGroupLabels,
   onEditBill,
   onRefresh,
 }: BillsTableProps) {
@@ -320,10 +323,15 @@ export function UtilitiesBillsTable({
                       <Icon size={19} aria-hidden />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[15px] font-bold leading-tight text-[#13233B] sm:text-base">
+                      <span className="block break-words text-[15px] font-bold leading-tight text-[#13233B] sm:text-base">
                         {bill.type}
                       </span>
-                      <span className="mt-0.5 block truncate text-xs leading-tight text-[#5A6B84]">
+                      {billGroupLabels?.[bill.id] ? (
+                        <span className="mt-0.5 block break-words text-xs font-semibold leading-tight text-[#125E9F]">
+                          {billGroupLabels[bill.id]}
+                        </span>
+                      ) : null}
+                      <span className="mt-0.5 block break-words text-xs leading-tight text-[#5A6B84]">
                         {!unsettled && hasSettlementDate(bill.paidDate)
                           ? `Kifizetve: ${shortUtilityDate(bill.paidDate as string)}`
                           : !unsettled
@@ -421,7 +429,7 @@ export function UtilitiesBillsTable({
                                 key={share.key}
                                 className="inline-flex min-w-0 items-center gap-1.5 rounded-full border border-[#D9E2EF] bg-white px-2.5 py-1 text-xs text-[#40596F]"
                               >
-                                <span className="min-w-0 truncate font-bold text-[#13233B]">
+                                <span className="min-w-0 break-words font-bold leading-snug text-[#13233B]">
                                   {share.name}
                                   {share.isGroup
                                     ? ` (${share.memberUserIds
@@ -605,14 +613,14 @@ export function UtilitiesBillsTable({
                         >
                           <Check size={12} strokeWidth={3} />
                         </span>
-                        <span className="min-w-0 truncate">{name}</span>
+                        <span className="min-w-0 break-words">{name}</span>
                         {memberId === currentUserId ? (
                           <span className="shrink-0 text-xs font-normal text-[#5A6B84]">(te)</span>
                         ) : null}
                         {payerMappingName(memberId) ? (
                           <span className="ml-auto inline-flex min-w-0 shrink items-center gap-1 text-xs font-normal text-[#5A6B84]">
                             <ArrowRight size={12} aria-hidden className="shrink-0 text-[#125E9F]" />
-                            <span className="min-w-0 truncate">
+                            <span className="min-w-0 break-words">
                               {payerMappingName(memberId)} fizetett
                             </span>
                           </span>

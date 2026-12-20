@@ -108,7 +108,7 @@ export function MobileBottomNav({ drawerOpen, onMoreClick }: MobileBottomNavProp
             <span className={iconWrapClassName(active)}>
               <Icon size={20} strokeWidth={active ? 2.4 : 2} aria-hidden />
             </span>
-            <span className="max-w-full truncate leading-tight">{item.label}</span>
+            <span className="max-w-full break-words text-center leading-tight">{item.label}</span>
           </Link>
         );
       })}
@@ -123,7 +123,7 @@ export function MobileBottomNav({ drawerOpen, onMoreClick }: MobileBottomNavProp
         <span className={iconWrapClassName(moreActive)}>
           <Menu size={20} strokeWidth={moreActive ? 2.4 : 2} aria-hidden />
         </span>
-        <span className="max-w-full truncate leading-tight">Több</span>
+        <span className="max-w-full break-words text-center leading-tight">Több</span>
       </button>
     </nav>
   );

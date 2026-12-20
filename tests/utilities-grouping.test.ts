@@ -116,7 +116,7 @@ describe('document upload and assignment UI', () => {
     expect(modal).toContain('image/heic');
     expect(modal).toContain('A havi kereted nem fogyott');
     expect(modal).toContain('Ingatlan és szerződés');
-    expect(modal).toContain('Hozzárendelésre vár (nem keverjük máshoz)');
+    expect(modal).toContain('Hozzárendelésre vár');
     expect(modal).toContain('költségvetés Telekom részében');
     expect(modal).toContain('Számlák és elszámolás nézetben találod');
   });
@@ -146,5 +146,49 @@ describe('existing meter and bill inventory stays separate', () => {
     expect(groups.map((g) => g.contractLabel)).not.toContain('Internet');
     expect(groups.find((g) => g.contractLabel === 'Külön villany')?.bills).toHaveLength(1);
     expect(groups.find((g) => g.contractLabel === 'Saját villany')?.bills).toHaveLength(1);
+  });
+});
+
+describe('simple first screen and property labels', () => {
+  it('bundled location group does not merge distinct properties', () => {
+    const groups = groupUtilityServices([], [
+      meter({ id: 1, name: 'Vízóra', location: 'Otthon' }),
+      meter({ id: 2, name: 'Vízóra', location: 'Nyaraló' }),
+    ], [
+      bill({ id: 1, type: 'Víz' }),
+      bill({ id: 2, type: 'Nyaraló víz' }),
+      bill({ id: 3, type: 'Külön villany', splitRule: 'partner-private', privateOwnerUserId: 3 }),
+    ], {
+      locationGroups: [{ name: 'Otthon', locations: ['Otthon', 'Nyaraló'] }],
+      defaultPropertyLabel: 'Otthon',
+      members: [{ id: 3, name: 'Külön személy' }],
+    });
+    expect(utilityPropertyLabels(groups).sort()).toEqual(['Nyaraló', 'Otthon']);
+    expect(groups.find((g) => g.meters[0]?.id === 2)?.label).toBe('Nyaraló · Vízóra');
+    expect(groups.find((g) => g.bills[0]?.id === 2)?.label).toBe('Nyaraló · Nyaraló víz');
+    expect(groups.find((g) => g.bills[0]?.id === 1)?.label).toBe('Otthon · Víz');
+    expect(groups.find((g) => g.bills[0]?.id === 3)?.propertyLabel).toBe('Otthon');
+  });
+
+  it('name variant bill suggests the meter contract at same property', () => {
+    const groups = groupUtilityServices([], [
+      meter({ id: 1, name: 'Gázóra', location: 'Otthon', unit: 'm³' }),
+    ], [
+      bill({ id: 1, type: 'Gáz' }),
+      bill({ id: 2, type: 'Gáz - Május' }),
+    ], { defaultPropertyLabel: 'Otthon' });
+    const variant = groups.find((g) => g.contractLabel === 'Gáz - Május')!;
+    expect(suggestUtilityAssignment(variant, groups)?.label).toBe('Otthon · Gázóra');
+  });
+
+  it('first screen is Rezsi tételek and Közműórák, agent under Rendezés', () => {
+    const home = read('src/components/utilities/unified/utilities-home-page.tsx');
+    expect(home).toContain("label: 'Rezsi tételek'");
+    expect(home).toContain("label: 'Közműórák'");
+    expect(home).toContain("label: 'Rendezés és részletek'");
+    expect(home).toContain('Új rezsitétel');
+    expect(home).toContain('Dokumentumot nem kötelező feltölteni');
+    expect(home).toContain('<MetersPage embedded />');
+    expect(home).not.toContain('scopeBillIds={selectedGroup');
   });
 });
