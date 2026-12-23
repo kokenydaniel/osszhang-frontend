@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { formatNumber } from '@/utils';
+import { formatNumber, formatNumberMaxOneDecimal } from '@/utils';
 import { Meter, MeterReading } from '@/types';
 import { formatDate, compareDates } from '@/utils';
 import { Button } from '@/components/ui/button';
@@ -799,8 +799,8 @@ export function MeterPanel({
                           : diff === 0
                             ? 'ugyanannyi, mint tavaly'
                             : diff! < 0
-                              ? `${formatNumber(Math.abs(diff!))} ${unit}-rel kevesebb${diffPercent != null ? ` (${formatPercentHu(Math.abs(diffPercent))}-kal kevesebb)` : ''}`
-                              : `${formatNumber(diff!)} ${unit}-rel több${diffPercent != null ? ` (${formatPercentHu(diffPercent)}-kal több)` : ''}`;
+                              ? `${formatNumberMaxOneDecimal(Math.abs(diff!))} ${unit}-rel kevesebb${diffPercent != null ? ` (${formatPercentHu(Math.abs(diffPercent))}-kal kevesebb)` : ''}`
+                              : `${formatNumberMaxOneDecimal(diff!)} ${unit}-rel több${diffPercent != null ? ` (${formatPercentHu(diffPercent)}-kal több)` : ''}`;
                 const verdictClass =
                   diff == null || diff === 0
                     ? 'text-[#5A7188]'
@@ -825,7 +825,7 @@ export function MeterPanel({
                       })
                     : null;
                 const formatTemp = (value: number | null | undefined) =>
-                  value == null ? 'nincs adat' : `${formatNumber(value)} °C`;
+                  value == null ? 'nincs adat' : `${formatNumberMaxOneDecimal(value)} °C`;
                 return (
                   <li
                     key={point.month}
@@ -896,11 +896,11 @@ export function MeterPanel({
                           .
                         </span>{' '}
                         <span className="text-xs text-[#5A7188]">
-                          Számítás: tavalyi {formatNumber(previous!.consumption!)} {unit} × idei
-                          fűtési foknap {formatNumber(currentWeather!.heatingDegreeDays!)} /
-                          tavalyi {formatNumber(previousWeather!.heatingDegreeDays!)} = várható{' '}
-                          {formatNumber(adjusted.expected)} {unit}; idei{' '}
-                          {formatNumber(point.consumption!)} {unit}.
+                          Számítás: tavalyi {formatNumberMaxOneDecimal(previous!.consumption!)} {unit} × idei
+                          fűtési foknap {formatNumberMaxOneDecimal(currentWeather!.heatingDegreeDays!)} /
+                          tavalyi {formatNumberMaxOneDecimal(previousWeather!.heatingDegreeDays!)} = várható{' '}
+                          {formatNumberMaxOneDecimal(adjusted.expected)} {unit}; idei{' '}
+                          {formatNumberMaxOneDecimal(point.consumption!)} {unit}.
                         </span>
                       </p>
                     ) : null}
