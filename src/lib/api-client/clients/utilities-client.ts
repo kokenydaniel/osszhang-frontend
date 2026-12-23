@@ -12,6 +12,8 @@ import type {
   UtilityDuplicateMergeResult,
   UtilityService,
   UtilityServicePayload,
+  MonthlyWeather,
+  WeatherLocationResult,
 } from '@/types/utilities';
 import type { RawUtilityBill } from '@/types/utilities';
 import {
@@ -273,6 +275,69 @@ export class UtilitiesClient {
       const [status] = await this.apiClient.deleteJson(`${this.baseEndpoint}/services/${id}`);
       if (status === StatusCodes.Http200 || status === StatusCodes.Http204) {
         return this.apiClient.response(status as StatusCodes.Http200 | StatusCodes.Http204, null);
+      }
+    } catch (err) {
+      console.log('err', err);
+    }
+    return null;
+  }
+
+  async getMonthlyWeather(meterId: number, year: number): SingleEntityResponse<MonthlyWeather> {
+    try {
+      const [status, response] = await this.apiClient.getJson(
+        `${this.baseEndpoint}/weather/meters/${meterId}/monthly`,
+        { params: { year } },
+      );
+      const weather = unwrap<MonthlyWeather>(response);
+      if (status === StatusCodes.Http200 && weather && Array.isArray(weather.months)) {
+        return this.apiClient.response(status, weather);
+      }
+    } catch (err) {
+      console.log('err', err);
+    }
+    return null;
+  }
+
+  async searchWeatherLocations(query: string): SingleEntityResponse<{ locations: WeatherLocationResult[] }> {
+    try {
+      const [status, response] = await this.apiClient.getJson(
+        `${this.baseEndpoint}/weather/locations`,
+        { params: { q: query } },
+      );
+      const locations = asArray<WeatherLocationResult>(response, 'data');
+      if (status === StatusCodes.Http200 && locations) {
+        return this.apiClient.response(status, { locations });
+      }
+    } catch (err) {
+      console.log('err', err);
+    }
+    return null;
+  }
+
+  async updateWeatherLocation(data: {
+    propertyLabel: string;
+    weatherLocationLabel: string | null;
+    weatherLatitude: number | null;
+    weatherLongitude: number | null;
+  }): SingleEntityResponse<{
+    propertyLabel: string;
+    weatherLocationLabel: string | null;
+    weatherLatitude: number | null;
+    weatherLongitude: number | null;
+  }> {
+    try {
+      const [status, response] = await this.apiClient.putJson(
+        `${this.baseEndpoint}/weather/location`,
+        data,
+      );
+      const saved = unwrap<{
+        propertyLabel: string;
+        weatherLocationLabel: string | null;
+        weatherLatitude: number | null;
+        weatherLongitude: number | null;
+      }>(response);
+      if (status === StatusCodes.Http200 && saved?.propertyLabel) {
+        return this.apiClient.response(status, saved);
       }
     } catch (err) {
       console.log('err', err);

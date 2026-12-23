@@ -421,3 +421,37 @@ export interface UtilityAgentOverview {
   tasks: UtilityAgentTask[];
   usage: UtilityDocumentUsage;
 }
+
+
+export interface MonthlyWeatherSummary {
+  meanTemperature: number | null;
+  maxTemperature: number | null;
+  heatDays: number | null;
+  heatingDegreeDays: number | null;
+  days: number;
+  daysInMonth: number;
+  isPartial: boolean;
+}
+
+export interface MonthlyWeather {
+  status: 'ok' | 'stale' | 'missing_location' | 'unavailable' | string;
+  source: string | null;
+  checkedAt: string | null;
+  locationLabel: string | null;
+  year: number;
+  propertyLabel: string | null;
+  locationConfigured: boolean;
+  locationAmbiguous: boolean;
+  note: string;
+  months: Array<{
+    month: number;
+    current: MonthlyWeatherSummary | null;
+    previous: MonthlyWeatherSummary | null;
+  }>;
+}
+
+export interface WeatherLocationResult {
+  label: string;
+  latitude: number;
+  longitude: number;
+}
