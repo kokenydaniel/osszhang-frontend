@@ -53,7 +53,7 @@ const securityHeaders = [
   {
     key: "Permissions-Policy",
     value:
-      "camera=(), microphone=(), geolocation=(), payment=(), usb=(), midi=(), " +
+      "camera=(), microphone=(), geolocation=(self), payment=(), usb=(), midi=(), " +
       "accelerometer=(), gyroscope=(), magnetometer=(), display-capture=(), interest-cohort=()",
   },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
