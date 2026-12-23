@@ -807,24 +807,22 @@ export function MeterPanel({
                     : diff < 0
                       ? 'text-[#137333]'
                       : 'text-[#B3261E]';
-                const isGas = meter.serviceType === 'gas';
-                const isElectricity = meter.serviceType === 'electricity';
+                const resolvedServiceType = metersCalculations.resolveMeterServiceType(meter);
+                const isGas = resolvedServiceType === 'gas';
+                const isElectricity = resolvedServiceType === 'electricity';
                 const adjusted =
                   isGas &&
                   comparable &&
-                  currentWeather?.heatingDegreeDays != null &&
-                  previousWeather?.heatingDegreeDays != null &&
-                  previousWeather.heatingDegreeDays > 0 &&
+                  currentWeather &&
+                  previousWeather &&
                   !currentWeather.isPartial &&
                   !previousWeather.isPartial
-                    ? (() => {
-                        const expected =
-                          previous!.consumption! *
-                          (currentWeather.heatingDegreeDays! / previousWeather.heatingDegreeDays!);
-                        const changePercent =
-                          expected > 0 ? (point.consumption! / expected - 1) * 100 : null;
-                        return { expected, changePercent };
-                      })()
+                    ? metersCalculations.weatherAdjustedComparison({
+                        consumption: point.consumption,
+                        previousConsumption: previous?.consumption,
+                        heatingDegreeDays: currentWeather.heatingDegreeDays,
+                        previousHeatingDegreeDays: previousWeather.heatingDegreeDays,
+                      })
                     : null;
                 const formatTemp = (value: number | null | undefined) =>
                   value == null ? 'nincs adat' : `${formatNumber(value)} °C`;
@@ -868,19 +866,22 @@ export function MeterPanel({
                       </p>
                     ) : null}
                     {monthlyWeather?.locationConfigured && (currentWeather || previousWeather) ? (
-                      <p className="mt-0.5 leading-snug text-[#40596F]">
-                        Időjárás: átlag {formatTemp(currentWeather?.meanTemperature)}
-                        {' · '}tavaly {formatTemp(previousWeather?.meanTemperature)}
+                      <>
+                        <p className="mt-0.5 leading-snug text-[#40596F]">
+                          Időjárás: átlag {formatTemp(currentWeather?.meanTemperature)}
+                          {' · '}tavaly {formatTemp(previousWeather?.meanTemperature)}
+                          {currentWeather?.isPartial ? ' · idei időjárás részleges hónapra szól' : ''}
+                        </p>
                         {isElectricity ? (
-                          <>
-                            {' · '}legmelegebb nap {formatTemp(currentWeather?.maxTemperature)}
+                          <p className="mt-0.5 leading-snug text-[#40596F]">
+                            Legmelegebb nap: {formatTemp(currentWeather?.maxTemperature)}
+                            {' · '}tavaly {formatTemp(previousWeather?.maxTemperature)}
                             {' · '}hőségnap (legalább 30 °C):{' '}
                             {currentWeather?.heatDays ?? 'nincs adat'} idén,{' '}
                             {previousWeather?.heatDays ?? 'nincs adat'} tavaly
-                          </>
+                          </p>
                         ) : null}
-                        {currentWeather?.isPartial ? ' · idei időjárás részleges hónapra szól' : ''}
-                      </p>
+                      </>
                     ) : null}
                     {adjusted && adjusted.changePercent != null ? (
                       <p className="mt-0.5 leading-snug text-[#40596F]">

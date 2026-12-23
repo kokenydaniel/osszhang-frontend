@@ -52,7 +52,7 @@ export function HeroCard({
     >
       <p className="flex min-w-0 items-center gap-1.5 text-xs font-bold uppercase tracking-[0.06em] text-[#B9D2EC] max-sm:text-[11px]">
         <Icon size={18} aria-hidden className="shrink-0 max-sm:size-4" />
-        <span className="min-w-0 truncate sm:whitespace-normal">{label}</span>
+        <span className="min-w-0 break-words leading-tight">{label}</span>
       </p>
       <p className="mb-0.5 mt-1.5 max-w-full text-[44px] font-extrabold leading-[1.05] tracking-[-0.02em] break-words [overflow-wrap:anywhere] tabular-nums max-sm:mt-1 max-sm:whitespace-nowrap max-sm:text-[30px]">
         {value}
@@ -79,7 +79,7 @@ export function HeroCard({
             // further stats stay on sm+ (their figures live in the
             // page detail / formula text as well).
             <div key={stat.label} className={classNames('min-w-0 max-w-full', index >= 2 && 'max-sm:hidden')}>
-              <dt className="truncate text-xs font-bold uppercase tracking-[0.06em] text-[#B9D2EC] max-sm:text-[11px] sm:whitespace-normal">{stat.label}</dt>
+              <dt className="break-words text-xs font-bold uppercase leading-tight tracking-[0.06em] text-[#B9D2EC] max-sm:text-[11px]">{stat.label}</dt>
               <dd className="mt-1 break-words [overflow-wrap:anywhere] text-[19px] font-extrabold leading-tight tabular-nums max-sm:mt-0.5 max-sm:whitespace-nowrap max-sm:text-base">{stat.value}</dd>
               {stat.hint ? <dd className="min-w-0 break-words text-[13px] leading-snug text-[#D6E6F5] max-sm:hidden">{stat.hint}</dd> : null}
             </div>

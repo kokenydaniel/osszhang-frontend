@@ -1,5 +1,5 @@
 import type { Meter, MeterReading } from '@/types';
-import type { CreateMeterPayload, CreateReadingPayload } from '@/types/meters';
+import type { CreateMeterPayload, CreateReadingPayload, MeterServiceType } from '@/types/meters';
 import { compareDates, toDayjs } from '@/utils/dates';
 import { Droplets, Flame, Gauge, Zap, type LucideIcon } from 'lucide-react';
 
@@ -911,5 +911,56 @@ Válasz: egyetlen egész szám, semmi más.`;
       bar: 'bg-[#1673C4]',
       accent: '#1673C4',
     };
+  },
+
+  /**
+   * Service type for weather rows. The backend resolves stored and
+   * linked-contract types; legacy meters may still arrive without
+   * one, and without a type the gas weather correction and the
+   * electricity hottest-day/heat-day figures would silently vanish.
+   * Inference only fills a missing type and never overrides one.
+   */
+  resolveMeterServiceType(meter: Pick<Meter, 'name' | 'unit' | 'serviceType' | 'meterRole'>): MeterServiceType | null {
+    if (meter.serviceType) return meter.serviceType;
+    const name = meter.name.toLowerCase();
+    const unit = meter.unit.trim().toLowerCase();
+    if (meter.meterRole === 'export' || meter.meterRole === 'production' || name.includes('napelem') || name.includes('solar')) {
+      return 'solar';
+    }
+    if (name.includes('gáz') || name.includes('gaz')) return 'gas';
+    if (name.includes('villany') || name.includes('áram') || name.includes('aram') || unit === 'kwh') {
+      return 'electricity';
+    }
+    if (name.includes('víz') || name.includes('viz')) return 'water';
+    return null;
+  },
+
+  /**
+   * Weather-adjusted gas comparison from local heating degree days:
+   * expected = previous consumption × this year's HDD / last year's
+   * HDD. Returns null when any input is missing or non-positive, so
+   * the UI never shows a corrected verdict it cannot support.
+   */
+  weatherAdjustedComparison(input: {
+    consumption: number | null | undefined;
+    previousConsumption: number | null | undefined;
+    heatingDegreeDays: number | null | undefined;
+    previousHeatingDegreeDays: number | null | undefined;
+  }): { expected: number; changePercent: number } | null {
+    const { consumption, previousConsumption, heatingDegreeDays, previousHeatingDegreeDays } = input;
+    if (
+      consumption == null ||
+      previousConsumption == null ||
+      heatingDegreeDays == null ||
+      previousHeatingDegreeDays == null ||
+      previousConsumption <= 0 ||
+      heatingDegreeDays <= 0 ||
+      previousHeatingDegreeDays <= 0
+    ) {
+      return null;
+    }
+    const expected = previousConsumption * (heatingDegreeDays / previousHeatingDegreeDays);
+    if (expected <= 0) return null;
+    return { expected, changePercent: (consumption / expected - 1) * 100 };
   }
 };

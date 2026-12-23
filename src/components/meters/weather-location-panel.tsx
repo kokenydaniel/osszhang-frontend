@@ -170,7 +170,7 @@ export function WeatherLocationPanel({
                     <Button
                       type="button"
                       size="sm"
-                      className="min-h-11 font-bold"
+                      className="min-h-11 font-bold max-lg:whitespace-nowrap max-lg:px-2 max-sm:text-[13px]"
                       disabled={busy !== null}
                       onClick={() => locate(property.propertyLabel)}
                     >
@@ -180,7 +180,7 @@ export function WeatherLocationPanel({
                       type="button"
                       size="sm"
                       variant="outline"
-                      className="min-h-11 font-bold"
+                      className="min-h-11 font-bold max-lg:whitespace-nowrap max-lg:px-2 max-sm:text-[13px]"
                       disabled={busy !== null}
                       aria-expanded={manualFor === property.propertyLabel}
                       onClick={() => {
