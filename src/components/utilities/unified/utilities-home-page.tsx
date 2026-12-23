@@ -497,9 +497,9 @@ export function UtilitiesHomePage() {
 
   return (
     <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4 max-lg:px-0.5">
-      <header className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-        <div className="min-w-0 flex-1">
-          <h1 className="text-[26px] font-bold leading-tight text-[#0B3D6E]">Rezsi és közművek</h1>
+      <header className="flex min-w-0 flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3">
+        <div className="min-w-0 w-full sm:w-auto sm:flex-1">
+          <h1 className="break-words text-[26px] font-bold leading-tight text-[#0B3D6E]">Rezsi és közművek</h1>
           <p className="text-sm leading-snug text-[#5A7188]">
             {isPartial
               ? 'A saját részed a közös számlákból és az elszámolás.'
@@ -507,7 +507,7 @@ export function UtilitiesHomePage() {
           </p>
         </div>
         {canEdit || isPartial ? (
-          <span className="flex shrink-0 flex-wrap gap-2">
+          <span className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:shrink-0 sm:flex-wrap">
             {canEdit ? (
               <Button
                 type="button"
@@ -545,15 +545,15 @@ export function UtilitiesHomePage() {
                 aria-label={label}
                 aria-selected={view === itemView}
                 onClick={() => navigate(itemView, selectedGroup, selectedType)}
-                className={`flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-[9px] px-2.5 py-1.5 text-[12.5px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#125E9F]/50 ${
+                className={`flex min-h-11 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[9px] px-1.5 py-1.5 text-[12px] font-bold sm:gap-2 sm:px-2.5 sm:text-[12.5px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#125E9F]/50 ${
                   view === itemView ? 'bg-[#0B3D6E] text-white' : 'text-[#43546E]'
                 }`}
               >
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center" aria-hidden>
                   <Icon size={15} />
                 </span>
-                <span className="min-w-0 text-left leading-tight lg:hidden">{shortLabel}</span>
-                <span className="hidden min-w-0 text-left leading-tight lg:inline">{label}</span>
+                <span className="whitespace-nowrap leading-tight lg:hidden">{shortLabel}</span>
+                <span className="hidden whitespace-nowrap leading-tight lg:inline">{label}</span>
               </button>
             ))}
           </div>

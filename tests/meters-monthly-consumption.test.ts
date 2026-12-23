@@ -77,6 +77,37 @@ describe('calendar-month consumption from irregular readings', () => {
     expect(sep.isEstimated || oct.isEstimated || nov.isEstimated).toBe(true);
   });
 
+  it('November stays partial until a reading after Nov 30 closes it retroactively', () => {
+    const before = meter([
+      reading('2026-09-20', 1000),
+      reading('2026-10-18', 1280),
+      reading('2026-11-25', 1660),
+    ]);
+    const novemberBefore = metersCalculations.buildMonthlyConsumption(before, 2026, 11);
+    // Only covered through the Nov 25 reading: 24 days at 10/day.
+    expect(novemberBefore.consumption).toBeCloseTo(240, 5);
+    expect(novemberBefore.coveredDays).toBe(24);
+    expect(novemberBefore.isComplete).toBe(false);
+    expect(novemberBefore.isPartial).toBe(true);
+
+    const after = meter([
+      reading('2026-09-20', 1000),
+      reading('2026-10-18', 1280),
+      reading('2026-11-25', 1660),
+      reading('2026-12-21', 1920),
+    ]);
+    const novemberAfter = metersCalculations.buildMonthlyConsumption(after, 2026, 11);
+    // Dec 21 actual reading closes Nov 1-30: 240 + 60 = 300, complete.
+    expect(novemberAfter.consumption).toBeCloseTo(300, 5);
+    expect(novemberAfter.coveredDays).toBe(30);
+    expect(novemberAfter.isComplete).toBe(true);
+
+    const series = metersCalculations.buildMonthlyConsumptionSeries(after, 2026);
+    const total = series.reduce((sum, point) => sum + (point.consumption ?? 0), 0);
+    // No duplication or loss against the actual 1920 - 1000 difference.
+    expect(total).toBeCloseTo(920, 5);
+  });
+
   it('months without coverage are null, not zero, and the series has 12 entries', () => {
     const m = meter([reading('2026-09-10', 1000), reading('2026-11-20', 1400)]);
     const series = metersCalculations.buildMonthlyConsumptionSeries(m, 2026);

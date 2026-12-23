@@ -86,18 +86,20 @@ export function AgentDecisionBanner({
     return (
       <section
         aria-label="AI ügynök állapota"
-        className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-[12px] border border-[#D9E2EF] bg-[#F7FBFF] px-3.5 py-2.5"
+        className="flex min-w-0 flex-col gap-2.5 rounded-[12px] border border-[#D9E2EF] bg-[#F7FBFF] px-3.5 py-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3"
       >
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-white text-[#125E9F]" aria-hidden>
-          <Bot size={17} />
-        </span>
-        <p className="min-w-0 flex-1 text-[13px] leading-snug text-[#40596F]">
+        <div className="flex min-w-0 flex-1 items-start gap-3">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-white text-[#125E9F]" aria-hidden>
+            <Bot size={17} />
+          </span>
+          <p className="min-w-0 flex-1 text-[13px] leading-snug text-[#40596F]">
           <b className="text-[#13233B]">AI ügynök: nincs döntésre váró teendő.</b>{' '}
           {summaryText
             ? `${summaryText}.`
             : 'Számlát a tételnél csatolhatsz, a hozzá tartozó órával együtt; nem kötelező.'}
-        </p>
-        <Button type="button" size="sm" variant="outline" className="min-h-11 shrink-0 font-bold" onClick={onOpen}>
+          </p>
+        </div>
+        <Button type="button" size="sm" variant="outline" className="min-h-11 w-full shrink-0 font-bold sm:w-auto" onClick={onOpen}>
           AI részletek
         </Button>
       </section>
@@ -106,7 +108,7 @@ export function AgentDecisionBanner({
   return (
     <section
       aria-label="AI ügynök döntésre vár"
-      className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-[12px] border border-[#F0D9AE] bg-[#FDF6E9] p-3.5"
+      className="flex min-w-0 flex-col gap-2.5 rounded-[12px] border border-[#F0D9AE] bg-[#FDF6E9] p-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3"
     >
       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-white text-[#9A5B06]" aria-hidden>
         <Bot size={17} />

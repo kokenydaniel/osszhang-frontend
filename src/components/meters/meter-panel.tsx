@@ -34,6 +34,8 @@ import {
 import { CustomTooltip } from './meter-chart-tooltip';
 import { useSessionOpen } from './meters-disclosure';
 import { metersCalculations, type MeterChartPoint } from '@/calculations/meters';
+import { utilitiesClient } from '@/lib/api-client';
+import type { MonthlyWeather } from '@/types/utilities';
 
 /** Megjelenítési egység: az m3 mindig m³ formában látszik (adat nem változik). */
 function unitLabel(unit: string): string {
@@ -76,6 +78,7 @@ export function MeterPanel({
   onDeleteMeter,
   onDeleteReading,
   onDeleteReadingsBulk,
+  weatherRefreshToken = 0,
 }: {
   meter: Meter;
   selectedYear: number;
@@ -87,6 +90,7 @@ export function MeterPanel({
   onDeleteMeter: (id: number) => void;
   onDeleteReading: (mId: number, rId: number) => void;
   onDeleteReadingsBulk: (mId: number, rIds: number[]) => void;
+  weatherRefreshToken?: number;
 }) {
   const [showHistory, setShowHistory] = useState(false);
   const [showFullHistory, setShowFullHistory] = useState(false);
@@ -116,6 +120,34 @@ export function MeterPanel({
     return () => media.removeEventListener('change', update);
   }, []);
 
+  const weatherKey = `${meter.id}:${selectedYear}:${weatherRefreshToken}`;
+  const [weatherState, setWeatherState] = useState<{
+    key: string;
+    data: MonthlyWeather | null;
+    unavailable: boolean;
+  } | null>(null);
+  const weatherLoading = open && weatherState?.key !== weatherKey;
+  const monthlyWeather = weatherState?.key === weatherKey ? weatherState.data : null;
+  const weatherUnavailable = weatherState?.key === weatherKey && weatherState.unavailable;
+
+  // Helyi időjárás csak lenyitott óránál kérődik le; kiesése nem
+  // törheti a fogyasztási listát.
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    void utilitiesClient.getMonthlyWeather(meter.id, selectedYear).then((res) => {
+      if (cancelled) return;
+      setWeatherState({
+        key: weatherKey,
+        data: res ? (res[1] as MonthlyWeather) : null,
+        unavailable: !res,
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, meter.id, selectedYear, weatherKey]);
+
   const toggleReadingSelection = (id: number) => {
     setSelectedReadingIds((prev) => {
       const next = new Set(prev);
@@ -135,6 +167,7 @@ export function MeterPanel({
 
   const chartData = metersCalculations.buildChartData(meter, selectedYear);
   const monthlySeries = metersCalculations.buildMonthlyConsumptionSeries(meter, selectedYear);
+  const previousMonthlySeries = metersCalculations.buildMonthlyConsumptionSeries(meter, selectedYear - 1);
   const monthNamesFull = [
     'Január', 'Február', 'Március', 'Április', 'Május', 'Június',
     'Július', 'Augusztus', 'Szeptember', 'Október', 'November', 'December',
@@ -717,33 +750,181 @@ export function MeterPanel({
             osztjuk szét a hónapokra. Az AI-becslés csak a kihagyott hónapok eloszlását segíti,
             az összeg a valódi leolvasások különbsége marad.
           </p>
-          <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3" aria-label={`${meter.name} havi fogyasztása ${selectedYear}-ban`}>
-            {monthlySeries.map((point) => (
-              <li
-                key={point.month}
-                className="flex min-w-0 items-baseline justify-between gap-2 border-b border-[#EEF2F8] py-1 text-[13px] last:border-0"
-              >
-                <span className="min-w-0 break-words font-medium text-[#43546E]">
-                  {monthNamesFull[point.month - 1]}
-                  {point.consumption != null && (point.isPartial || point.isEstimated || point.isProvisional) ? (
-                    <span className="block text-[11px] font-semibold text-[#9A5B06]">
-                      {point.isProvisional ? 'előzetes' : point.isEstimated ? 'becsült eloszlás' : 'részleges'}
-                    </span>
-                  ) : null}
-                </span>
-                <b className="shrink-0 whitespace-nowrap tabular-nums text-[#13233B]">
-                  {point.consumption != null ? (
-                    <>
-                      {formatNumber(point.consumption)}{' '}
-                      <span className="text-[11px] font-semibold text-[#5A6B84]">{unit}</span>
-                    </>
-                  ) : (
-                    <span className="text-xs font-medium text-[#8A9BB3]">nincs adat</span>
-                  )}
-                </b>
-              </li>
-            ))}
+          {weatherLoading ? (
+            <p role="status" className="mt-1.5 text-xs leading-relaxed text-[#5A7188]">
+              Helyi időjárás betöltése…
+            </p>
+          ) : monthlyWeather && !monthlyWeather.locationConfigured ? (
+            <p className="mt-1.5 text-xs leading-relaxed text-[#9A5B06]">
+              Időjárás még nincs: állíts be helyet fent, az „Időjárási hely” résznél.
+              Országos átlagot nem mutatunk.
+            </p>
+          ) : weatherUnavailable || monthlyWeather?.status === 'unavailable' ? (
+            <p className="mt-1.5 text-xs leading-relaxed text-[#9A5B06]">
+              Az időjárási adatforrás most nem elérhető; a fogyasztás és a tavalyi
+              összehasonlítás ettől még látszik.
+            </p>
+          ) : null}
+          <ul className="mt-2 flex flex-col" aria-label={`${meter.name} havi fogyasztása ${selectedYear}-ban, legutolsó hónap felül`}>
+            {[...monthlySeries]
+              .filter((point) => {
+                const now = new Date();
+                return selectedYear !== now.getFullYear() || point.month <= now.getMonth() + 1;
+              })
+              .reverse()
+              .map((point) => {
+                const previous = previousMonthlySeries[point.month - 1];
+                const weatherMonth = monthlyWeather?.months.find((row) => row.month === point.month);
+                const currentWeather = weatherMonth?.current ?? null;
+                const previousWeather = weatherMonth?.previous ?? null;
+                const comparable =
+                  point.consumption != null &&
+                  previous?.consumption != null &&
+                  point.isComplete &&
+                  previous.isComplete;
+                const diff = comparable ? point.consumption! - previous!.consumption! : null;
+                const diffPercent =
+                  diff != null && previous!.consumption! !== 0
+                    ? (diff / previous!.consumption!) * 100
+                    : null;
+                const verdict =
+                  point.consumption == null
+                    ? null
+                    : !point.isComplete
+                      ? 'részleges hónap, még nem hasonlítható véglegesen'
+                      : previous?.consumption == null
+                        ? 'tavalyi adat nincs, nem hasonlítható'
+                        : !previous.isComplete
+                          ? 'tavalyi hónap részleges, nem hasonlítható véglegesen'
+                          : diff === 0
+                            ? 'ugyanannyi, mint tavaly'
+                            : diff! < 0
+                              ? `${formatNumber(Math.abs(diff!))} ${unit}-rel kevesebb${diffPercent != null ? ` (${formatPercentHu(Math.abs(diffPercent))}-kal kevesebb)` : ''}`
+                              : `${formatNumber(diff!)} ${unit}-rel több${diffPercent != null ? ` (${formatPercentHu(diffPercent)}-kal több)` : ''}`;
+                const verdictClass =
+                  diff == null || diff === 0
+                    ? 'text-[#5A7188]'
+                    : diff < 0
+                      ? 'text-[#137333]'
+                      : 'text-[#B3261E]';
+                const isGas = meter.serviceType === 'gas';
+                const isElectricity = meter.serviceType === 'electricity';
+                const adjusted =
+                  isGas &&
+                  comparable &&
+                  currentWeather?.heatingDegreeDays != null &&
+                  previousWeather?.heatingDegreeDays != null &&
+                  previousWeather.heatingDegreeDays > 0 &&
+                  !currentWeather.isPartial &&
+                  !previousWeather.isPartial
+                    ? (() => {
+                        const expected =
+                          previous!.consumption! *
+                          (currentWeather.heatingDegreeDays! / previousWeather.heatingDegreeDays!);
+                        const changePercent =
+                          expected > 0 ? (point.consumption! / expected - 1) * 100 : null;
+                        return { expected, changePercent };
+                      })()
+                    : null;
+                const formatTemp = (value: number | null | undefined) =>
+                  value == null ? 'nincs adat' : `${formatNumber(value)} °C`;
+                return (
+                  <li
+                    key={point.month}
+                    className="min-w-0 border-b border-[#EEF2F8] py-2 text-[13px] last:border-0"
+                  >
+                    <div className="flex min-w-0 items-baseline justify-between gap-3">
+                      <span className="min-w-0 break-words font-bold text-[#13233B]">
+                        {monthNamesFull[point.month - 1]} {selectedYear}
+                        {point.consumption != null && (point.isPartial || point.isEstimated || point.isProvisional) ? (
+                          <span className="ml-1.5 inline-block rounded-full bg-[#FDF6E9] px-1.5 py-0.5 align-middle text-[11px] font-semibold text-[#9A5B06]">
+                            {point.isProvisional ? 'előzetes' : point.isEstimated ? 'becsült eloszlás' : 'részleges'}
+                          </span>
+                        ) : null}
+                      </span>
+                      <b className="shrink-0 whitespace-nowrap tabular-nums text-[#13233B]">
+                        {point.consumption != null ? (
+                          <>
+                            {formatNumber(point.consumption)}{' '}
+                            <span className="text-[11px] font-semibold text-[#5A6B84]">{unit}</span>
+                          </>
+                        ) : (
+                          <span className="text-xs font-medium text-[#8A9BB3]">nincs adat</span>
+                        )}
+                      </b>
+                    </div>
+                    {point.consumption != null ? (
+                      <p className="mt-0.5 leading-snug text-[#40596F]">
+                        Tavaly ({selectedYear - 1}):{' '}
+                        {previous?.consumption != null
+                          ? `${formatNumber(previous.consumption)} ${unit}`
+                          : 'nincs adat'}
+                        {verdict ? (
+                          <>
+                            {' · '}
+                            <span className={`font-semibold ${verdictClass}`}>{verdict}</span>
+                          </>
+                        ) : null}
+                      </p>
+                    ) : null}
+                    {monthlyWeather?.locationConfigured && (currentWeather || previousWeather) ? (
+                      <p className="mt-0.5 leading-snug text-[#40596F]">
+                        Időjárás: átlag {formatTemp(currentWeather?.meanTemperature)}
+                        {' · '}tavaly {formatTemp(previousWeather?.meanTemperature)}
+                        {isElectricity ? (
+                          <>
+                            {' · '}legmelegebb nap {formatTemp(currentWeather?.maxTemperature)}
+                            {' · '}hőségnap (legalább 30 °C):{' '}
+                            {currentWeather?.heatDays ?? 'nincs adat'} idén,{' '}
+                            {previousWeather?.heatDays ?? 'nincs adat'} tavaly
+                          </>
+                        ) : null}
+                        {currentWeather?.isPartial ? ' · idei időjárás részleges hónapra szól' : ''}
+                      </p>
+                    ) : null}
+                    {adjusted && adjusted.changePercent != null ? (
+                      <p className="mt-0.5 leading-snug text-[#40596F]">
+                        <span className={`font-semibold ${adjusted.changePercent < 0 ? 'text-[#137333]' : adjusted.changePercent > 0 ? 'text-[#B3261E]' : 'text-[#5A7188]'}`}>
+                          Időjárással korrigálva kb.{' '}
+                          {formatPercentHu(Math.abs(adjusted.changePercent))}-kal{' '}
+                          {adjusted.changePercent < 0
+                            ? 'kevesebb'
+                            : adjusted.changePercent > 0
+                              ? 'több'
+                              : 'ugyanannyi'}
+                          .
+                        </span>{' '}
+                        <span className="text-xs text-[#5A7188]">
+                          Számítás: tavalyi {formatNumber(previous!.consumption!)} {unit} × idei
+                          fűtési foknap {formatNumber(currentWeather!.heatingDegreeDays!)} /
+                          tavalyi {formatNumber(previousWeather!.heatingDegreeDays!)} = várható{' '}
+                          {formatNumber(adjusted.expected)} {unit}; idei{' '}
+                          {formatNumber(point.consumption!)} {unit}.
+                        </span>
+                      </p>
+                    ) : null}
+                  </li>
+                );
+              })}
           </ul>
+          {monthlyWeather?.locationConfigured ? (
+            <p className="mt-1.5 text-xs leading-relaxed text-[#5A7188]">
+              Időjárás forrása:{' '}
+              <a
+                href="https://open-meteo.com/"
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold text-[#125E9F] underline-offset-2 hover:underline"
+              >
+                Open-Meteo
+              </a>
+              {monthlyWeather.locationLabel ? ` · hely: ${monthlyWeather.locationLabel}` : ''}
+              {' · '}durva koordinátára számolva, tájékoztató jellegű.
+              {monthlyWeather.status === 'stale'
+                ? ' A forrás kiesése miatt korábbi, eltárolt adat látszik.'
+                : ''}
+            </p>
+          ) : null}
         </div>
 
         <button

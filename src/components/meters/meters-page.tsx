@@ -15,6 +15,7 @@ import { MapPin, Sparkles, PlusCircle, Gauge } from 'lucide-react';
 import { useMetersPageData } from '@/hooks/useMetersPageData';
 import { canEditHousehold } from '@/utils/household-role';
 import { MeterPanel } from './meter-panel';
+import { WeatherLocationPanel } from './weather-location-panel';
 import { TierGatedAiPanel } from '@/components/subscription/TierGatedAiPanel';
 import { TierGatedButton } from '@/components/subscription/TierGatedButton';
 import {
@@ -60,6 +61,7 @@ export function MetersPage({ embedded = false, filterMeterIds, filterLabel }: Me
   const [newMeterOpen, setNewMeterOpen] = useState(false);
   const [readingModal, setReadingModal] = useState<MetersReadingModalTarget>(null);
   const [aiMeterId, setAiMeterId] = useState<number | null>(null);
+  const [weatherRefreshToken, setWeatherRefreshToken] = useState(0);
 
   // Tárgyhavi rögzítettség a valódi leolvasásokból (a missingMeters csak az
   // emlékeztető nap után esedékes órákat tartalmazza, ezért nem ez az alap).
@@ -141,6 +143,14 @@ export function MetersPage({ embedded = false, filterMeterIds, filterLabel }: Me
         </div>
       ) : (
         <>
+          {visibleMeters.length > 0 ? (
+            <WeatherLocationPanel
+              meters={visibleMeters}
+              isReader={data.isReader}
+              onSaved={() => setWeatherRefreshToken((value) => value + 1)}
+            />
+          ) : null}
+
           {visibleMeters.length > 0 ? (
             <HeroCard
               label="Tárgyhavi leolvasás még nincs"
@@ -320,6 +330,7 @@ export function MetersPage({ embedded = false, filterMeterIds, filterLabel }: Me
                       onDeleteMeter={data.requestDeleteMeter}
                       onDeleteReading={data.requestDeleteReading}
                       onDeleteReadingsBulk={data.requestDeleteReadingsBulk}
+                      weatherRefreshToken={weatherRefreshToken}
                     />
                     </div>
                   ))}

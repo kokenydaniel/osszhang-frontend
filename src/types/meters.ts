@@ -23,6 +23,9 @@ export interface Meter {
   serviceId?: number | null;
   serviceType?: MeterServiceType | null;
   meterRole?: MeterRole | null;
+  weatherLocationLabel?: string | null;
+  weatherLatitude?: number | null;
+  weatherLongitude?: number | null;
 }
 
 export interface CreateMeterPayload {
@@ -33,6 +36,9 @@ export interface CreateMeterPayload {
   serviceId?: number | null;
   serviceType?: MeterServiceType | null;
   meterRole?: MeterRole | null;
+  weatherLocationLabel?: string | null;
+  weatherLatitude?: number | null;
+  weatherLongitude?: number | null;
 }
 
 export type UpdateMeterPayload = Partial<CreateMeterPayload>;
