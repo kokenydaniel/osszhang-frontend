@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { metersCalculations } from '@/calculations/meters';
+import { formatNumberMaxOneDecimal } from '@/utils';
 
 describe('meter service type resolution for weather rows', () => {
   it('keeps the stored or linked type when present', () => {
@@ -59,6 +60,15 @@ describe('weather-adjusted gas comparison', () => {
     expect(result!.expected).toBeCloseTo(264 * (408 / 363), 1);
     expect(result!.changePercent).toBeCloseTo((196.6 / (264 * (408 / 363)) - 1) * 100, 1);
     expect(result!.changePercent).toBeLessThan(-25.5);
+  });
+
+  it('formats the expected value and formula numbers to at most one decimal', () => {
+    // Regression: the formula showed "várható 296,855 m³" while every
+    // other consumption figure uses one decimal.
+    expect(formatNumberMaxOneDecimal(296.855)).toBe('296,9');
+    expect(formatNumberMaxOneDecimal(196.6)).toBe('196,6');
+    expect(formatNumberMaxOneDecimal(264)).toBe('264');
+    expect(formatNumberMaxOneDecimal(408.25)).toBe('408,3');
   });
 
   it('returns null without complete local weather inputs', () => {

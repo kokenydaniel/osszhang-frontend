@@ -74,6 +74,14 @@ export function formatNumber(n: number): string {
   return new Intl.NumberFormat('hu-HU').format(n);
 }
 
+/** Legfeljebb egy tizedes (fogyasztás, hőmérséklet, foknap megjelenítéséhez). */
+export function formatNumberMaxOneDecimal(n: number): string {
+  return new Intl.NumberFormat('hu-HU', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 1,
+  }).format(n);
+}
+
 export function formatMonthYear(month: number, year: number): string {
   return `${year}. ${MONTH_NAMES[month]}`;
 }
